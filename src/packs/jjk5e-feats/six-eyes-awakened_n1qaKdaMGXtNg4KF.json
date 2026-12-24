@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": 14,
    "repeatable": false
+  },
+  "activities": {
+   "PracticeInfinity": {
+    "_id": "PracticeInfinity",
+    "type": "utility",
+    "name": "Optimize Infinity: Arcana DC 20 (long rest, once a month)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -30,9 +67,10 @@
    "prereq": {
     "level": 14
    },
-   "rev": "434318fa67",
-   "automation": "partial",
-   "automationNotes": "CE costs are divided by 10 automatically. The rest of the traits are resolved at the table."
+   "rev": "390c0c7bf2",
+   "automation": "automated",
+   "automationNotes": "CE costs are divided by 10. To optimize Infinity you need Reverse Cursed Technique: once a month of game time, during a long rest, use the activity to roll Arcana against DC 20. At 12 successes, Infinity costs no CE and its activation no longer uses your reaction.",
+   "practice": "PracticeInfinity"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

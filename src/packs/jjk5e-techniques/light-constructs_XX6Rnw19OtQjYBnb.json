@@ -194,6 +194,47 @@
      ]
     },
     "effects": []
+   },
+   "LightCantrip0001": {
+    "_id": "LightCantrip0001",
+    "type": "utility",
+    "name": "Light (cantrip): 20 ft bright, 20 ft more dim, 1 hour",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "2aB3YY5c9bQXTmY2",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -239,9 +280,9 @@
    "technique": "Dark and Light",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Form the bar (2 CE, 1 minute) and attack with it: finesse, light, thrown 20/60, and it reappears in your hand. From level 6, Hyperspeed offers a 10-ft teleport after a melee hit, and Light Beam (1 CE) attacks at advantage within 60 ft. The Light cantrip is added from the spell compendium.",
-   "automation": "partial",
-   "rev": "fed458545d",
+   "automationNotes": "Form the bar (2 CE, 1 minute) and attack with it: finesse, light, thrown 20/60, and it reappears in your hand. With Extra Attack, each strike is one of the attacks of your action. From level 6, Hyperspeed offers a 10-ft teleport after a melee hit, and Light Beam (1 CE) attacks at advantage within 60 ft. The Light cantrip lights your token.",
+   "automation": "automated",
+   "rev": "1a0ffb02bd",
    "attackAdvantage": [
     "LightBeamAct0001"
    ],
@@ -282,6 +323,30 @@
     }
    },
    "_key": "!items.effects!XX6Rnw19OtQjYBnb.sPeGpWAiD6mGsa6M"
+  },
+  {
+   "_id": "2aB3YY5c9bQXTmY2",
+   "name": "Light",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "tokenLight": {
+      "bright": 20,
+      "dim": 40
+     }
+    }
+   },
+   "_key": "!items.effects!XX6Rnw19OtQjYBnb.2aB3YY5c9bQXTmY2"
   }
  ]
 }

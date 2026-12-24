@@ -2544,6 +2544,7 @@
         "enclosure": "Incomplete Domain enclosure",
         "custom": "Custom barrier",
         "domain": "Domain",
+        "lightPanel": "Panel of light",
         "darkCube": "Dark Cube"
       },
       "Log": {
@@ -2592,9 +2593,11 @@
       "Reinforce": "Black Box Reinforcement",
       "ReinforceToughness": "You have {n} reinforcements. How many go to Toughness (−1 damage taken each)? The rest go to Size or Persistence.",
       "ReinforceSize": "{n} reinforcements left. How many go to Size (+5 ft per 2, up to a 20-ft cube)? The rest go to Persistence.",
+      "LightPanelOf": "Panel of light of {name}",
       "DarkCubeOf": "Dark Cube of {name}",
       "PerfectCubeOf": "Perfect Cube of {name}",
       "PerfectCubeUp": "{name} creates a Perfect Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, resists all damage and reduces damage taken by {reduce}.",
+      "LightPanelUp": "{name} raises a panel of light: {hp} HP, AC {ac}, {minutes} min, {size} ft.",
       "DarkCubeUp": "{name} creates a Dark Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, reduces damage taken by {reduce}."
     },
     "Foretelling": {
@@ -3163,6 +3166,23 @@
       "legendary": "legendary action",
       "Short": "Those actions cost {n} CE and you do not have it.",
       "Taken": "Extracts {names} for {n} CE."
+    },
+    "Space": {
+      "BluePulls": "{name} starts its turn within reach, fails the save and takes {n} force damage.",
+      "BlueHeld": "{name} starts its turn within reach, resists the pull and takes {n} force damage.",
+      "NoBlue": "Delayed Purple needs one of your Blues on the scene.",
+      "MaxDamage": "failure by 5 or more, maximum damage: {n} more.",
+      "Optimized": "Infinity is already optimized: it costs no cursed energy or reactions.",
+      "Wait": "You can practise again in {n} day(s): once per month.",
+      "NeedsRCT": "You need Reverse Cursed Technique to practise.",
+      "OptimizedNow": "{n} of {of} successes: Infinity no longer needs cursed energy or reactions.",
+      "Practised": "One more success towards optimizing Infinity: {n} of {of}.",
+      "NotPractised": "No progress this month: {n} of {of}.",
+      "Restored": "{name} is free from Unlimited Void.",
+      "NotBlindable": "{name} cannot be blinded and is immune to Dazzling Glare.",
+      "NoPanel": "You have no panel of light on this scene.",
+      "PanelOpen": "The panel of light is no longer solid: creatures can go through it.",
+      "PanelSolid": "The panel of light is solid again."
     },
     "Extra": {
       "EyeDamage": "Damage to your eyes, before halving it",

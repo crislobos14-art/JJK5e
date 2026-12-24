@@ -309,9 +309,9 @@
     "0XCLedJf9yzGwtvr": 1,
     "5B8fy04xt5snjVur": 1
    },
-   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. Its bonus action moves the area up to 30 ft in the direction you choose, with the creatures stuck in it. The GM asks for the save of a creature that starts its turn in range. From level 11 a failure by 5 or more also restrains; the GM applies its maximum damage.",
+   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. From level 11, a failure by 5 or more restrains them and, with Midi-QOL, deals the maximum damage. Maximum Output starts at 5 CE and uses concentration for up to 1 minute: in combat, whoever starts its turn within reach saves by itself. Its bonus action moves the area up to 30 ft in the direction you choose, with the creatures stuck in it. Without Midi-QOL, add the damage left to the maximum yourself.",
    "automation": "partial",
-   "rev": "28d40d5f52",
+   "rev": "70f434b046",
    "lapseBlue": {
     "cast": "0XCLedJf9yzGwtvr",
     "maximum": "5B8fy04xt5snjVur",
@@ -336,7 +336,8 @@
       "level": 11,
       "effects": [
        "R7XEUiVRxXz9GYEJ"
-      ]
+      ],
+      "maxDamage": true
      }
     ],
     "5B8fy04xt5snjVur": [
@@ -345,9 +346,15 @@
       "level": 11,
       "effects": [
        "jMHiarohcN4sdVWH"
-      ]
+      ],
+      "maxDamage": true
      }
     ]
+   },
+   "blueStays": {
+    "activity": "5B8fy04xt5snjVur",
+    "grappled": "JDo5m1pnuCTGFNfR",
+    "restrained": "jMHiarohcN4sdVWH"
    }
   }
  },

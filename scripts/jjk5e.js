@@ -45,6 +45,7 @@ import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
+import { connectSpaceLight } from "./jjk5e-space-light.mjs";
 import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
 import { connectVengeful, goesToSpirit } from "./jjk5e-vengeful.mjs";
 import { connectShadows, chimeraPlan, chimeraLimit } from "./jjk5e-shadows.mjs";
@@ -790,7 +791,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const signature = !scaling && !maximumMode && actor?.getFlag?.(MODULE_ID,"signatureMove");
   const freeSignature = signature && signature.itemId === activity.item.id && signature.activityId === activity.id &&
     hasSignature(actor) && eligibleSignature(activity);
-  const domainWaivesCE = freeSignature || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = freeSignature || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
@@ -1536,7 +1537,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null;
+let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -1834,6 +1835,8 @@ function lapseBlueMoveAllowed(actor, activity) {
       effect.flags?.dnd5e?.item?.id === item.id;
   });
 }
+/** Feet between two tokens, whatever the units of their scene. */
+const tokenFeet = (a, b) => (a && b ? tokenDistance(a.object ?? a, b.object ?? b) / (/^m/i.test((b.document ?? b).parent?.grid?.units ?? "") ? 0.3048 : 1) : Infinity);
 function partialClaw237(act) {
   return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
 }
@@ -10178,7 +10181,8 @@ function registerMidiHooks() {
     if (domainWard(target) || barrierMarkerMeta(target)) return false;
     return !!state && !!target && insideDomain(state, target);
   };
-  connectInfinity({ MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor) });
+  INFINITY = connectInfinity({ MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor),
+    feetBetween: (a, b) => tokenFeet(a, b) });
   // Midi decides each target's hit here (after cover, AC bonuses and reactions).
   Hooks.on("midi-qol.premades.checkHitTarget", (hitCheck) => {
     try {
@@ -16644,11 +16648,11 @@ const BARRIER_OPS = {
     const actor = await fromUuid(msg.actorUuid).catch(() => null);
     const token = await fromUuid(msg.tokenUuid).catch(() => null);
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return { refused: true };
-    if (!["curtain", "glassBox", "darkCube"].includes(msg.kind)) return { refused: true };
+    if (!["curtain", "glassBox", "darkCube", "lightPanel"].includes(msg.kind)) return { refused: true };
     // The barrier must come from a real use of the actor's own feature: the item is on the actor and its usage card is
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
-    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube" }[msg.kind];
+    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs" }[msg.kind];
     const perfectCast = msg.kind === "darkCube" && baseName(item) === "Perfect Cube" && item?.flags?.[MODULE_ID]?.perfectCubeCast;
     if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast)) return { refused: true };
     let paidScaling = Number(msg.extra) || 0;
@@ -16670,9 +16674,9 @@ const BARRIER_OPS = {
     const extra = msg.kind === "curtain" ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
     const now = Number(game.time?.worldTime) || 0;
     const id = foundry.utils.randomID();
-    const placed = msg.kind === "glassBox" || msg.kind === "darkCube";
+    const placed = ["glassBox", "darkCube", "lightPanel"].includes(msg.kind);
     const at = placed && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
-    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.reaction ? 10 : 30)) + 1) return { refused: true };
+    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.kind === "lightPanel" ? 20 : msg.reaction ? 10 : 30)) + 1) return { refused: true };
     // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
@@ -16688,8 +16692,9 @@ const BARRIER_OPS = {
     const perfect = !!perfectCast || !!(domain?.sceneId === scene.id && insideDomain(domain, { parent: scene, level: token.level, center: at }));
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
+      : msg.kind === "lightPanel" ? { hp: Math.max(1, characterLevel(actor) * ceMod(actor)), ac: jjkRollData(actor).cedc, size: 5, minutes: 1 }
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
-    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
+    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf" }[msg.kind];
     const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
@@ -16699,7 +16704,7 @@ const BARRIER_OPS = {
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp" }[msg.kind],
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp" }[msg.kind],
       { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
@@ -16731,6 +16736,17 @@ const BARRIER_OPS = {
   async damage(scene, msg, user) {
     if (!user?.isGM) return null;
     return damageSceneBarrier(scene, msg.barrierId, Number(msg.amount), String(msg.type ?? ""), `dmg:${msg.requestId}`, user.name);
+  },
+  /** Defensive Constructs: solid or not, as a bonus action. */
+  async panel(scene, msg, user) {
+    const owner = await fromUuid(msg.actorUuid).catch(() => null);
+    if (!ownsActor(user, owner)) return null;
+    const panels = Object.values(sceneBarriers(scene).entries).filter((b) => b.kind === "lightPanel" && b.state === "active" && b.ownerUuid === owner.uuid);
+    if (!panels.length) return null;
+    const open = !panels.some((b) => b.rules?.enter?.allow?.length);
+    await withBarriers(scene, (reg) => { for (const { id } of panels) reg.entries[id] = { ...reg.entries[id], rules: open ? { enter: { allow: [{ by: "any" }], deny: [] }, exit: { allow: [{ by: "any" }], deny: [] } } : { enter: { allow: [], deny: [] }, exit: { allow: [], deny: [] } } }; });
+    await chat(owner, `<p>${t(open ? "Space.PanelOpen" : "Space.PanelSolid")}</p>`);
+    return { ok: true };
   },
   async close(scene, msg, user) {
     const b = sceneBarriers(scene).entries[msg.barrierId];
@@ -17023,6 +17039,11 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     }
     request = { kind: "darkCube", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point, extra, split };
   }
+  if (name === "Defensive Constructs" && activity.id === "LightPanelAct001") {
+    const target = [...(game.user?.targets ?? [])][0];
+    request = { kind: "lightPanel", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point: target ? tokenPoint(target.document ?? target) : panelPoint(token) };
+  }
+  if (name === "Defensive Constructs" && activity.id === "V7nPaQEVLbt2dL1a") return barrierRequest("panel", { sceneId, actorUuid: actor.uuid }).then((out) => { if (!out?.ok) ui.notifications.warn(t("Space.NoPanel")); return out; });
   if (request) {
     request.requestId = foundry.utils.randomID();
     request.messageId = typeof messageId === "string" ? messageId : null;
@@ -17032,6 +17053,11 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     return finishBarrierRequest(actor, item, activity, usage, request);
   }
   if (name === "Barrier Intruder") return promptBarrierIntruder(actor, token);
+}
+/** Without a target, the panel goes in front of its maker: the free square next to the token. */
+function panelPoint(token) {
+  const at = clonePositions(token.parent, token, 1)[0], size = Number(token.parent?.grid?.size) || 100;
+  return at ? { x: at.x + size / 2, y: at.y + size / 2 } : null;
 }
 async function finishBarrierRequest(actor, item, activity, usage, request) {
   {
@@ -26985,7 +27011,13 @@ SHADOWS = connectShadows({ MODULE_ID, t, esc, chat, onHook, reportError, isActiv
 UZUMAKI_TAKE = connectUzumaki({ MODULE_ID, t, esc, chat, onHook, spendCE, poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
 // 3.46: the spirit of Vengeful Spirit Manipulation (scripts/jjk5e-vengeful.mjs).
 VENGEFUL = connectVengeful({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, midiActive, summons: SUMMONS, activeEntries, present: summonPresent277, manifested: hasManifestedSpirit, characterLevel, ceMod, actorToken, fxData, gmSummon,
-  feetBetween: (a, b) => (a && b ? tokenDistance(a.object ?? a, b.object ?? b) / (/^m/i.test((b.parent ?? a.parent ?? canvas?.scene)?.grid?.units ?? "") ? 0.3048 : 1) : Infinity), isBarrier: (token) => !!barrierMarkerMeta(token) });
+  feetBetween: tokenFeet, isBarrier: (token) => !!barrierMarkerMeta(token) });
+
+// 3.46: Limitless and Dark and Light (scripts/jjk5e-space-light.mjs).
+SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, updateOutputActivity, concentrating: concentrating237,
+  pxPerFoot: (scene) => ftToPx(scene, 1), infinityStops: (actor, name) => INFINITY?.stops(actor, name) ?? false, hasRCT: (actor) => hasFeatureNamed(actor, "Reverse Cursed Technique"),
+  minuteSave: (effect) => timedEffect250(effect.uuid, "minute"), spellTargets: () => [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk),
+  hasAura: (token) => (token?.flags?.tokenmagic?.filters ?? []).some((f) => String(f?.tmFilters?.tmFilterId ?? "").startsWith("jjk5e-")), syncAuras: syncTokenAuras });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

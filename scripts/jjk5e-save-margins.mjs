@@ -4,6 +4,7 @@
  */
 import { MODULE_ID, characterLevel } from "./jjk5e-base.mjs";
 import { marginOutcomes } from "./jjk5e-technique-passives.mjs";
+import { highest } from "./jjk5e-space-light.mjs";
 
 export function connectSaveMargins(d) {
   const {
@@ -15,7 +16,7 @@ export function connectSaveMargins(d) {
    * Native dnd5e: the active GM reads each save message (type "save", system.activity, the roll's target DC).
    * Midi-QOL: the workflow's client reads the failed saves at postCheckSaves and asks the GM to apply them. */
   const MARGIN_DONE = new Set();   // "<use>|<target>": a re-rolled or re-posted save never applies its extra effects twice
-  async function applyMarginOutcome({ activityUuid, targetUuid, total, dc: rolledDC = null, useKey = null }) {
+  async function applyMarginOutcome({ activityUuid, targetUuid, total, dc: rolledDC = null, useKey = null, extra = 0 }) {
     if (!game.user.isGM) return false;
     const activity = await fromUuid(activityUuid).catch(() => null);
     const item = activity?.item;
@@ -23,8 +24,11 @@ export function connectSaveMargins(d) {
     const dc = rolledDC !== null && Number.isFinite(Number(rolledDC)) ? Number(rolledDC) : Number(activity?.save?.dc?.value);
     if (!tiers || !Number.isFinite(dc)) return false;
     // A tier can need a level: Lapse Blue restrains from the 11th.
-    const ids = marginOutcomes(tiers.filter((tier) => !(Number(tier?.level) > characterLevel(item.actor))), total, dc);
-    if (!ids.length) return false;
+    const open = tiers.filter((tier) => !(Number(tier?.level) > characterLevel(item.actor)));
+    // A tier can ask for the maximum damage: `extra` is what the dice left to reach it.
+    const top = open.some((tier) => tier.maxDamage && dc - Number(total) >= Number(tier.by)) ? Math.min(500, Math.max(0, Math.floor(Number(extra) || 0))) : 0;
+    const ids = marginOutcomes(open.filter((tier) => tier.effects?.length), total, dc);
+    if (!ids.length && !top) return false;
     let target = await fromUuid(targetUuid).catch(() => null);
     target = target?.actor ?? target;
     if (target?.documentName !== "Actor") return false;
@@ -40,16 +44,20 @@ export function connectSaveMargins(d) {
       Object.assign(d, { transfer: false, disabled: false, origin: item.uuid });
       return fxData(d);
     });
-    if (!data.length) return false;
+    if (top) {
+      await target.applyDamage([{ value: top, type: [...(activity.damage?.parts?.[0]?.types ?? [])][0] ?? "force" }]);
+      await chat(target, `<p><strong>${esc(item.name)}</strong>: ${t("Space.MaxDamage", { n: top })}</p>`);
+    }
+    if (!data.length) return !!top;
     await target.createEmbeddedDocuments("ActiveEffect", data);
     await chat(target, `<p><strong>${esc(item.name)}</strong>: ${t("FailBy.Applied", { n: dc - Number(total), effects: esc(data.map((d) => d.name).join(", ")) })}</p>`);
     return true;
   }
-  GM_EXTRA.marginOutcome = async ({ actorUuid, activityUuid, targetUuid, total, useKey }) => {
+  GM_EXTRA.marginOutcome = async ({ actorUuid, activityUuid, targetUuid, total, useKey, extra = 0 }) => {
     const activity = await fromUuid(activityUuid).catch(() => null);
     if (!activity?.item?.actor || activity.item.actor.uuid !== actorUuid) return false;   // only the caster's own activity
     // The DC comes from the activity itself here, never from the request.
-    return applyMarginOutcome({ activityUuid, targetUuid, total, useKey: useKey ? String(useKey) : null });
+    return applyMarginOutcome({ activityUuid, targetUuid, total, extra, useKey: useKey ? String(useKey) : null });
   };
   TECH_ACTIONS.add("marginOutcome");
   Hooks.on("createChatMessage", (message) => {
@@ -72,12 +80,14 @@ export function connectSaveMargins(d) {
       // Midi keeps Token placeables in some versions and TokenDocuments in others: compare by document.
       const docOf = (tk) => tk?.document ?? tk;
       const failed = new Set([...(workflow.failedSaves?.documents ?? workflow.failedSaves ?? [])].map((tk) => docOf(tk)?.uuid).filter(Boolean));
+      const rolls = workflow.damageRolls?.length ? [...workflow.damageRolls] : workflow.damageRoll ? [workflow.damageRoll] : [];
+      const extra = rolls.reduce((n, roll) => n + highest(roll) - (Number(roll.total) || 0), 0);
       for (const row of workflow.saveDisplayData ?? []) {
         const token = docOf(row?.target ?? row?.token);
         const total = Number(row?.rollTotal ?? row?.total);
         if (!token?.uuid || !Number.isFinite(total) || !failed.has(token.uuid)) continue;
         const targetUuid = token.actor?.uuid;
-        if (targetUuid) viaTech("marginOutcome", { actorUuid: activity.item.actor.uuid, activityUuid: activity.uuid, targetUuid, total,
+        if (targetUuid) viaTech("marginOutcome", { actorUuid: activity.item.actor.uuid, activityUuid: activity.uuid, targetUuid, total, extra,
           useKey: `midi:${workflow.id ?? workflow.uuid ?? ""}:${workflow.itemCardUuid ?? ""}` });
       }
     } catch (err) { reportError("fail by 5", err); }

@@ -803,11 +803,30 @@ function profilePanel(actor) {
 }
 
 /** Tables keyed by technique; "" for a technique without one. */
+/** Dark and Light: what is made of light right now, how long it lasts, what it can do and how to end it. */
+function lightPanel(actor) {
+  const api = game.modules?.get?.(ID)?.api, s = sheetStats(actor), effects = [...(actor?.effects ?? [])].filter(activeEffect);
+  const effect = (test) => effects.find((e) => test(String(e.name ?? ""), e)), left = (e) => e?.duration?.label || L("active", "activo");
+  const end = (what, id) => (actor?.isOwner && id ? `<button type="button" class="jjk-tt-use" data-action="techTracker" data-tracker="${PANEL.id}" data-op="finish" data-arg="${esc(`${what}:${id}`)}"><i class="fas fa-xmark" aria-hidden="true"></i> ${esc(L("End", "Finalizar"))}</button>` : "");
+  const act = (id, icon, label) => { const a = findActivity(actor, id), why = a && api?.techniqueWarning?.(actor, a); return a ? useBtn(actor, PANEL, id, icon, label, { disabled: !!why, hint: why || "" }) : ""; };
+  const why = (id) => { const a = findActivity(actor, id); return (a && api?.techniqueWarning?.(actor, a)) || ""; };
+  const bar = effect((n, e) => n === "Light Construct" || String(e.origin ?? "").endsWith("sPeGpWAiD6mGsa6M")), shield = effect((n) => n === "Shield of light"), vortex = effect((n, e) => e.statuses?.has?.("concentrating") && String(e.origin ?? "").startsWith(`${findActivity(actor, "HYyYEzjQxtbFtOSu")?.item?.uuid}`));
+  const panels = Object.values(api?.barriers?.read?.(globalThis.canvas?.scene)?.entries ?? {}).filter((b) => b.kind === "lightPanel" && b.state === "active" && b.ownerUuid === actor?.uuid), now = Number(globalThis.game?.time?.worldTime) || 0;
+  const idle = L("Not formed", "Sin formar"), row = (on, name, ce, state, stats, buttons, blocked) => ({ on: !!on, nw: [1], cells: [esc(name), ce, blocked && !on ? `<span class="jjk-tt-sub">${esc(blocked)}</span>` : esc(on ? state : idle), esc(stats), `<div class="jjk-tt-uses">${buttons.filter(Boolean).join("")}</div>`] });
+  const rows = [row(bar, L("Bar of light", "Barra de luz"), "2", left(bar), L(`2d8 + ${s.ceMod} radiant, 20/60 ft`, `2d8 + ${s.ceMod} radiante, 20/60 pies`), bar ? [act("LWbfaI1BvAmLEHo5", "fa-khanda", L("Strike", "Golpear")), act("LightBeamAct0001", "fa-bolt", L("Beam", "Rayo")), end("effect", bar.id)] : [act("S6EdYAtrPkgs1rHd", "fa-wand-sparkles", L("Form", "Formar"))], why("S6EdYAtrPkgs1rHd"))];
+  if (findActivity(actor, "LightShieldAct01")) {
+    rows.push(row(shield, L("Shield of light", "Escudo de luz"), "2", left(shield), L("+2 AC", "+2 CA"), [shield ? end("effect", shield.id) : act("LightShieldAct01", "fa-shield-halved", L("Form", "Formar"))], why("LightShieldAct01")));
+    for (const b of panels) rows.push(row(b, L("Panel of light", "Panel de luz"), "2", `${Math.max(0, Math.ceil((b.expiresAt - now) / 6))} ${L("rounds", "asaltos")} · ${b.rules?.enter?.allow?.length ? L("not solid", "no sólido") : L("solid", "sólido")}`, L(`${b.hp}/${b.max} HP, AC ${b.ac}`, `${b.hp}/${b.max} PG, CA ${b.ac}`), [act("V7nPaQEVLbt2dL1a", "fa-person-walking-arrow-right", L("Solid or not", "Sólido o no")), end("barrier", b.id)]));
+    if (!panels.length) rows.push(row(null, L("Panel of light", "Panel de luz"), "2", "", L(`${Math.max(1, s.level * s.ceMod)} HP, AC ${8 + s.prof + s.ceMod}`, `${Math.max(1, s.level * s.ceMod)} PG, CA ${8 + s.prof + s.ceMod}`), [act("LightPanelAct001", "fa-square", L("Raise", "Levantar"))], why("LightPanelAct001")));
+  }
+  if (findActivity(actor, "z0ZuXBlsQJj8QDH1")) rows.push(row(vortex, L("Dark Vortex", "Dark Vortex"), "12", left(vortex), L("Concentration; an action each turn repeats the save", "Concentración; una acción cada turno repite la salvación"), vortex ? [act("HYyYEzjQxtbFtOSu", "fa-rotate", L("Maintain", "Mantener")), end("effect", vortex.id)] : [act("z0ZuXBlsQJj8QDH1", "fa-tornado", L("Open", "Abrir"))], why("z0ZuXBlsQJj8QDH1")));
+  return table(L("Constructs of light", "Constructos de luz"), [L("Construct", "Constructo"), L("CE", "EM"), L("State", "Estado"), L("Statistics", "Estadísticas"), L("Actions", "Acciones")], rows) + profilePanel(actor);
+}
 export const TECHNIQUE_PANELS = { ...Object.fromEntries([...profiles.keys()].map(tech=>[tech,profilePanel])), "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,
   "Explosive Flesh": explosiveFleshPanel, "Straw Doll Technique": strawDollPanel, "Faceless God": facelessPanel, "G Warstaff": warstaffPanel,
   Fate: fatePanel, "Contractual Recreation": contractualPanel, "Illusive Mirage": mirageObjectPanel, "Love Rendezvous": lovePanel,
   "Tool Manipulation": toolPanel, "Dark Claw": darkClawPanel, "Cursed Spirit Manipulation": spiritPanel, "Disaster Tides": tidesPanel,
-  "Ten Shadows": tenShadowsPanel, "Idle Transfiguration": idlePanel, Miracle: miraclePanel };
+  "Ten Shadows": tenShadowsPanel, "Dark and Light": lightPanel, "Idle Transfiguration": idlePanel, Miracle: miraclePanel };
 export function hasTechniqueTable(actor) {
   const tech=mainTechnique(actor);
   return Object.hasOwn(TECHNIQUE_PANELS,tech) && (!profiles.has(tech) || [...(actor?.items??[])].some(i=>i.flags?.[ID]?.technique===tech));

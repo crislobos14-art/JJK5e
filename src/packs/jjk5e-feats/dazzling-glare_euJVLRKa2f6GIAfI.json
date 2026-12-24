@@ -128,7 +128,7 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "698915ade8",
+   "rev": "5a14e43d7f",
    "dmgScale": {
     "DazzlingGlareDmg": [
      [
@@ -144,13 +144,17 @@
    "activityMinLevel": {
     "DazzlingGlareDmg": 6
    },
-   "automation": "partial",
-   "automationNotes": "Use it when a creature within 30 ft attacks you: the attack has disadvantage (with Midi-QOL). From level 6 use the damage option on the attacker: 2d8 radiant, 4d8 from level 11. The GM ignores it for a creature that cannot be blinded.",
+   "automation": "automated",
+   "automationNotes": "Target the attacker when a creature within 30 ft attacks you: the attack has disadvantage (with Midi-QOL). From level 6 use the damage option: 2d8 radiant, 4d8 from level 11. It refuses a creature that cannot be blinded.",
    "selfEffects": {
     "DazzlingGlareDmg": [
      "tztJMoDGX3GC8S2N"
     ]
-   }
+   },
+   "needsBlindable": [
+    "SKpJVsos3ZgxNpZu",
+    "DazzlingGlareDmg"
+   ]
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",

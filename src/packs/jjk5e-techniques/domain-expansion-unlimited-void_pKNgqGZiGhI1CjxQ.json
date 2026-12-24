@@ -194,9 +194,9 @@
    },
    "domainActivity": "NZiRylxnq6mO5VYi",
    "spellFrom": "feat",
-   "automationNotes": "Select creatures in the domain not touching the caster. A failed save causes 1 minute of unconsciousness and a separate lasting impairment. Use the chat card to attempt an Intelligence save every minute. The GM adjudicates other restrictions while impaired and removes both effects for Greater Restoration or Wish.",
-   "automation": "partial",
-   "rev": "478f5285df",
+   "automationNotes": "At initiative 20 the card marks the creatures in the domain: remove those that are touching you. A failed save deals 12d8 psychic damage, lowers Intelligence, Wisdom and Charisma to 1 and leaves the creature unconscious for 1 minute. When each minute of game time ends it repeats the save by itself: a success ends everything, a failure is another minute. Greater Restoration cast on it ends it too. For Wish, delete both effects.",
+   "automation": "automated",
+   "rev": "c57a653ac4",
    "domainSign": true,
    "domainPulse": {
     "YFTe31UdxKjUNspy": {

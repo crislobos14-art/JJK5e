@@ -4,6 +4,7 @@
  *   hitStep        { feet, feature, level }          a short teleport offered after a hit
  *   selfSaves      { ability, damage, type, with }    the user saves once per thing it passes through; `with`: { feature: damage }
  *   maxOutputFail  "con" | "spirit"                   at Maximum Output, creatures whose score is under the user's CE score fail, or cursed spirits do
+ *   maxOutputHarder { within: 5 }                     at Maximum Output, creatures that near save with disadvantage
  *   limbFail       { maximum, within }                failed saves roll the limb table (only at Maximum Output, only that near)
  *   tempPerFail    5                                  temporary hit points for each creature that fails
  *   spendsUse      "Great Luck"                       it also spends a use of that feature, and needs one
@@ -41,6 +42,11 @@ export function connectFeats(d) {
     return !!key && atMaximum(activity) && (Number(saver?.system?.abilities?.[key]?.value) || 0) < (Number(user?.system?.abilities?.[ceAbility(user)]?.value) || 0);
   };
   Hooks.on("midi-qol.preTargetSave", quiet("maximum output", (target, workflow, details) => {
+    const harder = details && flagOf(workflow?.activity, "maxOutputHarder");
+    if (harder && atMaximum(workflow.activity) && tokenDistance(actorToken(actorOf(workflow.activity)), target?.object ?? target) / (/^m/i.test(docOf(target)?.parent?.grid?.units ?? "") ? 0.3048 : 1) <= harder.within) {
+      details.disadvantage = true;
+      for (const choice of [details, ...Object.values(details.advantageByChoice ?? {})]) { choice.hasDisadvantage = true; (choice.modifierTracker ?? choice.tracker)?.addAttribution?.("DIS", "jjk5e.maximum", t("Output.Max")); }
+    }
     if (!details || !failsAtMaximum(workflow?.activity, target?.actor ?? target?.document?.actor)) return;
     for (const choice of [details, ...Object.values(details.advantageByChoice ?? {})]) {
       const tracker = choice.modifierTracker ?? choice.tracker;

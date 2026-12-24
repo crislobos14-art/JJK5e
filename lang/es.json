@@ -2544,6 +2544,7 @@
         "enclosure": "Cierre de Dominio Incompleto",
         "custom": "Barrera personalizada",
         "domain": "Dominio",
+        "lightPanel": "Panel de luz",
         "darkCube": "Cubo oscuro"
       },
       "Log": {
@@ -2592,9 +2593,11 @@
       "Reinforce": "Black Box Reinforcement",
       "ReinforceToughness": "Tienes {n} refuerzos. ¿Cuántos van a Dureza (−1 al daño recibido cada uno)? El resto va a Tamaño o Persistencia.",
       "ReinforceSize": "Quedan {n} refuerzos. ¿Cuántos van a Tamaño (+5 pies cada 2, hasta un cubo de 20 pies)? El resto va a Persistencia.",
+      "LightPanelOf": "Panel de luz de {name}",
       "DarkCubeOf": "Cubo oscuro de {name}",
       "PerfectCubeOf": "Cubo perfecto de {name}",
       "PerfectCubeUp": "{name} crea un Cubo perfecto ({size} pies): {hp} PG, CA {ac}, {minutes} min, resiste todo el daño y reduce el daño recibido en {reduce}.",
+      "LightPanelUp": "{name} levanta un panel de luz: {hp} PG, CA {ac}, {minutes} min, {size} pies.",
       "DarkCubeUp": "{name} crea un Cubo oscuro ({size} pies): {hp} PG, CA {ac}, {minutes} min, reduce el daño recibido en {reduce}."
     },
     "Foretelling": {
@@ -3163,6 +3166,23 @@
       "legendary": "acción legendaria",
       "Short": "Esas acciones cuestan {n} EM y no las tienes.",
       "Taken": "Extrae {names} por {n} EM."
+    },
+    "Space": {
+      "BluePulls": "{name} empieza su turno al alcance, falla la salvación y recibe {n} de daño de fuerza.",
+      "BlueHeld": "{name} empieza su turno al alcance, resiste la atracción y recibe {n} de daño de fuerza.",
+      "NoBlue": "Delayed Purple necesita uno de tus Blue en la escena.",
+      "MaxDamage": "fallo por 5 o más, daño máximo: {n} más.",
+      "Optimized": "Infinity ya está optimizado: no cuesta energía maldita ni reacciones.",
+      "Wait": "Puedes volver a practicar en {n} día(s): una vez al mes.",
+      "NeedsRCT": "Necesitas Reverse Cursed Technique para practicar.",
+      "OptimizedNow": "{n} de {of} éxitos: Infinity ya no necesita energía maldita ni reacciones.",
+      "Practised": "Un éxito más para optimizar Infinity: {n} de {of}.",
+      "NotPractised": "Sin avances este mes: {n} de {of}.",
+      "Restored": "{name} queda libre de Unlimited Void.",
+      "NotBlindable": "{name} no puede quedar cegado y es inmune a Dazzling Glare.",
+      "NoPanel": "No tienes ningún panel de luz en esta escena.",
+      "PanelOpen": "El panel de luz deja de ser sólido: se puede atravesar.",
+      "PanelSolid": "El panel de luz vuelve a ser sólido."
     },
     "Extra": {
       "EyeDamage": "Daño a tus ojos, antes de reducirlo a la mitad",

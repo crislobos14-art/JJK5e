@@ -175,3 +175,37 @@ test("Uzumaki: the chosen actions are paid, keep the spirit's numbers, work once
     mode = "take"; const base = ceOf(a).value; await use(cone); await calm(20); const got = [...a.items].filter(i => i.flags?.jjk5e?.extracted); res.n = got.length; res.left = left(); res.cost = got.reduce((n, i) => n + i.flags.jjk5e.extracted.cost, 0); const x = [...got[0].system.activities.values()][0]; res.atk = [x.attack.flat, x.attack.bonus, x.damage.parts[0].custom.formula]; w.foundryExtra.target(e); res.use1 = !!(await use(x)); await calm(); res.use2 = !!(await use(x)); await a.longRest({ dialog: false, chat: false }); await calm(12); res.clean = [...a.items].filter(i => i.flags?.jjk5e?.extracted).length; return res;`);
   assert.deepEqual(out, { cancel: [2, true], n: 2, left: 0, cost: 7, atk: [true, "6", "2d6 + 4"], use1: true, use2: false, clean: 1 });
 });
+
+test("Pure rules of Limitless and of areas", async () => {
+  const { practiceWait, highest, areaOf, MONTH } = await import("../scripts/jjk5e-space-light.mjs");
+  assert.deepEqual([practiceWait(undefined, 5), practiceWait(0, MONTH), practiceWait(0, MONTH - 86400)], [0, 0, 1]);
+  assert.equal(highest({ total: 12, dice: [{ number: 2, faces: 8, total: 7 }] }), 21);
+  assert.deepEqual(areaOf({ shapes: [{ x: 10, y: 20, radius: 500 }] }, 20), { x: 10, y: 20, feet: 25 }); assert.deepEqual(areaOf({ x: 1, y: 2, distance: 30 }, 20), { x: 1, y: 2, feet: 30 }); assert.equal(areaOf(null, 20), null);
+});
+
+test("Lapse Blue at Maximum Output saves whoever starts its turn in reach; a dodging ally shares Infinity", { skip }, () => {
+  const out = run(HELP + `const res = {}; const [a, e] = kit("Limitless", [], { level: 11, hp: 200 }), far = other("Far"); await at(far, 6000, 6000); const blue = act(a, "Lapse Blue", "Lapse Blue: Maximum"), scene = w.foundryExtra.scene; scene.regions.set("blue000000000001", { id: "blue000000000001", flags: { dnd5e: { activity: blue.uuid } }, shapes: [{ type: "circle", x: 1150, y: 1050, radius: 500 }] });
+    const c = await w.startCombat(a, e, far); await calm(); const none = hp(e); await c.next(); await calm(10); res.idle = hp(e) === none; await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Concentrating", origin: blue.uuid, statuses: ["concentrating"] }]); await c.next(); await c.next(); await calm(); w.dice.length = 0; w.dice.push(1, 4, 4, 4, 4, 4, 4, 4); const was = hp(e), wasFar = hp(far); await c.next(); await calm(12); w.dice.length = 0; res.max = was - hp(e); res.fx = names(e).sort(); await c.next(); await calm(12); res.far = hp(far) === wasFar; return res;`);
+  assert.deepEqual(out, { idle: true, max: 56, fx: ["Grappled (Maximum Output: Lapse Blue)", "Restrained (Maximum Output: Lapse Blue, failure by 5)"], far: true });
+  const ally = run(HELP + SWORD + `const [a, e] = kit("Limitless", [], { level: 11, hp: 200 }), pal = addTarget(w, { name: "Pal", hp: 100 }); w.foundryExtra.placeToken(pal, { x: 1000, y: 1100, disposition: tokenOf(a).disposition }); await own(e); await use(act(a, "Infinity", "Activate Infinity (1 CE, +1")); await calm(); const hit = async () => { w.foundryExtra.target(pal); const was = hp(pal); w.dice.length = 0; w.dice.push(19, 6, 6); await use(act(e, "Blade", "Swing")); await calm(12); w.dice.length = 0; return hp(pal) < was; };
+    const plain = await hit(); await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Dodge", statuses: ["dodging"] }]); const cover = await hit(); await at(pal, 1000, 1500); const away = await hit(); return { plain, cover, away };`);
+  assert.deepEqual(ally, { plain: true, cover: false, away: true });
+});
+
+test("Delayed Purple needs a Blue; twelve successes free Infinity; Unlimited Void repeats its save each minute", { skip }, () => {
+  const out = run(HELP + `const res = {}; const [a, e] = kit("Limitless", ["Delayed Purple", "Reverse Cursed Technique", "Six Eyes (Awakened)"], { level: 18, hp: 300 }); const late = act(a, "Delayed Purple", "Action"); res.none = !!(await use(late));
+    const train = act(a, "Six Eyes (Awakened)", "Optimize"); w.dice.push(20); await use(train); await calm(); w.dice.length = 0; res.n = a.flags.jjk5e.infinityPractice.n; res.month = !!(await use(train)); const on = act(a, "Infinity", "Activate Infinity (1 CE, +1"), cost = () => w.game.modules.get("jjk5e").api.activityEnergyProfile(a, on, {}).cost; res.before = cost() > 0; await a.setFlag("jjk5e", "infinityPractice", { n: 12, at: 0 }); res.after = cost();
+    const item = a.items.find(i => i.name === "Domain Expansion: Unlimited Void"), fx = n => { const { _id, ...d } = [...item.effects].find(x => x.name.includes(n)).toObject(); return { ...d, transfer: false, disabled: false, origin: item.uuid }; }; await e.createEmbeddedDocuments("ActiveEffect", [fx("information overload"), fx("unconscious")]); await calm(); const load = [...e.effects].find(x => /overload/.test(x.name)); await load.setFlag("jjk5e", "unlimitedVoidSave", { ...load.flags.jjk5e.unlimitedVoidSave, dc: 12 }); const tick = async (s, die) => { w.dice.length = 0; w.dice.push(die); w.game.time.worldTime += s; w.Hooks.callAll("updateWorldTime", w.game.time.worldTime, s); await calm(14); w.dice.length = 0; return names(e).filter(n => /^Unlimited/.test(n)).length; };
+    res.void = [await tick(30, 20), await tick(31, 1), await tick(61, 20)]; return res;`);
+  assert.deepEqual(out, { none: false, n: 1, month: false, before: true, after: 0, void: [2, 2, 0] });
+});
+
+test("Dark and Light: the panel is a barrier, the cantrip lights the token, the flare refuses who cannot be blinded", { skip }, () => {
+  for (const player of [false, true]) {
+    const out = run(HELP + `const res = {}; const [a, e] = kit("Dark and Light", ["Defensive Constructs", "Dazzling Glare"], { level: 8, hp: 80 }); w.context.game.user.targets?.clear?.(); w.foundryExtra.target(); const api = w.game.modules.get("jjk5e").api, panels = () => Object.values(api.barriers.read(w.foundryExtra.scene).entries).filter(b => b.kind === "lightPanel" && b.state === "active");
+      await use(act(a, "Defensive Constructs", "Panel")); await calm(20); const [p] = panels(); const mod = Math.max(a.system.abilities.wis.mod, a.system.abilities.cha.mod); res.panel = [p?.hp === 8 * mod, p?.ac === 8 + a.system.attributes.prof + mod, p?.size]; await use(act(a, "Defensive Constructs", "Bonus action")); await calm(12); res.open = panels()[0]?.rules?.enter?.allow?.length; await use(act(a, "Defensive Constructs", "Bonus action")); await calm(12); res.solid = panels()[0]?.rules?.enter?.allow?.length;
+      await use(act(a, "Light Constructs", "Light (cantrip)")); await calm(12); const lamp = () => [tokenOf(a).light?.bright, tokenOf(a).light?.dim]; res.light = lamp(); await a.deleteEmbeddedDocuments("ActiveEffect", [...a.effects].filter(x => x.name === "Light").map(x => x.id)); await calm(12); res.dark = lamp();
+      e.system.traits ??= {}; e.system.traits.ci = { value: new Set(["blinded"]) }; w.foundryExtra.target(e); res.immune = !!(await use(act(a, "Dazzling Glare", "Reaction (2 CE): dis"))); return res;`, true, player);
+    assert.deepEqual(out, { panel: [true, true, 5], open: 1, solid: 0, light: [20, 40], dark: [0, 0], immune: false }, player ? "player" : "GM");
+  }
+});
