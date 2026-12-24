@@ -24,6 +24,8 @@ export const USE_LIMITS = Object.freeze({
   wC1Gs0wUW6UEk2BI: turn(),
   "7I2bFGdGpPZaTmFh": round(), T9ncbeSRuf9g99Ja: round(), IeeSqAIKV25sYw2C: round({ target: true }), "9WjeHauKpt0kOIgs": round({ target: true }),
   LibkVXhrWQuBNhX9: round({ target: true }), ETOPgLOKqEaLcAOg: round({ target: true }),
+  // Cursed tools: the second attack of the Dragonfly Knuckles.
+  UL6cfwtLabFHAFaK: turn(),
   // Feats
   OAalhcbCD5UTCA78: turn(), ZIfIXZTAqUmXmR9u: turn(), DNKYEefgorqt0CC3: turn(), gCstaBNOw05DrClZ: turn(), Vw8ulIM7DOVsFGQy: turn(),
   "9uxA45C9ZGg2cRX2": turn(), "5eTNqTjccswcW8MH": turn(), SkirmishRedSave1: turn(), SkirmishRedDmg01: turn(), jtwAr9qjqwfeHwW5: turn(), jhXeoMft6mfwjmwu: turn(),

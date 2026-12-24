@@ -131,15 +131,25 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "be19a4d8d0",
+   "rev": "86513e436c",
    "summons": {
     "3mYRPzcYqxpbl4ep": {
      "name": "Giant Poisonous Snake",
      "count": 1
     }
    },
-   "automation": "partial",
-   "automationNotes": "The snake comes from the monster compendium of D&D 5e, as a construct. To turn it back into a staff, remove its token: 1 hour before the next use. At 0 hit points the staff is destroyed."
+   "automation": "automated",
+   "automationNotes": "The snake comes from the monster compendium of D&D 5e, as a construct. The bonus action turns it back into a staff, which rests 1 hour. If the snake drops to 0 hit points, the staff is destroyed.",
+   "unfold": {
+    "throw": "3mYRPzcYqxpbl4ep",
+    "back": "yMiHCHNwQyLVVUki",
+    "seconds": 3600
+   },
+   "restsFor": {
+    "3mYRPzcYqxpbl4ep": {
+     "seconds": 0
+    }
+   }
   }
  },
  "effects": [],

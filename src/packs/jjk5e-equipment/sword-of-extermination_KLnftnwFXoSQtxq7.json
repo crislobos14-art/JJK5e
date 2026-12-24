@@ -61,57 +61,6 @@
      "parts": []
     },
     "otherActivityId": "none"
-   },
-   "UE4jad6UWJLXeDaZ": {
-    "_id": "UE4jad6UWJLXeDaZ",
-    "type": "save",
-    "name": "Cursed spirit: DC 30 CON or exorcised",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "value": "5",
-     "units": "ft",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "30"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
    }
   },
   "magicalBonus": 4,
@@ -120,9 +69,10 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "520ee2b6e9",
-   "automation": "partial",
-   "automationNotes": "Use the save when the creature you hit is a cursed spirit. On a failed save it is exorcised: remove it by hand."
+   "rev": "8dab14534f",
+   "automation": "automated",
+   "automationNotes": "When it hurts a cursed spirit, the module rolls the DC 30 Constitution save: on a failure the spirit is exorcised at once.",
+   "exorcise": 30
   }
  },
  "_key": "!items!KLnftnwFXoSQtxq7"

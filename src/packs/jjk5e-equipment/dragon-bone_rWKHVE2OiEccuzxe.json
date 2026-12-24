@@ -64,8 +64,8 @@
    },
    "PeWX3XacVt63a86H": {
     "_id": "PeWX3XacVt63a86H",
-    "type": "damage",
-    "name": "Bonus: a third of the slashing of your last hit",
+    "type": "utility",
+    "name": "A third of the slashing of your last hit",
     "sort": 0,
     "img": null,
     "activation": {
@@ -77,8 +77,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "60"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -87,37 +87,14 @@
      "override": true
     },
     "range": {
-     "value": "5",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
-    },
-    "damage": {
-     "critical": {
-      "allow": false
-     },
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "slashing"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "floor(@scaling / 3)"
-       },
-       "scaling": {}
-      }
-     ]
     }
    }
   },
@@ -126,9 +103,10 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "cf2340e964",
-   "automation": "partial",
-   "automationNotes": "Once per turn: set the scaling to the slashing damage of your last attack and the bonus damage is a third of it, rounded down. To add it to the attack roll instead, type it in the roll."
+   "rev": "f0a9cc60a3",
+   "automation": "automated",
+   "automationNotes": "The module remembers the slashing damage of your last hit, without this bonus. Once per turn, a window adds a third of it to the next attack or to the next damage of this weapon.",
+   "thirdOfSlash": "PeWX3XacVt63a86H"
   }
  },
  "_key": "!items!rWKHVE2OiEccuzxe"

@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -118,19 +124,33 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "uses": {
+   "max": "max(1, @abilities.wis.mod, @abilities.cha.mod)",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "loseAll"
+    }
+   ]
   }
  },
  "flags": {
   "jjk5e": {
-   "automationNotes": "Choose the ranged or thrown weapon: the attack rolls its damage with your CE modifier. Ignore half and three-quarters cover. The table counts the imbued projectiles, up to your CE modifier, and the ones still floating.",
+   "automationNotes": "Imbue them with your action: its uses are the projectiles you have, up to your CE modifier. Choose the ranged or thrown weapon: the attack rolls its damage with your CE modifier. One is spent when it hits; on a miss it stays in the air. Ignore half and three-quarters cover. The table counts the rounds that a missed one floats.",
    "automation": "partial",
-   "rev": "82208f06d4",
+   "rev": "f4d73fec65",
    "weaponDamage": {
     "MsiIoWehYSKqCOom": {
      "mode": "only",
      "kind": "ranged",
      "spell": true
     }
+   },
+   "floats": {
+    "imbue": "hR28AIOLDMaVNRec",
+    "attack": "MsiIoWehYSKqCOom"
    }
   }
  },

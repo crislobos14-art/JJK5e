@@ -237,7 +237,10 @@
    "spellFrom": "feat",
    "automationNotes": "Concentration; arms AC 18, HP = your max HP. Escape: action, Athletics/Acrobatics vs your CE DC.",
    "automation": "automated",
-   "rev": "c53649b1ac"
+   "rev": "09df0fcefc",
+   "objects": {
+    "sO3Lme5lrVeBPDWw": "arms"
+   }
   }
  },
  "effects": [

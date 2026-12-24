@@ -111,9 +111,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "cc9232a8bc",
-   "automation": "partial",
-   "automationNotes": "Use the critical before you attack: if the attack misses, use it again without counting it. When you reduce a creature to 0 hit points, you gain your level in temporary hit points.",
+   "rev": "76dbc9eb9c",
+   "automation": "automated",
+   "automationNotes": "With Midi-QOL, after a hit it offers to make it critical, once per round. Without it, use the critical before you roll the damage. When you reduce a creature to 0 hit points, you gain your level in temporary hit points.",
    "lastBlow": {
     "formula": "@details.level"
    }
@@ -153,6 +153,43 @@
     }
    },
    "_key": "!items.effects!nGxgt57bTY1YuaLB.R8ayd4sHP92crRFB"
+  },
+  {
+   "_id": "tKdo7bAtjfRy4ybY",
+   "name": "You Lost to a Monkey: critical once per round",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.optional.monkey.attack.all",
+     "mode": 5,
+     "value": "critical",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.optional.monkey.count",
+     "mode": 5,
+     "value": "each-round",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.optional.monkey.label",
+     "mode": 5,
+     "value": "You Lost to a Monkey: this hit is critical",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!nGxgt57bTY1YuaLB.tKdo7bAtjfRy4ybY"
   }
  ]
 }

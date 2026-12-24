@@ -308,7 +308,7 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "54a047de8a",
+   "rev": "91536858dc",
    "summons": {
     "B3k8v50ji0sBYO5c": {
      "name": "Giant Fly",
@@ -328,7 +328,21 @@
     }
    },
    "automation": "partial",
-   "automationNotes": "Use the figurine you have. The creature comes from the monster compendium of D&D 5e, as a construct. The dog has Intelligence 8, speaks Common and has blindsight 60 ft. The dog rests 7 days and the others 2."
+   "automationNotes": "Use the figurine you have: the creature comes from the monster compendium of D&D 5e, as a construct, and leaves when its time ends. The dog rests 7 days and the others 2. The table gives the dog its Intelligence of 8, its Common and its blindsight of 60 ft.",
+   "restsFor": {
+    "B3k8v50ji0sBYO5c": {
+     "seconds": 172800
+    },
+    "Sj9fhPfa9M8qqUJC": {
+     "seconds": 604800
+    },
+    "dbTNB3xCz2jqPmkH": {
+     "seconds": 172800
+    },
+    "8FJxwArQsMNtXMnH": {
+     "seconds": 172800
+    }
+   }
   }
  },
  "_key": "!items!oqQgt5ShYJIhAt2S"

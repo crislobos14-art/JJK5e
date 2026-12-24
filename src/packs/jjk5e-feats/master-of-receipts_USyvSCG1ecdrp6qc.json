@@ -37,9 +37,9 @@
    "forTechniques": [
     "Contractual Recreation"
    ],
-   "rev": "2820987615",
-   "automationNotes": "Materializing from a receipt costs half the CE (rounded up). Contractual Control creations last a number of uses equal to your proficiency bonus (track them by hand).",
-   "automation": "partial"
+   "rev": "3557ef87da",
+   "automationNotes": "Materializing from a receipt costs half the CE, rounded up. When you use Contractual Control, the module asks which creation it is and counts its uses, as many as your proficiency bonus. At the end it disappears.",
+   "automation": "automated"
   }
  },
  "folder": "UU2pjYTH69wH4knu",

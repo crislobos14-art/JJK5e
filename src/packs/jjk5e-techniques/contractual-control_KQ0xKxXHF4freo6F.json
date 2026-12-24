@@ -263,7 +263,11 @@
    },
    "automationNotes": "Vehicle damage uses the size dice of Recreation (adjust the dice). Everything used disappears afterwards.",
    "automation": "partial",
-   "rev": "227b898572"
+   "rev": "9af11ab2a1",
+   "receipts": [
+    "9N70spOoRTEVVi7O",
+    "r345egQt42krWnAD"
+   ]
   }
  },
  "effects": [

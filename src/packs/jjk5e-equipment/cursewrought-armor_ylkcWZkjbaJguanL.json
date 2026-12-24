@@ -25,9 +25,10 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "0dfbed9375",
-   "automation": "partial",
-   "automationNotes": "Enable its effect while you wear the armor and equip the base armor."
+   "rev": "6c995d1884",
+   "automation": "automated",
+   "automationNotes": "When you receive it, choose which of your armors it is: while you wear it, you have +1 AC and critical hits against you are normal hits.",
+   "armorImbue": {}
   }
  },
  "_key": "!items!ylkcWZkjbaJguanL",

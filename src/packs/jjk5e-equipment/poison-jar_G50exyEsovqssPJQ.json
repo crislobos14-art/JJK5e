@@ -25,8 +25,8 @@
   "activities": {
    "6Lu97codsFnGxfVu": {
     "_id": "6Lu97codsFnGxfVu",
-    "type": "save",
-    "name": "Seal a cursed spirit: DC 15 CHA",
+    "type": "utility",
+    "name": "Seal a cursed spirit",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -55,57 +55,61 @@
     "duration": {
      "units": "inst"
     },
-    "save": {
-     "ability": [
-      "cha"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "15"
-     }
+    "effects": []
+   },
+   "odCkyh2FzUkjD4Ku": {
+    "_id": "odCkyh2FzUkjD4Ku",
+    "type": "utility",
+    "name": "Break the jar: free the spirits",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
-    "damage": {
-     "onSave": "none",
-     "parts": []
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
     },
-    "effects": [
-     {
-      "_id": "8aK5g96QelvFqmab",
-      "onSave": false
-     }
-    ]
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "2ee2bbb17b",
-   "automation": "partial",
-   "automationNotes": "A cursed spirit of CR lower than 1 fails and one of CR higher than 2 succeeds without rolling. The jar holds a combined CR of 5: the GM removes the sealed spirit."
+   "rev": "a16a18d8bd",
+   "automation": "automated",
+   "automationNotes": "Target a cursed spirit within 5 ft. Below CR 1 it is sealed at once, above CR 2 it resists, and the rest roll the DC 15 Charisma save. The jar holds a combined CR of 5. A sealed spirit is hidden from the map, and comes back when the jar breaks.",
+   "jar": {
+    "seal": "6Lu97codsFnGxfVu",
+    "open": "odCkyh2FzUkjD4Ku",
+    "cr": 5,
+    "max": 2,
+    "auto": 1,
+    "feet": 5
+   }
   }
  },
  "_key": "!items!G50exyEsovqssPJQ",
- "effects": [
-  {
-   "_id": "8aK5g96QelvFqmab",
-   "name": "Failed save: Action",
-   "img": "modules/jjk5e/icons/items/poison-jar.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Failed save: apply the result described in the feature.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 1
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": null
-    }
-   },
-   "_key": "!items.effects!G50exyEsovqssPJQ.8aK5g96QelvFqmab"
-  }
- ]
+ "effects": []
 }

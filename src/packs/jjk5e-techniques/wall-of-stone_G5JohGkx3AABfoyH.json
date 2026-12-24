@@ -160,7 +160,10 @@
    "spellFrom": "feat",
    "automationNotes": "Wall AC = your CE DC, HP = 10 × CE mod.",
    "automation": "automated",
-   "rev": "765b554fbb"
+   "rev": "c009f2fdb0",
+   "objects": {
+    "LxT1q9GWcJ6jkbiV": "wall"
+   }
   }
  },
  "folder": "75t5TorhPqVS4tjs",

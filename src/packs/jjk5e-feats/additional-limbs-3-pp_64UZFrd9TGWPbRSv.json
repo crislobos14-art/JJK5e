@@ -24,7 +24,7 @@
    "yORThY1HOT0aWGOY": {
     "_id": "yORThY1HOT0aWGOY",
     "type": "utility",
-    "name": "Special: Additional Limbs (3 PP)",
+    "name": "Choose your additional arms and legs",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -61,9 +67,10 @@
      ]
     ]
    },
-   "rev": "7f6dbae592",
+   "rev": "5bdb866d90",
    "automation": "partial",
-   "automationNotes": "Add the bonuses of the arm or the leg by hand."
+   "automationNotes": "Choose how many are arms and how many are legs. Each arm adds 2 to the grapples that the module rolls. Each leg adds 2 to contests and saves against being knocked prone or moved. When you dash, count 5 ft more for each leg.",
+   "extraLimbs": "yORThY1HOT0aWGOY"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

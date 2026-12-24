@@ -119,7 +119,10 @@
    "spellFrom": "feat",
    "automationNotes": "One 5-ft cube per CE (metal +1 CE per cube); cover, difficult terrain, walls, platforms.",
    "automation": "automated",
-   "rev": "d2364e0ff3"
+   "rev": "2fb9b330ef",
+   "objects": {
+    "2q42DDn3IAl5Gug3": "transmute"
+   }
   }
  },
  "folder": "mZ3PzIRAkGl7SSou",

@@ -24,7 +24,7 @@
    "rNTRIz6W9Je9hCTR": {
     "_id": "rNTRIz6W9Je9hCTR",
     "type": "utility",
-    "name": "Bonus Action: Regalia Versatility",
+    "name": "Change the shape of the Regalia",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -63,12 +69,102 @@
    "forTechniques": [
     "Regalia"
    ],
-   "rev": "92e4c2cb28",
+   "rev": "983fb2a146",
    "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "automationNotes": "While your Regalia is manifested, choose melee weapon, ranged weapon or shield. The bonus moves to ranged attacks, or to your AC. Equip a weapon of that kind for its dice. Ammunition is not spent on your sheet. The GM decides about unusual weapons.",
+   "shapes": {
+    "activity": "rNTRIz6W9Je9hCTR",
+    "needs": "Regalia",
+    "effects": {
+     "ranged": "xWs6hbmARx4Jn5kU",
+     "shield": "tVkuj5wkwzHrzMpG"
+    }
+   }
   }
  },
  "folder": "8Lhg7pdvWFL32xJj",
  "sort": 100,
- "_key": "!items!UwCrJkvFOY5gkuLV"
+ "_key": "!items!UwCrJkvFOY5gkuLV",
+ "effects": [
+  {
+   "_id": "xWs6hbmARx4Jn5kU",
+   "name": "Regalia: ranged weapon",
+   "img": "modules/jjk5e/icons/techniques/regalia.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.damage",
+     "mode": 2,
+     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18) + floor(min(@details.level, 6) / 6))",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "- (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "- (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18) + floor(min(@details.level, 6) / 6))",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!UwCrJkvFOY5gkuLV.xWs6hbmARx4Jn5kU"
+  },
+  {
+   "_id": "tVkuj5wkwzHrzMpG",
+   "name": "Regalia: shield",
+   "img": "modules/jjk5e/icons/techniques/regalia.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "- (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "- (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18) + floor(min(@details.level, 6) / 6))",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!UwCrJkvFOY5gkuLV.tVkuj5wkwzHrzMpG"
+  }
+ ]
 }

@@ -18,7 +18,7 @@ import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blac
   blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, understandingStatus, understandingEfficiency,
   efficientCost, rctPoolFormula, rctUnitsFor, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
-  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, classCurtainStats, classBarrierStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
+  activeBarriers, barrierContains, barrierCrossings, accessDecision, throughHole, curtainStats, classCurtainStats, classBarrierStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { countWords, activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
@@ -50,6 +50,8 @@ import { connectMinions } from "./jjk5e-minions.mjs";
 import "./jjk5e-ink-forms.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
 import { connectFinishers } from "./jjk5e-finishers.mjs";
+import { connectEncore } from "./jjk5e-encore.mjs";
+import { connectGear } from "./jjk5e-gear.mjs";
 import { connectGrit } from "./jjk5e-grit.mjs";
 import { connectInversion } from "./jjk5e-inversion.mjs";
 import { connectGravity, rowAt } from "./jjk5e-gravity.mjs";
@@ -1553,7 +1555,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null;
+let EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -16702,11 +16704,11 @@ const BARRIER_OPS = {
     const actor = await fromUuid(msg.actorUuid).catch(() => null);
     const token = await fromUuid(msg.tokenUuid).catch(() => null);
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return { refused: true };
-    if (!["curtain", "glassBox", "darkCube", "lightPanel", "classBarrier"].includes(msg.kind)) return { refused: true };
+    if (!["curtain", "glassBox", "darkCube", "lightPanel", "classBarrier", "talisman"].includes(msg.kind)) return { refused: true };
     // The barrier must come from a real use of the actor's own feature: the item is on the actor and its usage card is
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
-    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs", classBarrier: "Barrier Technique" }[msg.kind];
+    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs", classBarrier: "Barrier Technique", talisman: "Lesser Warding Talisman" }[msg.kind];
     const classCurtain = msg.kind === "curtain" && item?.flags?.[MODULE_ID]?.classBarrier === true;
     const perfectCast = msg.kind === "darkCube" && baseName(item) === "Perfect Cube" && item?.flags?.[MODULE_ID]?.perfectCubeCast;
     if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast && !classCurtain)) return { refused: true };
@@ -16729,9 +16731,9 @@ const BARRIER_OPS = {
     const extra = ["curtain", "classBarrier"].includes(msg.kind) ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
     const now = Number(game.time?.worldTime) || 0;
     const id = foundry.utils.randomID();
-    const placed = ["glassBox", "darkCube", "lightPanel"].includes(msg.kind);
+    const placed = ["glassBox", "darkCube", "lightPanel", "talisman"].includes(msg.kind);
     const at = placed && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
-    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.kind === "lightPanel" ? 20 : msg.reaction ? 10 : 30)) + 1) return { refused: true };
+    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, (msg.kind === "talisman" ? (n) => n : (n) => outputDistance(actor, n))(msg.kind === "talisman" ? 10 : msg.kind === "lightPanel" ? 20 : msg.reaction ? 10 : 30)) + 1) return { refused: true };
     // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
@@ -16749,8 +16751,9 @@ const BARRIER_OPS = {
     const stats = classCurtain ? classCurtainStats({ ...numbers, extra }) : msg.kind === "classBarrier" ? classBarrierStats({ ...numbers, ce: 1 + extra }) : msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
       : msg.kind === "lightPanel" ? { hp: Math.max(1, characterLevel(actor) * ceMod(actor)), ac: jjkRollData(actor).cedc, size: 5, minutes: 1 }
+      : msg.kind === "talisman" ? { hp: 30, ac: 15, size: 5, minutes: 1 }
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
-    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf", classBarrier: "Barrier.ClassBarrierOf" }[msg.kind];
+    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf", classBarrier: "Barrier.ClassBarrierOf", talisman: "Barrier.TalismanOf" }[msg.kind];
     // Permanent Techniques (Support Specialist 20): curtains and barriers stay until they are destroyed.
     const lasting = ["curtain", "classBarrier"].includes(msg.kind) && actor.items.some((i) => baseName(i) === "Permanent Techniques");
     const b = cleanBarrier({ id, kind: msg.kind, resistOutside: stats.resistOutside === true, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
@@ -16763,7 +16766,7 @@ const BARRIER_OPS = {
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp", classBarrier: "Barrier.ClassBarrierUp" }[msg.kind],
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp", classBarrier: "Barrier.ClassBarrierUp", talisman: "Barrier.TalismanUp" }[msg.kind],
       { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: lasting ? "∞" : Math.round((vowed.expiresAt - now) / 60), size: vowed.size, radius: vowed.radius, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
@@ -16805,6 +16808,16 @@ const BARRIER_OPS = {
     const open = !panels.some((b) => b.rules?.enter?.allow?.length);
     await withBarriers(scene, (reg) => { for (const { id } of panels) reg.entries[id] = { ...reg.entries[id], rules: open ? { enter: { allow: [{ by: "any" }], deny: [] }, exit: { allow: [{ by: "any" }], deny: [] } } : { enter: { allow: [], deny: [] }, exit: { allow: [], deny: [] } } }; });
     await chat(owner, `<p>${t(open ? "Space.PanelOpen" : "Space.PanelSolid")}</p>`);
+    return { ok: true };
+  },
+  /** Basic Cursed Tool Knife: a 5-ft hole in the curtain beside its user, without telling who raised it. */
+  async cut(scene, msg, user) {
+    const actor = await fromUuid(msg.actorUuid).catch(() => null), token = await fromUuid(msg.tokenUuid).catch(() => null);
+    if (!ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || !actor.items.some((i) => i.flags?.[MODULE_ID]?.cutsBarrier)) return null;
+    const b = weakBarrierBy(token, 5);
+    if (!b) return null;
+    const at = tokenPoint(token);
+    await withBarriers(scene, (reg) => { const cur = reg.entries[b.id]; if (cur) reg.entries[b.id] = { ...cur, holes: [...(cur.holes ?? []), { x: at.x, y: at.y }] }; });
     return { ok: true };
   },
   async close(scene, msg, user) {
@@ -17000,6 +17013,7 @@ function barrierMoveCheck(doc, changes, options) {
   const teleport = options?.teleport === true || options?.movement?.[doc.id]?.method === "teleport";
   const facts = barrierFacts(doc);
   for (const b of list) {
+    if (throughHole(b, from, to, ppf)) continue;
     for (const dir of barrierCrossings(b, from, to, ppf, { teleport })) {
       const d = accessDecision(b, facts, dir);
       if (!d.allowed) {
@@ -17029,7 +17043,7 @@ async function enforceBarrierMove(doc, changes, options, userId) {
   const ppf = barrierPPF(scene), from = tokenPoint(doc, before), to = tokenPoint(doc, now);
   const teleport = options?.teleport === true || options?.movement?.[doc.id]?.method === "teleport";
   const facts = barrierFacts(doc);
-  const blocked = list.find((b) => barrierCrossings(b, from, to, ppf, { teleport }).some((dir) => !accessDecision(b, facts, dir).allowed));
+  const blocked = list.find((b) => !throughHole(b, from, to, ppf) && barrierCrossings(b, from, to, ppf, { teleport }).some((dir) => !accessDecision(b, facts, dir).allowed));
   if (!blocked) { BARRIER_LAST_POS.set(doc.uuid, now); return false; }
   // Undoing a move is not walking back: "bypass" keeps Monk's Active Tile Triggers from firing the same trap again.
   await doc.update(before, { jjk5eBarrierRevert: true, animate: false, bypass: true });
@@ -17099,6 +17113,10 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     }
     request = { kind: "darkCube", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point, extra, split };
   }
+  if (name === "Lesser Warding Talisman") {
+    const target = [...(game.user?.targets ?? [])][0];
+    request = { kind: "talisman", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point: target ? tokenPoint(target.document ?? target) : panelPoint(token) };
+  }
   if (name === "Defensive Constructs" && activity.id === "LightPanelAct001") {
     const target = [...(game.user?.targets ?? [])][0];
     request = { kind: "lightPanel", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point: target ? tokenPoint(target.document ?? target) : panelPoint(token) };
@@ -17132,6 +17150,11 @@ async function finishBarrierRequest(actor, item, activity, usage, request) {
     } else ui.notifications.warn(t("Barrier.Unknown", { name: item.name }));
     return null;
   }
+}
+/** A curtain whose wall is that near the token. */
+function weakBarrierBy(token, feet) {
+  const scene = token?.parent, at = tokenPoint(token), ppf = barrierPPF(scene), body = 2.5 * (Number(token.width) || 1);
+  return activeBarriers(sceneBarriers(scene)).find((b) => b.kind === "curtain" && Math.abs(Math.hypot(at.x - b.x, at.y - b.y) / ppf - b.radius) <= feet + body) ?? null;
 }
 function nearestBarrier(token, { physical = true } = {}) {
   const scene = token?.parent;
@@ -22751,6 +22774,8 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
   const types = options?.jjk5eDamageTypes ?? [];
   const usable = damageReactionsOf(actor).filter((i) => {
     const need = i.flags[MODULE_ID].damageReaction.types;
+    // Gradient Armor: «hit by necrotic damage or a cursed technique».
+    if (i.flags[MODULE_ID].damageReaction.orTechnique && damageSourceOf(options).item?.flags?.[MODULE_ID]?.technique) return true;
     return !need?.length || !types.length || types.some((x) => need.includes(x));
   });
   if (!usable.length) return;
@@ -27099,7 +27124,7 @@ connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaT
 
 // 3.48: grapples, shoves and the fake clap (scripts/jjk5e-contests.mjs); feats that sharpen another feature (scripts/jjk5e-mastery.mjs).
 const summonTokens = (actor) => [...((actorToken(actor)?.document ?? actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.flags?.[MODULE_ID]?.summon?.summonerUuid === actor?.uuid);
-CONTESTS = connectContests({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
+CONTESTS = connectContests({ limbsOf: (actor) => ENCORE?.limbsOf(actor), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
 MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC: ceSaveDCOf, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor, isRawCE,
   updateActivity: updateOutputActivity, summonTokens, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1 });
 
@@ -27132,6 +27157,16 @@ FOLLOW = connectFollowups({ MODULE_ID, t, esc, chat, onHook, reportError, isActi
 
 // 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
 connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });
+
+// 3.50: what a technique does after its first roll (scripts/jjk5e-encore.mjs).
+/** The activity that asks for a save, with Midi-QOL or from the card. */
+const savingActivity = (config, message) => (config?.workflow ?? config?.midiOptions?.workflow)?.activity ?? originatingActivityCard(message)?.getAssociatedActivity?.() ?? null;
+ENCORE = connectEncore({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: (actor) => technicalLevel(actor), hasFeatureNamed, actorToken, feetBetween: tokenFeet, damageSource: damageSourceOf, originItem, deciders, aim: aimAt, saveActivity: savingActivity, cardTargets: saveTargets, activityStatuses, setLimb });
+
+// 3.50: cursed tools and cursed items that act by themselves (scripts/jjk5e-gear.mjs).
+connectGear({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, damageSource: damageSourceOf, originItem, actorToken, feetBetween: tokenFeet, spendCE,
+  poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, isSpirit: isCursedSpiritBeing, summons: SUMMONS, activeEntries, limbs: LIMBS, setLimb, openVows, cursedUponDeath, midiActive,
+  weakBarrier: weakBarrierBy, cutBarrier: async (actor, token, item, feet) => { const out = token && weakBarrierBy(token, feet) ? await barrierRequest("cut", { sceneId: token.parent.id, actorUuid: actor.uuid, tokenUuid: token.uuid }) : null; ui.notifications.info(t(out?.ok ? "Gear.Cut" : "Gear.NoBarrier")); return out; } });
 
 // 3.48: the hit points of the Cursed Centipede and the damage it shares (scripts/jjk5e-centipede.mjs).
 connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });

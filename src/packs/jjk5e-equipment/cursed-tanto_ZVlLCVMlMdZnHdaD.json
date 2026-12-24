@@ -136,24 +136,66 @@
       "type": "self"
      },
      "override": true
+    }
+   },
+   "mt6Ua8AYuxBN9zq6": {
+    "_id": "mt6Ua8AYuxBN9zq6",
+    "type": "utility",
+    "name": "Honorable Death",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
     },
-    "roll": {
-     "formula": "1d6",
-     "name": "AC",
-     "prompt": false,
-     "visible": true
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
   "rarity": "rare",
-  "attunement": "required"
+  "attunement": "required",
+  "uses": {
+   "max": "1",
+   "spent": 0,
+   "recovery": []
+  }
  },
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "b8bdd6d464",
-   "automation": "partial",
-   "automationNotes": "Roll the reaction and compare your AC plus the 1d6 with the attack. Honorable Death is resolved at the table."
+   "rev": "23e468f5c8",
+   "automation": "automated",
+   "automationNotes": "The reaction rolls the 1d6 and adds it to your AC until the next attack against you: use it before you know the result. Honorable Death kills you, and after 5 rounds (10 minutes out of combat) you come back with your hit points, half of your maximum at least. The GM then confirms the change into a cursed spirit. It works once: it needs a year before the next time.",
+   "parry": "CFKsJsRLJxkGgtY4",
+   "honorable": "mt6Ua8AYuxBN9zq6"
   }
  },
  "_key": "!items!ZVlLCVMlMdZnHdaD"

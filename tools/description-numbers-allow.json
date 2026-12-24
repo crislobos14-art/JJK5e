@@ -282,5 +282,21 @@
  "77BiPkIICiOOUXS1.QuickPoseFree001.ce": {
   "where": "Quick Pose | Golden Hour as a free action (1 CE)",
   "reason": "Es Golden Hour con otra acción: cuesta lo mismo, 1 EM."
+ },
+ "cGViMJztBQmGolPs.UWvKaRN8Bw9YvVZJ.save.dex": {
+  "where": "Living Bomb | Explosion of a tooth, finger or hair: 5 ft",
+  "reason": "La salvación viene de Self-Destruction, cuyos daños y efectos usa esta inversión; revisado contra el manual el 2026-12-24."
+ },
+ "cGViMJztBQmGolPs.jZ5Qf2xSsodKHTcW.save.dex": {
+  "where": "Living Bomb | Explosion of an ear or nose: 10 ft",
+  "reason": "La salvación viene de Self-Destruction, cuyos daños y efectos usa esta inversión; revisado contra el manual el 2026-12-24."
+ },
+ "cGViMJztBQmGolPs.FrHkMrxhJHpDHcyd.save.dex": {
+  "where": "Living Bomb | Explosion of a hand or foot: 15 ft",
+  "reason": "La salvación viene de Self-Destruction, cuyos daños y efectos usa esta inversión; revisado contra el manual el 2026-12-24."
+ },
+ "cGViMJztBQmGolPs.u4aGS9NJfBL48odr.save.dex": {
+  "where": "Living Bomb | Explosion of an arm or leg: 20 ft",
+  "reason": "La salvación viene de Self-Destruction, cuyos daños y efectos usa esta inversión; revisado contra el manual el 2026-12-24."
  }
 }

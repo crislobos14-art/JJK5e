@@ -72,9 +72,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "0e11f33743",
-   "automation": "partial",
-   "automationNotes": "Place the barrier on the map: AC 15, 30 hit points, immune to poison and psychic damage, 1 minute."
+   "rev": "7fef5eca83",
+   "automation": "automated",
+   "automationNotes": "It puts a 5-ft barrier on the map for 1 minute, in front of you or on the target you mark within 10 ft: AC 15 and 30 hit points. It fails every save and is immune to poison and psychic damage."
   }
  },
  "_key": "!items!hjQesjqaSrmQJip1"

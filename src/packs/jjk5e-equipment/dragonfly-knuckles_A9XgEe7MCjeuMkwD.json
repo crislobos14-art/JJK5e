@@ -61,104 +61,27 @@
     },
     "otherActivityId": "none"
    },
-   "MKGFquLGvOrejmKg": {
-    "_id": "MKGFquLGvOrejmKg",
-    "type": "damage",
-    "name": "Once per turn, on a hit: 1d6 necrotic",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": ""
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "range": {
-     "value": "5",
-     "units": "ft",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst"
-    },
-    "damage": {
-     "critical": {
-      "allow": true
-     },
-     "parts": [
-      {
-       "number": 1,
-       "denomination": 6,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
-   },
-   "SfkzCyZgczQnE4wr": {
-    "_id": "SfkzCyZgczQnE4wr",
-    "type": "utility",
-    "name": "Critical hit: disadvantage on its attacks against you",
-    "sort": 0,
-    "img": null,
+   "UL6cfwtLabFHAFaK": {
+    "_id": "UL6cfwtLabFHAFaK",
+    "type": "attack",
+    "name": "Second attack of the Attack action",
     "activation": {
      "type": "special",
      "value": null,
      "condition": "",
      "override": true
     },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "value": "5",
-     "units": "ft",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "ihc3qbgjFWEzjD5n",
-      "onSave": false
+    "attack": {
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
      }
-    ]
+    },
+    "damage": {
+     "includeBase": true,
+     "parts": []
+    },
+    "otherActivityId": "none"
    }
   },
   "rarity": "rare",
@@ -168,9 +91,20 @@
   "jjk5e": {
    "grade": "2nd Grade",
    "fist": true,
-   "rev": "499809b6a6",
-   "automation": "partial",
-   "automationNotes": "The Attack action gives one more attack with them: make it by hand."
+   "rev": "1a72790bf3",
+   "automation": "automated",
+   "automationNotes": "The Attack action gives one more attack with them, once per turn. The first damage of each turn adds 1d6 necrotic. After a critical hit, the creature has disadvantage on attacks against you until the end of its turn.",
+   "turnBonus": {
+    "to": [
+     "00KFRRMBQxFRhQKJ",
+     "UL6cfwtLabFHAFaK"
+    ],
+    "formula": "1d6",
+    "type": "necrotic"
+   },
+   "onHitCritical": {
+    "effect": "ihc3qbgjFWEzjD5n"
+   }
   }
  },
  "_key": "!items!A9XgEe7MCjeuMkwD",

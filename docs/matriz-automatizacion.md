@@ -18,10 +18,10 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 437 | 0 | 65 | 1 | 2 | 0 | 81 | 87 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 284 | 0 | 83 | 2 | 28 | 0 | 0 | 72 % automatizado, 93 % con ayuda |
-| Rasgos de clase | 142 | 108 | 0 | 12 | 0 | 3 | 0 | 19 | 88 % automatizado, 98 % con ayuda |
-| Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
+| Técnicas innatas | 586 | 439 | 0 | 63 | 1 | 2 | 0 | 81 | 87 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 288 | 0 | 81 | 2 | 26 | 0 | 0 | 73 % automatizado, 93 % con ayuda |
+| Rasgos de clase | 142 | 109 | 0 | 11 | 0 | 3 | 0 | 19 | 89 % automatizado, 98 % con ayuda |
+| Equipo | 150 | 72 | 35 | 11 | 0 | 5 | 0 | 27 | 87 % automatizado, 96 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
@@ -63,7 +63,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Earth Manipulation | 8 | 21 | 8 | 0 | 0 | 0 | 3 | 0 | 1 |
 | Eight Heads | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Esoteric Art | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
-| Explosive Flesh | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Explosive Flesh | 6 | 20 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 3 | 3 | 0 | 0 | 1 | 1 | 1 |
 | Fate | 6 | 11 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -98,7 +98,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Seance | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Shrine | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Sky Manipulation | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Sky Manipulation | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Solo Forbidden Zone | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Dictator | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Rage | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -134,7 +134,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
 - **Disaster Verdure**: Flower Field (parcial).
 - **Esoteric Art**: Sgraffito (parcial).
-- **Explosive Flesh**: Living Bomb (parcial).
 - **Faceless God**: Madness Enhancement (parcial), Madness Inducement (parcial), Obsession and Insanity (parcial).
 - **Fate**: Freedom (parcial), Karmic Entanglement (parcial).
 - **G Warstaff**: Predictable Strikes (asistido).
@@ -151,7 +150,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Retrograde**: Enhanced Reversion (parcial), Reversion (parcial).
 - **Seance**: Blessing of the Grateful Dead (parcial), Possession (parcial).
 - **Shadow Killer**: Void Steps (parcial).
-- **Sky Manipulation**: Sky Destruction (parcial), Sky Shape (parcial).
+- **Sky Manipulation**: Sky Shape (parcial).
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
 - **Ten Shadows**: Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial).

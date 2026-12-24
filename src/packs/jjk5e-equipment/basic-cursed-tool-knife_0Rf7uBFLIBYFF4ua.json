@@ -1,12 +1,13 @@
 {
  "_id": "0Rf7uBFLIBYFF4ua",
  "name": "Basic Cursed Tool Knife",
- "type": "loot",
+ "type": "consumable",
  "img": "modules/jjk5e/icons/items/basic-cursed-tool-knife.svg",
  "folder": "wqSDHMRYLTxcUWTY",
  "system": {
   "type": {
-   "value": "gear"
+   "value": "trinket",
+   "subtype": ""
   },
   "description": {
    "value": "<p>An ordinary steel blade etched with faint markings that allow it to cut low-grade curses or weak barriers. The knife counts as a 4th grade cursed tool. While within 5 ft of a barrier, you can spend half a minute to discreetly cut a 5 ft hole in a Basic Curtain or similarly weak barrier without alerting the one who placed it. You can use the knife in this way three times before it breaks and becomes unusable.</p>"
@@ -19,14 +20,67 @@
    "rules": "2014"
   },
   "rarity": "uncommon",
-  "quantity": 1
+  "quantity": 1,
+  "uses": {
+   "max": "3",
+   "spent": 0,
+   "recovery": [],
+   "autoDestroy": true
+  },
+  "activities": {
+   "UhQapWdMGsc8gazW": {
+    "_id": "UhQapWdMGsc8gazW",
+    "type": "utility",
+    "name": "Cut a 5-ft hole in a curtain (half a minute)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "36c5a0ee62",
-   "automation": "manual",
-   "automationNotes": "Cuts a 5-ft hole in a weak barrier, 3 times."
+   "rev": "49f4d30f8a",
+   "automation": "partial",
+   "automationNotes": "Beside a Curtain, it opens a hole that anybody can cross. It breaks after 3 uses. The GM decides whether another barrier is weak enough.",
+   "cutsBarrier": {
+    "activity": "UhQapWdMGsc8gazW",
+    "feet": 5
+   }
   }
  },
  "_key": "!items!0Rf7uBFLIBYFF4ua"

@@ -65,14 +65,19 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "6c5a72ea57",
+   "rev": "a11001c1b7",
    "damageReaction": {
     "activity": "yIHWSLAyYIeEiqhe",
     "formula": "4d4",
-    "label": "Gradient Armor"
+    "label": "Gradient Armor",
+    "types": [
+     "necrotic"
+    ],
+    "orTechnique": true
    },
-   "automation": "partial",
-   "automationNotes": "Enable its effect while you wear the armor and equip the base armor. The reaction appears when you take damage: use it only against necrotic damage or a cursed technique."
+   "automation": "automated",
+   "automationNotes": "When you receive it, choose which of your armors it is: while you wear it, you have +2 AC and resistance to necrotic damage. The reaction appears after necrotic damage or a cursed technique, and gives back 4d4.",
+   "armorImbue": {}
   }
  },
  "_key": "!items!00svp0IVyb6hUUB9",

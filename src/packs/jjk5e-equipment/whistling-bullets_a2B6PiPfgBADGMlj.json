@@ -1,7 +1,7 @@
 {
  "_id": "a2B6PiPfgBADGMlj",
  "name": "Whistling Bullets",
- "type": "loot",
+ "type": "consumable",
  "img": "modules/jjk5e/icons/items/whistling-bullets.svg",
  "folder": "pB7mLAOAtbyDQKeT",
  "system": {
@@ -19,16 +19,93 @@
   "quantity": 1,
   "attunement": "",
   "type": {
-   "value": "gear"
+   "value": "trinket",
+   "subtype": ""
+  },
+  "activities": {
+   "58yN3v3kZnKPjzMX": {
+    "_id": "58yN3v3kZnKPjzMX",
+    "type": "utility",
+    "name": "Load the bullets",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "jY9whjbwDExZS5GF",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "cf7730295d",
-   "automation": "manual",
-   "automationNotes": "Ignores half and three-quarters cover and the disadvantage of long range."
+   "rev": "e86f064fb1",
+   "automation": "automated",
+   "automationNotes": "While they are loaded, Midi-QOL ignores the disadvantage of long range and the cover of the target. Delete the effect when you load others."
   }
  },
- "_key": "!items!a2B6PiPfgBADGMlj"
+ "_key": "!items!a2B6PiPfgBADGMlj",
+ "effects": [
+  {
+   "_id": "jY9whjbwDExZS5GF",
+   "name": "Whistling Bullets loaded",
+   "img": "modules/jjk5e/icons/items/whistling-bullets.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.sharpShooter",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.ignoreCover",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!a2B6PiPfgBADGMlj.jY9whjbwDExZS5GF"
+  }
+ ]
 }
