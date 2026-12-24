@@ -16066,9 +16066,10 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   // Rules that the manual leaves open: the module does nothing until the GM settles them.
-  for (const [key, options] of [["rulingOpposites", ["gm", "after", "instead"]], ["rulingField", ["gm", "caster", "own"]]])
-    game.settings.register(MODULE_ID, key, { name: `JJK5E.Settings.${key}.Name`, hint: `JJK5E.Settings.${key}.Hint`, scope: "world", config: true, type: String, default: "gm",
-      choices: Object.fromEntries(options.map((name) => [name, `JJK5E.Settings.${key}.${name}`])) });
+  game.settings.register(MODULE_ID, "rulingOpposites", { name: "JJK5E.Settings.rulingOpposites.Name", hint: "JJK5E.Settings.rulingOpposites.Hint", scope: "world", config: true, type: String, default: "gm",
+    choices: { gm: "JJK5E.Settings.rulingOpposites.gm", after: "JJK5E.Settings.rulingOpposites.after", instead: "JJK5E.Settings.rulingOpposites.instead" } });
+  game.settings.register(MODULE_ID, "rulingField", { name: "JJK5E.Settings.rulingField.Name", hint: "JJK5E.Settings.rulingField.Hint", scope: "world", config: true, type: String, default: "gm",
+    choices: { gm: "JJK5E.Settings.rulingField.gm", caster: "JJK5E.Settings.rulingField.caster", own: "JJK5E.Settings.rulingField.own" } });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
     hint: "JJK5E.Settings.domainZoneVisibility.Hint", scope: "world", config: true, type: String, default: "layer",
     choices: { layer: "JJK5E.Settings.domainZoneVisibility.layer", gm: "JJK5E.Settings.domainZoneVisibility.gm",

@@ -143,9 +143,9 @@
    "ceCosts": {
     "CursedLotusBloom": 2
    },
-   "rev": "4986cfae41",
+   "rev": "e00006226a",
    "automation": "automated",
-   "automationNotes": "The lotus lasts 1 minute. The next time you take damage it opens by itself: your enemies within 10 ft are targeted and roll the Dexterity save. Use \"Petals\" by hand if you want to include somebody else.",
+   "automationNotes": "The lotus lasts 1 minute. The next time you take damage it opens by itself: your enemies within 10 ft are targeted and roll the Dexterity save. Use \"Petals\" yourself if you want to include somebody else.",
    "lotus": "0Vjrb7iLxemtxZzP"
   }
  },
