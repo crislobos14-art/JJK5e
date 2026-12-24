@@ -43,16 +43,8 @@
      "override": true
     },
     "target": {
-     "template": {
-      "type": "radius",
-      "size": "15",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
-      "type": "enemy",
-      "choice": false
+      "type": "self"
      },
      "override": true
     },
@@ -93,9 +85,9 @@
    "ceSteps": {
     "hyuZ1bsrWzieYdoK": 1
    },
-   "automation": "partial",
-   "rev": "4b319b781f",
-   "automationNotes": "The card asks for the CE save each turn and a success does not end the zone. On a failure the GM subtracts from the creature the CE you spent on the zone."
+   "automation": "automated",
+   "rev": "924066af93",
+   "automationNotes": "The zone follows you for 1 minute. At the start of each of your turns, every hostile creature within 15 ft that has cursed energy rolls a CE save; on a failure it loses as much CE as you spent on the zone."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -111,20 +103,14 @@
    "disabled": false,
    "statuses": [],
    "description": "",
-   "changes": [
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "value": "turn=start, saveAbility=JJKCESAVE, saveDC=JJKORIGINDC, saveRemove=false, label=Depletion Zone (lose CE = caster's spend)",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 10
    },
    "flags": {
     "jjk5e": {
-     "technique": "Solo Forbidden Zone"
+     "technique": "Solo Forbidden Zone",
+     "depletion": true
     }
    },
    "_key": "!items.effects!a4rUm7E6pJQsmAow.jbubwpOlHackg2wt"

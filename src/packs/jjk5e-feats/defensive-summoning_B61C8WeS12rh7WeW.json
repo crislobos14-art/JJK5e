@@ -73,9 +73,15 @@
    "forTechniques": [
     "Cursed Spirit Manipulation"
    ],
-   "rev": "3bbad97d96",
-   "automation": "partial",
-   "automationNotes": "The activity marks the reaction and its cost. The damage taken in your place is resolved at the table."
+   "rev": "3eb82c69cc",
+   "automation": "automated",
+   "automationNotes": "When you take damage, the card offers the reaction (5 CE): choose a stored spirit of CR 5 or lower. It takes as much of the damage as it has hit points; if it survives, it appears next to you.",
+   "damageReaction": {
+    "activity": "Z5wpDoHkIKL5iMj4",
+    "formula": "1",
+    "label": "Defensive Summoning",
+    "spirit": "shield"
+   }
   }
  },
  "folder": "808kDeN1ffx0XP3c",

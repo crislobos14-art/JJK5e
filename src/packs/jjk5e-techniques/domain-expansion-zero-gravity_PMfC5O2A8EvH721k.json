@@ -200,13 +200,18 @@
    "domainActivity": "hICHllqrRUv6KssL",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "731ce13bb2",
+   "rev": "3dfd413b32",
    "automationNotes": "At initiative 20, select creatures inside the active domain. The GM card applies Antigravity without its saves. Gravity Field adds disorientation and Boosted System adds nausea. Release selected creatures at will, or release all without a selection. Adjudicate movement and fall damage at the table.",
    "zeroGravityActivities": {
     "G9mWyVQedGmr7fiN": "pulse",
     "Lo3yfAy9RSUeuUYh": "release"
    },
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "G9mWyVQedGmr7fiN": {
+     "who": "choice"
+    }
+   }
   }
  },
  "folder": "h8faxx3TSM5qAlx3",

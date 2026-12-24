@@ -158,8 +158,13 @@
    "spellFrom": "feat",
    "automationNotes": "At initiative 20, use any Power of Words activity on all chosen creatures without paying CE (the domain sure-hit makes them fail the save).",
    "automation": "automated",
-   "rev": "5b73a85c3f",
-   "domainSign": true
+   "rev": "1fb5aa0209",
+   "domainSign": true,
+   "domainPulse": {
+    "ae26fwXUphDHrOwD": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "hKdstL12BA2dMsHA",

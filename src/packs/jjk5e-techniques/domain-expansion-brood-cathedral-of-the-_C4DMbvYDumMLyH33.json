@@ -175,8 +175,14 @@
    "spellFrom": "feat",
    "automationNotes": "A creature that dies in the domain becomes an extra Insect Swarm (doesn't count against the limit).",
    "automation": "automated",
-   "rev": "82f8b74cf1",
-   "domainSign": true
+   "rev": "8aec071fcd",
+   "domainSign": true,
+   "domainPulse": {
+    "fsZvjThbLlmGO7cM": {
+     "who": "choice",
+     "max": "3"
+    }
+   }
   }
  },
  "folder": "THumTyfrAaZo0XzQ",

@@ -217,8 +217,13 @@
    "spellFrom": "feat",
    "automationNotes": "Bite damage uses 4d10 piercing as a stand-in; use the Yamata no Orochi stat block's bite if you have it.",
    "automation": "automated",
-   "rev": "224d2959a0",
-   "domainSign": true
+   "rev": "282aaedc67",
+   "domainSign": true,
+   "domainPulse": {
+    "uGy8WOOKOdVVoNea": {
+     "who": "self"
+    }
+   }
   }
  },
  "folder": "DMcMPNJMAkcTYNF8",

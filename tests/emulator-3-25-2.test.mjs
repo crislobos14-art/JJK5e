@@ -112,8 +112,10 @@ test("Compendium: the remaining corrections of the manual audit", () => {
   assert.ok(fx("Domain Expansion: Wara Ningyo", "Resonance seal"));
   assert.match(fx("Domain Expansion: Hallowed Zone", "Hallowed Zone").changes.at(-1).value, /5 \*/);
   assert.match(fx("Fine Line", "Frightened (Fine Line)").changes[0].value, /saveAbility=dex/);
-  for (const [n, e] of [["Maximum: Sacrifice", "Sacrifice barrier"], ["Storm Creation", "Storm (caught)"], ["Depletion Zone", "Depletion Zone"], ["Comedic Foil", "Comedic Foil"]])
+  for (const [n, e] of [["Maximum: Sacrifice", "Sacrifice barrier"], ["Storm Creation", "Storm (caught)"], ["Comedic Foil", "Comedic Foil"]])
     assert.match(fx(n, e).changes.find(c => c.key.endsWith("OverTime")).value, /saveRemove=false/, n);
+  // 3.44: the zone rolls at the start of its owner's turn, as CT Reversals says, and no longer with an OverTime.
+  assert.equal(fx("Depletion Zone", "Depletion Zone").flags.jjk5e.depletion, true);
   assert.ok(keys("Maximum: Divine Storm Sovereign", "Divine Storm (caught)").includes("flags.midi-qol.grants.disadvantage.attack.rwak"));
   assert.equal(acts("Evening Moon Sword Drawing").find(a => a.name.startsWith("Interception")).activation.type, "special");
   assert.equal(item("Karmic Entanglement").flags.jjk5e.ceCosts.KarmicEntangle01, undefined);

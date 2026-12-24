@@ -206,10 +206,15 @@
    "spellFrom": "feat",
    "automationNotes": "Difficult terrain without swim speed. Jellyfish: CE mod of them, 30 HP, 1 attack each, count as Moon Dregs.",
    "automation": "automated",
-   "rev": "1fd775b19d",
+   "rev": "536186b456",
    "domainSign": true,
    "domainTerrain": {
     "type": "liquid"
+   },
+   "domainPulse": {
+    "KmaONHIWOyadKH7b": {
+     "who": "all"
+    }
    }
   }
  },

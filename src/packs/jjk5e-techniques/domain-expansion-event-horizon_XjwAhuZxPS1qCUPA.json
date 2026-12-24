@@ -19,7 +19,7 @@
    "4Kinngzzx56fO6IL": {
     "_id": "4Kinngzzx56fO6IL",
     "type": "damage",
-    "name": "Special: 8d8 force, prone",
+    "name": "Initiative 20: 8d8 force, prone",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -179,8 +179,13 @@
    "domainActivity": "qJtwkBijxCyLQTMG",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d3efa56579",
-   "domainSign": true
+   "rev": "d194c7533d",
+   "domainSign": true,
+   "domainPulse": {
+    "4Kinngzzx56fO6IL": {
+     "who": "foes"
+    }
+   }
   }
  },
  "effects": [

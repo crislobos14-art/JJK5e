@@ -675,3 +675,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Con Web of Fate, Promised Time, Mirrored y los demás actúan entre todos los vinculados.
 - En Road of Karma el golpe garantizado es solo contra el Destined Foe.
 - La mesa comprueba el contacto (Touch): el módulo lo recuerda, no lo impide.
+
+## 3.44.0 · Initiative 20 and other rules the table had to remember
+- `domainPulse`, `domainTurn` y las opciones nuevas de `damageReaction` se declaran en los datos. El código está en `scripts/jjk5e-advanced.mjs`.
+- La iniciativa 20 ofrece una tarjeta, no actúa sola: el lanzador puede tener que elegir.
+- Las protecciones contra el golpe garantizado valen también para lo que un dominio exige al empezar o terminar un turno.
+- Un arma de Construct queda en la ficha como objeto normal. Solo se borra la hecha en Threefold Affliction, por su marca y nunca por su nombre.
+- "Cannot miss" de Threefold Affliction no es golpe garantizado: las protecciones de dominio no lo evitan.

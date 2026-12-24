@@ -163,9 +163,15 @@
    "domainActivity": "tlcFIsdvxxpA3aef",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "939ae4778a",
+   "rev": "4771d8c113",
    "domainSign": true,
-   "automationNotes": "Choose the Destined Foe at initiative 20; a new one replaces the previous. Inside your domain, all your attacks against it hit, and only against it. In the domain you may bind any creature inside it and ignore the Touch requirement of Fates."
+   "automationNotes": "Choose the Destined Foe at initiative 20; a new one replaces the previous. Inside your domain, all your attacks against it hit, and only against it. In the domain you may bind any creature inside it and ignore the Touch requirement of Fates.",
+   "domainPulse": {
+    "GClOqdTlA3gJlzVF": {
+     "who": "choice",
+     "max": "1"
+    }
+   }
   }
  },
  "folder": "UdYh82jLla1edrDf",

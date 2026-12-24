@@ -163,8 +163,13 @@
    "spellFrom": "feat",
    "automationNotes": "You know HP, CE, effects and defences of everyone inside; invisibility and hiding give no advantage against you.",
    "automation": "automated",
-   "rev": "a9a6564e37",
-   "domainSign": true
+   "rev": "6e04e798fe",
+   "domainSign": true,
+   "domainPulse": {
+    "YN9bDVaRuubRXnyP": {
+     "who": "choice"
+    }
+   }
   }
  },
  "folder": "uhouPoPESjs6aBsz",

@@ -194,8 +194,13 @@
    },
    "automationNotes": "Unlimited clones inside the domain; clone attacks get the domain sure-hit. Delete domain clones when it ends.",
    "automation": "automated",
-   "rev": "6d39b3e3c8",
-   "domainSign": true
+   "rev": "0c3d465b6b",
+   "domainSign": true,
+   "domainPulse": {
+    "uluV427kSJscDJo3": {
+     "who": "self"
+    }
+   }
   }
  },
  "folder": "FD3rp7a4OW9fKrOc",

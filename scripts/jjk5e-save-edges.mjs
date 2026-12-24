@@ -16,7 +16,7 @@
  *   "others"   its bearer has disadvantage on every save except those of the feature that applied it
  *   "techniques"  with `within`: creatures that near have disadvantage on saves against its bearer's techniques
  * On the item that asks for the save, flags.jjk5e.saveHarder = { [activityId]: "Feature" | "spirit" | true }: disadvantage
- * when its user has that feature, for cursed spirits, or always; and flags.jjk5e.saveByLevel = { [activityId]: { below } }: a creature of its user's level
+ * when its user has that feature, for cursed spirits, or always; { score, level?, below?, small? } compares an ability score with the DC; and flags.jjk5e.saveByLevel = { [activityId]: { below } }: a creature of its user's level
  * or CR, or higher, has advantage; `below` levels under it, or lower, disadvantage.
  */
 
@@ -44,7 +44,7 @@ function itemWorks(item) {
  * @param {(effect: object) => boolean} live
  * @returns {{advantage: string[], disadvantage: string[]}} the names of what applies
  */
-export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false }, originOf, live = () => true) {
+export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false, dc = NaN }, originOf, live = () => true) {
   const out = { advantage: [], disadvantage: [] };
   if (!saver) return out;
   const add = (mode, name) => { if (!out[mode].includes(name)) out[mode].push(name); };
@@ -79,6 +79,11 @@ export function saveEdges({ saver, source = null, item = null, activityId = null
   }
   const harder = activityId ? item?.flags?.jjk5e?.saveHarder?.[activityId] : null;
   if (harder === true || (harder === "spirit" && spirit)) add("disadvantage", item.name);
+  else if (harder && typeof harder === "object") {
+    // Perfect Gravity, Sky Destruction: an ability score no higher than the DC (`below`: lower than it), or a small body.
+    const score = Number(saver.system?.abilities?.[harder.score]?.value), small = harder.small && ["tiny", "sm"].includes(saver.system?.traits?.size);
+    if ((levelOf(source) ?? 0) >= (harder.level ?? 0) && (small || (Number.isFinite(score) && (harder.below ? score < dc : score <= dc)))) add("disadvantage", item.name);
+  }
   else if (harder && harder !== "spirit" && [...(source?.items ?? [])].some((i) => i.name === harder || String(i.name).startsWith(`${harder} (`))) add("disadvantage", harder);
   const byLevel = activityId ? item?.flags?.jjk5e?.saveByLevel?.[activityId] : null;
   const mine = levelOf(source), theirs = levelOf(saver);

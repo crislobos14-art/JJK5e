@@ -133,9 +133,16 @@
    "technique": "Regalia",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Item uses = Regalia HP pool (5 × level): lower it by the damage absorbed. The shield is shown as temp HP equal to the pool.",
-   "automation": "partial",
-   "rev": "f82775e1c6"
+   "automationNotes": "While your Regalia is manifested, the card of the damage you take offers to send it to the pool of the Regalia (1 CE, 5 hit points per level). When the pool is empty the Regalia breaks: resummon it with its own activity.",
+   "automation": "automated",
+   "rev": "e26ea80ebc",
+   "damageReaction": {
+    "activity": "ondRfHfUcPJupVeM",
+    "formula": "1",
+    "label": "Divine Protection",
+    "pool": true,
+    "whileEffect": "Regalia"
+   }
   }
  },
  "folder": "jfP5e1LgOxgMmS1g",

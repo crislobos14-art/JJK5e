@@ -111,6 +111,43 @@
      "concentration": false,
      "override": true
     }
+   },
+   "BloodbathDonor01": {
+    "_id": "BloodbathDonor01",
+    "type": "utility",
+    "name": "Choose whose blood you use",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -172,10 +209,15 @@
    },
    "domainActivity": "oDqhu9WCzzgPtrPh",
    "spellFrom": "feat",
-   "automationNotes": "Inside the domain your blood techniques may take their HP cost from other creatures in it (GM).",
-   "automation": "partial",
-   "rev": "940978528c",
-   "domainSign": true
+   "automationNotes": "Inside the domain, use \"Choose whose blood you use\" on a creature in it: from then on your blood techniques take their hit points from that creature. Target yourself, or nobody, to use your own again.",
+   "automation": "automated",
+   "rev": "72375a479e",
+   "domainSign": true,
+   "domainPulse": {
+    "Buq47Z33ocVziK66": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "WIi7n6E644owqihn",

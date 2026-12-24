@@ -220,9 +220,9 @@
      ]
     ]
    },
-   "automationNotes": "Reaction: reduce the triggering damage by a Gravity System damage roll (GM applies). Perfect Gravity (18th) disadvantage/exhaustion is GM-ruled.",
+   "automationNotes": "When you take damage, the card offers the reaction: it rolls the damage of Gravity System and gives you back that much, except for thunder and psychic damage. The table decides whether the effect is affected by gravity. Perfect Gravity (18th level) is automatic: disadvantage for creatures whose Strength score is no higher than your DC, one level of exhaustion on a failure by 5 or more, and automatic failure of Dexterity saves while restrained. Double damage to objects is resolved at the table.",
    "automation": "partial",
-   "rev": "ff960bb7f1",
+   "rev": "444d662ab4",
    "failBy": {
     "Was3HiWmu550Xw12": [
      {
@@ -232,6 +232,34 @@
       ]
      }
     ]
+   },
+   "damageReaction": {
+    "activity": "opXNTcnURCTa93yu",
+    "formula": "10d10",
+    "label": "Gravity System",
+    "dice": [
+     "10 + 5 * floor(min(@details.level, 11) / 11) + 5 * floor(min(@details.level, 18) / 18) + 5 * floor(min(@details.level, 20) / 20)",
+     10
+    ],
+    "types": [
+     "acid",
+     "bludgeoning",
+     "cold",
+     "fire",
+     "force",
+     "lightning",
+     "necrotic",
+     "piercing",
+     "poison",
+     "radiant",
+     "slashing"
+    ]
+   },
+   "saveHarder": {
+    "Was3HiWmu550Xw12": {
+     "score": "str",
+     "level": 18
+    }
    }
   }
  },
@@ -267,7 +295,17 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "fromLevel": {
+      "level": 18,
+      "changes": [
+       {
+        "key": "flags.midi-qol.fail.ability.save.dex",
+        "mode": 0,
+        "value": "1"
+       }
+      ]
+     }
     },
     "dae": {
      "specialDuration": [

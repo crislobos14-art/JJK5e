@@ -185,11 +185,16 @@
    "spellFrom": "feat",
    "automationNotes": "10d10 = twice the 18th-level touch (5d10).",
    "automation": "automated",
-   "rev": "41a94b8afe",
+   "rev": "b0ad03c8f3",
    "domainSign": true,
    "soulDamage": [
     "PRbgcOX4Kds4GyeQ"
-   ]
+   ],
+   "domainPulse": {
+    "PRbgcOX4Kds4GyeQ": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "sz7xFTLSgxx5bxtq",

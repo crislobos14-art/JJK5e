@@ -152,9 +152,9 @@
      ]
     ]
    },
-   "automationNotes": "Damage: 2 × CE mod per creature/size it collides with (shown once — multiply).",
+   "automationNotes": "The save has disadvantage for creatures smaller than Medium or with a Strength score below your DC, and a failure by 5 or more stuns. The card shows the damage of one collision, 2 × CE modifier: the table multiplies it by the creatures hit and adds your CE modifier for each size above Tiny.",
    "automation": "partial",
-   "rev": "7bfc4d094d",
+   "rev": "065c0f5c02",
    "failBy": {
     "VpOKyQ5a2t0ycPpz": [
      {
@@ -164,6 +164,13 @@
       ]
      }
     ]
+   },
+   "saveHarder": {
+    "VpOKyQ5a2t0ycPpz": {
+     "score": "str",
+     "below": true,
+     "small": true
+    }
    }
   }
  },

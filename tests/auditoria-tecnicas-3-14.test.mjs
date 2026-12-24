@@ -33,9 +33,11 @@ test("3.14 · Teleportation describe el movimiento automático en cuadrícula cu
 });
 
 test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
-  for (const name of ["Curse Infused Spirits", "Maximum: Uzumaki", "Domain Expansion: Womb Profusion", "Body Clone",
-    "Projection", "Acceleration", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
+  for (const name of ["Maximum: Uzumaki", "Body Clone", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
+  // 3.44 completed these four; tests/emulator-3-44.test.mjs uses each one.
+  for (const name of ["Curse Infused Spirits", "Domain Expansion: Womb Profusion", "Projection", "Acceleration"])
+    assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "automated", name);
 });
 
 test("3.15 · Cursed Immutation da los PG temporales de la RCT del personaje", () => {

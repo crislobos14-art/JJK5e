@@ -175,8 +175,13 @@
    "spellFrom": "feat",
    "automationNotes": "Everyone is under Decay; your Rot HP costs can be paid by other creatures in the domain.",
    "automation": "automated",
-   "rev": "a108226d55",
-   "domainSign": true
+   "rev": "bbc1a49b2d",
+   "domainSign": true,
+   "domainPulse": {
+    "XlGhIaBBHpao2FW2": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "TOdSvSBhuENKcEJX",

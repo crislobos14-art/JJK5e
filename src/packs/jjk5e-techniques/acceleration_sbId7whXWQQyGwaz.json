@@ -126,9 +126,9 @@
   "jjk5e": {
    "technique": "Projection Sorcery",
    "level": 3,
-   "automation": "partial",
-   "rev": "97e44cd61d",
-   "automationNotes": "Automated: +10 ft per consecutive turn with Projection active (counted on the Projection effect). The momentum strike stays manual."
+   "automation": "automated",
+   "rev": "c18760accb",
+   "automationNotes": "+10 ft per consecutive turn with Projection active. The module measures how far you moved in a straight line this turn: Momentum strike rolls 1d6 for every 10 ft of it, once."
   }
  },
  "folder": "RqqBayaXFFZrEuE3",

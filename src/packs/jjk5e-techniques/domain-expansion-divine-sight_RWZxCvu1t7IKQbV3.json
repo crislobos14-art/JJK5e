@@ -162,8 +162,13 @@
    "domainActivity": "1Fah1CmRzIOZhFk5",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ce8cf662b0",
-   "domainSign": true
+   "rev": "25f3634416",
+   "domainSign": true,
+   "domainPulse": {
+    "cqt5Q6LR9LrDi5iX": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "sHIaW6mkEHmwduDu",

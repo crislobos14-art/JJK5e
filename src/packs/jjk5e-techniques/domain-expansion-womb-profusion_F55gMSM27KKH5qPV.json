@@ -172,11 +172,17 @@
    },
    "domainActivity": "iP8D8mWHr81LUj1z",
    "spellFrom": "feat",
-   "automationNotes": "Difficult terrain in the domain is automatic; summoning your spirits from the reserve costs no CE while it is open; enemy spirits save CHA at turn start or are absorbed (GM).",
-   "automation": "partial",
-   "rev": "48392e4990",
+   "automationNotes": "Difficult terrain in the domain is automatic, and summoning your spirits from the reserve costs no CE while it is open. Each cursed spirit that is not yours and starts its turn inside rolls a Charisma save; on a failure it goes to your reserve.",
+   "automation": "automated",
+   "rev": "bce02d147e",
    "domainSign": true,
-   "domainTerrain": {}
+   "domainTerrain": {},
+   "domainTurn": {
+    "when": "start",
+    "who": "spirit",
+    "save": "cha",
+    "absorb": true
+   }
   }
  },
  "folder": "f8ljC8WN5acnKcA4",

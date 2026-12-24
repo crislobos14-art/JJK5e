@@ -174,8 +174,13 @@
    "spellFrom": "feat",
    "automationNotes": "Also roll Flower Field's WIS save for everyone; you gain half the damage as temporary CE.",
    "automation": "automated",
-   "rev": "716652f9a7",
-   "domainSign": true
+   "rev": "64bbeda0f7",
+   "domainSign": true,
+   "domainPulse": {
+    "Yv33kKE2ljCkjyPj": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "iWhpioZs4gSAxzA7",

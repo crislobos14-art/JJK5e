@@ -160,8 +160,14 @@
    "spellFrom": "feat",
    "automationNotes": "No upkeep; auto-succeed the soul save; seance techniques get the guaranteed hit. Body part need only be held.",
    "automation": "automated",
-   "rev": "4f7074ea3b",
-   "domainSign": true
+   "rev": "2be97b0efc",
+   "domainSign": true,
+   "domainPulse": {
+    "i1tnvge9iQuAsTu1": {
+     "who": "choice",
+     "max": "1"
+    }
+   }
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

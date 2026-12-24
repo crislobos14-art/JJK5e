@@ -156,13 +156,17 @@
    "technique": "Mythical Beast Amber",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "After an Electric Energy hit, select the creature and use Positive charge. Charge stacks expire individually after 1 minute. Select the same target when rolling the bolt from an older dnd5e chat card. At 11th level, resolve Limb Damage at the table.",
-   "automation": "partial",
-   "rev": "6cb53b8211",
+   "automationNotes": "After an Electric Energy hit, select the creature and use Positive charge. Charge stacks expire individually after 1 minute. The bolt rolls 1d12 for each one; from 11th level the module also rolls the Limb Damage table. Select the same target when rolling the bolt from an older dnd5e chat card.",
+   "automation": "automated",
+   "rev": "e79ceae6f2",
    "amberCharges": {
     "nLT3My6KdTKAjUHm": "mark",
     "ixdRf2qdEBTsV0aX": "bolt"
-   }
+   },
+   "limbRoll": [
+    "ixdRf2qdEBTsV0aX"
+   ],
+   "limbLevel": 11
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",

@@ -75,9 +75,9 @@
    "forTechniques": [
     "Deadly Sentencing"
    ],
-   "rev": "ccbcec2265",
-   "automationNotes": "Add the bonus to the Judge's Gavel weapon (not the Executioner's Sword): set it once in the weapon's magical bonus.",
-   "automation": "partial"
+   "rev": "1a7255be5f",
+   "automationNotes": "The three forms of the Judge’s Gavel gain +1 to attack and damage rolls, +2 from 6th level and +3 from 11th. The Executioner’s Sword does not. For another melee weapon form, use the statistics of that weapon.",
+   "automation": "automated"
   }
  },
  "folder": "cq0B0G5hxGuaBi5H",

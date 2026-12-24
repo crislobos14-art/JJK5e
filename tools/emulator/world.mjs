@@ -105,6 +105,7 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
   if (user === "player") {
     const gm = game.user;
     const player = { id: "p1", isGM: false, isSelf: true, active: true, name: "Player", targets: new Set(), character: null, can: () => false };
+    player.updateTokenTargets = (...args) => gm.updateTokenTargets(...args); // reads game.user when it is called
     game.user = player;
     game.users.set(player.id, player);
     // The GM is online: queries (CONFIG.queries) run as the GM, as Foundry's User#query does.

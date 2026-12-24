@@ -157,8 +157,13 @@
    "spellFrom": "feat",
    "automationNotes": "Domain = your subspace; Ink Shikigami and traps hit automatically.",
    "automation": "automated",
-   "rev": "a66f382979",
-   "domainSign": true
+   "rev": "4124811b79",
+   "domainSign": true,
+   "domainPulse": {
+    "9Hh1qX9rf9imtWGV": {
+     "who": "self"
+    }
+   }
   }
  },
  "folder": "epKj1Q5Dq7LYHOJd",

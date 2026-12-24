@@ -70,6 +70,7 @@ import { connectFeats } from "./jjk5e-feat-wiring.mjs";
 import { connectInfinity } from "./jjk5e-infinity.mjs";
 import { connectRitual } from "./jjk5e-ritual.mjs";
 import { connectFate } from "./jjk5e-fate.mjs";
+import { connectAdvanced } from "./jjk5e-advanced.mjs";
 import { connectBloodBags, hundredDollars } from "./jjk5e-blood-bags.mjs";
 
 const DATA_VERSION = "1.25.2";
@@ -1528,6 +1529,8 @@ const ownTurn = (actor) => !!game.combat?.started && !!actor && game.combat.comb
 let LIMITS=null;
 /** Set at the end of this file by connectFate: threads of Fate, Destined Foe and Destined One. */
 let FATE=null;
+/** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
+let ADVANCED=null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -8935,6 +8938,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "lastSeenVersion", { scope: "world", config: false, type: String, default: "" });
 
   game.modules.get(MODULE_ID).api = {
+    seesAhead: (saver, source) => !!ADVANCED?.seesAhead(saver, source),
     hookOrder,
     gmQueue: { of: (actor) => gmQueueOf(requireActor(actor)), process: () => processGMQueue() },
     testing: { effectOriginUuid, techniqueEffectsOf, ceMod, objectTransfigCost, applyObjectTransfig, undoObjectTransfig,
@@ -9607,6 +9611,10 @@ function destinedFoeRule(actor, target) {
   return actor && FATE && ownDomainSource(actor, "Domain Expansion: Road of Karma") ? FATE.foeOf(actor, target) : null;
 }
 function applySureHit(actor, config) {
+  if (!game.modules.get("midi-qol")?.active && ADVANCED?.cannotMiss(actor, config?.subject) && config?.rolls?.[0]) {
+    (config.rolls[0].options ??= {}).criticalFailure = -1;
+    return addPart(config, `99[${t("Domain.SureHitShort")}]`);
+  }
   if (!setting("domainSureHit") || !domainOpen(actor) || game.modules.get("midi-qol")?.active) return;
   const item = config?.subject?.item;
   const targets = [...(game.user?.targets ?? [])];
@@ -10147,6 +10155,7 @@ function registerMidiHooks() {
   // Domain sure-hit: every target of an innate-technique attack is hit.
   const sureHit = (workflow, target) => {
     const foe = destinedFoeRule(workflow?.actor, target?.actor ?? target?.document?.actor);
+    if (ADVANCED?.cannotMiss(workflow?.actor, workflow?.activity)) return true;
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
       && (foe ?? (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity))) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
@@ -17992,7 +18001,7 @@ function usesScalingToken(activity) {
   if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || e.flags?.[MODULE_ID]?.depletion || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -20658,7 +20667,7 @@ Hooks.once("ready", () => {
     onOptionalAction(activity).catch((err) => reportError("optional action", err));
     // Items that roll the Limb Damage table for their targets (e.g. Judicial Amputation).
     const limb = activity?.item?.flags?.jjk5e?.limbRoll;
-    if (Array.isArray(limb) && limb.includes(activity.id)) {
+    if (Array.isArray(limb) && limb.includes(activity.id) && characterLevel(activity.actor ?? activity.item.actor) >= (Number(activity.item.flags.jjk5e.limbLevel) || 0)) {
       for (const tk of game.user?.targets ?? []) if (tk.actor) rollLimb(tk.actor, { limitToLimbs: true }).catch((err) => reportError("limb", err));
     }
   });
@@ -22592,7 +22601,7 @@ function damageReactionsOf(actor) {
     if (r.whileConcentrating && !concentrating237(actor,i)) return false;
     // "uses": the reaction spends a use of its item (Uncanny Endurance, Swift Escape).
     if (r.uses && !(damageReactionUses(i) > 0)) return false;
-    return true;
+    return !ADVANCED || ADVANCED.reactionReady(actor, i, r);
   });
 }
 /** What the hit took: hit points and temporary hit points, read before dnd5e writes them. */
@@ -22649,9 +22658,13 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const data = actor.getRollData?.() ?? {};
   if (r.uses && !(damageReactionUses(item) > 0)) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const whole = Math.max(0, Math.floor(Number(lost?.hp) || 0)) + Math.max(0, Math.floor(Number(lost?.temp) || 0));
-  const roll = await new Roll(r.formula === "all" ? String(whole) : r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
+  // How much CE, which spirit or how many hit points of the pool: asked before anything is paid.
+  const asked = ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
+  if (!asked) return false;
+  const price = asked.cost ?? cost;
+  const roll = await new Roll(asked.formula ? safeFormula(asked.formula, data) : r.formula === "all" ? String(whole) : r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
   if (!Number.isFinite(roll.total) || stamp!==reactionStamp252(actor) || (stamp && reactionSpent(actor))) return false;
-  if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
+  if (price && !(await spendCE(actor, price, r.label ?? item.name))) return false;
   if (r.uses) await item.update({ "system.uses.spent": (Number(item.system.uses?.spent) || 0) + 1 });
   // Give back what the hit took: hit points first, then the temporary ones it ate.
   const lostHP = Math.max(0, Math.floor(Number(lost?.hp) || 0)), lostTemp = Math.max(0, Math.floor(Number(lost?.temp) || 0));
@@ -22665,6 +22678,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const secondReaction=stamp && reactionSpent(actor,{ordinary:true,recheck:true});
   if (stamp) upd["flags.jjk5e.reactionCycle252"]=stamp;
   if (Object.keys(upd).length) await actor.update(upd, { jjk5eReaction: true });
+  if (asked.after) await asked.after(back);
   if (stamp && stamp===reactionStamp252(actor)) {
     recordReaction(actor,secondReaction);
     if (midiActive()) await Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err=>reportError("reaction sync",err));
@@ -23335,7 +23349,7 @@ function spiritCopyData(source, caster, { folder = null, afterRest = false, infu
   return data;
 }
 /** GM: turn the spirit into an orb — its copy goes to the caster's reserve and its token leaves the scene. */
-GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => {
+GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }, { forced = false } = {}) => {
   if (!game.user.isGM) return false;
   const caster = await fromUuid(actorUuid).catch(() => null);
   let target = await fromUuid(targetUuid).catch(() => null);
@@ -23344,7 +23358,8 @@ GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => 
   if (!hasSpiritManipulation(caster) || target?.documentName !== "Actor" || target.flags?.jjk5e?.cursedSpirit?.caster === caster.uuid) return false;
   const check = spiritAbsorbable({ cr: target.system?.details?.cr, hp: target.system?.attributes?.hp?.value,
     prof: caster.system?.attributes?.prof, level: characterLevel(caster), isSpirit: isCursedSpiritData(target) });
-  if (!check.ok) { ui.notifications.warn(t(`Spirits.Why.${check.reason}`, { name: target.name })); return false; }
+  // Womb Profusion: «or be instantly absorbed by you», whatever its hit points or CR. Only the module asks for it.
+  if (!check.ok && !forced) { ui.notifications.warn(t(`Spirits.Why.${check.reason}`, { name: target.name })); return false; }
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === SPIRIT_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: SPIRIT_FOLDER, type: "Actor", color: "#3b1f4a" });
   const data = spiritCopyData(target.toObject(), caster, { folder: folder.id, afterRest: afterRest || !!check.eatDC,
@@ -26282,7 +26297,7 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
   const source = effect ? originActor(effect) : activity?.actor ?? activity?.item?.actor ?? null;
   const from = sourceToken ?? source?.token?.object ?? actorToken(source), to = saverToken ?? saver?.token?.object ?? actorToken(saver);
   const metric = /^m(?:eters?|etres?|etros?)?$/i.test((to?.document ?? to)?.parent?.grid?.units ?? "");
-  return { saver, source, item, spirit: isCursedSpiritData(saver), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1),
+  return { saver, source, item, spirit: isCursedSpiritData(saver), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1), dc: source ? jjkRollData(source).cedc : NaN,
     statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
 }
 const saveEdgesOf = (cause) => {
@@ -26882,6 +26897,14 @@ FATE = connectFate({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, v
   updateOutputActivity, isHeavenlyOnly, fxData, healing: HEALING_TYPES,
   // «Your innate technique features count your domain as being within range and you can ignore the Touch Requirement of Fates.»
   domainCovers: (actor, token) => !!ownDomainSource(actor, "Domain Expansion: Road of Karma") && insideDomain(getDomain(actor), token) });
+
+// 3.44: rules of innate techniques that the table resolved by hand (scripts/jjk5e-advanced.mjs).
+ADVANCED = connectAdvanced({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, tokenWithinFeet, tokenCenter, squareFeet, docClass, originActor, baseName,
+  fxData, getDomain, domainOpen, insideDomain, ownDomainSource, domainActivities, canUseDomainActivity, initiativePulse: initiativePulse240, domainTargets: domainProfileTargets, domainWard, ceMod, spendCE, characterLevel, jjkRollData,
+  isSpirit: isCursedSpiritData, spirits: spiritReserveOf, usesLeft: damageReactionUses, activityLabel, changesOf: effChanges, seconds: secondsMarked, steps: (effect) => originScaling(effect),
+  poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; },
+  absorb: (caster, token) => GM_EXTRA.absorbSpirit({ actorUuid: caster.uuid, targetUuid: token.uuid }, { forced: true }),
+  aim: async (ids) => (typeof canvas?.tokens?.setTargets === "function" ? canvas.tokens.setTargets(ids) : game.user?.updateTokenTargets?.(ids)) });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

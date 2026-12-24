@@ -190,7 +190,7 @@
    "domainActivity": "OKLquje7vIKyamYA",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "15979e4015",
+   "rev": "267193d190",
    "automationNotes": "At initiative 20 target up to three creatures: no CE cost, and the panel takes off one crow per target. On a failed save, roll the damaged limb.",
    "domainSign": true,
    "trackerUse": {
@@ -200,6 +200,12 @@
      "n": -1,
      "need": 1,
      "perTarget": true
+    }
+   },
+   "domainPulse": {
+    "iMFF4Zfh88cqKlZ3": {
+     "who": "choice",
+     "max": "3"
     }
    }
   }
