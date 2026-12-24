@@ -60,6 +60,45 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "SquallReformAct1": {
+    "_id": "SquallReformAct1",
+    "type": "utility",
+    "name": "Melt into the storm: 1 hit point (once per long rest)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -79,9 +118,13 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "a55d4debcc",
+   "rev": "9f27e4db12",
    "automation": "partial",
-   "automationNotes": "The +20 ft of speed turns on while your storm is active. The teleport inside the storm and the return at 1 hit point are resolved at the table."
+   "automationNotes": "The +20 ft of speed turns on while your storm is active. If you drop to 0 hit points in it, the module asks whether you reform at 1 hit point, once per long rest. Move your token yourself, for this and for the teleport of the bonus action.",
+   "standing": {
+    "activity": "SquallReformAct1",
+    "effect": "Storm Creation (caster)"
+   }
   }
  },
  "effects": [

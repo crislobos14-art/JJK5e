@@ -1,6 +1,7 @@
 // Auditoría global de técnicas — lote 4: dnd5e usa consumption.scaling.max como VALOR de escalado (1 + EM extra).
 import test from "node:test";
 import assert from "node:assert/strict";
+import { glassWeakeningCap } from "../scripts/jjk5e-barrier-engine.mjs";
 import fs from "node:fs";
 
 const all = ["techniques", "feats"].flatMap((p) => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${p}.json`, import.meta.url), "utf8")).documents);
@@ -21,11 +22,13 @@ test("scaling caps let the dialog reach the manual's total CE", () => {
     ["Earthen Insect Trance", "fF1W1iUfbBN0i5bR", "2"],
     ["Liquid Metal", "QAL2FXDt3LBc2P1d", "4"],
     ["Rock Burst", "jvkk6ead1wg8O3b8", "1 + floor(@prof / 2)"],
-    ["Cursed Painting", "jTp8GXWnG9RHFgGl", "1 + max(@abilities.wis.mod, @abilities.cha.mod)"],
-    // Black Box: up to 2 × mod extra CE at 2 CE per weakening, the first weakening included in the base 2 CE.
-    ["Glass Weakening", "RisoxJ2Bam0AlTUe", "max(1, @abilities.wis.mod, @abilities.cha.mod)"]
+    ["Cursed Painting", "jTp8GXWnG9RHFgGl", "1 + max(@abilities.wis.mod, @abilities.cha.mod)"]
   ];
   for (const [name, id, want] of cases) assert.equal(max(name, id), want, name);
+  // Black Box: up to 2 × mod extra CE at 2 CE per weakening. Since 3.49 only the window of the Glass Box asks for them, so no
+  // button of the reversal can charge them a second time (engines-2-23-1 checks the cost and the numbers).
+  assert.deepEqual([glassWeakeningCap(4), glassWeakeningCap(-1)], [4, 0]);
+  assert.deepEqual(Object.keys(all.find((d) => d.name === "Glass Weakening").system.activities), []);
 });
 
 test("Rock Burst's reaction is free; extra CE adds the dice", () => {

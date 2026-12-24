@@ -12,11 +12,16 @@ const feature = name => {
 const changes = effect => effect.changes.map(change => [change.key, change.mode, change.value]);
 
 test("Focus grants advantage on Strength checks and saves and adds the proficiency bonus to melee damage", () => {
-  const [effect] = feature("Focus").effects;
+  const [effect, heavy] = feature("Focus").effects;
   assert.equal(effect.flags.jjk5e.group, "focus");
   for (const row of [["system.abilities.str.check.roll.mode", 2, "1"], ["system.abilities.str.save.roll.mode", 2, "1"],
-    ["system.bonuses.mwak.damage", 2, "+ @prof"], ["system.traits.dr.value", 2, "slashing"]])
+    ["system.traits.dr.value", 2, "slashing"]])
     assert.ok(changes(effect).some(change => JSON.stringify(change) === JSON.stringify(row)), row[0]);
+  // Since 3.49 the bonus goes only to the melee damage that uses Strength, so it left the general melee bonus
+  // (emulator-3-49 rolls both), and heavy armor keeps the focus without its benefits.
+  assert.equal(effect.flags.jjk5e.strengthDamage, "@prof");
+  assert.ok(!changes(effect).some(([key]) => key === "system.bonuses.mwak.damage"));
+  assert.deepEqual([effect.flags.jjk5e.heavyArmor, heavy.flags.jjk5e.heavyArmor, heavy.flags.jjk5e.group, heavy.changes.length], ["none", "only", "focus", 0]);
 });
 
 test("Restrained Body adds Perception proficiency, or expertise when already proficient", () => {

@@ -23,9 +23,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "dd0cf26514",
-   "automation": "manual",
-   "automationNotes": "Curtains and barriers (not domains) stay until destroyed: do not end them when their time runs out."
+   "rev": "b8e2017c2d",
+   "automation": "automated",
+   "automationNotes": "Your Curtain and your Barrier Technique no longer run out of time: they last until they are destroyed or you close them."
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

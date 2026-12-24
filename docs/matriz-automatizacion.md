@@ -18,9 +18,9 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 434 | 0 | 68 | 1 | 2 | 0 | 81 | 86 % automatizado, 100 % con ayuda |
+| Técnicas innatas | 586 | 437 | 0 | 65 | 1 | 2 | 0 | 81 | 87 % automatizado, 100 % con ayuda |
 | Dotes | 397 | 284 | 0 | 83 | 2 | 28 | 0 | 0 | 72 % automatizado, 93 % con ayuda |
-| Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
+| Rasgos de clase | 142 | 108 | 0 | 12 | 0 | 3 | 0 | 19 | 88 % automatizado, 98 % con ayuda |
 | Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
@@ -57,7 +57,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Disaster Storms | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Disaster Tides | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Verdure | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Disaster Vermin | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Disaster Vermin | 6 | 7 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Divergent Fist | 5 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Dragon Vein | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Earth Manipulation | 8 | 21 | 8 | 0 | 0 | 0 | 3 | 0 | 1 |
@@ -65,7 +65,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Esoteric Art | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Explosive Flesh | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Faceless God | 6 | 14 | 1 | 5 | 0 | 0 | 1 | 1 | 1 |
+| Faceless God | 6 | 14 | 3 | 3 | 0 | 0 | 1 | 1 | 1 |
 | Fate | 6 | 11 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | G Warstaff | 6 | 14 | 5 | 0 | 1 | 0 | 1 | 0 | 1 |
 | Golden Hour | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
@@ -133,10 +133,9 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
 - **Disaster Verdure**: Flower Field (parcial).
-- **Disaster Vermin**: Stillbirth Colony (parcial).
 - **Esoteric Art**: Sgraffito (parcial).
 - **Explosive Flesh**: Living Bomb (parcial).
-- **Faceless God**: Domain Expansion: Theia Mania (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
+- **Faceless God**: Madness Enhancement (parcial), Madness Inducement (parcial), Obsession and Insanity (parcial).
 - **Fate**: Freedom (parcial), Karmic Entanglement (parcial).
 - **G Warstaff**: Predictable Strikes (asistido).
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).

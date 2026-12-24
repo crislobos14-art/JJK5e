@@ -102,9 +102,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "17d850904e",
-   "automationNotes": "Automated: affected creatures save before any healing or temporary hit points applied through the damage/healing workflow; a failure wastes it. Failing by 5 or more also gives disadvantage on CON saves and spends its bonus action and reaction. Healing written straight to the sheet bypasses the check."
+   "automation": "automated",
+   "rev": "ea68ddd78d",
+   "automationNotes": "Whoever starts its turn in the aura must pass a Constitution save before any healing or temporary hit points: a failure wastes them. Failing by 5 or more also gives disadvantage on Constitution saves and spends its bonus action and reaction. A number written by hand on the sheet does not ask for the save."
   }
  },
  "folder": "sHDJB680OC5pd1by",

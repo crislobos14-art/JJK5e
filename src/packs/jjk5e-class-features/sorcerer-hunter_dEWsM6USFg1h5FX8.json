@@ -56,9 +56,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "7b9d86b288",
-   "automation": "partial",
-   "automationNotes": "The reaction attack is tracked. Advantage on saves against techniques and spells used within 10 ft is automatic. The disadvantage on the concentration of a creature you damage is applied at the table.",
+   "rev": "ac096fc40d",
+   "automation": "automated",
+   "automationNotes": "The reaction attack is tracked. You have advantage on saves against techniques and spells used within 10 ft. A creature that you damage rolls its concentration save with disadvantage.",
    "saveEdges": [
     {
      "mode": "advantage",
@@ -66,7 +66,8 @@
      "spells": true,
      "within": 10
     }
-   ]
+   ],
+   "huntsFocus": true
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",

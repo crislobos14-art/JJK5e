@@ -121,9 +121,13 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "6d4f19c0d2",
+   "rev": "e638365b85",
    "automation": "automated",
-   "automationNotes": "Use it when a melee hit with the spear drops the target to 0."
+   "automationNotes": "When this spear reduces a creature to 0 hit points, you gain 2d6 temporary hit points.",
+   "lastBlow": {
+    "formula": "2d6",
+    "own": true
+   }
   }
  },
  "_key": "!items!SRofjDO3VkcUAnTf"

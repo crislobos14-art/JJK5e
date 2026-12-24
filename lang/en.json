@@ -2571,6 +2571,7 @@
       "Kind": {
         "curtain": "Curtain",
         "glassBox": "Glass Box",
+        "classBarrier": "Barrier",
         "pureBarrier": "Pure Barrier",
         "enclosure": "Incomplete Domain enclosure",
         "custom": "Custom barrier",
@@ -2629,7 +2630,9 @@
       "PerfectCubeOf": "Perfect Cube of {name}",
       "PerfectCubeUp": "{name} creates a Perfect Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, resists all damage and reduces damage taken by {reduce}.",
       "LightPanelUp": "{name} raises a panel of light: {hp} HP, AC {ac}, {minutes} min, {size} ft.",
-      "DarkCubeUp": "{name} creates a Dark Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, reduces damage taken by {reduce}."
+      "DarkCubeUp": "{name} creates a Dark Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, reduces damage taken by {reduce}.",
+      "ClassBarrierOf": "Barrier — {name}",
+      "ClassBarrierUp": "{name} raises a barrier of {radius} ft: {hp} HP, AC {ac}, {minutes} min. It is immune to poison and psychic damage."
     },
     "Foretelling": {
       "Title": "Future and Past",
@@ -3516,6 +3519,26 @@
       "NoSource": "Nobody to give it to.",
       "Far": "{name} is more than 30 ft away.",
       "Given": "{name} takes {n} damage."
+    },
+    "Grit": {
+      "Hold": "Hold on",
+      "Fall": "Fall",
+      "Ask": "{name} drops to 0 hit points.",
+      "DC": "Constitution save, DC {dc}. On a success you stay at 1 hit point.",
+      "NotDown": "{name} is not at 0 hit points.",
+      "Holds": "{n} against DC {dc}: {name} stays at 1 hit point.",
+      "Falls": "{n} against DC {dc}: {name} falls.",
+      "Awake": "{name} is not unconscious.",
+      "Dies": "{n} against DC {dc}: {name} dies.",
+      "Survives": "{n} against DC {dc}: {name} survives.",
+      "NoSwarm": "None of your swarms is in your space.",
+      "Wear": "Wear swarm",
+      "Which": "Swarm",
+      "Title": "At 0 hit points",
+      "With": "What holds you",
+      "Sure": "You stay at 1 hit point.",
+      "Stands": "{name} stays at 1 hit point.",
+      "LastBlow": "{name} gains {n} temporary hit points for the last blow."
     },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",

@@ -2571,6 +2571,7 @@
       "Kind": {
         "curtain": "Cortina",
         "glassBox": "Caja de Cristal",
+        "classBarrier": "Barrera",
         "pureBarrier": "Barrera Pura",
         "enclosure": "Cierre de Dominio Incompleto",
         "custom": "Barrera personalizada",
@@ -2629,7 +2630,9 @@
       "PerfectCubeOf": "Cubo perfecto de {name}",
       "PerfectCubeUp": "{name} crea un Cubo perfecto ({size} pies): {hp} PG, CA {ac}, {minutes} min, resiste todo el daño y reduce el daño recibido en {reduce}.",
       "LightPanelUp": "{name} levanta un panel de luz: {hp} PG, CA {ac}, {minutes} min, {size} pies.",
-      "DarkCubeUp": "{name} crea un Cubo oscuro ({size} pies): {hp} PG, CA {ac}, {minutes} min, reduce el daño recibido en {reduce}."
+      "DarkCubeUp": "{name} crea un Cubo oscuro ({size} pies): {hp} PG, CA {ac}, {minutes} min, reduce el daño recibido en {reduce}.",
+      "ClassBarrierOf": "Barrera — {name}",
+      "ClassBarrierUp": "{name} levanta una barrera de {radius} pies: {hp} PG, CA {ac}, {minutes} min. Es inmune al daño de veneno y psíquico."
     },
     "Foretelling": {
       "Title": "Future and Past",
@@ -3516,6 +3519,26 @@
       "NoSource": "No hay a quién dárselo.",
       "Far": "{name} está a más de 30 pies.",
       "Given": "{name} recibe {n} de daño."
+    },
+    "Grit": {
+      "Hold": "Aguantar",
+      "Fall": "Caer",
+      "Ask": "{name} cae a 0 puntos de golpe.",
+      "DC": "Salvación de Constitución, CD {dc}. Si la superas, te quedas a 1 punto de golpe.",
+      "NotDown": "{name} no está a 0 puntos de golpe.",
+      "Holds": "{n} contra CD {dc}: {name} se queda a 1 punto de golpe.",
+      "Falls": "{n} contra CD {dc}: {name} cae.",
+      "Awake": "{name} no está inconsciente.",
+      "Dies": "{n} contra CD {dc}: {name} muere.",
+      "Survives": "{n} contra CD {dc}: {name} sobrevive.",
+      "NoSwarm": "Ninguno de tus enjambres está en tu espacio.",
+      "Wear": "Vestir enjambre",
+      "Which": "Enjambre",
+      "Title": "A 0 puntos de golpe",
+      "With": "Qué te sostiene",
+      "Sure": "Te quedas a 1 punto de golpe.",
+      "Stands": "{name} se queda a 1 punto de golpe.",
+      "LastBlow": "{name} gana {n} puntos de golpe temporales por el golpe final."
     },
     "Space": {
       "MoveByHand": "Mueve tu ficha al final de la línea.",

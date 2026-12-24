@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { lockInDC } from "../scripts/jjk5e-grit.mjs";
+import { classCurtainStats, classBarrierStats, cleanBarrier, resolveBarrierDamage } from "../scripts/jjk5e-barrier-engine.mjs";
 
 const hasJsdom = (() => { try { createRequire(import.meta.url).resolve("jsdom"); return true; } catch { return false; } })();
 const skip = !hasJsdom && "jsdom not installed";
@@ -164,5 +166,48 @@ await a.createEmbeddedDocuments("Item", [{ name: "Shield", type: "equipment", sy
 await w.game.settings.set("jjk5e", "rulingOpposites", "after"); res.after = [await hurt(a, 10), await hurt(a, 40)]; await w.game.settings.set("jjk5e", "rulingOpposites", "instead"); res.instead = [await hurt(a, 10), await hurt(a, 40)]; await use(act(a, "Inverted Field", "Bonus")); await calm(8); res.f0 = await hurt(e, 10); await w.game.settings.set("jjk5e", "rulingField", "caster"); res.f1 = await hurt(e, 10); await tokenOf(e).update({ x: 2500 }); res.f2 = await hurt(e, 10); }
 return res;`, true, player);
     assert.deepEqual(out, {shove: [["prone","push"],["Prone"],["prone"]],one: "3 + 2[Shield]",two: "3",grab: ["Grappled (Partial Manifestation)"],inv: ["Inverse"],n: [4],low: 70,pain: 10,high: 20,refl: 10,after: [140,10],instead: [20,20],f0: 10,f1: 70,f2: 10}, `player: ${player}`);
+  }
+});
+
+test("Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak", { skip }, () => {
+  assert.deepEqual([0, 1, 3].map(lockInDC), [10, 15, 25]);
+  for (const player of [false, true]) {
+    const out = run(HELP + SWORD + WORLD + `const res = {}; answer(); await w.game.settings.set("jjk5e", "optionalRules", { additionalActions: true });
+{ const a = addCharacter(w, { name: "Jugg", level: 11, hp: 60, items: ["Focus", "Lock In", "Coup de Grace", "Sorcerer Hunter"], system: { abilities: { str: { value: 18 }, dex: { value: 18 }, con: { value: 14 } } } }); w.foundryExtra.placeToken(a, { x: 1000, y: 1000 }); const b = await own(a), sw = [...b.system.activities.values()][0]; const e = addTarget(w, { name: "Foe", hp: 100 }); w.foundryExtra.placeToken(e, { x: 1100, y: 1000, disposition: -1 }); w.foundryExtra.openCanvas(); w.foundryExtra.target(e);
+await use(act(a, "Focus", "Bonus Action")); await calm(8); const foc = () => a.items.find(i => i.name === "Focus").effects.filter(x => !x.disabled).map(x => x.name); res.fx = foc(); sw.attack.ability = "str"; res.str = await rolled(() => sw.rollDamage({}, { configure: false }, {})); sw.attack.ability = "dex"; res.dex = await rolled(() => sw.rollDamage({}, { configure: false }, {})); sw.attack.ability = "str";
+w.dice.push(20); await a.applyDamage([{ value: a.system.attributes.hp.value, type: "fire" }]); await calm(20); w.dice.length = 0; res.hold = [hp(a), a.items.find(i => i.name === "Lock In").system.uses.spent];
+res.again = foc(); if (!foc().length) { await a.items.find(i => i.name === "Focus").update({ "system.uses.spent": 0 }); await use(act(a, "Focus", "Bonus Action")); await calm(8); } w.dice.push(2); await a.applyDamage([{ value: 5, type: "fire" }]); await calm(20); w.dice.length = 0; res.fall = [hp(a), a.items.find(i => i.name === "Lock In").system.uses.spent, /against DC 15/.test([...w.game.messages].at(-1)?.content ?? "")]; await a.update({ "system.attributes.hp.value": 50 }); await calm(4);
+await e.toggleStatusEffect("concentrating", { active: true }); let dis = null; w.Hooks.on("dnd5e.preRollConcentrationV2", c => queueMicrotask(() => { dis = !!c.disadvantage; })); await e.applyDamage([{ value: 5, type: "fire" }]); await e.rollConcentration({}, { configure: false }, {}); res.con0 = dis; await e.applyDamage([{ value: 5, type: "slashing" }], { midi: { itemUuid: b.uuid } }); await e.rollConcentration({}, { configure: false }, {}); res.con1 = dis;
+await calm(1700); res.ended = foc(); res.awake = !!(await use(act(a, "Coup de Grace", "Coup"))); await e.toggleStatusEffect("unconscious", { active: true }); w.foundryExtra.target(e); await use(act(a, "Coup de Grace", "Coup")); await calm(6); res.flag = !!a.flags.jjk5e.coup; w.dice.push(2); await e.applyDamage([{ value: 15, type: "slashing" }], { midi: { itemUuid: b.uuid } }); await calm(12); w.dice.length = 0; res.dead = [hp(e), [...(e.statuses ?? [])].includes("dead"), !!a.flags.jjk5e.coup]; }
+{ const [a, e] = kit("Disaster Vermin", ["Vermin Techniques"], { level: 11, hp: 50 }); await use(act(a, "Vermin of Disaster", "")); await calm(20); const sw = tokens(/Swarm/)[0]; res.sw = !!sw; if (sw) { res.apart = !!(await use(act(a, "Vermin Techniques", "Insect Cloak"))); await sw.update({ x: tokenOf(a).x, y: tokenOf(a).y }); await calm(4); const s0 = sw.actor.system.attributes.hp.value; await use(act(a, "Vermin Techniques", "Insect Cloak")); await calm(12); res.cloak = [a.system.attributes.hp.temp === s0, names(a).includes("Insect Cloak")]; await a.applyDamage([{ value: 2, type: "fire" }]); await calm(8); res.lost = s0 - sw.actor.system.attributes.hp.value; await tokenOf(a).update({ x: 2000 }); await calm(8); res.off = [a.system.attributes.hp.temp, names(a).includes("Insect Cloak")]; } }
+return res;`, true, player);
+    assert.deepEqual(out, { fx: ["Focused"], str: [["1d8 + @mod + @prof", "slashing"]], dex: [["1d8 + @mod", "slashing"]], hold: [1, 1], again: ["Focused"], fall: [0, 2, true], con0: false, con1: true, ended: [], awake: false,
+      flag: true, dead: [0, true, false], sw: true, apart: false, cloak: [true, true], lost: 2, off: [0, false] }, `player: ${player}`);
+  }
+});
+
+test("What keeps you standing at 0 hit points, the last blow, God of War and the barriers of the Support Specialist", { skip }, () => {
+  assert.deepEqual([1, 6, 7, 13].map((level) => classCurtainStats({ ceMod: 4, level, ceDC: 16, extra: 2 }).hp), [4, 24, 100, 200]);
+  assert.deepEqual([1, 3, 9].map((ce) => { const s = classBarrierStats({ ceMod: 4, level: 8, ceDC: 16, ce }); return [s.radius, s.hp, s.minutes]; }), [[10, 10, 4], [20, 30, 4], [25, 40, 4]]);
+  // From 15th level it resists what comes from outside, and only that.
+  const wall = cleanBarrier({ id: "abcdefghijklmnop", kind: "classBarrier", hp: 40, max: 40, ac: 16, radius: 10, resistOutside: true }, "abcdefghijklmnop");
+  assert.deepEqual([true, false].map((outside) => resolveBarrierDamage(wall, { amount: 20, type: "fire", eventId: "e", outside }).applied), [10, 20]);
+  for (const player of [false, true]) {
+    const out = run(HELP + SWORD + WORLD + `const res = {}; answer(); const S = () => Object.values(w.foundryExtra.scene.flags?.jjk5e?.barriers?.entries ?? {}).map(b => [b.kind, b.radius, b.hp, b.ac, b.expiresAt, !!b.resistOutside]);
+const cls = lv => ({ name: "Support Specialist", type: "class", system: { identifier: "support-specialist", levels: lv } });
+{ const a = addCharacter(w, { name: "Sup", level: 9, ce: 100, hp: 60, items: ["Curtain", "Barrier Technique"] }); await a.createEmbeddedDocuments("Item", [cls(9)]); w.foundryExtra.placeToken(a, { x: 1000, y: 1000 }); w.foundryExtra.openCanvas(); const ce = ceOf(a).value;
+await use(act(a, "Barrier Technique", ""), { scaling: 3 }); await calm(12); await use(act(a, "Curtain", ""), { scaling: 2 }); await calm(12); res.nine = [S(), ce - ceOf(a).value]; }
+{ const a = addCharacter(w, { name: "Max", level: 20, ce: 100, hp: 60, items: ["Curtain", "Barrier Technique", "Permanent Techniques"] }); await a.createEmbeddedDocuments("Item", [cls(20)]); w.foundryExtra.placeToken(a, { x: 3000, y: 1000 }); w.foundryExtra.openCanvas();
+await use(act(a, "Barrier Technique", "")); await calm(12); await use(act(a, "Curtain", "")); await calm(12); res.twenty = S().slice(-2); }
+const down = async x => { await x.applyDamage([{ value: x.system.attributes.hp.value, type: "fire" }]); await calm(14); return hp(x); };
+{ const a = addCharacter(w, { name: "God", level: 20, hp: 60, items: ["God of War", "You Lost to a Monkey"] }); w.foundryExtra.placeToken(a, { x: 1000, y: 2000 }); w.foundryExtra.openCanvas(); res.god = [await down(a)]; await calm(1700); await a.update({ "system.attributes.hp.value": 60 }); res.god.push(await down(a)); await a.update({ "system.attributes.hp.value": 60 }); await calm(4);
+const e = addTarget(w, { name: "Foe", hp: 30 }); w.foundryExtra.placeToken(e, { x: 1100, y: 2000, disposition: -1 }); const club = await own(e), sword = await own(a);
+await a.applyDamage([{ value: 10, type: "slashing" }, { value: 11, type: "fire" }], { midi: { itemUuid: club.uuid } }); await calm(4); res.mundane = 60 - hp(a); await club.update({ "system.properties": ["mgc"] }); await a.applyDamage([{ value: 11, type: "fire" }], { midi: { itemUuid: club.uuid } }); await calm(4); res.magic = 60 - hp(a) - res.mundane;
+await e.applyDamage([{ value: 10, type: "fire" }], { midi: { itemUuid: sword.uuid } }); await calm(8); res.not = a.system.attributes.hp.temp; await e.applyDamage([{ value: 40, type: "fire" }], { midi: { itemUuid: sword.uuid } }); await calm(8); res.spoils = a.system.attributes.hp.temp; }
+{ const a = addCharacter(w, { name: "Curse", level: 5, hp: 40, items: ["Grudge", "Cling to Life"] }); w.foundryExtra.placeToken(a, { x: 1000, y: 3000 }); w.foundryExtra.openCanvas(); res.two = [await down(a)]; await calm(1700); await a.update({ "system.attributes.hp.value": 40 }); res.two.push(await down(a)); await calm(1700); await a.update({ "system.attributes.hp.value": 40 }); res.two.push(await down(a), a.items.map(i => i.system.uses?.spent)); }
+{ const a = addCharacter(w, { name: "Storm", level: 11, hp: 40, ce: 60, items: ["Squall", "Storm Creation"] }); w.foundryExtra.placeToken(a, { x: 1000, y: 4000 }); w.foundryExtra.openCanvas(); res.calm = await down(a); await calm(1700); await a.update({ "system.attributes.hp.value": 40 }); await use(act(a, "Storm Creation", "")); await calm(8); res.storm = await down(a); }
+return res;`, true, player);
+    assert.deepEqual(out, { nine: [[["classBarrier", 25, 80, 17, 300, false], ["curtain", 2165, 125, 17, 720, false]], 11], twenty: [["classBarrier", 10, 20, 19, null, true], ["curtain", 2165, 250, 19, null, false]],
+      god: [1, 0], mundane: 5, magic: 11, not: 0, spoils: 20, two: [1, 1, 0, [1, 1, 0]], calm: 0, storm: 1 }, `player: ${player}`);
   }
 });

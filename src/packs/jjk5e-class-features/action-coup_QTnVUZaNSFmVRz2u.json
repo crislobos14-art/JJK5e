@@ -71,9 +71,10 @@
  "flags": {
   "jjk5e": {
    "optAction": "coup",
-   "automation": "partial",
-   "rev": "3c113a376d",
-   "automationNotes": "Spends your action, bonus action and movement. Make the attack, and then the target rolls a Constitution save with a DC equal to the damage taken, or dies."
+   "automation": "automated",
+   "rev": "e1b8975d08",
+   "automationNotes": "Target an unconscious creature within 5 ft and use it: it spends your action, bonus action and movement. Then make the melee attack: when you apply the damage, the target rolls a Constitution save with that DC, and dies on a failure.",
+   "coupDeGrace": "FQUpxGpPlqwH4Ohy"
   }
  },
  "_key": "!items!QTnVUZaNSFmVRz2u"

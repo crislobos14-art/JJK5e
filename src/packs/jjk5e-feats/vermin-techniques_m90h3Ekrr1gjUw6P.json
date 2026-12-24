@@ -84,6 +84,41 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "InsectCloakAct01": {
+    "_id": "InsectCloakAct01",
+    "type": "utility",
+    "name": "Insect Cloak: wear a swarm in your space",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -107,9 +142,9 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "0efd016a6e",
+   "rev": "3bd4bdba9d",
    "automation": "partial",
-   "automationNotes": "Grasping Hand rolls a Cursed Energy (Arcana) check from your closest swarm, with +1 and 5 ft more for each size over Medium. The table moves whoever is pulled into the swarm, and whoever travels between two swarms. Insect Cloak: add the hit points of the swarm as temporary hit points by hand.",
+   "automationNotes": "Grasping Hand rolls a Cursed Energy (Arcana) check from your closest swarm, with +1 and 5 ft more for each size over Medium. Insect Cloak gives you the hit points of a swarm in your space as temporary ones: what you lose, it loses, and it ends when you separate. The table moves whoever is pulled into the swarm, and whoever travels between two swarms.",
    "contest": {
     "QzFDMV0IXGLPeejj": {
      "mine": [
@@ -123,7 +158,8 @@
      "reach": 5,
      "from": "Insect Swarm"
     }
-   }
+   },
+   "insectCloak": "InsectCloakAct01"
   }
  },
  "effects": [

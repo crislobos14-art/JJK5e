@@ -67,12 +67,13 @@
    "ceCosts": {
     "RLfZLyOlsXe8m7ty": 5
    },
-   "rev": "b954becf0c",
+   "rev": "733040e924",
    "ceSteps": {
     "RLfZLyOlsXe8m7ty": 1
    },
-   "automation": "partial",
-   "automationNotes": "10 minutes, 1 more for each extra CE. The GM decides who can see inside."
+   "automation": "automated",
+   "automationNotes": "It goes on the map with its hit points, its AC and its time: 10 minutes, and 1 more for each extra CE. The module asks who may cross it, and it falls when its hit points run out. Whoever has no cursed energy sees nothing inside.",
+   "classBarrier": true
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

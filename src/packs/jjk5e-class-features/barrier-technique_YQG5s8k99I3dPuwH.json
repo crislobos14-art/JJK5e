@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "max": "max(1, @abilities.wis.mod, @abilities.cha.mod)"
      }
     },
     "range": {
@@ -55,7 +55,8 @@
      }
     },
     "duration": {
-     "units": "inst"
+     "value": "max(1, @abilities.wis.mod, @abilities.cha.mod)",
+     "units": "minute"
     }
    }
   }
@@ -68,9 +69,10 @@
    "ceCosts": {
     "tIk2VrYDmbnX3k6P": 1
    },
-   "rev": "374a6ca547",
+   "rev": "3f7f1c8be4",
    "automation": "partial",
-   "automationNotes": "Each CE adds 10 ft of width and height and 10 hit points (20 from 9th level). Place the barrier on the map: it lasts your CE modifier in minutes."
+   "automationNotes": "It goes on the map: 5 ft of radius and 5 more for each CE, 10 hit points for each (20 from 9th level), and from 15th level half damage from whoever attacks from outside. The module asks who may cross it. The manual gives it no AC: it takes your CE save DC, like the Curtain, and the GM can change it.",
+   "classBarrier": true
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

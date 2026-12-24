@@ -20,7 +20,7 @@ test("the reversal pack retains its active skills, resource IDs and passive copy
   assert.equal(inversions.length, 95);
   for (const d of inversions) {
     const activities = d.system.activities ?? {};
-    if (!Object.keys(activities).length) assert.equal(d.name, "Duplicated Reversal");
+    if (!Object.keys(activities).length) assert.ok(["Duplicated Reversal", "Glass Weakening"].includes(d.name), d.name); // Glass Weakening is asked by the Glass Box
     for (const id of Object.keys({ ...d.flags.jjk5e.ceCosts, ...d.flags.jjk5e.ceSteps })) assert.ok(activities[id], d.name);
   }
 });

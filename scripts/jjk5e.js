@@ -10,7 +10,7 @@
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
 import { MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, AMBER_SUPPRESSION, amberStageOf, amberEffects, amberCurrent, amberItem, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
-import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
+import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, regionShape, sceneRectOf, domainFits, clippedDomainPolygon, CLASH_ZONE_COLOR, clashPeers256, validateDomainProfile, sceneBarriers, tokenPoint, curtainRules } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, featLabel301, supplementFeatCategory, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
 import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, workHistory, moneyChanges, TOOL_MULT, saleQuote, ABYSS_ALTERATIONS, isAbyssFusion, ABYSS_USES, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, ABYSS_DONOR_FEATURES, SHIKIGAMI_TOKEN_SIZES, ABYSS_CARD_BUSY, ABYSS_REGISTERING_CASTERS, abyssGroup240, isSummonDispelling, summonDispellingCost, evidenceTier, itemSeized277, confiscationOf, isTrialItem, evidenceDice, isAmberSuppression, amberClawDamage, amberProgress, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, resonanceThresholdsV6, pendingInterjections, massDecrease, offBeatChangesV6, horizonCheckV6, metalDiceV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
@@ -18,7 +18,7 @@ import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blac
   blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, understandingStatus, understandingEfficiency,
   efficientCost, rctPoolFormula, rctUnitsFor, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
-  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
+  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, classCurtainStats, classBarrierStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { countWords, activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
@@ -50,6 +50,7 @@ import { connectMinions } from "./jjk5e-minions.mjs";
 import "./jjk5e-ink-forms.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
 import { connectFinishers } from "./jjk5e-finishers.mjs";
+import { connectGrit } from "./jjk5e-grit.mjs";
 import { connectInversion } from "./jjk5e-inversion.mjs";
 import { connectGravity, rowAt } from "./jjk5e-gravity.mjs";
 import { connectReversals } from "./jjk5e-reversals.mjs";
@@ -3680,7 +3681,11 @@ async function activateGroup(actor, group) {
   const rounds = outputRounds(actor, 10);
   const duration = group === "reckless" ? { rounds: 1, turns: 0 } : (endless ? {} : { seconds: 6 * rounds, rounds });
   const start = { startTime: game.time?.worldTime ?? 0, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null };
+  // The Focus gives nothing in heavy armor: another effect of the group says so and keeps the focus itself (Lock In).
+  const heavy = wearsHeavyArmor(actor);
   for (const e of groupEffects(actor, group)) {
+    const armor = e.flags?.jjk5e?.heavyArmor;
+    if (armor && (armor === "only") !== heavy) continue;
     await e.update({ disabled: false, duration: { ...duration, ...(Object.keys(duration).length ? start : {}) } });
   }
 }
@@ -16688,19 +16693,22 @@ async function handleBarrierQuery(msg, { user } = {}) {
   if (!scene) return { refused: true };
   try { return await op(scene, msg, user); } catch (err) { reportError(`barrier ${msg.op}`, err); return { refused: true }; }
 }
+/** Where an attacker stands on the scene of the barrier (null when it has no token there). */
+const seekerPoint = (scene, actor) => { const tk = [...(scene?.tokens ?? [])].find((x) => x.actor?.uuid === actor?.uuid); return tk ? { ...tokenPoint(tk), z: Number(tk.elevation) || 0 } : null; };
 const BARRIER_OPS = {
   /** Curtain or Glass Box from an activity the user's actor just used. The GM recomputes every value. */
   async create(scene, msg, user) {
     const actor = await fromUuid(msg.actorUuid).catch(() => null);
     const token = await fromUuid(msg.tokenUuid).catch(() => null);
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return { refused: true };
-    if (!["curtain", "glassBox", "darkCube", "lightPanel"].includes(msg.kind)) return { refused: true };
+    if (!["curtain", "glassBox", "darkCube", "lightPanel", "classBarrier"].includes(msg.kind)) return { refused: true };
     // The barrier must come from a real use of the actor's own feature: the item is on the actor and its usage card is
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
-    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs" }[msg.kind];
+    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs", classBarrier: "Barrier Technique" }[msg.kind];
+    const classCurtain = msg.kind === "curtain" && item?.flags?.[MODULE_ID]?.classBarrier === true;
     const perfectCast = msg.kind === "darkCube" && baseName(item) === "Perfect Cube" && item?.flags?.[MODULE_ID]?.perfectCubeCast;
-    if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast)) return { refused: true };
+    if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast && !classCurtain)) return { refused: true };
     let paidScaling = Number(msg.extra) || 0;
     if (!user?.isGM) {
       const card = game.messages?.get?.(msg.messageId);
@@ -16716,8 +16724,8 @@ const BARRIER_OPS = {
       paidScaling = Number(sys.scaling ?? d5.scaling) || 0;
     }
     const act = [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))][0];
-    const maxExtra = Math.max(0, Math.floor(Number(act?.consumption?.scaling?.max) || 60));
-    const extra = msg.kind === "curtain" ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
+    const maxExtra = Math.max(0, Math.floor(Number(act?.consumption?.scaling?.max) || (msg.kind === "classBarrier" ? ceMod(actor) : 60)));
+    const extra = ["curtain", "classBarrier"].includes(msg.kind) ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
     const now = Number(game.time?.worldTime) || 0;
     const id = foundry.utils.randomID();
     const placed = ["glassBox", "darkCube", "lightPanel"].includes(msg.kind);
@@ -16736,23 +16744,26 @@ const BARRIER_OPS = {
     const reinforce = msg.kind === "darkCube" ? cleanReinforcements((perfectCast ? 5 : 0) + clamp(Math.floor(paidScaling), 0, darkCubeReinforcementCap(actor)), msg.split ?? {}) : null;
     const domain = msg.kind === "darkCube" && ownDomainSource(actor, "Domain Expansion: Primordial Gap") ? getDomain(actor) : null;
     const perfect = !!perfectCast || !!(domain?.sceneId === scene.id && insideDomain(domain, { parent: scene, level: token.level, center: at }));
-    const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
+    const numbers = { ceMod: ceMod(actor), level: supportSpecialistLevel(actor) || characterLevel(actor), ceDC: domainSaveDC(actor) };
+    const stats = classCurtain ? classCurtainStats({ ...numbers, extra }) : msg.kind === "classBarrier" ? classBarrierStats({ ...numbers, ce: 1 + extra }) : msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
       : msg.kind === "lightPanel" ? { hp: Math.max(1, characterLevel(actor) * ceMod(actor)), ac: jjkRollData(actor).cedc, size: 5, minutes: 1 }
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
-    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf" }[msg.kind];
-    const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
+    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf", classBarrier: "Barrier.ClassBarrierOf" }[msg.kind];
+    // Permanent Techniques (Support Specialist 20): curtains and barriers stay until they are destroyed.
+    const lasting = ["curtain", "classBarrier"].includes(msg.kind) && actor.items.some((i) => baseName(i) === "Permanent Techniques");
+    const b = cleanBarrier({ id, kind: msg.kind, resistOutside: stats.resistOutside === true, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
-      expiresAt: now + outputRounds(actor, stats.minutes * 10) * 6, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
-      rules: curtainRules(msg.kind === "curtain" ? msg.access : "sealed", token) }, id);
+      expiresAt: lasting ? null : now + outputRounds(actor, stats.minutes * 10) * 6, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
+      rules: curtainRules(["curtain", "classBarrier"].includes(msg.kind) ? msg.access : "sealed", token) }, id);
     if (weakenings) b.weakenings = weakenings;
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp" }[msg.kind],
-      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size, reduce: vowed.reduce })}${weakenings
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp", classBarrier: "Barrier.ClassBarrierUp" }[msg.kind],
+      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: lasting ? "∞" : Math.round((vowed.expiresAt - now) / 60), size: vowed.size, radius: vowed.radius, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
     return { id };
@@ -16777,7 +16788,7 @@ const BARRIER_OPS = {
     if (!hit) return { hit: false };
     const dmg = await new Roll(natural === 20 ? formula.replace(/^(\d+)d/, (m, n) => `${2 * Number(n)}d`) : formula).evaluate();
     await dmg.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor: seeker }), flavor: `${esc(b.name)}${type ? ` (${esc(type)})` : ""}` });
-    return damageSceneBarrier(scene, b.id, dmg.total, type, `atk:${msg.requestId}`, seeker.name);
+    return damageSceneBarrier(scene, b.id, dmg.total, type, `atk:${msg.requestId}`, seeker.name, seekerPoint(scene, seeker));
   },
   /** Direct damage (GM, or a technique resolved by the GM). */
   async damage(scene, msg, user) {
@@ -16884,12 +16895,12 @@ const BARRIER_OPS = {
   },
   async repair(scene, msg, user) { return user?.isGM ? repairBarriers(scene) : null; }
 };
-async function damageSceneBarrier(scene, barrierId, amount, type, eventId, by = "") {
+async function damageSceneBarrier(scene, barrierId, amount, type, eventId, by = "", from = null) {
   let result = null;
   await withBarriers(scene, (reg) => {
     const cur = reg.entries[barrierId];
     if (!cur) return;
-    result = resolveBarrierDamage(cur, { amount, type, eventId });
+    result = resolveBarrierDamage(cur, { amount, type, eventId, outside: !!from && !barrierContains(cur, from, barrierPPF(scene)) });
     reg.entries[barrierId] = result.barrier;
   });
   if (!result || result.duplicate || result.ignored) return result;
@@ -17048,13 +17059,14 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
   const sceneId = token.parent.id;
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[activity.id]);
   let request = null;
-  if (name === "Basic Curtain" && cost > 0) {
+  const ofClass = item.flags?.[MODULE_ID]?.classBarrier === true;
+  if ((name === "Basic Curtain" || ofClass) && cost > 0) {
     // Who may cross (V.6 seals a physical barrier; the caster chooses whether allies or everyone may pass).
     const access = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
       window: { resizable: true, title: t("Barrier.CurtainAccess") }, content: `<p>${t("Barrier.CurtainAccessHint")}</p>`,
       buttons: [{ action: "sealed", label: t("Barrier.AccessSealed"), default: true }, { action: "allies", label: t("Barrier.AccessAllies") },
         { action: "open", label: t("Barrier.AccessOpen") }] }).catch(() => "sealed");
-    request = { kind: "curtain", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, extra: Number(usage?.scaling) || 0,
+    request = { kind: name === "Barrier Technique" ? "classBarrier" : "curtain", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, extra: Number(usage?.scaling) || 0,
       access: ["allies", "open"].includes(access) ? access : "sealed" };
   }
   if (name === "Glass Box" && cost > 0) {
@@ -27116,6 +27128,9 @@ REVERSALS = connectReversals({ MODULE_ID, t, esc, chat, onHook, reportError, isA
 INVERSION = connectInversion({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, liveWard, hasFeatureNamed, numbersOf: inversionNumbers, ceMod, actorToken, feetBetween: tokenFeet, damageSource: damageSourceOf });
 FOLLOW = connectFollowups({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, ceAbility, ceDC: ceSaveDCOf, checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), actorToken, feetBetween: tokenFeet, spendCE, deciders, aim: aimAt, hasFeatureNamed, cardTargets: saveTargets,
   poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, damageTypes: () => Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([key, row]) => [key, row?.label ?? key])) });
+
+// 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
+connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });
 
 // 3.48: the hit points of the Cursed Centipede and the damage it shares (scripts/jjk5e-centipede.mjs).
 connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });

@@ -14,7 +14,9 @@ test("Light Ridge expires at the end of the actual reaction turn and never adds 
   const light = technique("Light Manipulation");
   const ridge = light.system.activities["9RB9GWZCe7RgRGt9"];
   const source = light.effects.find(effect => effect._id === ridge.effects[0]._id);
-  assert.equal(ridge.effects.length, 1);
+  // Since 3.49 a second effect loses the attack that was announced; the blindness is still the first one.
+  assert.equal(ridge.effects.length, 2);
+  assert.equal(light.effects.find(effect => effect._id === ridge.effects[1]._id).flags.jjk5e.wastedAttack, true);
   assert.equal(ridge.activation.type, "reaction");
   assert.equal(ridge.range.value, "10");
   assert.equal(light.flags.jjk5e.ceCosts[ridge._id], 2);

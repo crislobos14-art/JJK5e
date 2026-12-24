@@ -173,7 +173,7 @@ test("Perfect Gravity and Sky Destruction compare the Strength score; Zero Virtu
   const perfect = { score: "str", level: 18 }, sky = { score: "str", below: true, small: true };
   assert.deepEqual([edges(18, 18, perfect), edges(19, 18, perfect), edges(10, 17, perfect), edges(18, 6, sky), edges(17, 6, sky), edges(30, 6, sky, "sm")], [1, 0, 0, 0, 1, 1]);
   const out = run(HELP + `const [a] = kit("Star Rage", undefined, { level: 11, hp: 200 }); const zero = act(a, "Virtual Mass Decrease", "Zero"), down = act(a, "Virtual Mass Decrease", "Virtual Mass Decrease (X"); const early = !(await use(zero));
-    await use(down, { scaling: 10 }); await calm(); await use(zero); await calm(); const max = a.system.attributes.hp.max; const was = hp(a); await a.applyDamage([{ value: 30, type: "fire" }]); await calm(); const fire = was - hp(a);
+    await use(down, { scaling: 10 }); await calm(); await use(zero); await calm(); const max = a.system.attributes.hp.max; /* the sheet never shows more than the halved maximum */ const was = Math.min(hp(a), a.system.attributes.hp.effectiveMax); await a.applyDamage([{ value: 30, type: "fire" }]); await calm(); const fire = was - hp(a);
     const [g, e] = kit("Antigravity System", undefined, { level: 20 }); w.dice.push(1); await use(act(g, "Gravity System", "Action")); await calm(8); return { early, on: names(a).includes("Zero Virtual Mass"), half: changes(a, "Zero Virtual Mass")["system.attributes.hp.tempmax"], max, fire, dex: Object.keys(changes(e, "Crushed (Gravity System)")).some(k => /fail\.ability\.save\.dex/.test(k)) };`);
   assert.deepEqual([out.early, out.on, out.half, out.fire, out.dex], [true, true, String(-Math.floor(out.max / 2)), 0, true]);
 });

@@ -70,9 +70,9 @@
    "activatesGroup": {
     "cTKLS76Vlq4KUnZH": "focus"
    },
-   "rev": "9f8a9d1544",
-   "automationNotes": "The damage bonus applies to every melee weapon attack: remove it by hand for a Dexterity attack. Focus does not work in heavy armor.",
-   "automation": "partial"
+   "rev": "ef68e70594",
+   "automationNotes": "Resistance, advantage on Strength checks and saves and, only on melee damage that uses Strength, your proficiency bonus. It ends if you fall unconscious and does not work in heavy armor.",
+   "automation": "automated"
   }
  },
  "folder": "1ipDZJ01igqpFdub",
@@ -111,24 +111,37 @@
      "mode": 2,
      "value": "1",
      "priority": null
-    },
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ @prof",
-     "priority": null
     }
    ],
    "disabled": true,
    "transfer": true,
    "duration": {},
-   "description": "<p>Enable while focused. Advantage on STR checks/saves and +PB to STR melee damage are not automated.</p>",
+   "description": "<p>Focused: resistance to bludgeoning, piercing and slashing damage, advantage on Strength checks and saves, and your proficiency bonus on melee damage that uses Strength.</p>",
    "flags": {
     "jjk5e": {
-     "group": "focus"
+     "group": "focus",
+     "strengthDamage": "@prof",
+     "heavyArmor": "none"
     }
    },
    "_key": "!items.effects!vHmvuhJ9uoEBqJNa.ReiRLTxTmnWuDwG5"
+  },
+  {
+   "_id": "FocusHeavyArmor1",
+   "name": "Focused (heavy armor)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [],
+   "disabled": true,
+   "transfer": true,
+   "duration": {},
+   "description": "<p>You are focused, but heavy armor takes its benefits away.</p>",
+   "flags": {
+    "jjk5e": {
+     "group": "focus",
+     "heavyArmor": "only"
+    }
+   },
+   "_key": "!items.effects!vHmvuhJ9uoEBqJNa.FocusHeavyArmor1"
   }
  ],
  "_key": "!items!vHmvuhJ9uoEBqJNa"

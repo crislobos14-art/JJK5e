@@ -49,6 +49,13 @@ export function connectReversals(d) {
     if (!cold) return;
     effect.updateSource({ ...fxChanges(rows.filter((c) => c !== cold)), name: `${effect.name} · ${actor.items.get(weapon)?.name ?? ""}`, [`flags.${ID}.iceWeapon`]: { item: weapon, formula: String(cold.value).replace(/^\s*\+\s*/, "").replace(/\[\w+\]\s*$/, "") } });
   });
+  // The same weapon keeps only the last ice; the name now carries the weapon, so dnd5e would let both stay.
+  onHook("createActiveEffect", async (effect, _options, userId) => {
+    const mine = flags(effect).iceWeapon, actor = effect.parent;
+    if (!mine?.item || userId !== game.user?.id || actor?.documentName !== "Actor") return;
+    const old = [...actor.effects].filter((e) => e.id !== effect.id && flags(e).iceWeapon?.item === mine.item).map((e) => e.id);
+    if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
+  });
   Hooks.on("dnd5e.preRollDamageV2", quiet("frozen weapon", (config) => {
     const activity = config?.subject, actor = actorOf(activity);
     if (activity?.type !== "attack" || !activity.item?.id || !Array.isArray(config.rolls) || activity.attack?.type?.value === "ranged") return;

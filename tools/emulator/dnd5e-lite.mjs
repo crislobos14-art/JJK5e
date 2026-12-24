@@ -211,6 +211,8 @@ export function installDnd5e(env) {
       if (Hooks.call("dnd5e.preUseActivity", this, usageConfig, dialogConfig, messageConfig) === false) return undefined;
       // _prepareUsageScaling: the item copy remembers the scaling and its damage and healing rolls read it.
       if (num(usageConfig.scaling)) ctx.foundry.utils.setProperty(this.item, "flags.dnd5e.scaling", num(usageConfig.scaling));
+      // Activity#_prepareUsageScaling also writes it on the card, where the GM reads what was paid.
+      if (num(usageConfig.scaling)) ctx.foundry.utils.setProperty(messageConfig, "data.system.scaling", num(usageConfig.scaling));
       const updates = await this.consume(usageConfig, messageConfig);
       if (updates === false) return undefined;
       const results = { effects: [], templates: [], updates, message: null };
@@ -854,8 +856,10 @@ export function installDnd5e(env) {
       else amount += num(d.value);
     }
     const deltaTemp = amount > 0 ? Math.min(num(hp.temp), amount) : 0;
-    const deltaHP = Math.max(-(num(hp.effectiveMax ?? hp.max) - num(hp.value)), Math.min(amount - deltaTemp, num(hp.value)));
-    const updates = { "system.attributes.hp.temp": Math.max(num(hp.temp) - deltaTemp, temp), "system.attributes.hp.value": num(hp.value) - deltaHP };
+    // The derived HP of dnd5e never pass the effective maximum (AttributesFields.prepareHitPoints): damage starts from there.
+    const top = Math.max(num(hp.effectiveMax ?? hp.max), 0), from = Math.min(num(hp.value), top);
+    const deltaHP = Math.max(-(top - from), Math.min(amount - deltaTemp, from));
+    const updates = { "system.attributes.hp.temp": Math.max(num(hp.temp) - deltaTemp, temp), "system.attributes.hp.value": from - deltaHP };
     if (Hooks.call("dnd5e.preApplyDamage", this, amount, updates, options) === false) return this;
     await this.update(updates, { dhp: -deltaHP, damages, ...options });
     Hooks.callAll("dnd5e.applyDamage", this, amount, options);
