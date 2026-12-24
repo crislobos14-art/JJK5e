@@ -111,9 +111,12 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "bd7e1af783",
+   "rev": "cc9232a8bc",
    "automation": "partial",
-   "automationNotes": "Use the critical before you attack: if the attack misses, use it again without counting it."
+   "automationNotes": "Use the critical before you attack: if the attack misses, use it again without counting it. When you reduce a creature to 0 hit points, you gain your level in temporary hit points.",
+   "lastBlow": {
+    "formula": "@details.level"
+   }
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",

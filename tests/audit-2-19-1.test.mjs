@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createEnv } from "./harness/foundry-mock.mjs";
+import { lockInDC } from "../scripts/jjk5e-grit.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pack = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `data/${name}.json`), "utf8")).documents;
@@ -73,7 +74,9 @@ test("2.19.1 · compendium fixes: ids, flat DC, Lock In save, Raven's Eye, level
   const hp = feats.find((d) => d.name === "Heavenly Pact: Overgeneration");
   assert.ok(Object.values(hp.system.activities).every((a) => a.save?.dc?.calculation !== "flat"));
   const lock = cf.find((d) => d.name === "Lock In");
-  assert.match(JSON.stringify(lock.system.activities), /@abilities\.con\.save\.value/);
+  // Since 3.49 the module rolls the real Constitution save (with its bonuses and its rising DC) instead of a formula on the card.
+  assert.equal(lock.system.activities[lock.flags.jjk5e.lockIn]?.type, "utility");
+  assert.deepEqual([lockInDC(0), lockInDC(2)], [10, 20]);
   const raven = tech.find((d) => d._id === "VRx1ByQ8bVhRmbdx");
   assert.equal(raven.effects[0].changes[0].value, "@flags.jjk5e.techTrackers.crows.value");
   const rot = tech.find((d) => d.name === "Rot Techniques");

@@ -8,10 +8,10 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 
 | Técnica | Hechizos | Actividades | V | S | M | C | Sin | ? | Invocar | CD / salvación | Efectos visuales | Revisión |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| Antigravity System | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | vortex | 8e3a7ce7c077 |
+| Antigravity System | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | vortex | 0c90ae9c7baa |
 | Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | d8d20580b801 |
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | 711787eb3abb |
-| Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | c0a66fae49a8 |
+| Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 8d8dc7b45e25 |
 | Blazing Courage | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | rise | e97fd35cfef6 |
 | Blood Manipulation | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | drops | 4174170154da |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
@@ -30,7 +30,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | d552c34aec05 |
 | Dark and Light | 8 | 20 | 0 | 1 | 0 | 2 | 0 | 19 | 0 | 7 | rise | f53c368dc3c1 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 22b0d39e26ee |
-| Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 5443f57e3cfc |
+| Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | b2a92e77ccb2 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 07d7794c8cc5 |
 | Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | 7bd350089236 |
 | Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | 7544fa74fd8e |
@@ -42,7 +42,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 2 | 7 | petals | dd0ed705b0f7 |
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 89540680df22 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | dbb6e729b874 |
-| Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | 234afa99e4cb |
+| Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | c91965cdb6ef |
 | Fate | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | sigil | a0399d3ee28a |
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 014be631f668 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | a8aaadcc2cc4 |
@@ -73,7 +73,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | 8d06202ec07d |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 557c031ec011 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 7a8abafa7465 |
-| Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | e46b9d4497e0 |
+| Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 21afab118bb1 |
 | Shrine | 5 | 9 | 1 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | slash | baf3cf4f7b38 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 8e85d0f32e11 |
 | Solo Forbidden Zone | 5 | 8 | 1 | 2 | 0 | 2 | 0 | 6 | 0 | 1 | ring | 1863fb15feaf |

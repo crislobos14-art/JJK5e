@@ -33,7 +33,7 @@
   "activities": {
    "NlEaQajrDwDhGPBa": {
     "_id": "NlEaQajrDwDhGPBa",
-    "type": "heal",
+    "type": "utility",
     "name": "Remain at 1 hit point",
     "activation": {
      "type": "special",
@@ -47,19 +47,6 @@
        "value": "1"
       }
      ]
-    },
-    "healing": {
-     "number": null,
-     "denomination": null,
-     "bonus": "1",
-     "types": [
-      "healing"
-     ],
-     "custom": {
-      "enabled": false,
-      "formula": ""
-     },
-     "scaling": {}
     },
     "range": {
      "units": "self",
@@ -76,8 +63,12 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "022f11fa69",
-   "automation": "automated"
+   "rev": "ae94283fb6",
+   "automation": "automated",
+   "standing": {
+    "activity": "NlEaQajrDwDhGPBa"
+   },
+   "automationNotes": "When you drop to 0 hit points, the module asks whether you stay at 1. Once per long rest."
   }
  },
  "folder": "MrUJYYzCm8S5kHBr",

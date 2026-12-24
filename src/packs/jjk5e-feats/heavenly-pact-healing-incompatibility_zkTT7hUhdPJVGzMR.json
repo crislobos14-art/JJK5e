@@ -60,10 +60,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "73fafa1aa2",
+   "rev": "039c77ea8e",
    "heavenlyPact": true,
    "automation": "automated",
-   "automationNotes": "Techniques and reverse cursed technique do not heal you: the healing becomes necrotic damage equal to the CE spent. Hit dice give twice the hit points. The bonus hit points, the advantage on death saves and the reaction at 0 are automatic. The table doubles the damage needed to lose a limb from 6th level."
+   "automationNotes": "Techniques and reverse cursed technique do not heal you: the healing becomes necrotic damage equal to the CE spent. Hit dice give twice the hit points. The bonus hit points, the advantage on death saves and the reaction at 0 are automatic. The table doubles the damage needed to lose a limb from 6th level.",
+   "standing": {
+    "activity": "JjNvne2ZABHFEKCX"
+   }
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

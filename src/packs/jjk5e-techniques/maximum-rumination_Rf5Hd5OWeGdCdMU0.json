@@ -133,12 +133,12 @@
    "level": 11,
    "spellFrom": "feat",
    "ceSteps": {},
-   "automation": "partial",
-   "rev": "71399fd744",
+   "automation": "automated",
+   "rev": "d1c3c3fe9d",
    "facelessActivities": {
     "rumination": "jKkmtNfACcxkLF9P"
    },
-   "automationNotes": "Choose one visible creature afflicted by your madness. The activity card records its corruption at casting and supplies the damage and disadvantage to its linked rolls."
+   "automationNotes": "Choose one visible creature afflicted by your madness. The card keeps its corruption at that moment: 1d10 for every 10%, and disadvantage on the save over 50%."
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

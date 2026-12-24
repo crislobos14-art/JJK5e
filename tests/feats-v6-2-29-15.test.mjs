@@ -18,10 +18,14 @@ test("True Mania and Frostbite", () => {
 });
 
 test("conditions the manual imposes are on the feats", () => {
-  assert.ok(statuses("Af1ZMKcggMOUNFMt").includes("stunned"), "Parfait Singulier");
+  // Since 3.49 Granita Lusso applies it to whoever Parfait Singulier added and fails the save.
+  const parfait = feat("Af1ZMKcggMOUNFMt"), after = parfait.effects.find((e) => e._id === parfait.flags.jjk5e.failAlso.effect);
+  for (const s of ["stunned", "prone"]) assert.ok(after.statuses.includes(s), `Parfait Singulier ${s}`);
   assert.ok(statuses("0q3ahvpQt9wPwRJn").includes("stunned"), "Dragon Pulse");
   assert.ok(statuses("pnmkM59H5o15rIF7").includes("stunned"), "Beguiling Tactics");
-  assert.ok(statuses("zxs9MWNjgO0B3bA5").includes("restrained"), "1000 Needles");
+  // Since 3.49 the nails that Hairpin adds carry it.
+  const needles = feat("zxs9MWNjgO0B3bA5");
+  assert.ok(needles.effects.find((e) => e._id === needles.flags.jjk5e.failAlso.effect).statuses.includes("restrained"), "1000 Needles");
   assert.ok(statuses("dbu4srFZYGuADwOI").includes("invisible"), "Cloak of Invisibility");
   // Since 3.47 the module gives them from the result of the save, not from an activity.
   const { neurotoxin } = feat("HpNz9JDqjejv7kjA").flags.jjk5e;
@@ -35,7 +39,7 @@ test("damage the manual describes is rolled", () => {
   assert.ok(formulas("s0C6Qf1Wwda7WOMq").includes("(@jjk.cemod * @scaling)d12"), "Bites the Dust");
   assert.ok(formulas("2la5H1XEBmhFRdGl").some((f) => f.startsWith("(@prof)d(")), "Offensive Shunt");
   assert.ok(formulas("nTIk1d8lhMAJ6Xv1").includes("@jjk.cemod"), "Exploding Fighting Spirit");
-  assert.ok(formulas("Af1ZMKcggMOUNFMt").includes("@jjk.cescore"), "Parfait Singulier");
+  assert.equal(feat("Af1ZMKcggMOUNFMt").flags.jjk5e.offers.damage, "score", "Parfait Singulier: rolled by the module since 3.49");
 });
 
 test("exhaustion and passive bonuses", () => {

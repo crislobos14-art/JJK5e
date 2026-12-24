@@ -10,7 +10,7 @@
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
 import { MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, AMBER_SUPPRESSION, amberStageOf, amberEffects, amberCurrent, amberItem, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
-import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
+import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, regionShape, sceneRectOf, domainFits, clippedDomainPolygon, CLASH_ZONE_COLOR, clashPeers256, validateDomainProfile, sceneBarriers, tokenPoint, curtainRules } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, featLabel301, supplementFeatCategory, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
 import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, workHistory, moneyChanges, TOOL_MULT, saleQuote, ABYSS_ALTERATIONS, isAbyssFusion, ABYSS_USES, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, ABYSS_DONOR_FEATURES, SHIKIGAMI_TOKEN_SIZES, ABYSS_CARD_BUSY, ABYSS_REGISTERING_CASTERS, abyssGroup240, isSummonDispelling, summonDispellingCost, evidenceTier, itemSeized277, confiscationOf, isTrialItem, evidenceDice, isAmberSuppression, amberClawDamage, amberProgress, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, resonanceThresholdsV6, pendingInterjections, massDecrease, offBeatChangesV6, horizonCheckV6, metalDiceV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
@@ -18,7 +18,7 @@ import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blac
   blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, understandingStatus, understandingEfficiency,
   efficientCost, rctPoolFormula, rctUnitsFor, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
-  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
+  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, classCurtainStats, classBarrierStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { countWords, activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
@@ -50,6 +50,12 @@ import { connectMinions } from "./jjk5e-minions.mjs";
 import "./jjk5e-ink-forms.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
 import { connectFinishers } from "./jjk5e-finishers.mjs";
+import { connectGrit } from "./jjk5e-grit.mjs";
+import { connectInversion } from "./jjk5e-inversion.mjs";
+import { connectGravity, rowAt } from "./jjk5e-gravity.mjs";
+import { connectReversals } from "./jjk5e-reversals.mjs";
+import { connectFollowups } from "./jjk5e-followups.mjs";
+import { connectShade } from "./jjk5e-shade.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
 import { connectMastery } from "./jjk5e-mastery.mjs";
 import { connectOutcomes } from "./jjk5e-outcomes.mjs";
@@ -786,7 +792,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const name = baseName(activity?.item);
   const outputRCT = isRCTOutput(activity);
   const rct = outputRCT || /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
-  const positive = rct || flags?.reversal === true;
+  const positive = rct || flags?.reversal === true || flags?.heavenlyPact === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
   const base = activityCost(activity, actor, { outsideDomain });
@@ -818,7 +824,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const waived = (domainWaivesCE || freeDomain) && Number.isFinite(priced);
   const surcharge = plan?.key === "twinned" ? Math.max(1, waived ? 0 : priced) : plan?.cost ?? 0;
   const cost = activityCECost({ base: (waived ? 0 : priced) + surcharge,
-    factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+    factor: ceDiscountFactor(actor) / (positivePool && positive && !flags?.heavenlyPact ? 2 : 1) });
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
   const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
@@ -1547,7 +1553,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null;
+let EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -3675,7 +3681,11 @@ async function activateGroup(actor, group) {
   const rounds = outputRounds(actor, 10);
   const duration = group === "reckless" ? { rounds: 1, turns: 0 } : (endless ? {} : { seconds: 6 * rounds, rounds });
   const start = { startTime: game.time?.worldTime ?? 0, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null };
+  // The Focus gives nothing in heavy armor: another effect of the group says so and keeps the focus itself (Lock In).
+  const heavy = wearsHeavyArmor(actor);
   for (const e of groupEffects(actor, group)) {
+    const armor = e.flags?.jjk5e?.heavyArmor;
+    if (armor && (armor === "only") !== heavy) continue;
     await e.update({ disabled: false, duration: { ...duration, ...(Object.keys(duration).length ? start : {}) } });
   }
 }
@@ -4653,7 +4663,13 @@ function onPreRollDamage(config, message) {
   const healing = config?.subject?.type === "heal" || (config?.rolls ?? []).some((r) => hasDamageType(r.options?.types ?? r.options?.type, "healing"));
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
   if (potency) addPart(config, reducedDamageDice(potency, tiers));
-  if (actor && isRawCE(config?.subject?.item, config?.subject?.id)) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
+  if (actor && isRawCE(config?.subject?.item, config?.subject?.id)) {
+    rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
+    // Elemental: «you can deal that damage type instead». The element chosen with the trait is the one that comes out.
+    const element = actor.getFlag?.(MODULE_ID, "traitElement"), roll = config?.rolls?.[0];
+    if (element && roll && (traitChoice(actor, "ceTrait") === "elemental" || traitChoice(actor, "ceUltimate") === "elemental"))
+      Object.assign((roll.options ??= {}), { type: element, types: [...new Set([element, ...[...(roll.options.types ?? [])], roll.options.type].filter(Boolean))] });
+  }
   if (message?.data?.flags?.[MODULE_ID]?.shadowSuppressBlackFlash) {
     for (const roll of config.rolls ?? []) (roll.options ??= {}).jjkShadowSuppressBlackFlash = true;
     return;
@@ -16049,6 +16065,11 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.damageReactions.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
+  // Rules that the manual leaves open: the module does nothing until the GM settles them.
+  game.settings.register(MODULE_ID, "rulingOpposites", { name: "JJK5E.Settings.rulingOpposites.Name", hint: "JJK5E.Settings.rulingOpposites.Hint", scope: "world", config: true, type: String, default: "gm",
+    choices: { gm: "JJK5E.Settings.rulingOpposites.gm", after: "JJK5E.Settings.rulingOpposites.after", instead: "JJK5E.Settings.rulingOpposites.instead" } });
+  game.settings.register(MODULE_ID, "rulingField", { name: "JJK5E.Settings.rulingField.Name", hint: "JJK5E.Settings.rulingField.Hint", scope: "world", config: true, type: String, default: "gm",
+    choices: { gm: "JJK5E.Settings.rulingField.gm", caster: "JJK5E.Settings.rulingField.caster", own: "JJK5E.Settings.rulingField.own" } });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
     hint: "JJK5E.Settings.domainZoneVisibility.Hint", scope: "world", config: true, type: String, default: "layer",
     choices: { layer: "JJK5E.Settings.domainZoneVisibility.layer", gm: "JJK5E.Settings.domainZoneVisibility.gm",
@@ -16673,19 +16694,22 @@ async function handleBarrierQuery(msg, { user } = {}) {
   if (!scene) return { refused: true };
   try { return await op(scene, msg, user); } catch (err) { reportError(`barrier ${msg.op}`, err); return { refused: true }; }
 }
+/** Where an attacker stands on the scene of the barrier (null when it has no token there). */
+const seekerPoint = (scene, actor) => { const tk = [...(scene?.tokens ?? [])].find((x) => x.actor?.uuid === actor?.uuid); return tk ? { ...tokenPoint(tk), z: Number(tk.elevation) || 0 } : null; };
 const BARRIER_OPS = {
   /** Curtain or Glass Box from an activity the user's actor just used. The GM recomputes every value. */
   async create(scene, msg, user) {
     const actor = await fromUuid(msg.actorUuid).catch(() => null);
     const token = await fromUuid(msg.tokenUuid).catch(() => null);
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return { refused: true };
-    if (!["curtain", "glassBox", "darkCube", "lightPanel"].includes(msg.kind)) return { refused: true };
+    if (!["curtain", "glassBox", "darkCube", "lightPanel", "classBarrier"].includes(msg.kind)) return { refused: true };
     // The barrier must come from a real use of the actor's own feature: the item is on the actor and its usage card is
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
-    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs" }[msg.kind];
+    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs", classBarrier: "Barrier Technique" }[msg.kind];
+    const classCurtain = msg.kind === "curtain" && item?.flags?.[MODULE_ID]?.classBarrier === true;
     const perfectCast = msg.kind === "darkCube" && baseName(item) === "Perfect Cube" && item?.flags?.[MODULE_ID]?.perfectCubeCast;
-    if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast)) return { refused: true };
+    if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast && !classCurtain)) return { refused: true };
     let paidScaling = Number(msg.extra) || 0;
     if (!user?.isGM) {
       const card = game.messages?.get?.(msg.messageId);
@@ -16701,8 +16725,8 @@ const BARRIER_OPS = {
       paidScaling = Number(sys.scaling ?? d5.scaling) || 0;
     }
     const act = [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))][0];
-    const maxExtra = Math.max(0, Math.floor(Number(act?.consumption?.scaling?.max) || 60));
-    const extra = msg.kind === "curtain" ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
+    const maxExtra = Math.max(0, Math.floor(Number(act?.consumption?.scaling?.max) || (msg.kind === "classBarrier" ? ceMod(actor) : 60)));
+    const extra = ["curtain", "classBarrier"].includes(msg.kind) ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
     const now = Number(game.time?.worldTime) || 0;
     const id = foundry.utils.randomID();
     const placed = ["glassBox", "darkCube", "lightPanel"].includes(msg.kind);
@@ -16721,22 +16745,26 @@ const BARRIER_OPS = {
     const reinforce = msg.kind === "darkCube" ? cleanReinforcements((perfectCast ? 5 : 0) + clamp(Math.floor(paidScaling), 0, darkCubeReinforcementCap(actor)), msg.split ?? {}) : null;
     const domain = msg.kind === "darkCube" && ownDomainSource(actor, "Domain Expansion: Primordial Gap") ? getDomain(actor) : null;
     const perfect = !!perfectCast || !!(domain?.sceneId === scene.id && insideDomain(domain, { parent: scene, level: token.level, center: at }));
-    const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
+    const numbers = { ceMod: ceMod(actor), level: supportSpecialistLevel(actor) || characterLevel(actor), ceDC: domainSaveDC(actor) };
+    const stats = classCurtain ? classCurtainStats({ ...numbers, extra }) : msg.kind === "classBarrier" ? classBarrierStats({ ...numbers, ce: 1 + extra }) : msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
       : msg.kind === "lightPanel" ? { hp: Math.max(1, characterLevel(actor) * ceMod(actor)), ac: jjkRollData(actor).cedc, size: 5, minutes: 1 }
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
-    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf" }[msg.kind];
-    const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
+    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf", classBarrier: "Barrier.ClassBarrierOf" }[msg.kind];
+    // Permanent Techniques (Support Specialist 20): curtains and barriers stay until they are destroyed.
+    const lasting = ["curtain", "classBarrier"].includes(msg.kind) && actor.items.some((i) => baseName(i) === "Permanent Techniques");
+    const b = cleanBarrier({ id, kind: msg.kind, resistOutside: stats.resistOutside === true, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
-      expiresAt: now + outputRounds(actor, stats.minutes * 10) * 6, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
-      rules: curtainRules(msg.kind === "curtain" ? msg.access : "sealed", token) }, id);
+      expiresAt: lasting ? null : now + outputRounds(actor, stats.minutes * 10) * 6, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
+      rules: curtainRules(["curtain", "classBarrier"].includes(msg.kind) ? msg.access : "sealed", token) }, id);
+    if (weakenings) b.weakenings = weakenings;
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp" }[msg.kind],
-      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size, reduce: vowed.reduce })}${weakenings
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp", classBarrier: "Barrier.ClassBarrierUp" }[msg.kind],
+      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: lasting ? "∞" : Math.round((vowed.expiresAt - now) / 60), size: vowed.size, radius: vowed.radius, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
     return { id };
@@ -16761,7 +16789,7 @@ const BARRIER_OPS = {
     if (!hit) return { hit: false };
     const dmg = await new Roll(natural === 20 ? formula.replace(/^(\d+)d/, (m, n) => `${2 * Number(n)}d`) : formula).evaluate();
     await dmg.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor: seeker }), flavor: `${esc(b.name)}${type ? ` (${esc(type)})` : ""}` });
-    return damageSceneBarrier(scene, b.id, dmg.total, type, `atk:${msg.requestId}`, seeker.name);
+    return damageSceneBarrier(scene, b.id, dmg.total, type, `atk:${msg.requestId}`, seeker.name, seekerPoint(scene, seeker));
   },
   /** Direct damage (GM, or a technique resolved by the GM). */
   async damage(scene, msg, user) {
@@ -16868,12 +16896,12 @@ const BARRIER_OPS = {
   },
   async repair(scene, msg, user) { return user?.isGM ? repairBarriers(scene) : null; }
 };
-async function damageSceneBarrier(scene, barrierId, amount, type, eventId, by = "") {
+async function damageSceneBarrier(scene, barrierId, amount, type, eventId, by = "", from = null) {
   let result = null;
   await withBarriers(scene, (reg) => {
     const cur = reg.entries[barrierId];
     if (!cur) return;
-    result = resolveBarrierDamage(cur, { amount, type, eventId });
+    result = resolveBarrierDamage(cur, { amount, type, eventId, outside: !!from && !barrierContains(cur, from, barrierPPF(scene)) });
     reg.entries[barrierId] = result.barrier;
   });
   if (!result || result.duplicate || result.ignored) return result;
@@ -17032,13 +17060,14 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
   const sceneId = token.parent.id;
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[activity.id]);
   let request = null;
-  if (name === "Basic Curtain" && cost > 0) {
+  const ofClass = item.flags?.[MODULE_ID]?.classBarrier === true;
+  if ((name === "Basic Curtain" || ofClass) && cost > 0) {
     // Who may cross (V.6 seals a physical barrier; the caster chooses whether allies or everyone may pass).
     const access = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
       window: { resizable: true, title: t("Barrier.CurtainAccess") }, content: `<p>${t("Barrier.CurtainAccessHint")}</p>`,
       buttons: [{ action: "sealed", label: t("Barrier.AccessSealed"), default: true }, { action: "allies", label: t("Barrier.AccessAllies") },
         { action: "open", label: t("Barrier.AccessOpen") }] }).catch(() => "sealed");
-    request = { kind: "curtain", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, extra: Number(usage?.scaling) || 0,
+    request = { kind: name === "Barrier Technique" ? "classBarrier" : "curtain", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, extra: Number(usage?.scaling) || 0,
       access: ["allies", "open"].includes(access) ? access : "sealed" };
   }
   if (name === "Glass Box" && cost > 0) {
@@ -17363,7 +17392,7 @@ Hooks.once("ready", () => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-shatter]") ?? []) b.addEventListener("click", async (ev) => {
       ev.preventDefault();
       const activity = await fromUuid(b.dataset.jjk5eShatter).catch(() => null);
-      if (activity?.actor?.isOwner) { b.disabled = true; await activity.use?.(); }
+      if (activity?.actor?.isOwner) { b.disabled = true; await REVERSALS?.shards(activity); await activity.use?.(); }
     });
   });
   if (isActiveGM()) { for (const sc of game.scenes ?? []) rememberTokens(sc); expireBarriers().catch((err) => reportError("barrier expiry", err)); }
@@ -19653,6 +19682,7 @@ function shadowAttackPlan(actor, activity, usage) {
 function shadowOutcomeV6(mode,outcome) {
   return ["hit","critical","miss"].includes(outcome) || (mode==="strike" && ["unaware","failedDex"].includes(outcome));
 }
+const SHADOW_ROLLS = ["roll", "advantage", "disadvantage"];
 async function promptShadowAttack(actor, activity, usage, message) {
   if (!actor?.isOwner || typeof activity.use !== "function" || SHADOW_ATTACK_USES.has(actor.uuid)) return false;
   const mode = shadowAttackMode(activity);
@@ -19665,31 +19695,13 @@ async function promptShadowAttack(actor, activity, usage, message) {
   const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid, targetKey: shadowTargetKey(targets), targets };
   SHADOW_ATTACK_USES.set(actor.uuid, plan);
   try {
-    const options = attacks.map((attack, index) => `<option value="${index}">${esc(attack.item.name)} · ${esc(activityLabel(attack))}</option>`).join("");
-    const picked = await foundry.applications.api.DialogV2.prompt({
-      classes: ["jjk5e-ui", "jjk5e-dialog"], window: { title: activity.item.name, resizable: true }, rejectClose: false,
-      content: `<p>${t(mode === "zero" ? "ShadowKiller.PulseSource" : mode === "binding" ? "ShadowKiller.ConfirmBinding" : "ShadowKiller.ConfirmHit")}</p>
-        <label>${t("ShadowKiller.AttackSource")} <select name="attack">${options}</select></label>
-        ${mode === "binding" ? "" : `<label>${t("ShadowKiller.TwoHanded")} <input type="checkbox" name="twoHanded"></label>`}
-        ${mode==="strike" && targets[0]?.actor?.isOwner && targets[0].actor.rollSavingThrow ? `<label><input name="awareSave" type="checkbox"> ${esFive()?"Conoce la técnica · tirar DES. Indica abajo el resultado contra CA si supera la salvación.":"Aware · roll DEX. Select the attack result against AC below if the save succeeds."}</label>` : ""}
-        ${mode === "zero" ? "" : `<label>${t("ShadowKiller.Outcome")} <select name="outcome">
-          <option value="hit">${t("ShadowKiller.Hit")}</option>
-          ${mode==="strike" ? '<option value="unaware">'+(esFive()?"No conoce la técnica · impacto automático":"Unaware · automatic hit")+'</option><option value="failedDex">'+(esFive()?"Falló DES · impacto automático":"Failed DEX · automatic hit")+'</option>' : ""}
-          ${mode === "binding" ? "" : `<option value="critical">${t("ShadowKiller.NaturalCritical")}</option>`}
-          <option value="miss">${t("ShadowKiller.Miss")}</option>
-        </select></label>`}`,
-      ok: { callback: (_event, button) => ({
-        index: button.form.elements.attack.value,
-        twoHanded: button.form.elements.twoHanded?.checked,
-        awareSave: button.form.elements.awareSave?.checked,
-        outcome: button.form.elements.outcome?.value
-      }) }
-    });
-    if (!picked || (mode !== "zero" && !shadowOutcomeV6(mode,picked.outcome))) return false;
+    const picked = await SHADE.ask({ actor, title: activity.item.name, mode, attacks, targets, label: activityLabel });
+    if (!picked || (mode !== "zero" && !SHADOW_ROLLS.includes(picked.outcome) && !shadowOutcomeV6(mode,picked.outcome))) return false;
     plan.attack = attacks[Number(picked.index)];
     if (!plan.attack) return false;
     plan.twoHanded = picked.twoHanded && plan.attack.item?.system?.isVersatile;
-    plan.awareSave = mode==="strike" && picked.awareSave && ["hit","miss","critical"].includes(picked.outcome);
+    // The module rolls the attack once it is paid; a result of the table is taken as it is.
+    if (SHADOW_ROLLS.includes(picked.outcome)) Object.assign(plan, { rolls: true, mode: picked.outcome, itemUuid: activity.item.uuid });
     plan.hit = picked.outcome !== "miss";
     plan.critical = picked.outcome === "critical" || (mode === "mortality" && mortalityCritical(targets[0]));
     return await activity.use({ ...usage, jjk5eShadowUse: plan.id }, { configure: false }, message ?? {});
@@ -19699,10 +19711,13 @@ async function promptShadowAttack(actor, activity, usage, message) {
 }
 
 async function resolveShadowAttack(actor, activity, plan) {
-  if (plan.awareSave) {
-    const hit=await shadowDexV6(actor,plan.targets[0]?.actor,plan.hit);
-    if (hit===null) return ui.notifications.warn(esFive()?"Shadow Strike · resuelve DES manualmente. La EM ya se gastó.":"Shadow Strike · resolve DEX manually. CE already spent.");
-    plan.hit=hit;
+  if (plan.rolls) {
+    const out = await SHADE.strike(actor, plan, shadowAttackMode(activity));
+    if (!out) return ui.notifications.warn(t("Shade.NoAnswer"));
+    plan.hit = out.hit;
+    plan.critical = plan.critical || out.critical;
+    // An attack like any other: a critical hit can be a Black Flash. Only Shadows of Mortality and Zero Hour exclude it.
+    if (shadowAttackMode(activity) === "strike") await onAttackRoll([{ isCritical: out.critical }], plan.attack);
   }
   if (!plan.hit) return chat(actor, `<p><strong>${esc(activity.item.name)}</strong> · ${t("ShadowKiller.Miss")}</p>`);
   const mode = shadowAttackMode(activity);
@@ -19711,10 +19726,11 @@ async function resolveShadowAttack(actor, activity, plan) {
   if (mode === "binding") {
     const target = targets[0];
     const weapon = plan.attack.item;
-    return chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>
+    return settleShadow(actor, plan, await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>
       <p>${t("ShadowKiller.BindingResult", { weapon: esc(weapon.name), target: esc(target.name) })}</p>
-      <button type="button" data-jjk5e-shadow-result="0">${t("ShadowKiller.ApplyPin", { name: esc(target.name) })}</button></div>`,
-    { flags: { [MODULE_ID]: { shadowResult: { type: "binding", targets, source: activity.item.uuid, weapon: weapon.uuid } } } });
+      <button type="button" data-jjk5e-shadow-result="0">${t("ShadowKiller.ApplyPin", { name: esc(target.name) })}</button>
+      <button type="button" data-jjk5e-unpin="${esc(target.uuid)}">${t("Shade.Unpin")}</button></div>`,
+    { flags: { [MODULE_ID]: { shadowResult: { by: actor.uuid, type: "binding", targets, source: activity.item.uuid, weapon: weapon.uuid } } } }));
   }
   const healing = mode === "merciful";
   const attack = plan.attack;
@@ -19735,12 +19751,26 @@ async function resolveShadowAttack(actor, activity, plan) {
   const buttons = total > 0 ? targets.map((target, index) =>
     `<button type="button" data-jjk5e-shadow-result="${index}">${t("ShadowKiller.ApplyResult", { name: esc(target.name) })}</button>`).join("") : "";
   const result = healing ? "HealingResult" : mode === "zero" ? "PulseResult" : "NecroticResult";
-  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong> · ${esc(plan.attack.item.name)} · ${names}</p>
+  const message = await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong> · ${esc(plan.attack.item.name)} · ${names}</p>
     <p>${t(`ShadowKiller.${result}`, { total, base, bonus })}</p>${buttons}</div>`,
-  { flags: { [MODULE_ID]: { shadowResult: { total, type: healing ? "healing" : "necrotic", targets } } } });
+  { flags: { [MODULE_ID]: { shadowResult: { by: actor.uuid, total, type: healing ? "healing" : "necrotic", targets } } } });
+  if ((plan.rolls || mode === "zero") && midiActive() && total > 0) await settleShadow(actor, plan, message);
   return true;
 }
 
+/** A result that the module has rolled does not wait for the GM's click: a pin always, damage and healing with Midi-QOL. */
+async function settleShadow(actor, plan, message) {
+  if (message?.id && (plan.rolls || !message.getFlag?.(MODULE_ID, "shadowResult")?.weapon)) await viaTech("shadowApply", { actorUuid: actor.uuid, messageId: message.id });
+  return message;
+}
+GM_EXTRA.shadowApply = async ({ actorUuid, messageId }) => {
+  const message = game.messages?.get?.(messageId), result = message?.getFlag?.(MODULE_ID, "shadowResult"), actor = await fromUuid(actorUuid).catch(() => null);
+  if (!result || !actor || result.by !== actor.uuid || (message.author && !message.author.isGM && !actor.testUserPermission?.(message.author, "OWNER"))) return false;
+  let done = false;
+  for (let index = 0; index < result.targets.length; index++) done = await applyShadowResult(message, index) || done;
+  return done;
+};
+TECH_ACTIONS.add("shadowApply");
 const PENDING_SHADOW_RESULTS = new Set();
 async function applyShadowResult(message, index) {
   const result = message?.getFlag?.(MODULE_ID, "shadowResult");
@@ -24677,13 +24707,9 @@ Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
     const source = card?.getAssociatedActor?.() ?? card?.getAssociatedActivity?.()?.actor ?? damageCardSource(card)?.actor;
     if (source && activeEffectNamed(source, "Power Inversion")) rescaleDamages(damages, invertDamage(total(), inversionNumbers(source)));
     // Inversion on the target.
-    if (activeEffectNamed(actor, "Inverse") || activeEffectNamed(actor, "Inverse (quick)")) {
-      // Extreme Opposites is left to the GM: the manual does not say whether it applies before or after the inversion.
-      const taken = total(), numbers = inversionNumbers(actor);
-      let next = invertDamage(taken, numbers);
-      if (hasFeatureNamed(actor, "Extreme Inverse")) next = extremeInverseDamage(taken, next, numbers.threshold, characterLevel(actor));
-      rescaleDamages(damages, next);
-    }
+    // Extreme Opposites and Inverted Field only count when the GM has settled how (scripts/jjk5e-inversion.mjs).
+    const taken = total(), out = INVERSION?.take(actor, taken, options);
+    if (out) rescaleDamages(damages, hasFeatureNamed(actor, "Extreme Inverse") ? extremeInverseDamage(taken, out.next, out.threshold, characterLevel(actor)) : out.next);
   } catch (err) { reportError("inverse", err); }
 });
 
@@ -27068,7 +27094,7 @@ connectSeance({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTec
   poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, inOwnDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor) });
 
 // 3.47: what follows a save or a d20 for some feats (scripts/jjk5e-outcomes.mjs).
-connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, originItem, docClass, midiActive,
+connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, originItem, docClass, midiActive, offered: (...args) => !!FOLLOW?.offered(...args),
   characterLevel: (actor) => techniqueLevel(actor) || characterLevel(actor), seconds: secondsMarked, updateActivity: updateOutputActivity, outcomes: rerollOutcome });
 
 // 3.48: grapples, shoves and the fake clap (scripts/jjk5e-contests.mjs); feats that sharpen another feature (scripts/jjk5e-mastery.mjs).
@@ -27076,6 +27102,36 @@ const summonTokens = (actor) => [...((actorToken(actor)?.document ?? actorToken(
 CONTESTS = connectContests({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
 MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC: ceSaveDCOf, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor, isRawCE,
   updateActivity: updateOutputActivity, summonTokens, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1 });
+
+// 3.49: attacks through the shadow, and the bindings that Shadow Release breaks (scripts/jjk5e-shade.mjs).
+SHADE = connectShade({ MODULE_ID, t, esc, chat, onHook, reportError, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, actorToken, feetBetween: tokenFeet, originActor, originItem, ceDC: ceSaveDCOf, checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), promptField, dexSave: shadowDexV6 });
+
+/** What a damage comes from: the card of dnd5e, or the data that Midi-QOL adds. */
+function damageSourceOf(options) {
+  const activity = options?.originatingMessage?.getAssociatedActivity?.() ?? null;
+  let item = activity?.item ?? null;
+  if (!item) try { const doc = fromUuidSync(options?.midi?.activityUuid ?? options?.midi?.itemUuid ?? ""); item = doc?.item ?? doc; } catch { item = null; }
+  return { item: item ?? null, actor: activity?.actor ?? item?.actor ?? null };
+}
+const technicalLevel = (actor) => techniqueLevel(actor) || characterLevel(actor);
+/** Actors that a save asks at the same time, or null when nothing says it. */
+function saveTargets(config, message) {
+  const workflow = config?.workflow ?? config?.midiOptions?.workflow, card = originatingActivityCard(message);
+  if (workflow?.targets) return [...(workflow.targets.documents ?? workflow.targets)].map((tk) => tk?.actor?.uuid).filter(Boolean);
+  const list = card?.system?.targets ?? card?.flags?.dnd5e?.targets;
+  return list ? [...list].map((x) => { try { const doc = fromUuidSync(x.uuid ?? x); return (doc?.actor ?? doc)?.uuid; } catch { return null; } }).filter(Boolean) : null;
+}
+const aimAt = async (ids) => (typeof canvas?.tokens?.setTargets === "function" ? canvas.tokens.setTargets(ids) : game.user?.updateTokenTargets?.(ids));
+// 3.49: creatures held in the air (jjk5e-gravity), reversals that ask one more thing (jjk5e-reversals), feats that add a step (jjk5e-followups).
+connectGravity({ MODULE_ID, t, esc, chat, setting, onHook, isActiveGM, actorToken, originActor, levelOf: technicalLevel, liveWard });
+REVERSALS = connectReversals({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf: effChanges, liveWard, ceMod, ceDC: ceSaveDCOf, actorToken, feetBetween: tokenFeet, tokenCenter, originItem, baseName, aim: aimAt, damageSource: damageSourceOf,
+  bloodDice: (actor) => rowAt(Object.values(findItemByName(actor, "Rotten Blood")?.flags?.[MODULE_ID]?.dmgScale ?? {})[0], technicalLevel(actor)) ?? "1d8" });
+INVERSION = connectInversion({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, liveWard, hasFeatureNamed, numbersOf: inversionNumbers, ceMod, actorToken, feetBetween: tokenFeet, damageSource: damageSourceOf });
+FOLLOW = connectFollowups({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, ceAbility, ceDC: ceSaveDCOf, checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), actorToken, feetBetween: tokenFeet, spendCE, deciders, aim: aimAt, hasFeatureNamed, cardTargets: saveTargets,
+  poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, damageTypes: () => Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([key, row]) => [key, row?.label ?? key])) });
+
+// 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
+connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });
 
 // 3.48: the hit points of the Cursed Centipede and the damage it shares (scripts/jjk5e-centipede.mjs).
 connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });

@@ -34,7 +34,7 @@
    "j6DJ9IByn14bttzN": {
     "_id": "j6DJ9IByn14bttzN",
     "type": "utility",
-    "name": "Lock In (CON save, DC 10 + 5 per use)",
+    "name": "Lock In: hold on at 1 hit point",
     "activation": {
      "type": "special",
      "condition": "Dropped to 0 HP while focused"
@@ -47,11 +47,6 @@
        "value": "1"
       }
      ]
-    },
-    "roll": {
-     "formula": "1d20 + @abilities.con.save.value + @abilities.con.save.prof",
-     "name": "CON save (DC 10 + 5 × previous uses)",
-     "visible": true
     },
     "range": {
      "units": "self",
@@ -71,9 +66,10 @@
    "modifies": [
     "Focus"
    ],
-   "rev": "48142e9611",
-   "automation": "partial",
-   "automationNotes": "The DC is 10, plus 5 for each use since your last rest. If you succeed, set your hit points to 1."
+   "rev": "ee7a2fc54e",
+   "automation": "automated",
+   "automationNotes": "When you drop to 0 hit points while focused, the module asks whether you hold on. It rolls the Constitution save, DC 10 and 5 more for each use since your last rest: on a success you stay at 1 hit point.",
+   "lockIn": "j6DJ9IByn14bttzN"
   }
  },
  "folder": "1ipDZJ01igqpFdub",

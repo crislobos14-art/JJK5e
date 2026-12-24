@@ -20,11 +20,17 @@ test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () 
 
 test("3.13 · los rasgos reclasificados son parciales y conservan su nota traducida", () => {
   for (const name of ["Flower Field",
-    "Master of Receipts", "Focus", "Enhanced Creativity"]) {
+    "Master of Receipts", "Enhanced Creativity"]) {
     const flags = all.find(d => d.name === name).flags.jjk5e;
     assert.equal(flags.automation, "partial", name);
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, `${name}: traducción`);
   }
+});
+
+test("3.49 · Focus suma solo con Fuerza y no vale con armadura pesada: ya no es parcial y conserva su nota traducida", () => {
+  const { flags, effects } = all.find(d => d.name === "Focus");
+  assert.deepEqual([flags.jjk5e.automation, ...effects.map(e => e.flags.jjk5e.heavyArmor)], ["automated", "none", "only"]);
+  assert.notEqual(automationNote(flags.jjk5e.automationNotes, "es"), flags.jjk5e.automationNotes);
 });
 
 test("3.47 · las garras de Dark Claw se eligen en una ventana: ya no son parciales y conservan su nota traducida", () => {

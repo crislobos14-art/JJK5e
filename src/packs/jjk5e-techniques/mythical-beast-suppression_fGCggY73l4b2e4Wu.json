@@ -77,9 +77,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "8d2c7d68e8",
-   "automationNotes": "Start while Amber is active. Keep concentration for the number of rounds equivalent to your current stage and progress, including any rounds gained through Expedite. Stage advancement pauses during reversal. Completion ends Release without backlash. Losing concentration forces the current stage's Constitution save.",
+   "automation": "automated",
+   "rev": "5f47d8fb77",
+   "automationNotes": "Start it while Release is active. It lasts as many rounds as your stage would have taken, without the ones skipped by paying, and you must concentrate. Stages do not advance meanwhile. When it ends, Release ends without a save. If you lose concentration, you roll the Constitution save of your stage.",
    "amberSuppression": true
   }
  },

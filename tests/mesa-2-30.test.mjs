@@ -71,7 +71,8 @@ test("feats automated in 2.30.0", () => {
   assert.deepEqual(feat("RtNGGyzrpvxy3ZZI").system.activities.hNxdeIY6wB70pybA.save.ability, ["wis", "cha"]);
   assert.ok(feat("LPE9zxTJRfH6rLSE").system.activities.x1njwhz2S4Rktgmy.effects.length === 1);
   assert.match(feat("QaR3KqZVGmHngeBJ").system.activities.EWOYocikkp7cWCvj.roll.formula, /^1d6 \+ 2/);
-  assert.equal(feat("K4zdSyPh9KprkqzG").system.activities.W2RKS4D4JHU27dIM.damage.parts[0].custom.formula, "2 * @jjk.cemod");
+  // Since 3.49 the module rolls the pain of Antithesis, twice the CE modifier: emulator-3-49 checks the 10 it deals.
+  assert.equal(feat("K4zdSyPh9KprkqzG").flags.jjk5e.antithesis.transfer, "W2RKS4D4JHU27dIM");
 });
 
 test("damage reactions are declared with a formula and an existing activity", () => {

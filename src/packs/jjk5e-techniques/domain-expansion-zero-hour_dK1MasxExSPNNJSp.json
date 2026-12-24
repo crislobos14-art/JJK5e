@@ -160,9 +160,9 @@
    },
    "domainActivity": "fPubgLUpyoTaZNyf",
    "spellFrom": "feat",
-   "automationNotes": "Use the pulse at initiative 20. Choose the weapon or unarmed attack whose damage the pulse uses. Apply the card's full necrotic result to each eligible creature. The GM adjudicates the domain's shadow visibility.",
-   "automation": "partial",
-   "rev": "6d28e48a55",
+   "automationNotes": "At initiative 20, choose up to three creatures inside the domain and the attack whose damage they take: they suffer the full Shadow Strike without a roll.",
+   "automation": "automated",
+   "rev": "0898736769",
    "zeroHourPulse": "uNcUpSwyi7pjPVQy",
    "shadowAttack": {
     "uNcUpSwyi7pjPVQy": "zero"

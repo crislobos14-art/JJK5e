@@ -34,7 +34,7 @@
    "Sn7U4YJvB4gidLmA": {
     "_id": "Sn7U4YJvB4gidLmA",
     "type": "utility",
-    "name": "Use: God of War",
+    "name": "Inevitable Triumph: remain at 1 hit point",
     "activation": {
      "type": "special",
      "condition": ""
@@ -53,9 +53,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "db411981f8",
-   "automationNotes": "Inevitable Triumph (once per long rest, stay at 1 HP) is the Use button. Resistance to other nonmagical damage and immunity to magical aging are applied by hand.",
-   "automation": "partial"
+   "rev": "0103f000f6",
+   "automationNotes": "When you drop to 0 hit points, the module asks whether you stay at 1 (once per long rest). You are immune to nonmagical bludgeoning, piercing and slashing damage, and weapons without magic deal half of any other damage. Immunity to magical aging has no numbers.",
+   "automation": "automated",
+   "standing": {
+    "activity": "Sn7U4YJvB4gidLmA"
+   },
+   "mundaneResistance": true
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

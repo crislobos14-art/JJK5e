@@ -134,9 +134,9 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "b2b3c10a44",
-   "automation": "partial",
-   "automationNotes": "Use the extra 2 CE on the target first if you want its save at disadvantage. A failure leaves it levitating for as long as you concentrate, up to 10 minutes. The table moves it up or down, up to 20 ft each turn."
+   "rev": "cb81609eb4",
+   "automation": "automated",
+   "automationNotes": "Use the extra 2 CE on the target first if you want its save at disadvantage. A failure lifts it 20 ft for as long as you concentrate, up to 10 minutes. On your turn you can move its token up or down up to 20 ft. When it ends, it comes down without damage."
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",
@@ -165,7 +165,15 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "lift": {
+      "rows": [
+       [
+        1,
+        20
+       ]
+      ]
+     }
     }
    },
    "_key": "!items.effects!9pm0VC5VpyTtmxUN.iezkdcHJHqVK4rBC"

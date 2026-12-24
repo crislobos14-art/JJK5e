@@ -42,7 +42,23 @@
      "name": "Save bonus per CE",
      "visible": true
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "PgG389KzUEUL5JBk",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -61,9 +77,9 @@
    "ceSteps": {
     "P9Zs4Ivxat1VaafR": 1
    },
-   "rev": "f50547e7bc",
-   "automationNotes": "AC + CE modifier (half, rounded up, with Unarmored Defense or a similar feature) only while no light, medium or heavy armor is equipped. Unarmed strikes can use the CE modifier. The reaction adds the CE spent to a save.",
-   "automation": "partial"
+   "rev": "df2fb7d24e",
+   "automationNotes": "AC + CE modifier (half, rounded up, with Unarmored Defense or a similar feature) only while no light, medium or heavy armor is equipped. Unarmed strikes can use the CE modifier. Use the reaction before the save: it adds the CE spent to your next Strength, Dexterity or Constitution save, or to any save if you have Reverse Cursed Technique.",
+   "automation": "automated"
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",
@@ -98,6 +114,34 @@
     }
    },
    "_key": "!items.effects!ceFaBfiOjnMr8pns.bptC7LwCugP1YYNp"
+  },
+  {
+   "_id": "PgG389KzUEUL5JBk",
+   "name": "Curse Enhanced Body: next save",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "steps": true,
+     "nextD20": {
+      "formula": "JJKSTEPS",
+      "kinds": [
+       "save"
+      ],
+      "physical": true
+     }
+    }
+   },
+   "_key": "!items.effects!ceFaBfiOjnMr8pns.PgG389KzUEUL5JBk"
   }
  ],
  "sort": 700,

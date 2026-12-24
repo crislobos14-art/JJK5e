@@ -258,9 +258,10 @@
     "hI2EdUBF5AJj2rxp": 10
    },
    "ceSteps": {},
-   "automation": "partial",
-   "rev": "f04d0c6917",
-   "automationNotes": "Spend an even number of CE between 2 and twice your chosen CE modifier, with a minimum cap of 2. The GM chooses the held melee weapon and adjudicates the temporary repair."
+   "automation": "automated",
+   "rev": "06ff7cacde",
+   "automationNotes": "It needs a melee weapon equipped, and asks which one if you hold two. For 1 minute only that weapon adds the cold damage. You can spend an even number of CE, up to twice your CE modifier (2 at least).",
+   "iceWeapon": true
   }
  },
  "folder": "sHDJB680OC5pd1by",

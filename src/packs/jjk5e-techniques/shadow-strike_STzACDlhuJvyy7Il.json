@@ -187,9 +187,9 @@
    "technique": "Shadow Killer",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Resolve shadow visibility, the Dexterity save, the hit and awareness at the table. On a hit the card uses the selected attack's damage with a necrotic total and the chosen CE modifier bonus.",
-   "automation": "partial",
-   "rev": "525afd22bc",
+   "automationNotes": "Target a creature whose shadow you see. The module rolls your attack: it always hits whoever does not know your technique, and a roll under the passive Perception of the target gives you away for good. Whoever knows it rolls the Dexterity save, and on a success your roll is compared with its AC. The damage is necrotic, with your CE modifier by level.",
+   "automation": "automated",
+   "rev": "4a017653d1",
    "shadowAttack": {
     "HlmIkdzNN0hw6cen": "strike"
    }

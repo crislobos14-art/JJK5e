@@ -1,4 +1,35 @@
 # Changelog
+## 3.49.0 - Attacks through the shadow, reversals that ask, and what keeps you standing at 0 hit points
+
+**Techniques**
+- **Shadow Killer**: **Shadow Strike**, **Dark Binding**, **Shadows of Mortality**, **Merciful Shadow** and **Zero Hour** roll the attack themselves. The module knows who has noticed you, and your weapon can stay in the shadow. **Shadow Release** breaks those bindings.
+- **Antigravity System**: **Zero Gravity**, **Levitation System** and **Antigravity** lift the token, and the fall deals its damage. **Antigravity Shield** reduces damage.
+
+**Reversals**
+- **Freezing Resolve** freezes one weapon and asks which. **Lifeblood** rolls the save and doubles the healing.
+- **Face of Wisdom** asks who sees you. **Midnight Armor** asks how you split the reinforcements, and breaks when its hit points are gone.
+- **Glass Box** throws its shards when it breaks, with the damage of **Glass Weakening**. The box asks for the weakenings, so that button left the sheet.
+- **Light Manipulation**: Light Ridge loses the attack of whoever fails.
+
+**At 0 hit points**
+- **Lock In**, **God of War**, **Grudge**, **Cling to Life**, **Healing Incompatibility** and **Squall** ask whether you hold on. If you have several, one window lets you choose.
+- **Focus** only adds its bonus to melee damage that uses Strength, gives nothing in heavy armor and ends if you fall unconscious.
+
+**Class features**
+- **Curtain** and **Barrier Technique** of the Support Specialist go on the map with their hit points. **Permanent Techniques** removes their time limit.
+- **Coup de Grace** rolls its save. **Sorcerer Hunter** hinders concentration. **You Lost to a Monkey** and the **Blood Spear** give their temporary hit points by themselves.
+
+**Feats**
+- **Parfait Singulier**, **1000 Needles**, **Cursed Lotus**, **2000 IQ**, **Shield Master**, **Judgeman Release**, **Gnarled Fist**, **Curse Enhanced Body**, **Partial Manifestation Versatility** and **Maximum: Antithesis** apply their rules.
+- **Cursed Energy Trait** asks for your trait and your element. **Insect Cloak** gives you the hit points of a swarm in your space.
+
+**New world settings**
+- **Extreme Opposites** and **Inverted Field** have rules that the manual leaves open. The GM decides once in the settings. Until then, nothing changes.
+
+**Fixed**
+- **Heavenly Pact: Reverse Cursed Energy Generation** did not charge its strike.
+- The windows that only ask for a choice no longer keep an empty line at the bottom.
+
 ## 3.48.0 - Grapples that are rolled, a centipede that shares the damage and 23 traits that act by themselves
 
 **Techniques**

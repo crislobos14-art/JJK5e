@@ -73,7 +73,8 @@ test("Blazing Courage: another CE amount replaces Ignition and Freezing Resolve 
     const [a] = kit("Blazing Courage");
     for (const n of [1, 3, 2]) await use(act(a, "Ignition", "Ignition — " + n));
     const fire = names(a).filter(n => n.startsWith("Ignition"));
-    for (const n of [2, 6]) await use(act(a, "Freezing Resolve", "Freezing Resolve — " + n));
+    await a.createEmbeddedDocuments("Item", [{ name: "Blade", type: "weapon", system: { equipped: true, type: { value: "martialM" }, damage: { base: { number: 1, denomination: 8, types: ["slashing"] } }, activities: {} } }]); // since 3.49 it needs the weapon that it freezes
+    for (const n of [2, 6]) { await use(act(a, "Freezing Resolve", "Freezing Resolve — " + n)); await w.settle(); await w.settle(); }
     return { fire, ice: names(a).filter(n => n.startsWith("Freezing Resolve")).length };`);
   assert.equal(out.fire.length, 1, out.fire.join(", "));
   assert.match(out.fire[0], /2/);

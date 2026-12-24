@@ -229,7 +229,17 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
         const eat = (re) => { const at = peek(); const m = expr.slice(at).match(re); if (!m) return null; pos = at + m[0].length; return m; };
         const fns = { floor: Math.floor, ceil: Math.ceil, round: Math.round, abs: Math.abs, min: Math.min, max: Math.max };
         const primary = () => {
-          if (eat(/^\(/)) { const v = sum(); if (!eat(/^\)/)) throw Error("paren"); return v; }
+          const group = () => { const v = sum(); if (!eat(/^\)/)) throw Error("paren"); return v; };
+          // Foundry's ParentheticalTerm: «(2 + 3)d8» and «4d(6 + 2)» roll like «5d8» and «4d8».
+          const pool = (n, m) => {
+            const rolled = Array.from({ length: Math.max(0, Math.floor(n)) }, () => ({ result: take(m), active: true }));
+            groups.push({ faces: m, number: rolled.length, results: rolled, get total() { return rolled.filter((r) => r.active).reduce((a, r) => a + r.result, 0); } });
+            results.push(...rolled);
+            return rolled.reduce((a, r) => a + r.result, 0);
+          };
+          if (eat(/^\(/)) { const v = group(); if (!eat(/^d(?=[\d(])/i)) return v; return pool(v, eat(/^\(/) ? group() : Number(eat(/^\d+/)[0])); }
+          const open = eat(/^(\d*)d\(/i);
+          if (open) return pool(Number(open[1] || 1), group());
           let m = eat(/^(floor|ceil|round|abs|min|max)\(/);
           if (m) { const args = [sum()]; while (eat(/^,/)) args.push(sum()); if (!eat(/^\)/)) throw Error("fn"); return fns[m[1]](...args); }
           m = eat(/^(\d*)d(\d+)(?:r<=(\d+))?(k[hl]\d*)?(?:min(\d+))?(?:max(\d+))?/i);
@@ -380,7 +390,7 @@ function compileModule() {
   const main = src;
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk-technique-names-es\.mjs";\r?$/m, (_, names) => `const {${names}} = __namesEs;`);
-  src = src.replace(/^import (?:\{[^}]+\} from )?"(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|minions|damage-rules|seance|outcomes|contests|mastery|centipede|finishers|ink-forms|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
+  src = src.replace(/^import (?:\{[^}]+\} from )?"(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|minions|damage-rules|seance|outcomes|contests|mastery|centipede|finishers|ink-forms|shade|gravity|reversals|followups|inversion|grit|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "(\.\/jjk5e-[\w-]+\.mjs)";\n/gm, (_line, inner) =>
       // A module used only by another module comes in with it; the ones jjk5e.js also imports are already there.
       (main.includes(`"${inner}";`) ? "" : `${fs.readFileSync(path.join(ROOT, "scripts", inner), "utf8")}\n`)).replace(/^export /gm, ""));

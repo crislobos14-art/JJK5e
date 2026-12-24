@@ -124,6 +124,10 @@
      {
       "_id": "DP2DF3UP2G9hCl20",
       "onSave": false
+     },
+     {
+      "_id": "iBjDU2RSp24jtxgu",
+      "onSave": false
      }
     ],
     "useConditionText": "reaction === \"isAttacked\"",
@@ -303,12 +307,12 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "9078bcc681",
+   "automation": "automated",
+   "rev": "2a0951e086",
    "activityMinLevel": {
     "fgxXZQ4ZSv8P6Qef": 11
    },
-   "automationNotes": "Summon Dispelling uses half of the CR or level of the selected summon, rounded down. Its summoner rolls a CE save against your DC: on a failure the summon is inverted; failing by 5 or more unsummons it and blocks that summon for your CE modifier in rounds. After each use, if your shadow holds an object, the module rolls the DC 15 concentration and ejects a random one on a failure. For Light Ridge, the table turns the attack into a miss on a failed save. The table decides which shadows you see and are connected to.",
+   "automationNotes": "Summon Dispelling uses half of the CR or level of the selected summon, rounded down. Its summoner rolls a CE save against your DC: on a failure the summon is inverted; failing by 5 or more unsummons it and blocks that summon for your CE modifier in rounds. After each use, if your shadow holds an object, the module rolls the DC 15 concentration and ejects a random one on a failure. Use Light Ridge before the attack is rolled: if the attacker fails, its attack is lost and it is blinded until the end of the turn.",
    "summonDispelling": "Yvnov7vqStqVLRed",
    "ceSteps": {
     "Yvnov7vqStqVLRed": 1
@@ -318,6 +322,9 @@
     "9RB9GWZCe7RgRGt9",
     "Yvnov7vqStqVLRed",
     "fgxXZQ4ZSv8P6Qef"
+   ],
+   "needsBlindable": [
+    "9RB9GWZCe7RgRGt9"
    ]
   }
  },
@@ -451,6 +458,27 @@
     }
    },
    "_key": "!items.effects!eZdcFIDyCpbJWaD5.KT7wGvg7Kgm0b1IU"
+  },
+  {
+   "_id": "iBjDU2RSp24jtxgu",
+   "name": "Attack lost (Light Ridge)",
+   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Ten Shadows",
+     "wastedAttack": true
+    }
+   },
+   "_key": "!items.effects!eZdcFIDyCpbJWaD5.iBjDU2RSp24jtxgu"
   }
  ],
  "folder": "sHDJB680OC5pd1by",

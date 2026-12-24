@@ -100,9 +100,9 @@
    "technique": "Disaster Flames",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Summons the Ember Insects Swarm (drag its actor from the compendium); it acts right after your turn.",
+   "automationNotes": "The manual gives no stat block for the Ember Insects Swarm: the GM places the token. It acts right after your turn.",
    "automation": "partial",
-   "rev": "ec28e77112"
+   "rev": "f016986524"
   }
  },
  "folder": "Xs1qvLjpsB4bwM5D",

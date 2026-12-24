@@ -24,7 +24,7 @@
    "dYcnZeyPVqsC3MfH": {
     "_id": "dYcnZeyPVqsC3MfH",
     "type": "damage",
-    "name": "Special: 2d6 radiant",
+    "name": "Reverse Cursed Strike: 2d6 radiant per RCE",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -34,7 +34,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "@prof"
      }
     },
     "range": {
@@ -59,7 +60,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "mode": "whole",
+        "number": 2
        }
       }
      ]
@@ -73,10 +75,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "d70f060682",
+   "rev": "a11c9a01b4",
    "heavenlyPact": true,
-   "automation": "partial",
-   "automationNotes": "Reverse Cursed Strike rolls its radiant damage. Using Reverse Cursed Energy in place of CE (1 counts as 2) and the blocked features are tracked by hand."
+   "automation": "automated",
+   "automationNotes": "You gain Reverse Cursed Technique, its Output and the reversals of your technique, and they cost half (1 RCE counts as 2 CE). Every other feature that needs cursed energy is blocked. After a hit with an unarmed strike or a melee weapon, Reverse Cursed Strike spends up to your proficiency bonus: 2d6 radiant for each.",
+   "ceCosts": {
+    "dYcnZeyPVqsC3MfH": 1
+   },
+   "ceSteps": {
+    "dYcnZeyPVqsC3MfH": 1
+   }
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

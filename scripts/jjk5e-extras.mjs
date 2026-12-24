@@ -3,7 +3,7 @@
  * jjk5e.js calls connectExtras once and hands over its helpers.
  *
  * On an effect, flags.jjk5e:
- *   nextD20      { mode?: "advantage" | "disadvantage", formula?: "1d6", fixed?: 10, sure?: true (the attack hits), kinds?: ["attack" | "check" | "save"] }  spent with the next d20
+ *   nextD20      { mode?: "advantage" | "disadvantage", formula?: "1d6" or "JJKSTEPS" (the CE paid), fixed?: 10, sure?: true (the attack hits), kinds?: ["attack" | "check" | "save"], physical?: true (only STR, DEX and CON without RCT) }  spent with the next d20
  *   nextDamage   { formula, type }   added to the next damage roll of its bearer and spent with it
  *   originAttack 1                   attacks of whoever applied it get that much against its bearer
  *   refined      "dice" | "speed" | "output" | "technique"   the benefits of Refined Domain, only inside one's own domain
@@ -50,6 +50,7 @@ export function connectExtras(d) {
   /** The dice of an effect placed on somebody else count with the proficiency of whoever placed it. */
   Hooks.on("preCreateActiveEffect", quiet("one-roll effect", (effect) => {
     const formula = flags(effect).nextDamage?.formula;
+    if (effect.parent?.documentName === "Actor" && flags(effect).nextD20?.formula === "JJKSTEPS") effect.updateSource({ [`flags.${ID}.nextD20.formula`]: String(Math.max(1, d.steps(effect))) });
     if (effect.parent?.documentName === "Actor" && /JJKORIGINPROF/.test(String(formula))) effect.updateSource({ [`flags.${ID}.nextDamage.formula`]: formula.replaceAll("JJKORIGINPROF", String(Number(originActor(effect)?.system?.attributes?.prof) || 2)) });
   }));
 
@@ -60,7 +61,7 @@ export function connectExtras(d) {
     const actor = rollerOf(config), roll = config?.rolls?.[0];
     if (!actor?.effects || !roll || SEEN.has(config)) return;
     SEEN.add(config);
-    const rows = live(actor, (f) => f.nextD20 && (!f.nextD20.kinds || f.nextD20.kinds.includes(kind)));
+    const rows = live(actor, (f) => f.nextD20 && (!f.nextD20.kinds || f.nextD20.kinds.includes(kind)) && (!f.nextD20.physical || ["str", "dex", "con"].includes(config.ability) || hasFeatureNamed(actor, "Reverse Cursed Technique")));
     for (const e of rows) {
       const { mode, formula, fixed } = flags(e).nextD20;
       if (mode === "advantage" || mode === "disadvantage") config[mode] = true;

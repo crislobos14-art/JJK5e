@@ -36,6 +36,8 @@ export const BARRIER_PROFILES = {
     source: "JJK 5e V.6 — Black Box, Cursed Technique Reversal: Glass Box" },
   darkCube: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: ["poison", "psychic"],
     source: "JJK 5e V.6 — Black Box: Dark Cube, Black Box Reinforcement" },
+  classBarrier: { physical: true, attackable: true, shape: "dome", autoFailSaves: false, immune: ["poison", "psychic"],
+    source: "JJK 5e V.6 — Support Specialist: Barrier Technique" },
   lightPanel: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: ["radiant", "poison", "psychic"],
     source: "Creeps and Curses V.3.1 — Dark and Light: Defensive Constructs" },
   pureBarrier: { physical: false, attackable: false, shape: "circle", autoFailSaves: false, immune: [],
@@ -171,6 +173,23 @@ export function curtainStats({ ceMod, level, ceDC, extra = 0 }) {
   return { radius: 2165, minutes: 10 + x, hp, ac: Math.max(1, Math.floor(Number(ceDC) || 10)) };
 }
 /**
+ * V.6 Support Specialist, Curtain: like the feat, but each extra CE only adds a minute, and its HP are the CE modifier times
+ * the level, times 25 from 7th level and times 50 from 13th.
+ */
+export function classCurtainStats({ ceMod, level, ceDC, extra = 0 }) {
+  const lv = Math.max(1, Math.floor(Number(level) || 1)), x = Math.max(0, Math.floor(Number(extra) || 0));
+  return { radius: 2165, minutes: 10 + x, hp: Math.max(1, Math.floor(Number(ceMod) || 0) * (lv >= 13 ? 50 : lv >= 7 ? 25 : lv)), ac: Math.max(1, Math.floor(Number(ceDC) || 10)) };
+}
+/**
+ * V.6 Support Specialist, Barrier Technique: a dome of 5 ft of radius, 10 ft wider and higher for each CE; 10 HP per CE (20
+ * from 9th level); the CE modifier in minutes; from 15th level it resists what comes from outside. The manual gives it no
+ * AC: it takes the one of the Curtain, the CE save DC, and the GM can change it in the Barrier Manager.
+ */
+export function classBarrierStats({ ceMod, level, ceDC, ce = 1 }) {
+  const mod = Math.max(1, Math.floor(Number(ceMod) || 1)), n = Math.min(mod, Math.max(1, Math.floor(Number(ce) || 1)));
+  return { radius: 5 + 5 * n, minutes: mod, hp: (level >= 9 ? 20 : 10) * n, ac: Math.max(1, Math.floor(Number(ceDC) || 10)), resistOutside: level >= 15 };
+}
+/**
  * V.6 Glass Box: 10-ft cube, AC = CE save DC − 5, HP = 2 × proficiency, 1 minute. Glass Weakening (2 CE each, up to
  * the CE modifier in weakenings): per weakening −1 HP, −1 AC and +5 ft up to 20 ft; +1 minute per 2 weakenings.
  */
@@ -202,6 +221,8 @@ export function cleanBarrier(raw, id) {
     hp: Math.max(0, num(raw.hp)), max: Math.max(0, num(raw.max)), ac: Math.max(0, num(raw.ac)),
     immune: defenses(raw.immune), resist: defenses(raw.resist), vuln: defenses(raw.vuln),
     reduce: Math.max(0, Math.min(60, Math.floor(num(raw.reduce)))),
+    ...(num(raw.weakenings) > 0 ? { weakenings: Math.min(60, Math.floor(num(raw.weakenings))) } : {}),
+    ...(raw.resistOutside === true ? { resistOutside: true } : {}),
     rules: cleanAccessRules(raw.rules), passes: (Array.isArray(raw.passes) ? raw.passes : []).filter((p) => p && typeof p.actorUuid === "string").slice(-20),
     authorized: (Array.isArray(raw.authorized) ? raw.authorized : []).filter((u) => typeof u === "string").slice(0, 60),
     enabled: raw.enabled !== false, homebrew: raw.homebrew === true, perfect: raw.kind === "darkCube" && raw.perfect === true,
@@ -234,7 +255,7 @@ export function barrierLog(b, entry) { return [...(b.log ?? []).slice(-(BARRIER_
  * vulnerability together cancel. A request id applied twice changes nothing (two clients, a retry, a double click).
  * Destruction happens on the transition to 0 HP only, so it resolves once.
  */
-export function resolveBarrierDamage(b, { amount, type = "", eventId }) {
+export function resolveBarrierDamage(b, { amount, type = "", eventId, outside = false }) {
   if (!b || b.state !== "active") return { barrier: b, applied: 0, destroyed: false, duplicate: false, ignored: "inactive" };
   if (typeof eventId !== "string" || !eventId || eventId.length > 120) return { barrier: b, applied: 0, destroyed: false, ignored: "noEvent" };
   if ((b.events ?? []).includes(eventId)) return { barrier: b, applied: 0, destroyed: false, duplicate: true };
@@ -247,7 +268,7 @@ export function resolveBarrierDamage(b, { amount, type = "", eventId }) {
   else {
     // Flat reduction (Black Box Reinforcement: Toughness) comes before resistance and vulnerability.
     dmg = Math.max(0, dmg - (Number(b.reduce) || 0));
-    const r = b.perfect === true || (t && (b.resist ?? []).includes(t)), v = t && (b.vuln ?? []).includes(t);
+    const r = b.perfect === true || (outside && b.resistOutside === true) || (t && (b.resist ?? []).includes(t)), v = t && (b.vuln ?? []).includes(t);
     if (r && !v) dmg = Math.floor(dmg / 2);
     else if (v && !r) dmg *= 2;
   }
