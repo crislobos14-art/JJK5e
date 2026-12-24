@@ -244,9 +244,18 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "rev": "711e3f50e3",
+   "rev": "3cba6ddc22",
    "automation": "partial",
-   "automationNotes": "Start the vibe for 5 CE, then use its save when your Sound Blast hits. Only one vibe at a time; deafened creatures succeed. The GM runs the berserk creature's forced attacks."
+   "automationNotes": "Choose the vibe when you start it. Each hit of your Sound Blast then rolls the Charisma save of the target. Deafened creatures are not affected. Everything ends with your concentration. The GM runs the attacks of a berserk creature.",
+   "vibes": {
+    "on": "CdEOvhfEdsw1Axiq",
+    "start": "nMif4Gdew9q0HrFo",
+    "saves": {
+     "happy": "nxBmzSQ9Z7ELgGH5",
+     "sad": "m4NhwrmBR3D9YHLj",
+     "angry": "g2hvggCsrEgUds6u"
+    }
+   }
   }
  },
  "effects": [

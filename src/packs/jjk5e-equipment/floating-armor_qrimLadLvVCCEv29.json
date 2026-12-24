@@ -114,9 +114,10 @@
     "dq2pNheReoezcT7e": 2,
     "AGixdKZv3jnJndf4": 4
    },
-   "rev": "5a899ee3c3",
-   "automation": "partial",
-   "automationNotes": "Move up or down 20 ft when you levitate. Equip the base armor to have its Armor Class."
+   "rev": "aa0157110e",
+   "automation": "automated",
+   "automationNotes": "When you receive it, choose which of your light, medium or heavy armors it is. Jump triples your jump distance for 1 minute. Levitate lifts you 20 ft for 10 minutes while you concentrate, and brings you down at the end.",
+   "armorImbue": {}
   }
  },
  "_key": "!items!qrimLadLvVCCEv29",
@@ -164,7 +165,15 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "lift": {
+      "rows": [
+       [
+        0,
+        20
+       ]
+      ]
+     }
     }
    },
    "_key": "!items.effects!qrimLadLvVCCEv29.ATCBeisVZBR8WLBL"

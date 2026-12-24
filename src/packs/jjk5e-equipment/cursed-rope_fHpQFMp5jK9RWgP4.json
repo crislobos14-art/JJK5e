@@ -115,9 +115,10 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "be2c2eef07",
+   "rev": "d126552d23",
    "automation": "partial",
-   "automationNotes": "The creature can use its action to escape with a DC 15 Strength or Dexterity check. To release it, remove the effect. The rope has AC 20 and 20 hit points."
+   "automationNotes": "The target rolls the DC 15 save and can use its action to escape. The bonus action frees it. The rope has AC 20 and 20 hit points: the table counts them if somebody attacks it.",
+   "releases": "LUpZDYnwAjmEfevd"
   }
  },
  "_key": "!items!fHpQFMp5jK9RWgP4",

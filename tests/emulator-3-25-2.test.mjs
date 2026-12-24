@@ -46,7 +46,9 @@ function run(body, midi = true) {
 test("Explosive Flesh: every body part can explode on the user or on the target, at its own price", { skip }, () => {
   const out = run(`
     const [a] = kit("Explosive Flesh"), rows = [];
-    for (const item of ["Guerilla Tactics", "Living Bomb"]) for (const x of a.items.find(i => i.name === item).system.activities.values()) {
+    // Since 3.50 a window asks who else the explosion of Living Bomb reaches: here, nobody. Its splash has no price of its own.
+    w.foundryExtra.autoDialogs({ pick: f => { for (const b of f.querySelectorAll('[name="near"]')) b.checked = false; } });
+    for (const item of ["Guerilla Tactics", "Living Bomb"]) for (const x of [...a.items.find(i => i.name === item).system.activities.values()].filter(x => !/^Explosion of/.test(x.name))) {
       a.system.attributes.hp.value = 150;
       const ce = ceOf(a).value; await use(x);
       rows.push([item, ce - ceOf(a).value, x.damage.parts[0].denomination, a.system.attributes.hp.value < 150]);

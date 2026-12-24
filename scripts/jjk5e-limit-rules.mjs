@@ -24,6 +24,8 @@ export const USE_LIMITS = Object.freeze({
   wC1Gs0wUW6UEk2BI: turn(),
   "7I2bFGdGpPZaTmFh": round(), T9ncbeSRuf9g99Ja: round(), IeeSqAIKV25sYw2C: round({ target: true }), "9WjeHauKpt0kOIgs": round({ target: true }),
   LibkVXhrWQuBNhX9: round({ target: true }), ETOPgLOKqEaLcAOg: round({ target: true }),
+  // Cursed tools: the second attack of the Dragonfly Knuckles.
+  UL6cfwtLabFHAFaK: turn(),
   // Feats
   OAalhcbCD5UTCA78: turn(), ZIfIXZTAqUmXmR9u: turn(), DNKYEefgorqt0CC3: turn(), gCstaBNOw05DrClZ: turn(), Vw8ulIM7DOVsFGQy: turn(),
   "9uxA45C9ZGg2cRX2": turn(), "5eTNqTjccswcW8MH": turn(), SkirmishRedSave1: turn(), SkirmishRedDmg01: turn(), jtwAr9qjqwfeHwW5: turn(), jhXeoMft6mfwjmwu: turn(),
@@ -33,7 +35,7 @@ export const USE_LIMITS = Object.freeze({
   // Class features and cursed tools
   xn3NjuJcSAg2sDW9: round(),
   MumDhe0oyfjknxBO: turn({ group: "front" }), EZjfah4mPFVna7fo: turn({ group: "front" }), "3CTgd7Tu4jARbzaT": turn({ group: "front" }),
-  PeWX3XacVt63a86H: turn(), MKGFquLGvOrejmKg: turn(), "3BclauINRlQQM2t9": turn(), nSeaBPbKQZk2eVVQ: turn(),
+  PeWX3XacVt63a86H: turn(), "3BclauINRlQQM2t9": turn(), nSeaBPbKQZk2eVVQ: turn(),
   // 3.32: found by reading every "once per turn" of the manuals again. Wing King Imitation shoots three lines as its one free action.
   "2cUDqkMm4IqTNfDG": turn(), yeV8F2czuJFM8Ed2: turn(), v9ss24w8aOAbQREB: turn(), "6Y20vzbRskj57gj8": turn(), ahsdDDLy7vI1nanY: turn(), AetherSplitCube1: turn({ target: true }), uOweOCwhKYX1KgkR: turn(),
   VUfvQg06LTflb0f5: turn({ n: 3 }),

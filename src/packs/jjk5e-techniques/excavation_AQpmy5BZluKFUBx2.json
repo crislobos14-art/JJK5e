@@ -138,7 +138,10 @@
    },
    "automationNotes": "Cubes: AC = your CE DC, HP = 5 × CE mod. Failed DEX: pushed to the end of the connected cubes.",
    "automation": "automated",
-   "rev": "1cf5aee6cb"
+   "rev": "bd4999cae7",
+   "objects": {
+    "iekatqZz8ODvkP4j": "excavation"
+   }
   }
  },
  "folder": "75t5TorhPqVS4tjs",

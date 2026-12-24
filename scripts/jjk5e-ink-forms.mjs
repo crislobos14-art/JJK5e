@@ -35,8 +35,9 @@ let inkWindows = 0;
 /**
  * Opens the window. `check(form)` answers { text, blocked? } for the line at the bottom: while it is blocked, the main
  * button waits and points at that line. `read(form)` gives the answer; closing or cancelling gives null.
+ * `risky`: Enter cancels, for what cannot be undone.
  */
-export function askInk({ title, content, action, icon = "fas fa-check", cancel, width = 480, check = null, read }) {
+export function askInk({ title, content, action, icon = "fas fa-check", cancel, width = 480, check = null, risky = false, read }) {
   let line = null, main = null;
   const lineId = `jjk-ink-line-${++inkWindows}`;
   const update = (form) => {
@@ -63,6 +64,6 @@ export function askInk({ title, content, action, icon = "fas fa-check", cancel, 
       });
       update(form);
     },
-    buttons: [{ action: "cancel", label: cancel, icon: "fas fa-times", callback: () => null }, { action: "apply", label: action, icon, default: true, callback: (_event, button) => read(button.form) }]
+    buttons: [{ action: "cancel", label: cancel, icon: "fas fa-times", default: risky, callback: () => null }, { action: "apply", label: action, icon, default: !risky, callback: (_event, button) => read(button.form) }]
   }).then((answer) => (answer === "cancel" || answer === undefined ? null : answer));
 }

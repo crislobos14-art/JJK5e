@@ -130,7 +130,7 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "17b8f04c0f",
+   "rev": "cce0297600",
    "ceCosts": {
     "7VCL3zcYogreepXn": 1
    },
@@ -140,8 +140,8 @@
    "ceRegain": {
     "AZv3i8krePxSVHY6": "consumed"
    },
-   "automation": "partial",
-   "automationNotes": "A new battery comes full. Its uses are the cursed energy inside: using it gives back what it holds. Fill it at the start of a long rest; what you store does not return with that rest, so spend it again from your pool afterwards.",
+   "automation": "automated",
+   "automationNotes": "A new battery comes full. Its uses are the cursed energy inside. Fill it at the start of a long rest: what you put in comes back to you when that rest ends. The action takes everything out.",
    "wiringOk": [
     "no-recovery"
    ]

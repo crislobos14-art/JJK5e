@@ -38,6 +38,8 @@ export const BARRIER_PROFILES = {
     source: "JJK 5e V.6 — Black Box: Dark Cube, Black Box Reinforcement" },
   classBarrier: { physical: true, attackable: true, shape: "dome", autoFailSaves: false, immune: ["poison", "psychic"],
     source: "JJK 5e V.6 — Support Specialist: Barrier Technique" },
+  talisman: { physical: true, attackable: true, shape: "cube", autoFailSaves: true, immune: ["poison", "psychic"],
+    source: "JJK 5e V.6 — Cursed Items: Lesser Warding Talisman" },
   lightPanel: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: ["radiant", "poison", "psychic"],
     source: "Creeps and Curses V.3.1 — Dark and Light: Defensive Constructs" },
   pureBarrier: { physical: false, attackable: false, shape: "circle", autoFailSaves: false, immune: [],
@@ -131,6 +133,8 @@ export function barrierContains(b, p, ppf) {
  * through a barrier is still caught). A teleport is judged by its endpoints only. Returns ["enter"], ["exit"],
  * ["enter", "exit"] (passing through) or [].
  */
+/** Whether a move passes through a hole that somebody cut: one of its ends is beside it. Pure; pixels. */
+export const throughHole = (barrier, a, b, ppf) => (barrier.holes ?? []).some((h) => [a, b].some((p) => Math.hypot(p.x - h.x, p.y - h.y) <= 7.5 * ppf));
 export function barrierCrossings(barrier, a, b, ppf, { teleport = false } = {}) {
   const inA = barrierContains(barrier, a, ppf), inB = barrierContains(barrier, b, ppf);
   if (teleport) return inA === inB ? [] : [inB ? "enter" : "exit"];
@@ -222,6 +226,7 @@ export function cleanBarrier(raw, id) {
     immune: defenses(raw.immune), resist: defenses(raw.resist), vuln: defenses(raw.vuln),
     reduce: Math.max(0, Math.min(60, Math.floor(num(raw.reduce)))),
     ...(num(raw.weakenings) > 0 ? { weakenings: Math.min(60, Math.floor(num(raw.weakenings))) } : {}),
+    ...(Array.isArray(raw.holes) && raw.holes.length ? { holes: raw.holes.filter((h) => Number.isFinite(h?.x) && Number.isFinite(h?.y)).slice(-10).map((h) => ({ x: h.x, y: h.y })) } : {}),
     ...(raw.resistOutside === true ? { resistOutside: true } : {}),
     rules: cleanAccessRules(raw.rules), passes: (Array.isArray(raw.passes) ? raw.passes : []).filter((p) => p && typeof p.actorUuid === "string").slice(-20),
     authorized: (Array.isArray(raw.authorized) ? raw.authorized : []).filter((u) => typeof u === "string").slice(0, 60),

@@ -308,7 +308,7 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "c7f7212335",
+   "rev": "9a58ec834f",
    "summons": {
     "MPBMWPX286C1blFz": {
      "name": "Lion",
@@ -327,8 +327,28 @@
      "count": 1
     }
    },
-   "automation": "partial",
-   "automationNotes": "Use the figurine you have. The creature comes from the monster compendium of D&D 5e, as a construct. The lions and the elephant rest 7 days, the griffon 5."
+   "automation": "automated",
+   "automationNotes": "Use the figurine you have: the creature comes from the monster compendium of D&D 5e, as a construct, and leaves when its time ends. The lions and the elephant rest 7 days and the griffon 5: the module does not let you use them before.",
+   "restsFor": {
+    "MPBMWPX286C1blFz": {
+     "seconds": 604800,
+     "group": "lions",
+     "places": 2,
+     "takes": 1
+    },
+    "d5Mi9XVER5k6Peqy": {
+     "seconds": 604800,
+     "group": "lions",
+     "places": 2,
+     "takes": 2
+    },
+    "3iLgsN2CdyvCBBdB": {
+     "seconds": 604800
+    },
+    "gPuam95CkcLqRrdJ": {
+     "seconds": 432000
+    }
+   }
   }
  },
  "_key": "!items!IdDpcMNtXVKZGjTB"

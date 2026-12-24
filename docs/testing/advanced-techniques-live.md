@@ -137,3 +137,26 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Insect Cloak | Pon un enjambre en tu casilla, úsalo, recibe daño y aléjate. | Tus PG temporales bajan los del enjambre. Al alejarte, terminan. |
 | Cursed Energy Trait | Ábrelo y elige Elemental. | Aparece la lista de elementos. |
 | Ajustes de Inverse | Cambia «Extreme Opposites» y daña a quien tiene Inverse. | El daño sigue la opción elegida. |
+
+## Por rasgo (3.50.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Cursewrought Armor | Añádela a un personaje con dos armaduras. Quítate la elegida. | Pregunta cuál es. El +1 solo cuenta mientras la llevas. |
+| Gradient Armor | Recibe daño necrótico y después daño de fuego de un arma. | La reacción solo aparece en el primero. |
+| Floating Armor | Levita y pierde la concentración. | La ficha sube 20 pies y baja. |
+| Black Rope | Cárgala y acierta cinco veces. | Cada golpe apaga la EM y resta 1. Al quinto, desaparece. |
+| Dragon Bone | Haz daño, usa el bono y elige daño. | La siguiente tirada suma un tercio. |
+| Seki | Saca un crítico contra alguien con EM. | Pierde 1d4 EM y la espada los guarda. |
+| Sword of Extermination | Hiere a un espíritu maldito. | Tira Constitución CD 30. |
+| Poison Jar | Sella a uno de VD 1 y rompe la vasija. | La ficha se oculta y vuelve a tu lado. |
+| Lesser Warding Talisman | Úsalo sin objetivo. | Sale una barrera de 5 pies delante de ti. |
+| Basic Cursed Tool Knife | Úsalo junto a una Curtain y cruza con un jugador. | Deja pasar por el agujero, y no por otro sitio. |
+| Staff of the Python | Lánzalo, recógelo y vuelve a lanzarlo. | Rechaza el segundo uso hasta pasar 1 hora. |
+| Whistling Bullets | Cárgalas y dispara a largo alcance con Midi-QOL. | Sin desventaja ni cobertura. |
+| Sky Destruction | Úsala con tres criaturas y después con una. | Cada una recibe daño por las otras dos. Sola, nada. |
+| Living Bomb | Haz fallar la salvación con otra criatura cerca. | Una ventana muestra quién está cerca y tira Destreza. |
+| Emotional Melodies | Elige una vibra, acierta con Sound Blast y deja de concentrarte. | Tira Carisma. Al final se quita todo. |
+| Quick Pose | Usa la reacción en el turno de otro. | El turno extra acaba con ese turno y llega el letargo. |
+| Regalia Versatility | Cambia a escudo y a arma a distancia. | El bono cambia de sitio. |
+| You Lost to a Monkey | Acierta un ataque con Midi-QOL. | Ofrece el crítico una vez por asalto. |

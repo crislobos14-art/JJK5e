@@ -98,6 +98,76 @@
       "onSave": false
      }
     ]
+   },
+   "JyajVNpDzuytwC3C": {
+    "_id": "JyajVNpDzuytwC3C",
+    "type": "utility",
+    "name": "End the extra turn",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "tijX3yCTdKeYQ2gL": {
+    "_id": "tijX3yCTdKeYQ2gL",
+    "type": "utility",
+    "name": "Golden Week as a bonus action (4 CE, 6th level)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -121,9 +191,20 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "c327a1c4d8",
-   "automation": "partial",
-   "automationNotes": "Golden Hour has its free action here. The reaction gives you one turn: when it ends, delete the effect, and your speed is 0 and the module refuses your actions until the end of your next turn. Take Golden Week as a bonus action from 6th level at the table."
+   "rev": "058dcc08b8",
+   "automation": "automated",
+   "automationNotes": "Golden Hour has its free action here, and Golden Week its bonus action from 6th level. The reaction gives you one turn: end it with its button, or it ends with the turn that you interrupted. Then your speed is 0 and the module refuses your actions until the end of your next turn.",
+   "endsTurn": {
+    "activity": "JyajVNpDzuytwC3C"
+   },
+   "borrows": {
+    "tijX3yCTdKeYQ2gL": {
+     "item": "Golden Week",
+     "activity": "egehxj5u7W8TYE5K",
+     "as": "bonus",
+     "level": 6
+    }
+   }
   }
  },
  "folder": "d3tvju1gFLiRbf1c",
@@ -175,7 +256,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "afterTime": "io8AqiMHzdF6sRss"
+     "afterTime": "io8AqiMHzdF6sRss",
+     "extraTurn": true
     }
    },
    "_key": "!items.effects!77BiPkIICiOOUXS1.D7i3RPeErs9wcPHF"

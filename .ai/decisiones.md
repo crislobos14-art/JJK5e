@@ -742,3 +742,16 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Rumination, Theia Mania y Stillbirth Colony pasan a automático sin código nuevo: se revisó su texto y todo estaba ya aplicado.
 - Emulador: escala las fórmulas propias, tira `(2+3)d8`, guarda la escala en la tarjeta, usa solo `system.changes` y parte del máximo efectivo de PG, como dnd5e 6.1.2.
 - Pruebas cambiadas porque cambió el comportamiento: Glass Weakening y Parfait Singulier ya no tienen botón propio, Light Ridge tiene un segundo efecto, Focus deja el bono general de cuerpo a cuerpo y Lock In tira la salvación real.
+
+## 3.50.0 · Cursed tools that act by themselves, vibes, explosions and collisions
+- Módulos nuevos: `jjk5e-gear` (herramientas y objetos) y `jjk5e-encore` (lo que sigue a la primera tirada).
+- Armaduras malditas: la elegida recibe los efectos y las actividades, y el objeto original desaparece. dnd5e apaga los efectos cuando no se lleva puesta.
+- Sky Destruction: «depending on the size and quantity of creatures it hits» se lee como el tamaño de cada criatura con la que choca. Todas las del área chocan entre sí. Una sola no recibe daño.
+- Cursed Battery: «cannot be regained until you finish a long rest» se lee tal cual. La EM guardada vuelve al terminar ese descanso.
+- Poison Jar: las fichas selladas se ocultan. El módulo no borra ninguna.
+- Basic Cursed Tool Knife: solo corta Curtains. El manual habla de barreras «similarly weak» sin decir cuáles.
+- Honorable Death usa la regla Cursed Upon Death, que el DJ confirma en su ventana.
+- Black Rope: el manual no dice cuánto dura la carga. Dura hasta tu próximo turno.
+- Living Bomb: la explosión alcanza a todos, también a quien la usa. La ventana deja quitar criaturas.
+- `askInk` acepta `risky`: Enter cancela en lo que no se puede deshacer.
+- Siguen parciales: Inverted Spear of Heaven (el manual no dice qué rasgos apaga), Hand Sword, Nyoi Staff, Cursed Lantern, Cursewrought Weapon con munición.

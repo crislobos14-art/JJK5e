@@ -71,9 +71,9 @@
   "jjk5e": {
    "grade": "1st Grade",
    "fist": true,
-   "rev": "dcc3437a9a",
-   "automation": "partial",
-   "automationNotes": "Choose the damage type on the roll. The +40 damage needed to lose an arm is applied by the GM."
+   "rev": "5c5ab1514a",
+   "automation": "automated",
+   "automationNotes": "Choose the damage type on the roll. While you wear them, your arms need 40 more damage before they are lost."
   }
  },
  "_key": "!items!6SZMvw4njYzRPMkV"

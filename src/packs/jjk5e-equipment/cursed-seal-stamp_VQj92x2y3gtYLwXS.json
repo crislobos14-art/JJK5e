@@ -54,9 +54,10 @@
    "ceCosts": {
     "dvDy9od7p5h6klPz": 1
    },
-   "rev": "d5dc844b05",
-   "automation": "partial",
-   "automationNotes": "Record the binding vow in the vow manager."
+   "rev": "5fdd4a2928",
+   "automation": "automated",
+   "automationNotes": "Sealing the contract costs 1 CE and opens your binding vows, where you write it.",
+   "opensVows": "dvDy9od7p5h6klPz"
   }
  },
  "_key": "!items!VQj92x2y3gtYLwXS"

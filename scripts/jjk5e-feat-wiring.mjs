@@ -12,7 +12,7 @@
  *   weaponStrike   { straight: "+5" }                the attack is made with the equipped melee weapon; `straight`: damage after 10 ft in a line
  *   quarry         { crit, die }                      its target is the user's quarry for a minute: critical range and weapon dice against it only
  *   healsHitDice   true                               the healing adds the target's hit dice, once per creature until it rests
- * On an item: turnBonus { to: [activity ids], formula } adds damage to the first of those uses each turn.
+ * On an item: turnBonus { to: [activity ids], formula, type? } adds damage to the first of those uses each turn.
  * And on an effect: needsFeature "Convergence" (applied only when its user has that feature), whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy),
  * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), punishTechnique "effect name" (the same for a technique without an attack roll), whileCentipede true.
  */
@@ -240,7 +240,8 @@ export function connectFeats(d) {
       const key = `${actor.uuid}|${item.id}`, turn = game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : null;
       if (turn && BONUS.get(key) === turn) continue;
       if (turn) BONUS.set(key, turn);
-      roll.parts = [...(roll.parts ?? []), rule.formula];
+      if (rule.type) config.rolls.push({ parts: [rule.formula], data: actor.getRollData?.() ?? {}, options: { type: rule.type, types: [rule.type] } });
+      else roll.parts = [...(roll.parts ?? []), rule.formula];
     }
   }));
 

@@ -74,8 +74,10 @@ export function connectContests(d) {
   GM_EXTRA.contest = async ({ actorUuid, activityUuid, tokenUuid, choice }) => {
     const activity = await fromUuid(activityUuid).catch(() => null), actor = actorOf(activity), rule = ruleOf(activity), token = await fromUuid(tokenUuid).catch(() => null), target = token?.actor;
     if (!rule || actor?.uuid !== actorUuid || !target || problem(actor, rule, token)) return false;
-    const act = rule.shove ? (waysOf(rule).includes(choice) ? choice : waysOf(rule)[0]) : "hold", body = doer(actor, rule, token), best = (who, keys) => Math.max(...keys.map((key) => bonusOf(who, key)));
-    const mine = await new Roll(`${rule.advantage ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0)}`).evaluate(), theirs = await new Roll(`1d20 + ${best(target, rule.theirs)}`).evaluate();
+    const act = rule.shove ? (waysOf(rule).includes(choice) ? choice : waysOf(rule)[0]) : "hold", body = doer(actor, rule, token), best = (who, keys) => Math.max(...keys.map((key) => bonusOf(who, key))), limbs = (who) => d.limbsOf?.(who) ?? { arms: 0, legs: 0 };
+    // Additional Limbs: +2 for each arm to grapple, +2 for each leg against being knocked down or moved.
+    const grip = act === "hold" && !rule.from ? 2 * limbs(actor).arms : 0, stand = act === "hold" ? 0 : 2 * limbs(target).legs;
+    const mine = await new Roll(`${rule.advantage ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0) + grip}`).evaluate(), theirs = await new Roll(`1d20 + ${best(target, rule.theirs) + stand}`).evaluate();
     // A tie leaves things as they were.
     const won = mine.total > theirs.total;
     const result = won ? t(rule.known ? "Contest.Fooled" : `Contest.Won.${act}`, { name: token.name }) : t("Contest.Lost", { name: token.name });

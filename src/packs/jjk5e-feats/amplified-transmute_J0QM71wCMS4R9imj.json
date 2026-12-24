@@ -37,9 +37,9 @@
    "forTechniques": [
     "Cursed Transmutation"
    ],
-   "rev": "ff11474451",
-   "automationNotes": "Transmuted objects: AC + proficiency, HP per cube 15/20/30/45/60 by level.",
-   "automation": "manual"
+   "rev": "d18c2e459d",
+   "automationNotes": "Basic Transmutation asks the material and says the AC and the hit points in the chat, already with this feat: your proficiency bonus in AC, and 15, 20, 30, 45 or 60 hit points for each cube.",
+   "automation": "automated"
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

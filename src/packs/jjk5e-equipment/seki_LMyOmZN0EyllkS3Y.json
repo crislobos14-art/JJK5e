@@ -68,54 +68,6 @@
     },
     "otherActivityId": "none"
    },
-   "APm4ceHYEtimy8Es": {
-    "_id": "APm4ceHYEtimy8Es",
-    "type": "utility",
-    "name": "Critical hit: absorb 1d4 cursed energy",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "-min(1d4, @item.uses.spent)",
-       "scaling": {
-        "mode": "",
-        "formula": ""
-       }
-      }
-     ],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "value": "5",
-     "units": "ft",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    }
-   },
    "nSeaBPbKQZk2eVVQ": {
     "_id": "nSeaBPbKQZk2eVVQ",
     "type": "utility",
@@ -180,9 +132,12 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "88c13f7ce3",
-   "automation": "partial",
-   "automationNotes": "Its uses are the cursed energy inside the sword (empty at first, up to 6). On a critical hit it absorbs 1d4: take the same amount from the target by hand. Spend up to 3 before an attack, once per turn: the module refuses a second time."
+   "rev": "58a32c0632",
+   "automation": "automated",
+   "automationNotes": "Its uses are the cursed energy inside the sword: empty at first, 6 at most. A critical hit takes 1d4 from the target, as long as it has it and it fits. Spend up to 3 before an attack, once per turn.",
+   "onHitCritical": {
+    "drain": "1d4"
+   }
   }
  },
  "_key": "!items!LMyOmZN0EyllkS3Y",

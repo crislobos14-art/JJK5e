@@ -80,7 +80,7 @@
    "uxmgWmXY4SPEmxgy": {
     "_id": "uxmgWmXY4SPEmxgy",
     "type": "utility",
-    "name": "Charged hit: magic and cursed energy off, −1 to the rope",
+    "name": "Charge the rope for your next hits",
     "sort": 0,
     "img": null,
     "activation": {
@@ -90,17 +90,7 @@
      "override": true
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1",
-       "scaling": {
-        "mode": "",
-        "formula": ""
-       }
-      }
-     ],
+     "targets": [],
      "scaling": {
       "allowed": false,
       "max": ""
@@ -112,21 +102,18 @@
      "override": true
     },
     "range": {
-     "value": "10",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
     "effects": [
      {
-      "_id": "o5wE5JQBKAynjKru",
+      "_id": "gWAyTPkEZr8QYxg5",
       "onSave": false
      }
     ]
@@ -142,9 +129,10 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "501ed67bf9",
+   "rev": "4aae68922a",
    "automation": "partial",
-   "automationNotes": "Use the charge when a charged attack hits: from then on the rope has −1 to attack and damage for each one. At −5 it burns away. The manual gives no duration: the effect lasts until the end of your turn, and the table decides what else it turns off."
+   "automationNotes": "Charge the rope before you attack. Until your next turn, each hit turns off the cursed energy of the target until the end of your turn and takes 1 from the attack and damage of the rope. At −5 it burns away. The table decides which magical effects it also turns off.",
+   "ropeCharge": "Black Rope charged"
   }
  },
  "_key": "!items!87bfgnJa2lFiOwjU",
@@ -174,6 +162,26 @@
     }
    },
    "_key": "!items.effects!87bfgnJa2lFiOwjU.o5wE5JQBKAynjKru"
+  },
+  {
+   "_id": "gWAyTPkEZr8QYxg5",
+   "name": "Black Rope charged",
+   "img": "modules/jjk5e/icons/items/black-rope.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!87bfgnJa2lFiOwjU.gWAyTPkEZr8QYxg5"
   }
  ]
 }

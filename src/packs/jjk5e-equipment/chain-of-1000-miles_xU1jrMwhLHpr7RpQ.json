@@ -85,12 +85,24 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "VLPvNPWTaXxASaqJ",
+      "onSave": false
+     }
+    ]
    }
   },
   "magicalBonus": 4,
@@ -99,9 +111,9 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "cc70eafdac",
+   "rev": "be3b3de739",
    "automation": "partial",
-   "automationNotes": "The attack restrains on a hit. The 60 ft of range and the light weapon on its end are applied at the table."
+   "automationNotes": "The attack restrains on a hit. The bonus action adds 60 ft to its reach until you delete the effect. The light weapon on its end is for the table."
   }
  },
  "_key": "!items!xU1jrMwhLHpr7RpQ",
@@ -125,6 +137,27 @@
     }
    },
    "_key": "!items.effects!xU1jrMwhLHpr7RpQ.hTGzL7nU2CZDypYD"
+  },
+  {
+   "_id": "VLPvNPWTaXxASaqJ",
+   "name": "Chain extended: +60 ft",
+   "img": "modules/jjk5e/icons/items/chain-of-1000-miles.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "longer": {
+      "feet": 60
+     }
+    }
+   },
+   "_key": "!items.effects!xU1jrMwhLHpr7RpQ.VLPvNPWTaXxASaqJ"
   }
  ]
 }

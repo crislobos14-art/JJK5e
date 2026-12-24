@@ -46,15 +46,51 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "FmMqxWj2P9ARuM2m": {
+    "_id": "FmMqxWj2P9ARuM2m",
+    "type": "utility",
+    "name": "Hold a severed limb in place",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "211444a360",
-   "automation": "manual",
-   "automationNotes": "The hole and the limb it holds in place are resolved at the table."
+   "rev": "05f0ea3a33",
+   "automation": "partial",
+   "automationNotes": "Choose which lost arm or leg it holds: you use it again until you delete the effect. The 5-ft hole in an object is for the table.",
+   "zipLimb": "FmMqxWj2P9ARuM2m"
   }
  },
  "_key": "!items!iXnKt8BoaWd732aU"

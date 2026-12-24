@@ -26,6 +26,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Cuarta entrega (3.47.0) | 35 rasgos completados y 8 mejorados: marionetas, clones, cadáveres malditos, garras, Seance y resultados de salvaciones. |
 | Quinta entrega (3.48.0) | 8 rasgos de técnica y 15 dotes: agarres enfrentados, ciempiés con PG propios, Cleave, Fire of the Heart y remates. |
 | Sexta entrega (3.49.0) | 19 rasgos de técnica, 13 dotes y 7 rasgos de clase: ataques por la sombra, inversiones, barreras de clase y aguantar a 0 PG. |
+| Séptima entrega (3.50.0) | 16 objetos, 2 técnicas, 4 dotes y 1 rasgo de clase: herramientas malditas, choques, explosiones y vibras. |
 | Pruebas por nivel y por pares de técnicas (fase 17) | Hecho en 3.41 y 3.42 con el emulador; no repetido entero aquí. |
 | Migración | "Actualizar automatizaciones" del asistente. No hay migración nueva. |
 
@@ -49,16 +50,16 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Body Manipulation | 7 | 3 P 4 M | 3 P 4 M | — | 7 | 1 |
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
 | Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 9 |
-| Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 102 |
+| Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 104 |
 | Comedian | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 7 |
 | Construction | 9 | 5 A 3 P 1 M | 8 A 1 M | Construct, Insectoid Armor, Domain Expansion: Threefold Affliction | 1 | 12 |
-| Contractual Recreation | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 5 |
-| Cursed Cannon | 10 | 6 A 4 P | 8 A 2 P | Cursed Shield, Parfait Singulier | 2 | 9 |
+| Contractual Recreation | 9 | 6 A 3 P | 7 A 2 P | Master of Receipts | 2 | 7 |
+| Cursed Cannon | 10 | 6 A 4 P | 8 A 2 P | Cursed Shield, Parfait Singulier | 2 | 8 |
 | Cursed Circuitry | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 2 |
 | Cursed Corpse Creation | 9 | 3 A 3 P 3 M | 5 A 2 P 2 M | Maximum: Prized Creation, Mutate Specialist | 4 | 3 |
 | Cursed Speech | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 13 |
-| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 12 |
-| Cursed Transmutation | 9 | 6 A 2 P 1 M | 6 A 2 P 1 M | — | 3 | 5 |
+| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 14 |
+| Cursed Transmutation | 9 | 6 A 2 P 1 M | 7 A 2 P | Amplified Transmute | 2 | 7 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
 | Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 26 |
 | Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 11 |
@@ -69,15 +70,15 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Disaster Vermin | 9 | 5 A 4 P | 8 A 1 P | Stillbirth Colony, Reinforced Vermin, Festering Life Sword | 1 | 7 |
 | Divergent Fist | 8 | 7 A 1 P | 8 A | Opportunistic Blow | 0 | 10 |
 | Dragon Vein | 9 | 6 A 3 P | 7 A 2 P | Ley Line Extension | 2 | 4 |
-| Earth Manipulation | 11 | 8 A 2 P 1 M | 9 A 1 P 1 M | Rock Burst | 2 | 7 |
+| Earth Manipulation | 11 | 8 A 2 P 1 M | 10 A 1 P | Density Manipulation, Rock Burst | 1 | 9 |
 | Eight Heads | 10 | 8 A 2 P | 9 A 1 P | Fangs of Orochi | 1 | 14 |
 | Esoteric Art | 10 | 7 A 3 P | 7 A 3 P | — | 3 | 4 |
-| Explosive Flesh | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 8 |
+| Explosive Flesh | 9 | 7 A 2 P | 8 A 1 P | Living Bomb | 1 | 10 |
 | Fa Jin | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 15 |
 | Faceless God | 9 | 2 A 7 P | 6 A 3 P | Maximum: Rumination, Domain Expansion: Theia Mania, Face of Wisdom, Veil of the Faceless God | 3 | 11 |
 | Fate | 9 | 5 A 3 P 1 M | 6 A 3 P | Cursed Eyes of Fate, Web of Fate | 3 | 9 |
 | G Warstaff | 9 | 3 A 5 P 1 As | 7 A 1 P 1 As | Highlighted Panels, Precognition, Greater Foresight, GG True Warstaff | 2 | 9 |
-| Golden Hour | 10 | 8 A 2 P | 9 A 1 P | Prime Time | 1 | 5 |
+| Golden Hour | 10 | 8 A 2 P | 10 A | Quick Pose, Prime Time | 0 | 7 |
 | Hair Manipulation | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 4 |
 | Heart Catch | 9 | 7 A 2 P | 9 A | Hands of Love, Handy Dandy | 0 | 6 |
 | Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 4 |
@@ -99,15 +100,15 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Projection Sorcery | 9 | 6 A 3 P | 9 A | Projection, Acceleration, Air Shatter | 0 | 10 |
 | Puppet Manipulation | 9 | 2 A 6 P 1 M | 4 A 4 P 1 M | Ultimate Mechamaru, Puppet Armor | 5 | 2 |
 | Ratio | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 4 |
-| Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 4 |
+| Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 6 |
 | Retrograde | 9 | 4 A 5 P | 5 A 4 P | Invert Causality | 4 | 7 |
-| Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 4 |
+| Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 6 |
 | Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 14 |
 | Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 8 |
 | Seance | 9 | 2 A 5 P 2 M | 5 A 4 P | Seance, Maximum: Black Seance, Cling to Life | 4 | 6 |
 | Shadow Killer | 10 | 1 A 9 P | 7 A 3 P | Shadow Strike, Dark Binding, Shadows of Mortality, Domain Expansion: Zero Hour, Merciful Shadow, Shadow Release | 3 | 6 |
 | Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 26 |
-| Sky Manipulation | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 2 |
+| Sky Manipulation | 9 | 7 A 2 P | 8 A 1 P | Sky Destruction | 1 | 4 |
 | Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 9 |
 | Star Dictator | 9 | 9 A | 9 A | — | 0 | 1 |
 | Star Rage | 9 | 8 A 1 P | 9 A | Virtual Mass Decrease | 0 | 6 |
@@ -137,12 +138,12 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Clone**: Maximum: Conga Line (parcial).
 - **Comedian**: Super Gag (parcial).
 - **Construction**: Imbue (manual).
-- **Contractual Recreation**: Contractual Control (parcial), Bulk Buyer (parcial), Master of Receipts (parcial).
+- **Contractual Recreation**: Contractual Control (parcial), Bulk Buyer (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial), Highest Output Alive (parcial).
 - **Cursed Circuitry**: Closed Circuit (parcial), Layered Grid (parcial), Maximum: Overclock (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Expert Maker (manual), Soul Imbuement (manual), Cursed Tactician (parcial).
 - **Cursed Speech**: Megaphone (parcial).
-- **Cursed Transmutation**: Cursed Immutation (parcial), Amplified Transmute (manual), Transmute Aether (parcial).
+- **Cursed Transmutation**: Cursed Immutation (parcial), Transmute Aether (parcial).
 - **Dark and Light**: Maximum: Light Speed (parcial), Dark Vortex (Reversal) (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial), Pyrokinesis (parcial), Hellscape (parcial).
@@ -151,15 +152,14 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Disaster Verdure**: Flower Field (parcial), Chlorokinesis (parcial), Bouquet (parcial).
 - **Disaster Vermin**: Vermin Techniques (parcial).
 - **Dragon Vein**: Ground Control (parcial), Maximum: Dragon Pulse (parcial).
-- **Earth Manipulation**: Density Manipulation (manual), Arms of the Giant (parcial).
+- **Earth Manipulation**: Arms of the Giant (parcial).
 - **Eight Heads**: Incarnation (parcial).
 - **Esoteric Art**: Sgraffito (parcial), Diptych (parcial), Air Brush (parcial).
-- **Explosive Flesh**: Living Bomb (parcial), Maximum: Bites the Dust (parcial).
+- **Explosive Flesh**: Maximum: Bites the Dust (parcial).
 - **Fa Jin**: Maximum: Destructive Release (parcial).
 - **Faceless God**: Madness Inducement (parcial), Madness Enhancement (parcial), Obsession and Insanity (parcial).
 - **Fate**: Karmic Entanglement (parcial), Freedom (parcial), Maximum: Shears of Three Fates (parcial).
 - **G Warstaff**: Predictable Strikes (asistido), Maximum: Omniscient Reader’s Viewpoint (parcial).
-- **Golden Hour**: Quick Pose (parcial).
 - **Hair Manipulation**: Mega-Drill (parcial).
 - **Idle Transfiguration**: Transfiguration Adept (parcial), Awakening (parcial).
 - **Illusive Mirage**: Cursed Tracking (parcial), Maximum: Absolute Perspective (parcial).
@@ -178,7 +178,7 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Rockstar**: Emotional Melodies (parcial).
 - **Seance**: Blessing of the Grateful Dead (parcial), Possession (parcial), Bestial Seance (parcial), Perfect Ritual (parcial).
 - **Shadow Killer**: Void Steps (parcial), Shadow User (parcial), Maximum: Heavenly Star of Darkness (parcial).
-- **Sky Manipulation**: Sky Shape (parcial), Sky Destruction (parcial).
+- **Sky Manipulation**: Sky Shape (parcial).
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
 - **Teleportation**: Maximum: Soul Swap (parcial).
 - **Ten Shadows**: Trial (parcial), Totality (parcial), Shadow Manipulation (parcial), Well’s Unknown Abyss (parcial), Shadow User (parcial), Chimerafication (parcial).
