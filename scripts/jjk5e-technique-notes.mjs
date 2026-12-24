@@ -1061,13 +1061,14 @@ export const NOTES_ES = Object.freeze({
   "716825e7": "Seance da tu nivel en puntos de golpe temporales de más, dos rasgos de la técnica del muerto en lugar de uno, y conservas tu propia técnica. La regla de no mezclar rasgos de dos técnicas a la vez queda en tu mano.",
   "ea4c5949": "Tras el ritual, la ventana de Seance ofrece la sobrecarga por 5 EM más: los puntos de golpe del muerto como puntos de golpe temporales, o todos los rasgos de su técnica salvo su dominio. Esta actividad añade solo los puntos de golpe temporales.",
   "4d4b5704": "Con la ventaja de tu Foresight tiras 3d20 y te quedas con el mayor. Un enemigo con desventaja contra ti por ella tira 3d20 y se queda con el menor: debe tenerte como objetivo.",
-  "0510e110": "Al inicio de tu turno, el módulo descarta el dado sin usar, pregunta a qué criatura marcada por 6 segundos eliges y tira el d20. La reacción pone ese dado en el último ataque o salvación de esa criatura: el chat da el nuevo total y el DJ recibe si impacta o si se salva.",
   "6478c3ce": "+2 a la CA mientras no empuñes arma ni escudo. Durante 1 minuto tus golpes sin armas hacen el daño necrótico de Missile Fist, alcanzan 10 pies y usan tu modificador de EM cuando es mayor.",
   "d6ff19d2": "Paga los 8 EM cuando uses Poisonous Cursed Energy y tira la salvación de Noxious Poison en ese mismo turno. El módulo aplica el resultado: envenenado 1 minuto si tiene éxito, aturdido y 8 horas si falla, paralizado y 24 horas si falla por 5 o más. Sustituye al veneno normal. Mientras dura cuenta como 3 niveles de agotamiento. Ninguna técnica puede quitarlo.",
   "6f4a7e5d": "Una criatura que falla por 5 o más una salvación de Constitución contra Rot gana 1 nivel de agotamiento por sí sola, hasta 3 por esta dote.",
   "ca45627b": "Seance también ofrece bestias muertas de un VD hasta tu bonificador de competencia, solo para ti y solo el cuerpo: ganas sus velocidades, sentidos, rasgos y ataques. La mesa lleva el disfraz, su precio y el daño que recibe.",
   "4889a5e0": "Ventaja en las salvaciones de concentración (pensada para Seance). La CD del muerto baja en tu modificador de EM. La mesa cuenta los 3 asaltos del ritual.",
   "a080493e": "Cuando nadie puede pagar la EM del turno, el recipiente pierde 5 puntos de golpe y 5 de su máximo y la sesión sigue. Un descanso largo devuelve hasta 15 de ese máximo.",
+
+  "0e9d2d71": "Al inicio de tu turno, el módulo descarta el dado sin usar, pregunta a qué criatura marcada por 6 segundos eliges y tira el d20. La reacción pone ese dado en el último ataque o salvación de esa criatura: el chat da el nuevo total y el DJ recibe si impacta o si se salva. Si el primer resultado ya se aplicó, deshazlo en su tarjeta.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

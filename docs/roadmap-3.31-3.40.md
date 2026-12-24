@@ -196,3 +196,6 @@ Iniciativa 20 de los dominios, reacciones al daño y otros rasgos parciales. Seg
 
 ## 3.46.0 · Cinco técnicas complejas
 Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 16 rasgos pasan a automáticos. Seguimiento en `docs/advanced-technique-automation.md`.
+
+## 3.47.0 · Marionetas, clones, garras y sesiones
+35 rasgos pasan a automáticos y 8 mejoran sin llegar a serlo. Quedan parciales sobre todo los que piden una decisión del DJ. Seguimiento en `docs/advanced-technique-automation.md`.

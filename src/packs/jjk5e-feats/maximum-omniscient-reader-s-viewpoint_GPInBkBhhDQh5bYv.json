@@ -105,9 +105,9 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "3344a37a95",
-   "automation": "automated",
-   "automationNotes": "At the start of your turn the module drops the unused die, asks which creature marked by 6 seconds you choose, and rolls the d20. The reaction puts that die in the last attack or save of that creature: the chat gives the new total, and the GM is told whether it hits or saves.",
+   "rev": "a7aad7d511",
+   "automation": "partial",
+   "automationNotes": "At the start of your turn the module drops the unused die, asks which creature marked by 6 seconds you choose, and rolls the d20. The reaction puts that die in the last attack or save of that creature: the chat gives the new total, and the GM is told whether it hits or saves. If the first result was already applied, undo it on its card.",
    "omniscient": {
     "store": "OmniscientDie001",
     "swap": "6STTnzQChOqS8D13"

@@ -74,3 +74,24 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Dark of Dawn | Alguien lanza Darkness a 30 pies o menos. | El área desaparece. Una más lejana, no. |
 | Uzumaki | Gasta tres espíritus y elige una acción de uno. | Pagas 3, 4, 5 o 10 EM. La acción queda en tu ficha para un uso. |
 | Desconexión | Con el dominio abierto, el jugador cierra el navegador. El DJ cierra el dominio. | Clones y efectos fuera, sin restos en la escena. |
+
+## Por técnica (3.47.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Ultimate Mechamaru | Como jugador, crea una marioneta y reparte mal los puntos. Después, bien. | Mal: avisa sin cobrar. Bien: ficha con sus PG, rasgos y tamaño. |
+| Puppet Armor | Marca tu marioneta al lado y úsalo. Quita el efecto. | Desaparece del mapa y te da sus puntuaciones y PG temporales. Al quitarlo, vuelve a tu lado. |
+| Meant to be Expendable | Recibe un golpe y pulsa el botón de la tarjeta. | Un clon ocupa tu sitio, recibe el daño y tú te mueves 5 pies. |
+| Unstoppable Legion | Pon un clon al otro lado del enemigo y golpea. | El daño suma tu bonificador de competencia. |
+| Prized Creation | Marca tu cadáver y elige dos puntuaciones y tres mutaciones. | Cambian su ficha y el dado de sus armas. |
+| Moon Dregs | Deja que la destruyan y vuelve a invocarla. | Avisa de los asaltos que faltan. |
+| Claws Modifications | Elige dos opciones y ataca con la garra y con otra arma. | Solo cambia la garra. |
+| Seance, cuerpo | Con un enemigo a 0 PG en la escena, úsalo con información física. | Sus FUE, DES y CON, sus rasgos y PG temporales. Tu técnica queda bloqueada. |
+| Seance, alma | Úsalo con el alma y empieza tu turno. Falla la salvación. | 1 EM menos, salvación de CAR y "Poseído por…". |
+| Seance, final | Quita el efecto o quédate sin EM. | Todo lo prestado se va de la ficha. |
+| Crippling Neurotoxin | Paga la mejora y tira Noxious Poison con éxito, con fallo y con fallo por 5. | 1 minuto; aturdido y 8 horas; paralizado y 24 horas. No queda el veneno normal. |
+| Blackened Blood | Haz fallar por 5 la CON de Blood Spit cuatro veces. | Un nivel por fallo, hasta 3. |
+| Armored Missile Fist | Actívalo, equipa un arma y guárdala. | La CA baja y vuelve. El golpe sin armas hace d8 necróticos. |
+| Greater Foresight | Un enemigo con tu Foresight te ataca y te tiene como objetivo. | Tira tres d20 y cuenta el menor. |
+| Omniscient Reader's Viewpoint | Marca una criatura con 6 segundos y empieza tu turno. Tras su ataque, usa la reacción. | Un d20 guardado por turno. El chat da el total nuevo. |
+| Dense Antigravity Shield | Levanta Antigravity Shield y después esta dote. | Reducción fija a todo el daño hasta tu próximo turno. |

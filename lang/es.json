@@ -1772,8 +1772,7 @@
       },
       "Totality": {
         "Back": "Los shikigami caídos de {name} vuelven tras el descanso largo.",
-        "AskDC": "CD de la salvación del muerto",
-      "Dead": "este shikigami ha muerto y no se puede volver a invocar (sirve para la Totalidad).",
+        "Dead": "este shikigami ha muerto y no se puede volver a invocar (sirve para la Totalidad).",
         "Returns": "este shikigami cae; vuelve tras un descanso largo.",
         "UntilRest": "Este shikigami vuelve tras un descanso largo."
       },
@@ -3240,6 +3239,7 @@
       "Chosen": "Opciones de garra: {list}."
     },
     "Seance": {
+      "AskDC": "CD de la salvación del muerto",
       "Dead": "El muerto",
       "Other": "Otro, que no está en la escena",
       "Vessel": "Quién lo recibe",

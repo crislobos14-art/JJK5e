@@ -1772,8 +1772,7 @@
       },
       "Totality": {
         "Back": "{name}'s fallen shikigami return after the long rest.",
-        "AskDC": "Save DC of the dead",
-      "Dead": "this shikigami is dead and cannot be summoned again (eligible for Totality).",
+        "Dead": "this shikigami is dead and cannot be summoned again (eligible for Totality).",
         "Returns": "this shikigami falls; it returns after a long rest.",
         "UntilRest": "This shikigami returns after a long rest."
       },
@@ -3240,6 +3239,7 @@
       "Chosen": "Claw options: {list}."
     },
     "Seance": {
+      "AskDC": "Save DC of the dead",
       "Dead": "The dead",
       "Other": "Another, not on the scene",
       "Vessel": "Who receives it",

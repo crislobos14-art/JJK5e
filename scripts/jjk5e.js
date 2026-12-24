@@ -8300,7 +8300,8 @@ function jjkRollData(actor) {
   const pool = findPool(actor);
   const cescore = Number(actor.system?.abilities?.[ability]?.value) || 0;
   return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0,
-    cemax: pool ? poolMax(pool) : 0, resolveDice: mantleOfResolveDice(actor), rctper: rctHealPerCE(actor), bare: bareHands(actor) ? 1 : 0 };
+    cemax: pool ? poolMax(pool) : 0, bare: bareHands(actor) ? 1 : 0,
+    resolveDice: mantleOfResolveDice(actor), rctper: rctHealPerCE(actor) };
 }
 /** Holds no weapon and no shield; claws and unarmed strikes are not held. */
 function bareHands(actor) {

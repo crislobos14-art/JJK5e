@@ -490,6 +490,8 @@ Version 3.44 adds every domain announces its initiative 20 and aims for you; Con
 Version 3.45 adds 27 more techniques and feats are complete, among them Invert Causality, Cursed Shield, Hollow Purple, Refined Domain and two Heavenly Pacts.
 
 Version 3.46 adds automation for Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light and Maximum: Uzumaki, with live panels for shikigami and light constructs.
+
+Version 3.47 adds automation for Puppet Manipulation, Clone, Cursed Corpse Creation, Seance, Dark Claw and 20 feats.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

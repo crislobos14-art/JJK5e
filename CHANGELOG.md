@@ -1,4 +1,29 @@
 # Changelog
+## 3.47.0 - Puppets, clones, claws, seances and 35 traits that act by themselves
+
+**Summons and bodies**
+- **Puppet Manipulation**: the module asks how you split the points and which traits the puppet has, and builds its sheet. **Puppet Armor** puts it on you and gives it back.
+- **Clone**: **Four is a Party**, **Meant to be Expendable** and **Unstoppable Legion** move, create and flank by themselves.
+- **Cursed Corpse Creation**: mutations are applied to the corpse. **Maximum: Prized Creation** and **Mutate Specialist** too.
+- Orochi's fangs and both jellyfish count the time before you can summon them again.
+
+**Seance**
+- A window asks who is dead, who receives it, and whether it brings body, soul or both. It copies scores, proficiencies and features, and removes them at the end.
+- Each turn it takes 1 CE and rolls the save against the soul. **Cling to Life**, **Perfect Ritual**, **Bestial Seance** and the overload of **Black Seance** count.
+
+**Damage and saves**
+- **Dark Claw**: you choose your claw options once, and they act on the claws only.
+- **Crippling Neurotoxin** and **Blackened Blood** follow the result of the save.
+- **Innate Luck**, **Gravity**, **Offensive Shunt**, **Fog of Exorcism**, **Rock Burst**, **Dense Antigravity Shield**, **Shatter**, **Panacea**, **Kamikaze**, **Bird Strike**, **Black Mahakala**, **Insectoid Armor**, **Gourmand** and **Sancrosanct** no longer need hand work.
+- **Armored Missile Fist**: +2 AC only with bare hands, and your unarmed strikes become Missile Fists.
+
+**G Warstaff**
+- **Greater Foresight** also gives the enemy its third die.
+- **Omniscient Reader's Viewpoint** rolls and keeps your d20 each turn, and puts it in the last roll of the creature.
+
+**Fixed**
+- With Midi-QOL, a save without a number no longer counts as failed by 5 or more.
+
 ## 3.46.0 - Ten Shadows, Vengeful Spirit, Limitless, Dark and Light and Uzumaki
 
 **Fixed**
