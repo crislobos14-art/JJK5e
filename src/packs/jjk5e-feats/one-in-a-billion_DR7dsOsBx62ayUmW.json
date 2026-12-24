@@ -51,6 +51,58 @@
       "allowed": false
      }
     }
+   },
+   "BillionMaximum01": {
+    "_id": "BillionMaximum01",
+    "type": "utility",
+    "name": "Once per long rest: maximum damage on your next technique",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "activityUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "uses": {
+     "max": "1",
+     "spent": 0,
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ]
+    }
    }
   },
   "prerequisites": {
@@ -65,13 +117,16 @@
     "level": 15,
     "breakthroughs": 1
    },
-   "rev": "0c668548fb",
+   "rev": "13869f70ba",
    "automation": "partial",
-   "automationNotes": "The damage of your features repeats its 1s and 2s once. The activity tracks the use: maximize the damage or cancel the cost by hand.",
+   "automationNotes": "The damage of your features repeats its 1s and 2s once. The maximum damage has its own activity: your next damage roll takes the highest value of each die. For the free feature, use it at its highest CE and undo the expense from the JJK panel.",
    "rerollLow": {
     "max": 2,
     "only": "feature"
-   }
+   },
+   "maximizeNext": [
+    "BillionMaximum01"
+   ]
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

@@ -36,7 +36,64 @@
      "scaling": {
       "allowed": false
      }
-    }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "fjqzcx5oiYrYXmbX",
+      "onSave": false
+     }
+    ]
+   },
+   "PrimeTimeStrain1": {
+    "_id": "PrimeTimeStrain1",
+    "type": "utility",
+    "name": "Time resumes: speed 0 until the end of your next turn",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "uP9xceGsL7GF65QW",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -59,15 +116,15 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "0bf1713be1",
+   "rev": "a24be4da4e",
    "automation": "partial",
-   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
+   "automationNotes": "Use it with Majestic Pose: four times the speed and +5 to attack rolls. When time resumes, remove it and use the second activity: speed 0. The table keeps that you take no actions until the end of your next turn."
   }
  },
  "effects": [
   {
    "_id": "fjqzcx5oiYrYXmbX",
-   "name": "Prime Time (toggle)",
+   "name": "Prime Time",
    "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
    "changes": [
     {
@@ -81,18 +138,52 @@
      "mode": 2,
      "value": "+5",
      "priority": null
+    },
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 1,
+     "value": "4",
+     "priority": 30
     }
    ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 2
+   },
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
-    "jjk5e": {
-     "auto": "toggle"
-    }
+    "jjk5e": {}
    },
    "_key": "!items.effects!qmglOL1QfW3iLuPN.fjqzcx5oiYrYXmbX"
+  },
+  {
+   "_id": "uP9xceGsL7GF65QW",
+   "name": "Prime Time: lethargy",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 0,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 2
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "originTurnEnd": true
+    }
+   },
+   "_key": "!items.effects!qmglOL1QfW3iLuPN.uP9xceGsL7GF65QW"
   }
  ],
  "folder": "d3tvju1gFLiRbf1c",

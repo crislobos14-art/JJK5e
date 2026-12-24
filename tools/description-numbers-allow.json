@@ -266,5 +266,13 @@
  "HFuaDzzNauD0VMjN.lzbo6ZrJFbpS0kof.ce": {
   "where": "Enhanced Reversion | Reversion without a reaction (prof per round)",
   "reason": "Es una Reversion: cuesta 1 EM, como dice Reversion. Enhanced Reversion solo quita la reacción."
+ },
+ "QfTzlTBdhfB0MOQC.ioYrXlMkJHpr07YM.save.dex": {
+  "where": "Delayed Purple | Reaction: Delayed Purple (100 ft, maximum damage)",
+  "reason": "Es un Hollow Purple: su salvación es la de Maximum: Hollow Purple, Destreza."
+ },
+ "9pm0VC5VpyTtmxUN.T6X7yeGI9SaTmrzD.save.con": {
+  "where": "Levitation System | Action (2 CE): Levitate, CON save",
+  "reason": "Lanza Levitate: el conjuro pide una salvación de Constitución."
  }
 }

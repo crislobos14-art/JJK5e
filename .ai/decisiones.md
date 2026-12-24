@@ -682,3 +682,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Las protecciones contra el golpe garantizado valen también para lo que un dominio exige al empezar o terminar un turno.
 - Un arma de Construct queda en la ficha como objeto normal. Solo se borra la hecha en Threefold Affliction, por su marca y nunca por su nombre.
 - "Cannot miss" de Threefold Affliction no es golpe garantizado: las protecciones de dominio no lo evitan.
+
+## 3.45.0 · Twenty-eight more techniques and feats work by themselves
+- `nextD20`, `nextDamage`, `refined`, `veil`, `weaponDamage` y `hitDieCE` se declaran en los datos. El código está en `scripts/jjk5e-extras.mjs`.
+- Luck of the Draw: se tira primero y se exigen 20 EM en la reserva, porque la actividad cobra 20 y luego se ajusta. Lo que falta o sobra se paga cuando el dominio se abre.
+- Destructive Release: el −3 a las salvaciones se escribe como +3 a la CD de ese uso. El resultado es el mismo.
+- Cursed Wave conserva su fórmula escrita si no hay un arma equipada.
+- Inauspicious Beast Banishment solo borra fichas con marca de invocación de ese actor, nunca por nombre.
+- Extreme Opposites sigue en manos del DJ: el manual no dice en qué orden se combina con Inverse.

@@ -109,9 +109,9 @@
    "forTechniques": [
     "Divergent Fist"
    ],
-   "automation": "partial",
-   "rev": "807cb8fad1",
-   "automationNotes": "After a Divergent Flow the enemy rolls a Cursed Energy check against your DC. If it fails, this reaction attacks with advantage with the melee weapon you have equipped: its damage, ability and magical bonus. The table rolls the check.",
+   "automation": "automated",
+   "rev": "c4a347c130",
+   "automationNotes": "After a Divergent Flow, target the enemy and use the reaction: the module rolls its cursed energy check against your DC. If it fails, the attack goes ahead with advantage, with the melee weapon you have equipped; if not, you spend nothing.",
    "weaponStrike": {
     "6myPwHvhmbp9J5bi": {}
    }

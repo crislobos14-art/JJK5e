@@ -18,10 +18,10 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 376 | 0 | 125 | 1 | 3 | 0 | 81 | 74 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 212 | 0 | 150 | 2 | 33 | 0 | 0 | 53 % automatizado, 92 % con ayuda |
+| Técnicas innatas | 586 | 384 | 0 | 117 | 1 | 3 | 0 | 81 | 76 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 231 | 0 | 131 | 2 | 33 | 0 | 0 | 58 % automatizado, 92 % con ayuda |
 | Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
-| Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
+| Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
@@ -32,7 +32,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Técnica | Rasgos | Acciones | Automatizado | Parcial | Asistido / manual | Pendiente | Inversiones | Maximum | Dominio |
 |---|---|---|---|---|---|---|---|---|---|
 | Antigravity System | 6 | 16 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
-| Auspicious Beast Summon | 6 | 12 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
+| Auspicious Beast Summon | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Black Bird Manipulation | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 10 | 2 | 5 | 0 | 0 | 2 | 1 | 1 |
 | Blazing Courage | 7 | 19 | 3 | 4 | 0 | 0 | 2 | 1 | 1 |
@@ -44,7 +44,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Comedian | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Construction | 6 | 11 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Contractual Recreation | 6 | 20 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Cursed Cannon | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
+| Cursed Cannon | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Cursed Circuitry | 6 | 11 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Corpse Creation | 5 | 9 | 3 | 1 | 1 | 0 | 0 | 1 | 0 |
 | Cursed Speech | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -54,7 +54,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Dark Claw | 6 | 15 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Disaster Flames | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
-| Disaster Storms | 7 | 11 | 6 | 1 | 0 | 0 | 2 | 1 | 1 |
+| Disaster Storms | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Disaster Tides | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Verdure | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Disaster Vermin | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
@@ -78,23 +78,23 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Laplace’s Demon | 7 | 15 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Limitless | 6 | 17 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
 | Love Rendezvous | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Miracle | 7 | 10 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Miracle | 7 | 11 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Moon Dregs | 7 | 10 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
 | Mythical Beast Amber | 6 | 20 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Pain Killer | 7 | 9 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
+| Pain Killer | 7 | 9 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Paralyzing Gaze | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Prayer Song | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Projection Sorcery | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Puppet Manipulation | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
 | Ratio | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Regalia | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Retrograde | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
+| Regalia | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Retrograde | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Rot | 7 | 21 | 6 | 1 | 0 | 0 | 1 | 1 | 1 |
-| Schrift X | 7 | 10 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
+| Schrift X | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Seance | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 0 | 7 | 0 | 0 | 2 | 0 | 1 |
 | Shrine | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
@@ -118,7 +118,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en la tabla de la técnica, explica qué hacer.
 
 - **Antigravity System**: Antigravity (parcial), Antigravity Shield (parcial), Boosted System (parcial), Domain Expansion: Zero Gravity (parcial), Gravity Field (parcial), Gravity System (parcial).
-- **Auspicious Beast Summon**: Auspicious Beast #3: Kirin (parcial), Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial), Inauspicious Beast Banishment (parcial).
+- **Auspicious Beast Summon**: Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial).
 - **Black Bird Manipulation**: Bird Strike (parcial), Domain Expansion: Black Mahakala (parcial), White Bird Manipulation (parcial).
 - **Black Box**: Dark Cube (parcial), Glass Box (parcial), Glass Weakening (parcial), Maximum: Midnight Armor (parcial), Perfect Cube (parcial).
 - **Blazing Courage**: Domain Expansion: Fire of the Heart (parcial), Freezing Resolve (parcial), Mantle of Resolve (parcial), Maximum: Conflagration (parcial).
@@ -128,7 +128,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Clone**: Four is a Party (parcial).
 - **Construction**: Insectoid Armor (parcial).
 - **Contractual Recreation**: Contractual Control (parcial).
-- **Cursed Cannon**: Cursed Shield (parcial), Maximum: Granita Lusso (parcial).
+- **Cursed Cannon**: Maximum: Granita Lusso (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Maximum: Prized Creation (manual).
 - **Cursed Spirit Manipulation**: Maximum: Uzumaki (parcial).
 - **Cursed Transmutation**: Cursed Immutation (parcial).
@@ -136,7 +136,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Dark Claw**: Claws Modifications (parcial), Ultimate Claws (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
-- **Disaster Storms**: Sunshine (parcial).
 - **Disaster Verdure**: Flower Field (parcial).
 - **Disaster Vermin**: Stillbirth Colony (parcial).
 - **Eight Heads**: Fangs of Orochi (parcial).
@@ -155,14 +154,11 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Moon Dregs**: Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
 - **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
 - **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
-- **Pain Killer**: Pain Breaker (parcial).
 - **Prayer Song**: Caesura (parcial).
 - **Puppet Manipulation**: Absolute Puppet (parcial), Advanced Puppet (parcial), Lesser Puppet (parcial), Ultimate Mechamaru (parcial).
 - **Ratio**: Ratio (parcial).
-- **Regalia**: Cursed Wave (parcial).
-- **Retrograde**: Enhanced Reversion (parcial), Invert Causality (parcial), Reversion (parcial).
+- **Retrograde**: Enhanced Reversion (parcial), Reversion (parcial).
 - **Rot**: Lifeblood (parcial).
-- **Schrift X**: X-Axis Shot (parcial).
 - **Seance**: Blessing of the Grateful Dead (parcial), Maximum: Black Seance (parcial), Possession (parcial), Seance (parcial).
 - **Shadow Killer**: Dark Binding (parcial), Domain Expansion: Zero Hour (parcial), Merciful Shadow (parcial), Shadow Release (parcial), Shadow Strike (parcial), Shadows of Mortality (parcial), Void Steps (parcial).
 - **Shrine**: Slicing and Severing (parcial).

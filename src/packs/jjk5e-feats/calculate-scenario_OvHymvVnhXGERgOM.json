@@ -38,14 +38,26 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "ZfSb9Dknc2gGPqXG",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -68,12 +80,37 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "eaf12d75c1",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "7512240a7a",
+   "automation": "automated",
+   "automationNotes": "Ask the GM your question. You gain an insight for up to 7 days: use the effect when you want the advantage. It is spent with your next d20 roll; disable it on the sheet to keep it for later."
   }
  },
  "folder": "LY5kMspFULfnXfB0",
  "sort": 300,
- "_key": "!items!OvHymvVnhXGERgOM"
+ "_key": "!items!OvHymvVnhXGERgOM",
+ "effects": [
+  {
+   "_id": "ZfSb9Dknc2gGPqXG",
+   "name": "Insight: advantage on one roll",
+   "img": "modules/jjk5e/icons/techniques/laplace-s-demon.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 604800
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "mode": "advantage"
+     }
+    }
+   },
+   "_key": "!items.effects!OvHymvVnhXGERgOM.ZfSb9Dknc2gGPqXG"
+  }
+ ]
 }

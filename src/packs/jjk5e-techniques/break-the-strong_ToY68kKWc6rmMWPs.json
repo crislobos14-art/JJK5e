@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Inverse",
    "level": 6,
-   "automationNotes": "Damaging save: advantage if the damage is above your threshold, disadvantage below. Resolve while Inverse is active.",
+   "automationNotes": "With Midi-QOL, while Inverse is active, the save has advantage if the damage already rolled is above your threshold and disadvantage if it is below. If the damage is rolled after the save, the table applies it.",
    "automation": "partial",
-   "rev": "aeac244088"
+   "rev": "e277480276"
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

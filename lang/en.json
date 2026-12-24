@@ -3106,6 +3106,24 @@
     "Jin": {
       "NotEnough": "Not enough Jin charges: {need} needed, {have} stored."
     },
+    "Extra": {
+      "EyeDamage": "Damage to your eyes, before halving it",
+      "Eyes": "The eyes of {name} take {n} damage and stay at {left}.",
+      "Incoming": "Cursed energy spent on the incoming effect",
+      "Absorbed": "{name} deflects the effect and gains {n} CE.",
+      "NotAbsorbed": "{name} does not reach DC {dc}: the attack hits, or its save fails.",
+      "Undone": "Summons undone: {names}.",
+      "LuckCost": "Cost of the domain in CE",
+      "LuckTime": "Minutes that the domain lasts",
+      "LuckShort": "The domain costs {n} CE and you have {have}. At least 20 are needed to open it. Try again on your next turn.",
+      "Condition": "Condition that ends",
+      "NoWeapon": "Equip a suitable weapon first.",
+      "Technique": "Feature",
+      "Refined": "{name} deals your CE modifier more in dice inside your domain.",
+      "Noticed": "Cursed energy check of {name} (DC {dc})",
+      "NotDistracted": "{name} keeps its guard up: no reaction spent.",
+      "Festered": "{name} becomes the Festering Life Sword until your next long rest."
+    },
     "Adv": {
       "ZeroMass": "You need more than 10 mass decreases active.",
       "OwnBlood": "You use your own blood again.",

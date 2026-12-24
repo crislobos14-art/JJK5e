@@ -24,12 +24,13 @@
    "jALubHKBdpPNG0Zi": {
     "_id": "jALubHKBdpPNG0Zi",
     "type": "damage",
-    "name": "Bonus Action (2 CE): 1d6 bludgeoning",
+    "name": "Damage of the crash: 1d6 bludgeoning",
     "sort": 0,
     "activation": {
-     "type": "bonus",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -64,6 +65,47 @@
       }
      ]
     }
+   },
+   "tFTeJcJAiPknkYji": {
+    "_id": "tFTeJcJAiPknkYji",
+    "type": "utility",
+    "name": "Bonus Action (2 CE): magnify your next Fist of Explosive Power",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "S2UMHGkSn7usnpfE",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -74,7 +116,7 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "jALubHKBdpPNG0Zi": 2
+    "tFTeJcJAiPknkYji": 2
    },
    "prereq": {
     "features": [
@@ -86,12 +128,35 @@
    "forTechniques": [
     "Fa Jin"
    ],
-   "rev": "63ae210702",
+   "rev": "d4171c0364",
    "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "automationNotes": "Your next Fist of Explosive Power rolls three dice for each Jin charge, and its save DC is 3 higher, which is the same as −3 to the saves. Move whoever fails 10 ft back; if it hits something, roll the crash."
   }
  },
  "folder": "qac6h84zrmqbsWnq",
  "sort": 300,
- "_key": "!items!CDj4NdhcKBYrjW2p"
+ "_key": "!items!CDj4NdhcKBYrjW2p",
+ "effects": [
+  {
+   "_id": "S2UMHGkSn7usnpfE",
+   "name": "Destructive Release",
+   "img": "modules/jjk5e/icons/techniques/fa-jin.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "jinRelease": true
+    }
+   },
+   "_key": "!items.effects!CDj4NdhcKBYrjW2p.S2UMHGkSn7usnpfE"
+  }
+ ]
 }

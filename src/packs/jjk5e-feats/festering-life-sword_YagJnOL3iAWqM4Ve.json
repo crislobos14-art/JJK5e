@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -66,9 +72,9 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "c2ee72e9a7",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "5c2142f6c2",
+   "automation": "automated",
+   "automationNotes": "Choose the weapon you hold: it is put away and the Festering Life Sword appears equipped on your sheet, with its save on a hit. A long rest or your death brings the first weapon back. Only one at a time."
   }
  },
  "folder": "miB06u1JGRXhMd1e",

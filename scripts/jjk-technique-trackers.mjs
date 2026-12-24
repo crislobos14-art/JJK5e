@@ -1430,10 +1430,24 @@ export function cursedWordBlockReason(actor, activity) {
   return readState(actor, vocal).value <= 0 ? L(...vocal.zero) : "";
 }
 
+/** Eye Drops: what the eyes take, halved, and whether they reach 0. */
+export async function hurtEyes(actor, damage) {
+  const [eyes] = TRACKERS["Paralyzing Gaze"], n = Math.floor(damage / 2), before = readState(actor, eyes).value;
+  return { taken: n, before, zero: before > 0 && before - n <= 0, write: (value) => write(actor, eyes, { ...applyOp(actor, eyes, "add", value - before) }) };
+}
+
 /** Use the verified CE debit, including discounts, after JJK claims this use. */
 export async function onCursedWordPaid(activity, cost) {
   const actor = ownerOf(activity);
   if (!actor?.isOwner || !isCursedWord(activity) || !Number.isFinite(cost) || cost <= 0) return false;
+  // Megaphone: while it lasts, the words wear it out and not the vocal cords.
+  const cone = [...(actor.effects ?? [])].find((e) => !e.disabled && !e.transfer && Number(e.flags?.[ID]?.megaphone) > 0);
+  if (cone) {
+    const left = Number(cone.flags[ID].megaphone) - cost;
+    if (left > 0) await cone.update({ [`flags.${ID}.megaphone`]: left, name: `Megaphone (${left})` });
+    else await actor.deleteEmbeddedDocuments("ActiveEffect", [cone.id]);
+    return true;
+  }
   const [vocal] = TRACKERS["Cursed Speech"];
   const next = applyOp(actor, vocal, "add", -cost);
   next.value = Math.round(next.value * 1000) / 1000;
@@ -1723,7 +1737,7 @@ Hooks.once("ready", () => {
   Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { restore, bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
-    isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
+    isCursedWord, cursedWordBlockReason, onCursedWordPaid, hurtEyes, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
     const tokens = aimedTokens();

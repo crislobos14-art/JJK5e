@@ -116,9 +116,9 @@
    "forTechniques": [
     "Projection Sorcery"
    ],
-   "rev": "6ca0ac7f88",
-   "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "rev": "7f5ce4fdd1",
+   "automation": "automated",
+   "automationNotes": "The damage, the save and the fall are automatic."
   }
  },
  "effects": [

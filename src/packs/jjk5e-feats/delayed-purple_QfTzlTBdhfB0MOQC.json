@@ -23,8 +23,8 @@
   "activities": {
    "ioYrXlMkJHpr07YM": {
     "_id": "ioYrXlMkJHpr07YM",
-    "type": "utility",
-    "name": "Reaction: Delayed Purple",
+    "type": "save",
+    "name": "Reaction: Delayed Purple (100 ft, maximum damage)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -56,7 +56,40 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "240"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "effects": [
+     {
+      "_id": "6ZotcDzhAEEVncVK",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -76,12 +109,36 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "e51027520b",
+   "rev": "b117aa9f18",
    "automation": "partial",
-   "automationNotes": "The activity marks the reaction. Use Maximum: Hollow Purple with its damage at maximum for the explosion."
+   "automationNotes": "Use it with a Lapse Blue in range: every creature within 100 ft of the source saves and takes the maximum of Hollow Purple, 240, or half. A failure also costs one level of exhaustion and rolls the Limb Damage table. Pay your Reversal Red as usual. Place the area on the Blue, and include yourself if you are inside.",
+   "limbFail": {
+    "ioYrXlMkJHpr07YM": {}
+   }
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",
  "sort": 300,
- "_key": "!items!QfTzlTBdhfB0MOQC"
+ "_key": "!items!QfTzlTBdhfB0MOQC",
+ "effects": [
+  {
+   "_id": "6ZotcDzhAEEVncVK",
+   "name": "Delayed Purple: +1 exhaustion",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "addExhaustion": 1
+    }
+   },
+   "_key": "!items.effects!QfTzlTBdhfB0MOQC.6ZotcDzhAEEVncVK"
+  }
+ ]
 }

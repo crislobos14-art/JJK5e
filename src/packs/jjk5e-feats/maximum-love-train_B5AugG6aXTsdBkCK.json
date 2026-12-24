@@ -110,9 +110,9 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "82ca63774b",
-   "automation": "partial",
-   "automationNotes": "The damage, the save and the 200 ft launch are automatic. Objects and limbs are resolved at the table.",
+   "rev": "37f3fab3c1",
+   "automation": "automated",
+   "automationNotes": "The damage, the save and the launch of 200 ft are automatic. The launch goes away from you: place the train between both.",
    "forcedMove": {
     "UcxQErDZckiyqstj": {
      "feet": 200

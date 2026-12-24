@@ -102,9 +102,9 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "de539091b7",
-   "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "rev": "3b1350cb21",
+   "automation": "automated",
+   "automationNotes": "The damage, the save and the level of exhaustion on a failure are automatic. Touch the creature."
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

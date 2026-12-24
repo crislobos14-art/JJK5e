@@ -38,26 +38,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
     "target": {
-     "template": {
-      "type": "cone",
-      "size": "60",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
-      "type": "creature",
-      "choice": false
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
-    }
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "tfanzXAVJH3RD48x",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -80,12 +81,35 @@
    "forTechniques": [
     "Cursed Speech"
    ],
-   "rev": "091bb65ca4",
+   "rev": "123f05f726",
    "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "automationNotes": "For 1 minute your cursed words wear out the megaphone, with twice your CE score in hit points, and not your vocal cords. At 0 it disappears. Place the 60-foot cone on the map yourself."
   }
  },
  "folder": "d9an5RUaI1VEAGca",
  "sort": 300,
- "_key": "!items!wYhQhSlnoCr7kqhg"
+ "_key": "!items!wYhQhSlnoCr7kqhg",
+ "effects": [
+  {
+   "_id": "tfanzXAVJH3RD48x",
+   "name": "Megaphone",
+   "img": "modules/jjk5e/icons/techniques/cursed-speech.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "megaphone": true
+    }
+   },
+   "_key": "!items.effects!wYhQhSlnoCr7kqhg.tfanzXAVJH3RD48x"
+  }
+ ]
 }

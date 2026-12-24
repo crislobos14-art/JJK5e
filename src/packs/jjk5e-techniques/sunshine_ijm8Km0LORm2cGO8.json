@@ -121,9 +121,9 @@
      ]
     ]
    },
-   "automationNotes": "Target inside the Sunny Day radius: add your CE modifier to the damage.",
-   "automation": "partial",
-   "rev": "aaec639dca"
+   "automationNotes": "If the target is inside the aura of your Sunny Day, the roll adds your CE modifier. Select one target.",
+   "automation": "automated",
+   "rev": "9cf3b86448"
   }
  },
  "folder": "sHDJB680OC5pd1by",

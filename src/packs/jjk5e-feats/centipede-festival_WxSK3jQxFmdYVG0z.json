@@ -65,6 +65,57 @@
      },
      "scaling": {}
     }
+   },
+   "hy4WTzmeohJ5zRdm": {
+    "_id": "hy4WTzmeohJ5zRdm",
+    "type": "heal",
+    "name": "Devour a kill: the centipede regains hit points",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "@details.level + @jjk.cemod"
+     },
+     "scaling": {}
+    }
    }
   },
   "prerequisites": {
@@ -87,9 +138,12 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "bd0a636894",
-   "automationNotes": "Your centipede regains your level + CE modifier hit points when it or you kill a creature within 5 ft (and you regain 1 CE from 11th level): apply by hand.",
-   "automation": "partial"
+   "rev": "e7a6a3aa2a",
+   "automationNotes": "When you or your centipede kill a creature within 5 ft, target the centipede and use Devour: it regains your level + CE modifier hit points and, from 11th level, you regain 1 CE. If the corpse had no cursed energy, undo that CE from the JJK panel.",
+   "automation": "automated",
+   "ceRegain": {
+    "hy4WTzmeohJ5zRdm": "min(1, floor(@details.level / 11))"
+   }
   }
  },
  "folder": "zu76XEphc8IiezIo",

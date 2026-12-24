@@ -21,7 +21,7 @@ for (const midi of [true, false]) for (const dom of domains) {
   const id = item.flags.jjk5e.domainActivity;
   const act = item.system.activities.get?.(id) ?? item.system.activities[id];
   Object.assign(act, { id, item, actor });
-  const usage = { scaling: 0 };
+  const usage = { scaling: 0, jjkLuck: true };   // 3.45: Luck of the Draw rolls its cost first and then calls the use again; this is that second call
   let open = false, still = false, err = null;
   try {
     const pre = env.Hooks.call("dnd5e.preUseActivity", act, usage, {}, {});

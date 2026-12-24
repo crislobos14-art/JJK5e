@@ -32,3 +32,23 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | G Warstaff | Ve a un enemigo 2 segundos en el futuro y sufre una salvación suya por mitad de daño. | Mitad al fallar, nada al acertar. |
 | Deadly Sentencing | Con Tool Versatility, ataca con cada forma del mazo. | +1, +2 o +3 según nivel. |
 | Fate | Guía propia: `prueba-en-vivo-3-43.md`. | |
+
+## Por técnica (3.45.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Luck of the Draw | Abre el dominio con 40 EM o más. Después hazlo con 15. | Cobra la tirada de 2d20 y dura de 1 a 4 minutos. Con 15 EM avisa y no se abre. |
+| Luck of the Draw | Gasta un Miracle en ti y ataca dos veces a una CA alta. | El primer ataque impacta, el segundo no. |
+| Invert Causality | Recibe daño, usa la reacción y después Golpear primero. | Recuperas todo el daño. El golpe usa tu arma e impacta. |
+| Cursed Shield | Usa la reacción y escribe 8 EM. | Salvación CD 14. Si aciertas, ganas 8 EM, sin pasar del máximo. |
+| Inauspicious Beast Banishment | Un enemigo invoca dos criaturas y falla la salvación. | Desaparecen esas dos y ninguna otra. |
+| Sunshine | Ataca dentro y fuera de tu Sunny Day. | Solo dentro suma el modificador de EM. |
+| Break the Strong | Con Inverse activo y Midi-QOL, recibe un conjuro muy fuerte y otro muy débil. | Ventaja en el primero, desventaja en el segundo. |
+| Hollow Purple | Prepáralo y lánzalo. | Usa la preparación una vez y arrastra a quien falla. |
+| Refined Domain | Activa un beneficio y abre el dominio. Ciérralo. | El beneficio solo actúa con el dominio abierto. |
+| Tides of Harmony | Dale ventaja a tu próxima tirada y tira dos veces. | Solo la primera tiene ventaja. |
+| Overgeneration | Avanza el reloj del mundo tres horas. | Ganas la EM de tres horas. |
+| Healing Incompatibility | Recibe curación de un aliado. | No sana y recibe el daño. |
+| Eye Drops | Escribe un daño que dejaría tus ojos a 0. | Gasta un uso y tira CON CD 20, salvo con Reverse Cursed Technique. |
+| Megaphone | Úsalo y di una palabra maldita. | Baja el megáfono, no las cuerdas vocales. |
+| Destructive Release | Úsalo y lanza Fist of Explosive Power con dos cargas. | 6d6, CD +3, y el efecto se gasta. |

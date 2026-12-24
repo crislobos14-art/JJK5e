@@ -161,7 +161,7 @@
     "FvLN6shNiMrCmuUm": 5
    },
    "rawCE": true,
-   "rev": "9d3b44fb84",
+   "rev": "5a5e3c8799",
    "prereq": {
     "features": [
      [
@@ -170,8 +170,18 @@
      ]
     ]
    },
-   "automation": "partial",
-   "automationNotes": "Rolls the additional necrotic dice (CE modifier, d6 shown): change the die to your weapon's and add the weapon's normal damage on the damage roll."
+   "automation": "automated",
+   "automationNotes": "Choose the slashing weapon you hold: the roll is its normal damage plus as many of its dice of necrotic damage as your CE modifier.",
+   "weaponDamage": {
+    "D8txMJ59TpkZZyXb": {
+     "mode": "slash",
+     "kind": "slashing"
+    },
+    "FvLN6shNiMrCmuUm": {
+     "mode": "slash",
+     "kind": "slashing"
+    }
+   }
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

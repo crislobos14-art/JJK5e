@@ -151,7 +151,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "b8c5053973",
+   "rev": "3410933b4e",
    "blockedBy": {
     "names": [
      "Storm Creation (caster)"
@@ -188,7 +188,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Disaster Storms"
+     "technique": "Disaster Storms",
+     "steps": true
     }
    },
    "_key": "!items.effects!JtzBatC6Xo3Km19m.gPCItmGmcGI13vb5"

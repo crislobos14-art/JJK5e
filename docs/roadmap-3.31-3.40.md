@@ -190,3 +190,6 @@ La técnica completa: hilos entre criaturas, los siete Fates, puntos de destino,
 
 ## 3.44.0 · Técnicas avanzadas, primera entrega
 Iniciativa 20 de los dominios, reacciones al daño y otros rasgos parciales. Seguimiento en `docs/advanced-technique-automation.md`.
+
+## 3.45.0 · Técnicas y dotes, segunda entrega
+27 rasgos completados y 13 mejorados. Seguimiento en `docs/advanced-technique-automation.md`.

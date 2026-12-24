@@ -136,6 +136,49 @@
      "override": true
     },
     "effects": []
+   },
+   "LuckOfDrawSure01": {
+    "_id": "LuckOfDrawSure01",
+    "type": "utility",
+    "name": "Spend a Miracle: the next attack cannot miss",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "dXYf9sm2AB6Jz3nz",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -197,15 +240,21 @@
    "domain": true,
    "domainActivity": "mzyA3bqRWQ2H0szs",
    "spellFrom": "feat",
-   "automationNotes": "Expansion activity charges 20 CE: refund/adjust to the 2d20 roll. No Miracle cap inside; spend a Miracle to give an attack/technique a guaranteed hit.",
+   "automationNotes": "On expanding, the module rolls the cost, 2d20 CE, and the duration, 1d4 minutes. You need 20 CE at hand even if the roll is lower; the difference is given back. Inside the domain there is no limit of Miracles. Spend one on yourself or on another creature to make its next attack hit for sure; for a technique with a saving throw, the table applies the guaranteed hit.",
    "automation": "partial",
-   "rev": "92b5653fec",
+   "rev": "a80bc7a128",
    "trackerUse": {
     "Z16NUYTa6ppHtuqL": {
      "tracker": "miracles",
      "op": "add",
      "n": 3,
      "cap": false
+    },
+    "LuckOfDrawSure01": {
+     "tracker": "miracles",
+     "op": "add",
+     "n": -1,
+     "need": 1
     }
    },
    "domainSign": true,
@@ -217,5 +266,33 @@
   }
  },
  "folder": "tl97VGJouG41Z3rd",
- "_key": "!items!VRBpLzLuP2FWrulp"
+ "_key": "!items!VRBpLzLuP2FWrulp",
+ "effects": [
+  {
+   "_id": "dXYf9sm2AB6Jz3nz",
+   "name": "Miracle: the next attack cannot miss",
+   "img": "modules/jjk5e/icons/techniques/miracle-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "sure": true,
+      "kinds": [
+       "attack"
+      ]
+     }
+    }
+   },
+   "_key": "!items.effects!VRBpLzLuP2FWrulp.dXYf9sm2AB6Jz3nz"
+  }
+ ]
 }

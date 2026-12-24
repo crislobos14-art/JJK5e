@@ -84,7 +84,7 @@ test("Blind Luck básico reduce Xd4 + competencia; la reacción usa d6 y el dobl
 test("3.15 · Pain Breaker y Caesura explican lo que queda a la mesa", () => {
   for (const name of ["Pain Breaker", "Caesura"]) {
     const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
-    assert.equal(flags.automation, "partial", name);
+    assert.equal(flags.automation, name === "Caesura" ? "partial" : "automated", name);   // 3.45: Pain Breaker ends the condition and stabilizes
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
   }
 });

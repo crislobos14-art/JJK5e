@@ -83,6 +83,49 @@
       }
      ]
     }
+   },
+   "FightSpiritHit01": {
+    "_id": "FightSpiritHit01",
+    "type": "utility",
+    "name": "On a Missile Fist hit: +1 to attack rolls against it (stacks)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "cc4BZg4dcWT8P4Yn",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -98,40 +141,32 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "b0278b3570",
-   "automation": "partial",
-   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
+   "rev": "60d39af276",
+   "automation": "automated",
+   "automationNotes": "After a Missile Fist hits, use the bonus on that target: each use adds +1 to your attack rolls against it and it stacks. Then use the shockwave on the creatures within 5 ft, up to your proficiency bonus each turn."
   }
  },
  "effects": [
   {
-   "_id": "KPWVjR6E7k1YehNp",
-   "name": "Exploding Fighting Spirit (toggle)",
+   "_id": "cc4BZg4dcWT8P4Yn",
+   "name": "Fighting spirit: +1 to your attacks against it",
    "img": "modules/jjk5e/icons/techniques/missile-fist.svg",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.attack",
-     "mode": 2,
-     "value": "+1",
-     "priority": null
-    },
-    {
-     "key": "system.bonuses.rwak.attack",
-     "mode": 2,
-     "value": "+1",
-     "priority": null
-    }
-   ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "technique": null,
+     "originAttack": 1
     }
    },
-   "_key": "!items.effects!nTIk1d8lhMAJ6Xv1.KPWVjR6E7k1YehNp"
+   "_key": "!items.effects!nTIk1d8lhMAJ6Xv1.cc4BZg4dcWT8P4Yn"
   }
  ],
  "folder": "NrFEIsdcWt7L52EL",

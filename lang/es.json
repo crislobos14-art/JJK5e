@@ -3106,6 +3106,24 @@
     "Jin": {
       "NotEnough": "No hay cargas Jin suficientes: hacen falta {need} y tienes {have}."
     },
+    "Extra": {
+      "EyeDamage": "Daño a tus ojos, antes de reducirlo a la mitad",
+      "Eyes": "Los ojos de {name} reciben {n} de daño y quedan en {left}.",
+      "Incoming": "Energía maldita gastada en el efecto que recibes",
+      "Absorbed": "{name} desvía el efecto y gana {n} EM.",
+      "NotAbsorbed": "{name} no llega a CD {dc}: el ataque impacta, o falla su salvación.",
+      "Undone": "Invocaciones deshechas: {names}.",
+      "LuckCost": "Coste del dominio en EM",
+      "LuckTime": "Minutos que dura el dominio",
+      "LuckShort": "El dominio cuesta {n} EM y tienes {have}. Hacen falta al menos 20 para abrirlo. Inténtalo de nuevo en tu próximo turno.",
+      "Condition": "Estado que termina",
+      "NoWeapon": "Equipa primero un arma adecuada.",
+      "Technique": "Rasgo",
+      "Refined": "{name} hace tantos dados más como tu modificador de EM dentro de tu dominio.",
+      "Noticed": "Prueba de energía maldita de {name} (CD {dc})",
+      "NotDistracted": "{name} mantiene la guardia: no gastas la reacción.",
+      "Festered": "{name} se convierte en la Festering Life Sword hasta tu próximo descanso largo."
+    },
     "Adv": {
       "ZeroMass": "Necesitas más de 10 reducciones de masa activas.",
       "OwnBlood": "Vuelves a usar tu propia sangre.",

@@ -38,12 +38,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "30",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "2",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "j7UZRQvuavvx2rca",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -63,12 +78,47 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "d3c42189bb",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "980ebc68b6",
+   "automation": "automated",
+   "automationNotes": "Target yourself and another creature of Large size or smaller: both gain a flying speed of 15 ft with hover. Remove the effect from whoever leaves the platform."
   }
  },
  "folder": "KjinDnRWPvOPNN3Z",
  "sort": 200,
- "_key": "!items!lUF540Jspco883tx"
+ "_key": "!items!lUF540Jspco883tx",
+ "effects": [
+  {
+   "_id": "j7UZRQvuavvx2rca",
+   "name": "On the platform of hands",
+   "img": "modules/jjk5e/icons/techniques/heart-catch.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "15",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.hover",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!lUF540Jspco883tx.j7UZRQvuavvx2rca"
+  }
+ ]
 }

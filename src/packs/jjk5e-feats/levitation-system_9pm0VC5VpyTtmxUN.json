@@ -23,8 +23,8 @@
   "activities": {
    "T6X7yeGI9SaTmrzD": {
     "_id": "T6X7yeGI9SaTmrzD",
-    "type": "utility",
-    "name": "Action (2 CE): Levitation System",
+    "type": "save",
+    "name": "Action (2 CE): Levitate, CON save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,17 +38,48 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "60",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
-     "units": "inst"
-    }
+     "value": "10",
+     "units": "minute",
+     "concentration": true,
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "iezkdcHJHqVK4rBC",
+      "onSave": false
+     }
+    ]
    },
    "HNDMKo055frRbOTz": {
     "_id": "HNDMKo055frRbOTz",
     "type": "utility",
-    "name": "Extra (2 CE): Levitation System",
+    "name": "Before it (2 CE): disadvantage on that save",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -60,7 +91,26 @@
      "scaling": {
       "allowed": false
      }
-    }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "EFsPBAGwi83rTBkx",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -84,12 +134,67 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "675b2a1f3d",
+   "rev": "b2b3c10a44",
    "automation": "partial",
-   "automationNotes": "The activity spends the CE. Levitate is resolved at the table. The second option gives disadvantage on the save."
+   "automationNotes": "Use the extra 2 CE on the target first if you want its save at disadvantage. A failure leaves it levitating for as long as you concentrate, up to 10 minutes. The table moves it up or down, up to 20 ft each turn."
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",
  "sort": 100,
- "_key": "!items!9pm0VC5VpyTtmxUN"
+ "_key": "!items!9pm0VC5VpyTtmxUN",
+ "effects": [
+  {
+   "_id": "iezkdcHJHqVK4rBC",
+   "name": "Levitating",
+   "img": "modules/jjk5e/icons/techniques/antigravity-system.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!9pm0VC5VpyTtmxUN.iezkdcHJHqVK4rBC"
+  },
+  {
+   "_id": "EFsPBAGwi83rTBkx",
+   "name": "Levitation System: disadvantage on the next save",
+   "img": "modules/jjk5e/icons/techniques/antigravity-system.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "mode": "disadvantage",
+      "kinds": [
+       "save"
+      ]
+     }
+    }
+   },
+   "_key": "!items.effects!9pm0VC5VpyTtmxUN.EFsPBAGwi83rTBkx"
+  }
+ ]
 }

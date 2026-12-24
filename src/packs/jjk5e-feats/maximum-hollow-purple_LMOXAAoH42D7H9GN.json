@@ -91,6 +91,47 @@
       "onSave": false
      }
     ]
+   },
+   "HollowPrepare001": {
+    "_id": "HollowPrepare001",
+    "type": "utility",
+    "name": "Action: prepare Hollow Purple",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "xaYkGyCizG6Xfyux",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -116,9 +157,25 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "637718afb9",
-   "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "rev": "83c742213a",
+   "automation": "automated",
+   "automationNotes": "Prepare it with an action and release it with another. On a failed save the creature takes the damage and one level of exhaustion, goes to the end of the line and rolls the Limb Damage table.",
+   "forcedMove": {
+    "EXI2n1xQ1b4mh8fm": {
+     "toEnd": 100
+    }
+   },
+   "limbFail": {
+    "EXI2n1xQ1b4mh8fm": {}
+   },
+   "needsEffect": {
+    "names": [
+     "Hollow Purple prepared"
+    ],
+    "activities": [
+     "EXI2n1xQ1b4mh8fm"
+    ]
+   }
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",
@@ -141,6 +198,27 @@
     }
    },
    "_key": "!items.effects!LMOXAAoH42D7H9GN.zrJOUDf58ui8vLKt"
+  },
+  {
+   "_id": "xaYkGyCizG6Xfyux",
+   "name": "Hollow Purple prepared",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "purpleReady": true
+    }
+   },
+   "_key": "!items.effects!LMOXAAoH42D7H9GN.xaYkGyCizG6Xfyux"
   }
  ]
 }

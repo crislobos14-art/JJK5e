@@ -1,4 +1,26 @@
 # Changelog
+## 3.45.0 - Twenty-seven more techniques and feats work by themselves
+
+**Techniques**
+- **Invert Causality** gives back the damage and lets you strike first with your own weapon, without missing.
+- **Cursed Shield** asks how much CE comes at you, rolls the save and gives you that CE.
+- **Inauspicious Beast Banishment** removes from the map everything the creature had summoned.
+- **Luck of the Draw** rolls its 2d20 CE and its minutes. A Miracle can make the next attack hit.
+- **Cursed Wave** and **X-Axis Shot** read the damage of the weapon you hold.
+- **Sunshine** adds its bonus inside your Sunny Day, **Kirin** ignores exhaustion, and **Pain Breaker** asks which condition ends.
+- **Heat Extinguishment** appears on the card when you take fire damage. **Break the Strong** changes your saves with Midi-QOL.
+
+**Feats**
+- **Refined Domain:** its benefits work while your domain is open.
+- **Tides of Harmony**, **Calculate Scenario** and **Clockwork Amulet** change one roll and are then spent.
+- **Cursed Energy Slash**, **Cursed Projectiles** and **Opportunistic Blow** use your weapon.
+- **Hollow Purple** and **Delayed Purple**, **Festering Life Sword**, **Veil of the Faceless God**, **Eye Drops**, **Centipede Festival**, **Megaphone**, **Destructive Release** and **Levitation System** have their rules applied.
+- Also Rock Squad, Exploding Fighting Spirit, Hyper-Intellect, Zero Friction, Prime Time, Handy Dandy, Star Crossed, Love Train, Air Shatter and One In A Billion.
+
+**Heavenly Pacts**
+- **Overgeneration** gives CE every hour and lets you spend hit dice for it.
+- **Healing Incompatibility** turns the healing you receive into damage.
+
 ## 3.44.0 - Initiative 20 and other rules the table had to remember
 
 First delivery of the advanced technique project. Tracking by technique: `docs/advanced-technique-automation.md`.

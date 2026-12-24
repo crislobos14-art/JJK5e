@@ -97,7 +97,21 @@
     },
     "damage": {
      "includeBase": false,
-     "parts": []
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 4,
+       "bonus": "",
+       "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
     }
    }
   },
@@ -108,9 +122,16 @@
  },
  "flags": {
   "jjk5e": {
-   "automationNotes": "Imbue up to CE mod projectiles (action). Their damage is the ammunition's/weapon's: add it on the roll. Ignore half and three-quarters cover.",
+   "automationNotes": "Choose the ranged or thrown weapon: the attack rolls its damage with your CE modifier. Ignore half and three-quarters cover. The table counts the imbued projectiles, up to your CE modifier, and the ones still floating.",
    "automation": "partial",
-   "rev": "8bb1894545"
+   "rev": "82208f06d4",
+   "weaponDamage": {
+    "MsiIoWehYSKqCOom": {
+     "mode": "only",
+     "kind": "ranged",
+     "spell": true
+    }
+   }
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

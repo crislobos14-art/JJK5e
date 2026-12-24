@@ -67,7 +67,12 @@
      },
      "override": true
     },
-    "effects": []
+    "effects": [
+     {
+      "_id": "6aTCAEpJWsXdntpG",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -84,10 +89,38 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "9e71416be9",
-   "automationNotes": "Use it, then roll the attack as a 10 on the d20.",
-   "automation": "partial"
+   "rev": "19a32eb767",
+   "automationNotes": "Use it and make the attack: the d20 of that roll is a 10.",
+   "automation": "automated"
   }
  },
- "_key": "!items!r6hF9eblWjk2d0M4"
+ "_key": "!items!r6hF9eblWjk2d0M4",
+ "effects": [
+  {
+   "_id": "6aTCAEpJWsXdntpG",
+   "name": "Clockwork Amulet: the next attack is a 10",
+   "img": "modules/jjk5e/icons/items/clockwork-amulet.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "fixed": 10,
+      "kinds": [
+       "attack"
+      ]
+     }
+    }
+   },
+   "_key": "!items.effects!r6hF9eblWjk2d0M4.6aTCAEpJWsXdntpG"
+  }
+ ]
 }

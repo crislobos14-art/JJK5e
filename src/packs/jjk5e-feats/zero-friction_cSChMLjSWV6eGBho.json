@@ -37,15 +37,15 @@
    "forTechniques": [
     "Auspicious Beast Summon"
    ],
-   "rev": "3ba06a4b9b",
-   "automation": "partial",
-   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
+   "rev": "c73841b6c0",
+   "automation": "automated",
+   "automationNotes": "The +3 to AC turns itself on while Reiki increases your speed. Your movement does not provoke opportunity attacks meanwhile."
   }
  },
  "effects": [
   {
    "_id": "CA8tMViinZHjPQ3P",
-   "name": "Zero Friction (toggle)",
+   "name": "Zero Friction",
    "img": "modules/jjk5e/icons/techniques/auspicious-beast-summon.svg",
    "changes": [
     {
@@ -61,7 +61,9 @@
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "whileEffect": [
+      "Reiki: dark water (double speed)"
+     ]
     }
    },
    "_key": "!items.effects!cSChMLjSWV6eGBho.CA8tMViinZHjPQ3P"
