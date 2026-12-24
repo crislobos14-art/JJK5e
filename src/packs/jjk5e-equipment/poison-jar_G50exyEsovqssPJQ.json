@@ -97,12 +97,14 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "a16a18d8bd",
+   "rev": "bf3e94fb06",
    "automation": "automated",
    "automationNotes": "Target a cursed spirit within 5 ft. Below CR 1 it is sealed at once, above CR 2 it resists, and the rest roll the DC 15 Charisma save. The jar holds a combined CR of 5. A sealed spirit is hidden from the map, and comes back when the jar breaks.",
    "jar": {
     "seal": "6Lu97codsFnGxfVu",
     "open": "odCkyh2FzUkjD4Ku",
+    "ability": "cha",
+    "dc": 15,
     "cr": 5,
     "max": 2,
     "auto": 1,

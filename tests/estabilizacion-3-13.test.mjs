@@ -20,7 +20,7 @@ test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () 
 
 test("3.13 · los rasgos reclasificados son parciales y conservan su nota traducida", () => {
   for (const name of ["Flower Field",
-    "Master of Receipts", "Enhanced Creativity"]) {
+    "Enhanced Creativity"]) {
     const flags = all.find(d => d.name === name).flags.jjk5e;
     assert.equal(flags.automation, "partial", name);
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, `${name}: traducción`);

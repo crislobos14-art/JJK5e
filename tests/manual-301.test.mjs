@@ -12,12 +12,14 @@ const save=name=>Object.values(byName(name).system.activities).find(a=>a.save);
 test("3.0.1 | CD fijas de V.6 y CyC 3.1, efectos y áreas",()=>{
   for (const [name,ability,dc] of [
     ["Poisoner","con",14],["Walloping Ammunition","str",10],["Wailing Bell","con",14],
-    ["Cursed Soaked Kukri","con",13],["Spiked Shield","dex",13],["Poison Jar","cha",15],["Kamutoke","con",22]
+    ["Cursed Soaked Kukri","con",13],["Spiked Shield","dex",13],["Kamutoke","con",22]
   ]) {
     const act=save(name);
     assert.deepEqual(act.save.ability,[ability],name);
     assert.deepEqual(act.save.dc,{calculation:"",formula:String(dc)},name);
   }
+  // Desde la 3.50 el módulo tira la salvación de la vasija, porque el VD del espíritu decide si hace falta.
+  assert.deepEqual([byName("Poison Jar").flags.jjk5e.jar.ability, byName("Poison Jar").flags.jjk5e.jar.dc], ["cha", 15]);
   assert.deepEqual(byName("Poisoner").effects[0].flags.dae.specialDuration,["turnEndSource"]);
   assert.equal(save("Wailing Bell").target.template.size,"15");
   assert.equal(save("Wailing Bell").target.template.type,"radius");

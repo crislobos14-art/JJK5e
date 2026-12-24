@@ -12,7 +12,7 @@
  *   parry        activityId                          adds the 1d6 it rolls to the AC against that attack
  *   honorable    activityId                          Honorable Death
  *   zipLimb      activityId                          holds a severed limb while its effect lasts
- *   jar          { seal, open, cr: 5, max: 2, auto: 1, feet: 5 }   Poison Jar
+ *   jar          { seal, open, ability, dc, cr: 5, max: 2, auto: 1, feet: 5 }   Poison Jar
  *   restsFor     { [activityId]: { seconds, group?, places?, takes? } }   once used, it waits
  *   unfold       { throw, back, seconds }            Staff of the Python
  *   cutsBarrier  { activity, feet: 5 }               opens a hole in a weak barrier
@@ -228,8 +228,8 @@ export function connectGear(d) {
     if (!isActiveGM() || !f.jar || item.actor?.uuid !== actor?.uuid || !isSpirit(target)) return false;
     const cr = Number(target.system?.details?.cr) || 0, held = f.sealed ?? [], verdict = jarVerdict(cr, held.reduce((sum, x) => sum + Number(x.cr), 0), f.jar);
     let total = null;
-    if (verdict === "save") total = Number([await target.rollSavingThrow?.({ ability: "cha", target: 15 }, { configure: false })].flat()[0]?.total);
-    const sealed = verdict === "auto" || (verdict === "save" && Number.isFinite(total) && total < 15);
+    if (verdict === "save") total = Number([await target.rollSavingThrow?.({ ability: f.jar.ability, target: f.jar.dc }, { configure: false })].flat()[0]?.total);
+    const sealed = verdict === "auto" || (verdict === "save" && Number.isFinite(total) && total < f.jar.dc);
     // The token is hidden, never deleted: opening the jar brings it back.
     if (sealed) { await item.setFlag(ID, "sealed", [...held, { token: token.uuid, name: token.name, cr }]); await token.update({ hidden: true }); }
     await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t(sealed ? "Gear.Sealed" : verdict === "immune" ? "Gear.TooStrong" : "Gear.Resists", { name: esc(token.name), n: total ?? "—", cr: held.reduce((sum, x) => sum + Number(x.cr), cr) })}</p>`);
