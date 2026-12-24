@@ -71,6 +71,48 @@
       "onSave": false
      }
     ]
+   },
+   "OverHitDieRest01": {
+    "_id": "OverHitDieRest01",
+    "type": "utility",
+    "name": "Short rest: spend 1 hit die for CE equal to your CE modifier",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "hitDice",
+       "target": "largest",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -80,10 +122,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1320483816",
+   "rev": "8d2bc09670",
    "heavenlyPact": true,
-   "automation": "partial",
-   "automationNotes": "The save of the cursed spirit is automatic. The CE regained by the hour and with hit dice is added by hand."
+   "automation": "automated",
+   "automationNotes": "The save of the cursed spirit is automatic. You regain 1 CE for every hour of game time in which you are not incapacitated. During a short rest, use the action once for each hit die you want to spend.",
+   "hitDieCE": [
+    "OverHitDieRest01"
+   ]
   }
  },
  "effects": [

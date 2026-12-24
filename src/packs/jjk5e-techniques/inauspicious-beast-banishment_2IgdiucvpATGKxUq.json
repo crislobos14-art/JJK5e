@@ -164,9 +164,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "97153a21a4",
-   "automationNotes": "Use either an action or a reaction and pay 5 CE. Select the other summoners within 60 feet and resolve their CE saves. On failure the GM undoes their summons."
+   "automation": "automated",
+   "rev": "f9e7ac1aaa",
+   "automationNotes": "Use either the action or the reaction and pay 5 CE. Select the other summoners within 60 feet: whoever fails its CE save loses every creature it has summoned."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -188,7 +188,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Auspicious Beast Summon"
+     "technique": "Auspicious Beast Summon",
+     "undoSummons": true
     }
    },
    "_key": "!items.effects!2IgdiucvpATGKxUq.tMgMvMM94wiy7BYK"

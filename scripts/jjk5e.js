@@ -71,6 +71,7 @@ import { connectInfinity } from "./jjk5e-infinity.mjs";
 import { connectRitual } from "./jjk5e-ritual.mjs";
 import { connectFate } from "./jjk5e-fate.mjs";
 import { connectAdvanced } from "./jjk5e-advanced.mjs";
+import { connectExtras } from "./jjk5e-extras.mjs";
 import { connectBloodBags, hundredDollars } from "./jjk5e-blood-bags.mjs";
 
 const DATA_VERSION = "1.25.2";
@@ -1531,6 +1532,8 @@ let LIMITS=null;
 let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
+/** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
+let EXTRAS=null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -9611,7 +9614,7 @@ function destinedFoeRule(actor, target) {
   return actor && FATE && ownDomainSource(actor, "Domain Expansion: Road of Karma") ? FATE.foeOf(actor, target) : null;
 }
 function applySureHit(actor, config) {
-  if (!game.modules.get("midi-qol")?.active && ADVANCED?.cannotMiss(actor, config?.subject) && config?.rolls?.[0]) {
+  if (!game.modules.get("midi-qol")?.active && (ADVANCED?.cannotMiss(actor, config?.subject) || config?.subject?.item?.flags?.jjk5e?.cannotMiss?.includes?.(config.subject.id)) && config?.rolls?.[0]) {
     (config.rolls[0].options ??= {}).criticalFailure = -1;
     return addPart(config, `99[${t("Domain.SureHitShort")}]`);
   }
@@ -10155,7 +10158,7 @@ function registerMidiHooks() {
   // Domain sure-hit: every target of an innate-technique attack is hit.
   const sureHit = (workflow, target) => {
     const foe = destinedFoeRule(workflow?.actor, target?.actor ?? target?.document?.actor);
-    if (ADVANCED?.cannotMiss(workflow?.actor, workflow?.activity)) return true;
+    if (ADVANCED?.cannotMiss(workflow?.actor, workflow?.activity) || EXTRAS?.cannotMiss(workflow?.actor, workflow?.activity)) return true;
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
       && (foe ?? (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity))) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
@@ -15296,7 +15299,8 @@ function applyTheiaRollPenalty(config, message) {
     const active = actor.getActiveTokens?.() ?? [];
     if (active.length === 1) [token] = active;
   }
-  const penalty = theiaRollPenalty(actor, token);
+  // Veil of the Faceless God does not stack with Theia Mania.
+  const penalty = theiaRollPenalty(actor, token) || (EXTRAS?.veil(actor) ?? 0);
   if (!penalty) return;
   const rolls = config.rolls.filter(roll => Array.isArray(roll.parts) && roll.parts.length);
   if (config.hookNames?.some(name => /^(damage|healing)$/i.test(name))) rolls.splice(1);
@@ -18001,7 +18005,7 @@ function usesScalingToken(activity) {
   if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || e.flags?.[MODULE_ID]?.depletion || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || e.flags?.[MODULE_ID]?.depletion || e.flags?.[MODULE_ID]?.steps || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -24456,12 +24460,20 @@ Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
     const parts = (activity.damage?.parts ?? []).map((p) => ({ ...(p.toObject?.() ?? p), types: ["thunder"] }));
     updateOutputActivity(actor, activity, { "target.template.size": String(size + 30), "damage.parts": parts });
   }
+  // Maximum: Destructive Release: three dice for each charge, and −3 to the saves (written as +3 to the DC of this use).
+  const release = [...(actor.effects ?? [])].find((e) => !e.disabled && !e.transfer && e.flags?.[MODULE_ID]?.jinRelease);
+  if (release) {
+    usageConfig.jjk5eJinRelease = release.id;
+    const parts = (activity.damage?.parts ?? []).map((p) => { const o = p.toObject?.() ?? p; return { ...o, number: 3, scaling: { ...(o.scaling ?? {}), number: 3 } }; });
+    updateOutputActivity(actor, activity, { "damage.parts": parts, "save.dc.calculation": "", "save.dc.formula": String((Number(activity.save?.dc?.value) || 8) + 3) });
+  }
 });
 onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
   const n = Number(usageConfig?.jjk5eJin) || 0;
   const actor = activity?.actor ?? activity?.item?.actor;
   const item = jinItemOf(actor);
   if (!n || !FIST_BLASTS.has(activity?.id) || !item || !actor.isOwner) return;
+  if (usageConfig.jjk5eJinRelease && actor.effects.get(usageConfig.jjk5eJinRelease)) actor.deleteEmbeddedDocuments("ActiveEffect", [usageConfig.jjk5eJinRelease]).catch((err) => reportError("destructive release", err));
   item.update({ "system.uses.spent": (Number(item.system.uses.spent) || 0) + n }).catch((err) => reportError("fa jin", err));
 });
 /** CT Reversals Negative Jin: the 3 negative charges are spent on the bearer's next damaging attack or technique. */
@@ -26301,8 +26313,10 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
     statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
 }
 const saveEdgesOf = (cause) => {
+  const strong = EXTRAS?.strongEdge(cause.saver, cause.damage);
   const plan = saveEdges({ ...cause, destinedOne: !!FATE?.nearDestined(cause.saver) }, effectSource, liveWard), mode = FATE?.versus(cause.saver, cause.source, "destined");
   if (mode) plan[mode].push(t("Fate.destined"));
+  if (strong) plan[strong].push("Break the Strong");
   return plan;
 };
 Hooks.on("dnd5e.preRollSavingThrowV2", (config, _dialog, message) => {
@@ -26318,7 +26332,7 @@ Hooks.on("dnd5e.preRollSavingThrowV2", (config, _dialog, message) => {
 Hooks.on("midi-qol.preTargetSave", (target, workflow, details) => {
   const saver = target?.actor ?? target?.document?.actor;
   if (!saver || !details) return;
-  const plan = saveEdgesOf(saveCause(saver, workflow?.activity, workflow?.workflowOptions?.overTimeEffectUuid, workflow?.token, asToken(target)));
+  const plan = saveEdgesOf({ ...saveCause(saver, workflow?.activity, workflow?.workflowOptions?.overTimeEffectUuid, workflow?.token, asToken(target)), damage: Number(workflow?.damageTotal) || 0 });
   for (const [mode, code, flag] of [["advantage", "ADV", "hasAdvantage"], ["disadvantage", "DIS", "hasDisadvantage"]]) {
     if (!plan[mode].length) continue;
     details[mode] = true;
@@ -26905,6 +26919,15 @@ ADVANCED = connectAdvanced({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; },
   absorb: (caster, token) => GM_EXTRA.absorbSpirit({ actorUuid: caster.uuid, targetUuid: token.uuid }, { forced: true }),
   aim: async (ids) => (typeof canvas?.tokens?.setTargets === "function" ? canvas.tokens.setTargets(ids) : game.user?.updateTokenTargets?.(ids)) });
+
+// 3.45: one-roll effects, the weapon behind a technique, Refined Domain and two Heavenly Pacts (scripts/jjk5e-extras.mjs).
+EXTRAS = connectExtras({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, originActor, baseName, ceMod, jjkRollData, spendCE, activityCost, updateOutputActivity,
+  midiActive, ceAbility, steps: originScaling, threshold: (actor) => inversionNumbers(actor).threshold, openingOf: (actor) => getDomain(actor)?.openingId ?? null,
+  near: (actor, token, feet) => tokenWithinFeet(actorToken(actor), token, feet), summonerUuid: (token) => token.flags?.jjk5e?.summon?.summonerUuid ?? token.flags?.jjk5e?.summonedBy ?? token.actor?.flags?.jjk5e?.summonedBy ?? (/^(.*?Actor\.[^.]+)\./.exec(String(token.actor?.flags?.dnd5e?.summon?.origin ?? ""))?.[1] ?? null),
+  poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, decides: (actor) => deciders(actor)[0] === game.user.id,
+  minutes: (_effect, n) => (fxV14() ? { value: n * 60, units: "seconds" } : { seconds: n * 60, rounds: n * 10 }),
+  initiativePulse: initiativePulse240, corruptionOf: corruptionTotalOf, packItem: packDocByName, ownDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor),
+  poolRoom: (actor) => { const pool = findPool(actor); return pool ? Math.max(0, poolMax(pool) - poolValue(pool)) : 0; } });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

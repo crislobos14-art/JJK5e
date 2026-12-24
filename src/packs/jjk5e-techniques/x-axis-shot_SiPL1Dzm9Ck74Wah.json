@@ -175,9 +175,15 @@
      ]
     ]
    },
-   "automationNotes": "Also roll your weapon damage (automatic hit, no attack roll). Only if you haven't moved this turn.",
-   "automation": "partial",
-   "rev": "5717b4a5f9"
+   "automationNotes": "Choose your ranged weapon: the roll adds its damage to the necrotic of the technique, with no attack roll. Use it only if you have not moved this turn, and then use the activity that sets your speed to 0.",
+   "automation": "automated",
+   "rev": "0767d93d76",
+   "weaponDamage": {
+    "iuRxDAeUgMb2vW57": {
+     "mode": "add",
+     "kind": "ranged"
+    }
+   }
   }
  },
  "folder": "sHIaW6mkEHmwduDu",

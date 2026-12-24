@@ -34,22 +34,26 @@
    "n5KWHTsynSVi18hB": {
     "_id": "n5KWHTsynSVi18hB",
     "type": "utility",
-    "name": "Use: Eye Drops",
+    "name": "Your eyes take damage",
     "activation": {
      "type": "special",
      "condition": ""
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1"
-      }
-     ],
+     "targets": [],
      "scaling": {
       "allowed": false
      }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
@@ -70,9 +74,9 @@
    "forTechniques": [
     "Paralyzing Gaze"
    ],
-   "rev": "bee5646f45",
-   "automation": "partial",
-   "automationNotes": "The activity tracks the uses. Halve the damage to your eyes and make the save by hand."
+   "rev": "ea940e9dfe",
+   "automation": "automated",
+   "automationNotes": "Use it when your eyes take damage and write how much: the module halves it and takes it off the counter. If they would drop to 0, it spends one use and rolls the DC 20 Constitution save to stay at 1, or passes it if you have Reverse Cursed Technique."
   }
  },
  "folder": "4cwsl1cPyRP6EWgd",

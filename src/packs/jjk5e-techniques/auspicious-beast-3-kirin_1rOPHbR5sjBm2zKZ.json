@@ -69,6 +69,10 @@
      {
       "_id": "jWIWCXpbf7sIHGKE",
       "onSave": false
+     },
+     {
+      "_id": "pZ9CjhFUJBFYXn7r",
+      "onSave": false
      }
     ]
    }
@@ -117,9 +121,9 @@
    "technique": "Auspicious Beast Summon",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "45c45988b2",
-   "automationNotes": "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn. The GM ignores exhaustion while you still have temporary HP from this Kirin use."
+   "automation": "automated",
+   "rev": "3eba76ae43",
+   "automationNotes": "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn, and you ignore exhaustion while you still have temporary hit points."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",
@@ -176,6 +180,32 @@
     }
    },
    "_key": "!items.effects!1rOPHbR5sjBm2zKZ.jWIWCXpbf7sIHGKE"
+  },
+  {
+   "_id": "pZ9CjhFUJBFYXn7r",
+   "name": "Kirin: ignores exhaustion",
+   "img": "modules/jjk5e/icons/techniques/auspicious-beast-summon.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "endsTempHP": true
+    }
+   },
+   "_key": "!items.effects!1rOPHbR5sjBm2zKZ.pZ9CjhFUJBFYXn7r"
   }
  ]
 }

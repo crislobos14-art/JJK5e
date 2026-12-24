@@ -83,9 +83,9 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "rev": "0a0a70c597",
-   "automationNotes": "Use it on the ally when its turn ends. The bonus covers its next attack roll. For a technique with a saving throw, add the d4 by hand.",
-   "automation": "partial",
+   "rev": "892026f985",
+   "automationNotes": "Use it on the ally when its turn ends within 15 ft of you. Its next damage roll, of an attack or of a technique, adds as many d4 of thunder as your proficiency bonus.",
+   "automation": "automated",
    "needsEffect": {
     "names": [
      "Epic Solo"
@@ -106,38 +106,17 @@
    "disabled": false,
    "statuses": [],
    "description": "",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+(JJKORIGINPROF)d4[thunder]",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.rwak.damage",
-     "mode": 2,
-     "value": "+(JJKORIGINPROF)d4[thunder]",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.msak.damage",
-     "mode": 2,
-     "value": "+(JJKORIGINPROF)d4[thunder]",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.rsak.damage",
-     "mode": 2,
-     "value": "+(JJKORIGINPROF)d4[thunder]",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 1
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "nextDamage": {
+      "formula": "(JJKORIGINPROF)d4",
+      "type": "thunder"
+     }
     },
     "dae": {
      "specialDuration": [

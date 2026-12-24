@@ -43,12 +43,18 @@
     "target": {},
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "BYFo8DWC3oyUpboz",
+      "onSave": false
+     }
+    ]
    },
    "R5VRdUUoutV0TRTV": {
     "_id": "R5VRdUUoutV0TRTV",
     "type": "utility",
-    "name": "Reaction (2 CE): Tides of Harmony",
+    "name": "Reaction (2 CE): +1d6 or −1d6 to its next roll",
     "sort": 100000,
     "activation": {
      "type": "reaction",
@@ -62,9 +68,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "60",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -74,7 +89,17 @@
      "name": "Bonus or penalty to the creature's roll (your choice)",
      "prompt": false,
      "visible": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "Lyjirptd5KPNwfzd",
+      "onSave": false
+     },
+     {
+      "_id": "GfbVQC7KKkM9VieF",
+      "onSave": false
+     }
+    ]
    },
    "3yN8VBMeLPq2MxXT": {
     "_id": "3yN8VBMeLPq2MxXT",
@@ -116,7 +141,13 @@
       "type": "self"
      },
      "override": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "BYFo8DWC3oyUpboz",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -150,12 +181,86 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "93d009e39f",
-   "automation": "partial",
-   "automationNotes": "The use and its cost are automatic. Apply the advantage, the die or the change at the table."
+   "rev": "ff8a88c57c",
+   "automation": "automated",
+   "automationNotes": "Advantage is spent with your next attack roll, ability check or saving throw. From 6th level, target a creature and choose +1d6 or −1d6 before it rolls: the module adds it to its next roll.",
+   "chooseEffects": {
+    "R5VRdUUoutV0TRTV": {}
+   }
   }
  },
  "folder": "pzOq88uXswZY9vPv",
  "sort": 100,
- "_key": "!items!rERYtOHpo5UG8BVc"
+ "_key": "!items!rERYtOHpo5UG8BVc",
+ "effects": [
+  {
+   "_id": "BYFo8DWC3oyUpboz",
+   "name": "In Harmony: advantage on the next roll",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "mode": "advantage"
+     }
+    }
+   },
+   "_key": "!items.effects!rERYtOHpo5UG8BVc.BYFo8DWC3oyUpboz"
+  },
+  {
+   "_id": "Lyjirptd5KPNwfzd",
+   "name": "Tide: +1d6 to the next roll",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "formula": "1d6"
+     }
+    }
+   },
+   "_key": "!items.effects!rERYtOHpo5UG8BVc.Lyjirptd5KPNwfzd"
+  },
+  {
+   "_id": "GfbVQC7KKkM9VieF",
+   "name": "Tide: −1d6 to the next roll",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "formula": "-1d6"
+     }
+    }
+   },
+   "_key": "!items.effects!rERYtOHpo5UG8BVc.GfbVQC7KKkM9VieF"
+  }
+ ]
 }

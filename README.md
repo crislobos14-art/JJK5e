@@ -484,6 +484,8 @@ Version 3.42 adds the technique actions that need a state first now have their o
 Version 3.43 adds Fate now works: linked creatures, all seven Fates, fate points, Destined Foe, Freedom, Destined One and Web of Fate.
 
 Version 3.44 adds every domain announces its initiative 20 and aims for you; Construct, Projection, Bloodbath, Depletion Zone, five reactions to damage and other features are complete.
+
+Version 3.45 adds 27 more techniques and feats are complete, among them Invert Causality, Cursed Shield, Hollow Purple, Refined Domain and two Heavenly Pacts.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

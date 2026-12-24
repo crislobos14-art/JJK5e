@@ -127,13 +127,20 @@
    "technique": "Regalia",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Damage = your Regalia's damage (1d8 + STR + bonus assumed).",
-   "automation": "partial",
-   "rev": "80b48b60d4",
+   "automationNotes": "While your Regalia is manifested, choose the weapon it takes the form of: the wave deals its damage as necrotic. The bonuses of the Regalia for weapon attacks are not added to a saving throw.",
+   "automation": "automated",
+   "rev": "30ad087c56",
    "needsEffect": {
     "names": [
      "Regalia"
     ]
+   },
+   "weaponDamage": {
+    "nOdC7wtQzMRR5L7C": {
+     "mode": "only",
+     "type": "necrotic",
+     "kind": "melee"
+    }
    }
   }
  },

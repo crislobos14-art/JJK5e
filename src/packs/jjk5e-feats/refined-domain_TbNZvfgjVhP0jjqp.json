@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "RefinedTechPick1": {
+    "_id": "RefinedTechPick1",
+    "type": "utility",
+    "name": "Improved Technique: choose the feature",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -35,9 +72,9 @@
     ],
     "refinement": 400
    },
-   "automationNotes": "Turn on the effect of the benefit you chose. Only Cost Reduction changes costs automatically; the other benefits are reminders.",
+   "automationNotes": "Turn on the effect of the benefit you chose; it works while your domain is open. Severe Danification adds your CE modifier in dice to the damage of initiative 20. Lightning Speed Release turns the actions of your technique into bonus actions, and those into reactions. Multiplication doubles the CE limits. For Improved Technique, choose the feature with its action. Cost Reduction halves the costs. Non-Lethality is agreed with the GM.",
    "automation": "partial",
-   "rev": "6210e58cee"
+   "rev": "cb6001f98c"
   }
  },
  "folder": "w6CtJKH5qYx1fgN4",
@@ -57,7 +94,8 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "refined": "dice"
     }
    },
    "_key": "!items.effects!TbNZvfgjVhP0jjqp.YaSWzgwCPu1JXbwy"
@@ -112,7 +150,8 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "refined": "speed"
     }
    },
    "_key": "!items.effects!TbNZvfgjVhP0jjqp.pkLppwuNGzpn2y2N"
@@ -130,7 +169,8 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "refined": "output"
     }
    },
    "_key": "!items.effects!TbNZvfgjVhP0jjqp.22sGq40kt5w1BWwp"
@@ -148,7 +188,8 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "refined": "technique"
     }
    },
    "_key": "!items.effects!TbNZvfgjVhP0jjqp.6b2gdGGL2HS8iSTu"

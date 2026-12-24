@@ -101,9 +101,9 @@
    "forTechniques": [
     "Faceless God"
    ],
-   "automation": "partial",
-   "rev": "5583164f34",
-   "automationNotes": "The effect repeats the Intelligence save at the start of each turn. While it lasts, subtract 1 from every roll per 10% corruption by hand; it does not stack with Theia Mania."
+   "automation": "automated",
+   "rev": "d2bd469f7f",
+   "automationNotes": "The effect repeats the Intelligence save at the start of each turn. While it lasts, the creature subtracts 1 from every roll for each 10% of corruption; it does not stack with Theia Mania. A creature that cannot see you succeeds: remove the effect."
   }
  },
  "folder": "ZsSLGfOrda4TafgY",
@@ -132,7 +132,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "veil": true
     }
    },
    "_key": "!items.effects!uplvYFKOh990lLUt.oWdYc6PZCZZUXT7M"

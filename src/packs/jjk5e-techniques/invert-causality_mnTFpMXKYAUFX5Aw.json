@@ -18,8 +18,8 @@
   "activities": {
    "UQbIGoR0Bxusrp9j": {
     "_id": "UQbIGoR0Bxusrp9j",
-    "type": "attack",
-    "name": "Invert Causality (8 CE): rewind and strike first",
+    "type": "utility",
+    "name": "Invert Causality (8 CE): rewind the damage",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -35,8 +35,42 @@
      "spellSlot": false
     },
     "range": {
-     "value": "30",
-     "units": "ft",
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "useConditionText": "reaction === \"isDamaged\""
+   },
+   "InvertStrike0001": {
+    "_id": "InvertStrike0001",
+    "type": "attack",
+    "name": "Strike first: guaranteed hit (after rewinding)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "any",
      "override": true
     },
     "target": {
@@ -52,17 +86,37 @@
      "override": true
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "",
      "bonus": "",
      "flat": false,
+     "critical": {
+      "threshold": null
+     },
      "type": {
-      "value": "ranged",
-      "classification": "spell"
+      "value": "melee",
+      "classification": "weapon"
      }
     },
     "damage": {
      "includeBase": true,
-     "parts": []
+     "critical": {},
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
     },
     "useConditionText": "reaction === \"isDamaged\""
    }
@@ -115,9 +169,20 @@
    "technique": "Retrograde",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Guaranteed hit (treat the attack as a hit); ignore range; the trigger is wasted (undo its damage).",
-   "automation": "partial",
-   "rev": "265695c98a"
+   "automationNotes": "When you take damage, the card offers the reaction (8 CE) and gives all of it back. Then use Strike first on the attacker: it hits for sure, at any range, with the melee weapon you have equipped. The table undoes any other effect of the action that was rewound.",
+   "automation": "automated",
+   "rev": "dfe3af3b77",
+   "damageReaction": {
+    "activity": "UQbIGoR0Bxusrp9j",
+    "formula": "all",
+    "label": "Invert Causality"
+   },
+   "weaponStrike": {
+    "InvertStrike0001": {}
+   },
+   "cannotMiss": [
+    "InvertStrike0001"
+   ]
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

@@ -341,9 +341,9 @@
      ]
     ]
    },
-   "automationNotes": "Failing by 5 or more leaves its speed at 0 until the end of its turn, automatically. Fire reduction shows as temp HP soaking the hit.",
+   "automationNotes": "When you take fire damage, the card offers the reaction (2 CE) and gives back 6d8 of it. Failing Hypothermic Touch by 5 or more leaves its speed at 0 until the end of its turn. Nullifying an area of fire is resolved at the table.",
    "automation": "partial",
-   "rev": "2b8a4f1c0a",
+   "rev": "781c7e6b99",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {
@@ -352,6 +352,14 @@
        "HeatFrozenStill1"
       ]
      }
+    ]
+   },
+   "damageReaction": {
+    "activity": "g24VOuJAXhXeFMkD",
+    "formula": "6d8",
+    "label": "Heat Extinguishment",
+    "types": [
+     "fire"
     ]
    }
   }
