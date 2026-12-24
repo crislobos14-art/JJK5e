@@ -115,8 +115,8 @@
    },
    "ruSH5pQHcFMtcXvD": {
     "_id": "ruSH5pQHcFMtcXvD",
-    "type": "heal",
-    "name": "Extra healing after a successful CON save (2 CE)",
+    "type": "utility",
+    "name": "Your next Rot technique also heals more (2 CE)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -138,30 +138,21 @@
      "override": true
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
-    "healing": {
-     "number": null,
-     "denomination": null,
-     "bonus": "",
-     "types": [
-      "healing"
-     ],
-     "custom": {
-      "enabled": true,
-      "formula": "2 * (1 + min(1, floor(@details.level / 3)) + min(1, floor(@details.level / 6)) + min(1, floor(@details.level / 11)))d8"
-     },
-     "scaling": {}
-    }
+    "effects": [
+     {
+      "_id": "h2wFjeuS4L6wJj73",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -182,9 +173,9 @@
      ]
     ]
    },
-   "automationNotes": "Before a Rot technique, use \"your next Rot technique heals\": its whole damage heals instead. The extra healing costs 2 CE and rolls twice your Rotten Blood dice; use it after the target succeeds on its Constitution save.",
-   "automation": "partial",
-   "rev": "6d5e2c9bca",
+   "automationNotes": "Before a Rot technique, use \"your next Rot technique heals\": its whole damage heals instead. For 2 CE more, each creature that it touches rolls a Constitution save against your CE save DC: on a success it recovers twice your Rotten Blood dice.",
+   "automation": "automated",
+   "rev": "efd3e63aef",
    "ceCosts": {
     "ruSH5pQHcFMtcXvD": 2
    }
@@ -212,6 +203,27 @@
     }
    },
    "_key": "!items.effects!vqhhbnq823vGWNfF.GCDjRspCLsRFqwbh"
+  },
+  {
+   "_id": "h2wFjeuS4L6wJj73",
+   "name": "Lifeblood: extra healing",
+   "img": "modules/jjk5e/icons/techniques/rot.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bloodPlus": true
+    }
+   },
+   "_key": "!items.effects!vqhhbnq823vGWNfF.h2wFjeuS4L6wJj73"
   }
  ]
 }

@@ -92,9 +92,9 @@
    "technique": "Shadow Killer",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "4579f1f837",
-   "automationNotes": "Resolve the hit and awareness at the table. The module rolls the selected weapon or unarmed attack's damage and adds the Shadow Strike bonus. Surprise and targets yet to act in round 1 set a critical for this roll only.",
+   "automation": "automated",
+   "rev": "4475353be1",
+   "automationNotes": "Shadow Strike as a free action, once per turn. It is a critical hit if the target is surprised or has not taken a turn in the first round, and it never rolls for a Black Flash.",
    "shadowAttack": {
     "11e01xD5dgvWWq2W": "mortality"
    }

@@ -188,9 +188,10 @@
    "ceSteps": {
     "nRKiEvk8BGn2WkHh": 1
    },
-   "automation": "partial",
-   "rev": "e635e67d4d",
-   "automationNotes": "The card rolls the base cube's HP, plus 10 per extra CE shown as Persistence. The unarmed strike uses your chosen CE ability for its attack and damage. The GM allocates Persistence or Toughness, adjudicates their effect on armor and removes the armor when its temporary HP are gone."
+   "automation": "automated",
+   "rev": "44d01b3374",
+   "automationNotes": "The window asks how many reinforcements go to Persistence and how many to Toughness, and shows the cost. You get the hit points of the cube as temporary ones, its AC and, with Toughness, less damage from every hit. The armor breaks when those temporary hit points are gone. The unarmed strike uses your CE modifier.",
+   "midnightArmor": "nRKiEvk8BGn2WkHh"
   }
  },
  "folder": "h65v183tFsULjQrb",

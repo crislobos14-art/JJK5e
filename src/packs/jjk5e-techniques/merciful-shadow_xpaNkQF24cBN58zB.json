@@ -84,9 +84,9 @@
      ]
     ]
    },
-   "automationNotes": "Confirm the original hit at the table before applying damage. The card reports the healing from the selected weapon or unarmed attack's roll plus the chosen CE modifier bonus. Apply that healing to the target.",
-   "automation": "partial",
-   "rev": "077e2074bc",
+   "automationNotes": "The module rolls the attack against the AC of the target. On a hit it heals the damage of the attack plus your CE modifier: twice at 6th level and three times at 11th.",
+   "automation": "automated",
+   "rev": "855b6195d4",
    "shadowAttack": {
     "4GIP7jlbxOCUYosw": "merciful"
    }

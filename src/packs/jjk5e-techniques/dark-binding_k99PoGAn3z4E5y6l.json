@@ -97,9 +97,9 @@
    "technique": "Shadow Killer",
    "level": 3,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "bfb9f8d1ba",
-   "automationNotes": "Declare Dark Binding with a weapon attack against a shadow. Before resolving damage, confirm the outcome and exact weapon. On a hit the GM applies the pin from the card. Leave the weapon in place and have the GM delete the effect after an attack removes it.",
+   "automation": "automated",
+   "rev": "dd143dd366",
+   "automationNotes": "The module rolls the weapon attack against the AC. On a hit there is no damage: the target is grappled and restrained, and your weapon stays in its shadow, unequipped. The card has the button to pull it out, which costs an attack.",
    "shadowAttack": {
     "Zcv5CmDFLDrHq7ee": "binding"
    }

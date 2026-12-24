@@ -246,9 +246,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "faa4d60b2e",
-   "automationNotes": "The action and reaction use your CE save DC. Size is capped at 20 feet. When the cube shatters, the GM confirms targets, disadvantage for occupants, and extra slashing from weakenings."
+   "automation": "automated",
+   "rev": "254b71c40f",
+   "automationNotes": "The cube goes on the map with its AC and hit points. When it breaks, your card targets everyone within 5 ft and rolls the Dexterity save: those inside have disadvantage."
   }
  },
  "folder": "sHDJB680OC5pd1by",

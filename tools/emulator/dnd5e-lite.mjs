@@ -292,7 +292,11 @@ export function installDnd5e(env) {
     get damageParts() { return this.damage?.parts ?? []; }
     /** Damage formula of one part, as dnd5e builds it. */
     partFormula(p, scaling = 0) {
-      if (p.custom?.enabled) return p.custom.formula || "0";
+      // DamageData#scaledFormula also scales a custom formula: more dice in its first term, and the scaling formula appended.
+      if (p.custom?.enabled) {
+        const steps = scaling && p.scaling?.mode === "whole" ? scaling : scaling && p.scaling?.mode === "half" ? Math.floor(scaling / 2) : 0, own = String(p.custom.formula || "0");
+        return steps ? [own.replace(/^(\d+)d/, (_m, n) => `${Number(n) + num(p.scaling.number) * steps}d`), p.scaling.formula ? `${steps} * (${p.scaling.formula})` : ""].filter(Boolean).join(" + ") : own;
+      }
       let n = num(p.number);
       if (scaling && p.scaling?.number) n += num(p.scaling.number) * scaling;
       const dice = n && p.denomination ? `${n}d${p.denomination}` : "";
@@ -380,7 +384,9 @@ export function installDnd5e(env) {
       this.save.ability = asSet(this.save.ability);
       this.save.dc ??= { calculation: "spellcasting", formula: "" };
       const self = this;
-      Object.defineProperty(this.save.dc, "value", { get() { return saveDC(self); }, enumerable: false, configurable: true });
+      Object.defineProperty(this.save.dc, "value", { get() { return saveDC(self); }, enumerable: false, configurable: true,
+        // dnd5e prepares a plain number: whoever changes it changes this copy of the activity.
+        set(value) { Object.defineProperty(this, "value", { value, writable: true, enumerable: false, configurable: true }); } });
     }
   }
   /** dnd5e SummonActivity: the same changes per token (AC, HP, proficiency, size, flags) and the same hooks. Needs openCanvas(). */
@@ -577,6 +583,8 @@ export function installDnd5e(env) {
       const act = this.system?.activities?.get && /^system\.activities\.([^.]+)\.(.+)$/.exec(path);
       const target = act ? this.system.activities.get(act[1]) : this;
       if (target) ctx.foundry.utils.setProperty(target, act ? act[2] : path, value);
+      // Foundry v14 keeps the changes of an effect only in system.changes: the list of the old shape does not survive beside it.
+      if (path === "system.changes" && target?.documentName === "ActiveEffect" && Array.isArray(target.changes)) target.changes = [];
     }
     return changes;
   };

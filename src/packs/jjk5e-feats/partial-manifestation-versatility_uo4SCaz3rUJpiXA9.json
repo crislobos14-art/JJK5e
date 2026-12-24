@@ -23,6 +23,46 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "SpiritClawGrab01": {
+    "_id": "SpiritClawGrab01",
+    "type": "utility",
+    "name": "After a claw hit: grapple or shove",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "15",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -37,12 +77,54 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "a0ef07796a",
-   "automationNotes": "The claw reaches 15 ft. Use Grapple or Shove after a hit; it costs no attack.",
-   "automation": "partial"
+   "rev": "90e6552ce8",
+   "automationNotes": "The claw reaches 15 ft. After a hit with it, use this activity: the module rolls your Athletics against its best of Athletics and Acrobatics, and grapples it, knocks it prone or pushes it 5 ft. It costs no attack.",
+   "automation": "automated",
+   "contest": {
+    "SpiritClawGrab01": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "ugHzrcw5Exdf8Wrx",
+     "reach": 15,
+     "shove": true
+    }
+   },
+   "forcedMove": {
+    "SpiritClawGrab01": {
+     "feet": 5
+    }
+   }
   }
  },
  "folder": "HWYMcdZMnHXtfOxG",
  "sort": 100,
- "_key": "!items!uo4SCaz3rUJpiXA9"
+ "_key": "!items!uo4SCaz3rUJpiXA9",
+ "effects": [
+  {
+   "_id": "ugHzrcw5Exdf8Wrx",
+   "name": "Grappled (Partial Manifestation)",
+   "img": "modules/jjk5e/icons/techniques/vengeful-spirit-manipulation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "condition": "grappled"
+    }
+   },
+   "_key": "!items.effects!uo4SCaz3rUJpiXA9.ugHzrcw5Exdf8Wrx"
+  }
+ ]
 }

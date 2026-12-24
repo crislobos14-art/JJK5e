@@ -20,106 +20,7 @@
    "subtype": "jjkTechnique"
   },
   "requirements": "Must have Granita Lusso",
-  "activities": {
-   "W8rxb2g9jdsquUH6": {
-    "_id": "W8rxb2g9jdsquUH6",
-    "type": "damage",
-    "name": "Extra necrotic (1 CE per creature): your Cursed Energy score",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst"
-    },
-    "effects": [],
-    "damage": {
-     "critical": {
-      "allow": false
-     },
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "@jjk.cescore"
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
-   },
-   "FhH4zDsffNKkVRZz": {
-    "_id": "FhH4zDsffNKkVRZz",
-    "type": "utility",
-    "name": "Failed the Granita Lusso save: prone and stunned until the end of its next turn",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "FUuVcaDmlUU6YuB1",
-      "onSave": false
-     }
-    ]
-   }
-  },
+  "activities": {},
   "prerequisites": {
    "level": null,
    "repeatable": false
@@ -127,9 +28,6 @@
  },
  "flags": {
   "jjk5e": {
-   "ceCosts": {
-    "W8rxb2g9jdsquUH6": 1
-   },
    "prereq": {
     "features": [
      [
@@ -140,9 +38,24 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "168128007d",
-   "automation": "partial",
-   "automationNotes": "The damage, the cost and the effects have their activities. Choose who they apply to and any disadvantage at the table."
+   "rev": "9f617a8fd6",
+   "automation": "automated",
+   "automationNotes": "Target the creatures of the line and use Granita Lusso: the module asks which ones, up to your CE modifier, and charges 1 CE for each. They take your Cursed Energy score in necrotic damage, and whoever fails the save falls prone and is stunned until the end of its next turn.",
+   "offers": {
+    "item": "Maximum: Granita Lusso",
+    "activities": [
+     "K5tMSDrkCbisKcMD"
+    ],
+    "key": "parfait",
+    "per": "creature",
+    "damage": "score"
+   },
+   "failAlso": {
+    "item": "Maximum: Granita Lusso",
+    "activity": "K5tMSDrkCbisKcMD",
+    "effect": "FUuVcaDmlUU6YuB1",
+    "offered": "parfait"
+   }
   }
  },
  "effects": [

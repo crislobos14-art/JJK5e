@@ -185,9 +185,9 @@
      ]
     ]
    },
-   "rev": "a9c5c20868",
-   "automation": "partial",
-   "automationNotes": "The attack, the save and the push are automatic. The damage of the save activity is the crash: if a wall stops the creature, the card offers it to the GM.",
+   "rev": "0933d496ee",
+   "automation": "automated",
+   "automationNotes": "The attack, the save and the push are automatic: 10 ft, or 15 ft from 5th level. If a wall stops the creature, the card offers the damage of the crash.",
    "forcedMove": {
     "zfcCJEgwCu4K3hYx": {
      "feet": 10,

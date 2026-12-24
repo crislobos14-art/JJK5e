@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Inverse",
    "level": 3,
-   "automationNotes": "Below threshold: vulnerable; above: resistant (even vs bypass). Applied by the GM (the order with Inverse's inversion is not defined in the manual).",
+   "automationNotes": "The manual does not say how it joins Inversion. With the world setting «Extreme Opposites» the GM decides: after the inversion, or in its place. Then the module doubles the damage below your threshold and halves the damage above it. Without that decision, the table applies it.",
    "automation": "partial",
-   "rev": "4dd04ad6cc"
+   "rev": "e09b163270"
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

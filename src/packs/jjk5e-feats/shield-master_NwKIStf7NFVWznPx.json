@@ -23,8 +23,8 @@
   "activities": {
    "u3lSZYWizw8CTbQB": {
     "_id": "u3lSZYWizw8CTbQB",
-    "type": "save",
-    "name": "Shield shove: STR or DEX save, or prone",
+    "type": "utility",
+    "name": "Shield shove (bonus action)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -39,7 +39,8 @@
     },
     "range": {
      "value": "5",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
@@ -52,26 +53,7 @@
     "duration": {
      "units": "inst"
     },
-    "save": {
-     "ability": [
-      "str",
-      "dex"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "8 + @prof + @abilities.str.mod"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    },
-    "effects": [
-     {
-      "_id": "7wvx9rt8Kf6cIpGb",
-      "onSave": false
-     }
-    ]
+    "effects": []
    },
    "scKwxXb1hFgBOxPf": {
     "_id": "scKwxXb1hFgBOxPf",
@@ -118,9 +100,32 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "partial",
-   "rev": "5439590c99",
-   "automationNotes": "The shove is resolved as a save against 8 + proficiency + Strength modifier in place of the contested check. Use the reaction when you roll a Dexterity save for half damage. Add your shield's AC bonus to Dexterity saves that target only you."
+   "automation": "automated",
+   "rev": "1d864dc956",
+   "automationNotes": "Shield shove rolls your Athletics against its best of Athletics and Acrobatics: choose between knocking prone and pushing 5 ft. A Dexterity save that targets only you adds the AC of your shield. Use the reaction before a Dexterity save for half damage: a success takes none.",
+   "contest": {
+    "u3lSZYWizw8CTbQB": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "7wvx9rt8Kf6cIpGb",
+     "reach": 5,
+     "shove": true,
+     "only": [
+      "prone",
+      "push"
+     ]
+    }
+   },
+   "forcedMove": {
+    "u3lSZYWizw8CTbQB": {
+     "feet": 5
+    }
+   }
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

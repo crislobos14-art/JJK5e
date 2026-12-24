@@ -126,9 +126,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "d16e453687",
-   "automationNotes": "Face of Wisdom and Madness Inducement are mutually exclusive. The caster is protected on activation. Use Share Face of Wisdom for the chosen creatures, and confirm that each can see the caster.",
+   "automation": "automated",
+   "rev": "5e76f84bdf",
+   "automationNotes": "For 2 minutes you are immune to charmed and frightened, resist psychic damage and have advantage on mental saves. The module then lists the creatures within 30 ft: choose those that see you. It cannot be active with Madness Inducement. \"Share\" adds somebody later.",
    "facelessActivities": {
     "wisdom": "3O1JYTxWlbNuFZgX",
     "shareWisdom": "fyxIqZMxPl37Ey1j"

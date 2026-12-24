@@ -202,6 +202,7 @@ export function cleanBarrier(raw, id) {
     hp: Math.max(0, num(raw.hp)), max: Math.max(0, num(raw.max)), ac: Math.max(0, num(raw.ac)),
     immune: defenses(raw.immune), resist: defenses(raw.resist), vuln: defenses(raw.vuln),
     reduce: Math.max(0, Math.min(60, Math.floor(num(raw.reduce)))),
+    ...(num(raw.weakenings) > 0 ? { weakenings: Math.min(60, Math.floor(num(raw.weakenings))) } : {}),
     rules: cleanAccessRules(raw.rules), passes: (Array.isArray(raw.passes) ? raw.passes : []).filter((p) => p && typeof p.actorUuid === "string").slice(-20),
     authorized: (Array.isArray(raw.authorized) ? raw.authorized : []).filter((u) => typeof u === "string").slice(0, 60),
     enabled: raw.enabled !== false, homebrew: raw.homebrew === true, perfect: raw.kind === "darkCube" && raw.perfect === true,

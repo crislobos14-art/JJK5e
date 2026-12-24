@@ -6,6 +6,7 @@
  *   mine, theirs     lists of what each side may roll: a skill, or "ce" for a Cursed Energy (Arcana) check; the best counts
  *   effect           id of the effect the loser gets
  *   shove            the user chooses between holding, knocking prone and pushing 5 ft
+ *   only             which of the three are offered
  *   reach            feet from the user, or from the creature of `from`; nothing is measured without it
  *   from             name of the summoned creature that does it: +1 and +5 ft for each size over Medium
  *   advantage        the user rolls twice
@@ -25,6 +26,7 @@ export function connectContests(d) {
   const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween, baseName, summonTokens } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const ruleOf = (activity) => (activity?.id ? flags(activity.item).contest?.[activity.id] : null) ?? null, sizeOf = (actor) => (SIZES.includes(actor?.system?.traits?.size) ? actor.system.traits.size : "med");
+  const WAYS = ["hold", "prone", "push"], waysOf = (rule) => WAYS.filter((key) => !rule.only || rule.only.includes(key));
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return null; };
   const bonusOf = (actor, key) => {
     const skills = actor.system?.skills ?? {}, total = (id) => Number(skills[id]?.total) || 0;
@@ -59,9 +61,9 @@ export function connectContests(d) {
     const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
     // Only what the user rolls is told: the bonus of the other is for the GM.
     const mine = Math.max(...rule.mine.map((key) => bonusOf(actor, key))) + (rule.from ? sizeBonus(sizeOf(doer(actor, rule, list[0]).actor)) : 0), feet = rule.love && hasFeatureNamed(actor, "Lover’s Embrace") ? 10 : 5;
-    askInk({ title: activity.item.name, width: 440, action: t("Contest.Try"), icon: "fas fa-dice-d20", cancel: t("Common.Cancel"), content: inkGroup(t("Contest.Choose", { name: list[0].name }), ["hold", "prone", "push"].map((key, i) => inkCard({ type: "radio", name: "contest", value: key, label: t(`Contest.${key}`), note: t(`Contest.Note.${key}`, { n: feet }), checked: !i })).join(""), { wide: true }),
+    askInk({ title: activity.item.name, width: 440, action: t("Contest.Try"), icon: "fas fa-dice-d20", cancel: t("Common.Cancel"), content: inkGroup(t("Contest.Choose", { name: list[0].name }), waysOf(rule).map((key, i) => inkCard({ type: "radio", name: "contest", value: key, label: t(`Contest.${key}`), note: t(`Contest.Note.${key}`, { n: feet }), checked: !i })).join(""), { wide: true }),
       check: () => ({ text: t(rule.advantage ? "Contest.RollsTwice" : "Contest.Rolls", { n: `${mine < 0 ? "−" : "+"}${Math.abs(mine)}` }) }), read: (form) => [...form.querySelectorAll('input[name="contest"]')].find((x) => x.checked)?.value ?? null })
-      .then((choice) => (["hold", "prone", "push"].includes(choice) ? original?.use({ ...usage, workflow: undefined, jjkContest: choice }, { configure: false }, {}) : null)).catch((err) => reportError("contest", err));
+      .then((choice) => (waysOf(rule).includes(choice) ? original?.use({ ...usage, workflow: undefined, jjkContest: choice }, { configure: false }, {}) : null)).catch((err) => reportError("contest", err));
     return false;
   }, { priority: -91, label: "contest" });
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
@@ -72,7 +74,7 @@ export function connectContests(d) {
   GM_EXTRA.contest = async ({ actorUuid, activityUuid, tokenUuid, choice }) => {
     const activity = await fromUuid(activityUuid).catch(() => null), actor = actorOf(activity), rule = ruleOf(activity), token = await fromUuid(tokenUuid).catch(() => null), target = token?.actor;
     if (!rule || actor?.uuid !== actorUuid || !target || problem(actor, rule, token)) return false;
-    const act = rule.shove && ["hold", "prone", "push"].includes(choice) ? choice : "hold", body = doer(actor, rule, token), best = (who, keys) => Math.max(...keys.map((key) => bonusOf(who, key)));
+    const act = rule.shove ? (waysOf(rule).includes(choice) ? choice : waysOf(rule)[0]) : "hold", body = doer(actor, rule, token), best = (who, keys) => Math.max(...keys.map((key) => bonusOf(who, key)));
     const mine = await new Roll(`${rule.advantage ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0)}`).evaluate(), theirs = await new Roll(`1d20 + ${best(target, rule.theirs)}`).evaluate();
     // A tie leaves things as they were.
     const won = mine.total > theirs.total;
@@ -122,5 +124,5 @@ export function connectContests(d) {
 
   /** A swap of Boogie Woogie: these creatures now know the technique. */
   const swapped = async (actor, tokens) => { for (const tk of tokens) if (tk?.actor && tk.actor.uuid !== actor.uuid && !flags(tk.actor).swappedBy?.[actor.id]) await tk.actor.setFlag(ID, `swappedBy.${actor.id}`, true); };
-  return { swapped };
+  return { swapped, bonusOf };
 }

@@ -64,29 +64,6 @@
       }
      ]
     }
-   },
-   "xAZvAACK8i2aLIWD": {
-    "_id": "xAZvAACK8i2aLIWD",
-    "type": "utility",
-    "name": "Extra nail (1 CE): failed save → restrained",
-    "sort": 900000,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "Prerequisite: Must have Hairpin When you use Hairpin, you can spend an additional 1 cur..."
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "effects": [
-     {
-      "_id": "IBq73M6sYDTNYOWv",
-      "onSave": false
-     }
-    ]
    }
   },
   "prerequisites": {
@@ -96,9 +73,6 @@
  },
  "flags": {
   "jjk5e": {
-   "ceCosts": {
-    "xAZvAACK8i2aLIWD": 1
-   },
    "prereq": {
     "features": [
      [
@@ -109,9 +83,27 @@
    "forTechniques": [
     "Straw Doll Technique"
    ],
-   "rev": "7b9f965138",
-   "automation": "partial",
-   "automationNotes": "The damage, the cost and the effects have their activities. Choose who they apply to and any disadvantage at the table."
+   "rev": "2e9bde4b81",
+   "automation": "automated",
+   "automationNotes": "Target the creature and detonate Hair Pin: the module asks how many nails and charges 1 CE for each. Whoever fails the save is restrained. At the end of its turns it rolls Athletics or Acrobatics against your DC: a failure deals 1d8 piercing damage, a success frees it.",
+   "offers": {
+    "item": "Hair Pin",
+    "activities": [
+     "eYayPO9O7w18fnMl",
+     "tEkKaJYif8FUrtLK"
+    ],
+    "key": "needles",
+    "per": "nail"
+   },
+   "failAlso": {
+    "item": "Hair Pin",
+    "activity": [
+     "eYayPO9O7w18fnMl",
+     "tEkKaJYif8FUrtLK"
+    ],
+    "effect": "IBq73M6sYDTNYOWv",
+    "offered": "needles"
+   }
   }
  },
  "folder": "Z9rCGnehs0OjjdOk",

@@ -24,12 +24,13 @@
    "0Vjrb7iLxemtxZzP": {
     "_id": "0Vjrb7iLxemtxZzP",
     "type": "save",
-    "name": "Lotus (2 CE): explodes when you take damage",
+    "name": "Petals (when you take damage)",
     "sort": 0,
     "activation": {
-     "type": "bonus",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -89,6 +90,47 @@
       }
      ]
     }
+   },
+   "CursedLotusBloom": {
+    "_id": "CursedLotusBloom",
+    "type": "utility",
+    "name": "Bonus Action (2 CE): blue lotus",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ePLrpbWw3wFUxyze",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -99,14 +141,39 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "0Vjrb7iLxemtxZzP": 2
+    "CursedLotusBloom": 2
    },
-   "rev": "01acf9936d",
-   "automation": "partial",
-   "automationNotes": "Use it when you take damage with the lotus active: it asks for the save and rolls the damage."
+   "rev": "4986cfae41",
+   "automation": "automated",
+   "automationNotes": "The lotus lasts 1 minute. The next time you take damage it opens by itself: your enemies within 10 ft are targeted and roll the Dexterity save. Use \"Petals\" by hand if you want to include somebody else.",
+   "lotus": "0Vjrb7iLxemtxZzP"
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",
  "sort": 100,
- "_key": "!items!Nri73f4kgMjTimZZ"
+ "_key": "!items!Nri73f4kgMjTimZZ",
+ "effects": [
+  {
+   "_id": "ePLrpbWw3wFUxyze",
+   "name": "Blue lotus",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "lotus": true
+    }
+   },
+   "_key": "!items.effects!Nri73f4kgMjTimZZ.ePLrpbWw3wFUxyze"
+  }
+ ]
 }

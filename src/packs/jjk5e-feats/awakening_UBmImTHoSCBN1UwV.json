@@ -38,9 +38,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -66,9 +75,10 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "rev": "0847a34e1f",
+   "rev": "c78fa1785f",
    "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "automationNotes": "Target the Non-Sorcerer that you touch. The module rolls the DC 25 Cursed Energy check, the days that its potential takes to grow and the d100 for an innate technique. With less than 15, it takes your Transfiguration damage. The GM chooses its class and technique.",
+   "awakens": "CJBefRQAhzm9XYU8"
   }
  },
  "folder": "AzMxVgHP2Otjp6Ju",

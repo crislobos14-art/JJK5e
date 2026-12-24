@@ -38,11 +38,56 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    }
+   },
+   "IQFullTurnRead01": {
+    "_id": "IQFullTurnRead01",
+    "type": "utility",
+    "name": "Full turn: 2000 IQ with advantage",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     }
    }
   },
@@ -56,36 +101,16 @@
    "prereq": {
     "skill": "arc"
    },
-   "rev": "da65f9dee3",
-   "automation": "partial",
-   "automationNotes": "Enable the effect and make the Arcana check from your sheet with an Intelligence of 22. The DC is the CE save DC of the other creature."
+   "rev": "3292607eb5",
+   "automation": "automated",
+   "automationNotes": "Target the user of the technique. The module rolls Arcana as if your Intelligence were 22 against its CE save DC, and says whether you understand it. The full-turn option has advantage: spend your action, bonus action and movement.",
+   "readTechnique": {
+    "fO1HNFlBET47Ttji": "check",
+    "IQFullTurnRead01": "advantage"
+   }
   }
  },
- "effects": [
-  {
-   "_id": "RNaP1ZpPZYGwnKJb",
-   "name": "2000 IQ (toggle)",
-   "img": "modules/jjk5e/icons/feat.svg",
-   "changes": [
-    {
-     "key": "system.skills.arc.value",
-     "mode": 4,
-     "value": "1",
-     "priority": null
-    }
-   ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
-   "flags": {
-    "jjk5e": {
-     "auto": "toggle"
-    }
-   },
-   "_key": "!items.effects!xm6ZmpjxfUqFTcA8.RNaP1ZpPZYGwnKJb"
-  }
- ],
+ "effects": [],
  "folder": "EtgHYidIGv42ylfo",
  "sort": 100,
  "_key": "!items!xm6ZmpjxfUqFTcA8"

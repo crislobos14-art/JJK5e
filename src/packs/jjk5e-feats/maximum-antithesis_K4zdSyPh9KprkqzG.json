@@ -24,7 +24,7 @@
    "7cjgbs0OFwmtgeIL": {
     "_id": "7cjgbs0OFwmtgeIL",
     "type": "utility",
-    "name": "Reaction (4 CE): Antithesis",
+    "name": "Reaction (4 CE): reflect half of the damage",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -38,14 +38,14 @@
      }
     },
     "range": {
-     "value": "30",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -54,8 +54,8 @@
    },
    "W2RKS4D4JHU27dIM": {
     "_id": "W2RKS4D4JHU27dIM",
-    "type": "damage",
-    "name": "Transfer the pain (1 CE): 2 × CE modifier force or necrotic",
+    "type": "utility",
+    "name": "Transfer the pain (1 CE)",
     "sort": 100000,
     "activation": {
      "type": "special",
@@ -70,39 +70,19 @@
     },
     "range": {
      "value": "30",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
-    },
-    "damage": {
-     "critical": {
-      "allow": false
-     },
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "force",
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "2 * @jjk.cemod"
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
     }
    }
   },
@@ -127,9 +107,13 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "e654dacf6d",
-   "automation": "partial",
-   "automationNotes": "The pain you transfer is automatic. For the reaction, apply half the damage to the attacker by hand."
+   "rev": "ad4c3686b0",
+   "automation": "automated",
+   "automationNotes": "It needs Inverse active. After a hit that reached your threshold, the reaction gives half of the damage you took to whoever hurt you, within 30 ft. After one below your threshold, transfer the pain to the creature you target: twice your CE modifier. Both ask for force or necrotic.",
+   "antithesis": {
+    "reflect": "7cjgbs0OFwmtgeIL",
+    "transfer": "W2RKS4D4JHU27dIM"
+   }
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

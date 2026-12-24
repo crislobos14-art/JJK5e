@@ -199,9 +199,9 @@
    },
    "domainActivity": "hICHllqrRUv6KssL",
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "3dfd413b32",
-   "automationNotes": "At initiative 20, select creatures inside the active domain. The GM card applies Antigravity without its saves. Gravity Field adds disorientation and Boosted System adds nausea. Release selected creatures at will, or release all without a selection. Adjudicate movement and fall damage at the table.",
+   "automation": "automated",
+   "rev": "eb115af62a",
+   "automationNotes": "At initiative 20, select the creatures inside the domain: the card lifts them 200 ft without a save. Gravity Field also disorients them and Boosted System stuns them. Release the selected ones, or all without a selection: each falls and takes the damage of the height.",
    "zeroGravityActivities": {
     "G9mWyVQedGmr7fiN": "pulse",
     "Lo3yfAy9RSUeuUYh": "release"
@@ -238,7 +238,50 @@
    "flags": {
     "jjk5e": {
      "technique": "Antigravity System",
-     "zeroGravityRole": "lift"
+     "zeroGravityRole": "lift",
+     "lift": {
+      "rows": [
+       [
+        1,
+        30
+       ],
+       [
+        3,
+        50
+       ],
+       [
+        11,
+        100
+       ],
+       [
+        18,
+        200
+       ]
+      ],
+      "fall": [
+       [
+        1,
+        "3d6"
+       ],
+       [
+        3,
+        "5d8"
+       ],
+       [
+        6,
+        "5d10"
+       ],
+       [
+        11,
+        "10d12"
+       ],
+       [
+        18,
+        "20d12"
+       ]
+      ],
+      "base": "caster"
+     }
     }
    },
    "_key": "!items.effects!PMfC5O2A8EvH721k.oxRG3NiWrZZJXKQN"

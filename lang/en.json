@@ -962,6 +962,20 @@
         "Name": "Turn effects without Midi-QOL",
         "Hint": "Without Midi-QOL, at the start or end of a creature's turn the GM posts a card for its effects that repeat a save or deal damage every turn (restrained by ice, Rain of Light, Irradiated Light, bleeding…), with a button to roll. A successful save ends the effect."
       },
+      "rulingOpposites": {
+        "Name": "Extreme Opposites (Inverse)",
+        "Hint": "The manual does not say how it joins Inversion. Your choice makes it automatic.",
+        "gm": "Not decided: by hand",
+        "after": "After the inversion",
+        "instead": "In place of the inversion"
+      },
+      "rulingField": {
+        "Name": "Inverted Field (Inverse)",
+        "Hint": "The manual does not say whose limit and threshold count for the others. Your choice makes it automatic.",
+        "gm": "Not decided: by hand",
+        "caster": "Those of the caster",
+        "own": "Those of each creature"
+      },
       "damageReactions": {
         "Name": "Damage reactions",
         "Hint": "After a creature with a damage-reducing reaction (Kinetic Absorption, Titan's Grasp, White Space, Dark Vortex Absorb…) takes damage, its owner gets a card to use it: it spends the cost, rolls the reduction and gives back the hit points."
@@ -1503,7 +1517,24 @@
       "SilencedAction": "You failed the Wisdom save against Cursed Silence and lose the action.",
       "Inactive": "The main technique must still be active to use this activity.",
       "Requirements": "This reversal requires RCT, Cursed Technique Reversal and the listed level.",
-      "Added": "Cursed Technique Reversal: {names} added."
+      "Added": "Cursed Technique Reversal: {names} added.",
+      "Freeze": "Freeze weapon",
+      "Weapon": "Weapon",
+      "Blood": "{name} succeeds and recovers {n} more hit points.",
+      "NoBlood": "{name} fails the save: no extra healing.",
+      "Share": "Share",
+      "OnlyMe": "Only me",
+      "WhoSees": "Who sees you within 30 ft",
+      "Sharing": "Shared with {n}.",
+      "PickOne": "Choose somebody, or keep it to yourself.",
+      "WearArmor": "Put on armor",
+      "Reinforce": "Reinforcements (up to {n})",
+      "persistence": "Persistence",
+      "toughness": "Toughness",
+      "OverArmor": "{n} reinforcements too many.",
+      "ArmorIs": "Costs {cost} CE. +{hp} HP, +{ac} AC, {minutes} min, −{reduce} damage per hit.",
+      "ArmorBreaks": "The Midnight Armor of {name} breaks.",
+      "InGlass": "Inside the glass: disadvantage on this save"
     },
     "Create": {
       "Button": "Create character",
@@ -3401,6 +3432,90 @@
     "Ink": {
       "Less": "Less {name}",
       "More": "More {name}"
+    },
+    "Shade": {
+      "Roll": "Attack roll",
+      "Normal": "Roll now",
+      "Advantage": "Roll with advantage",
+      "Disadvantage": "Roll with disadvantage",
+      "AlreadyHit": "Already rolled: hit",
+      "AlreadyCritical": "Already rolled: critical",
+      "AlreadyMiss": "Already rolled: miss",
+      "Pulse": "Strike the shadows",
+      "Strike": "Attack the shadow",
+      "Grip": "Versatile weapon",
+      "TwoHanded": "Two-handed damage",
+      "ZeroHint": "One damage roll for every chosen creature.",
+      "AwareHint": "{name} knows your technique: it saves with Dexterity. If it succeeds, you roll against its AC.",
+      "UnawareHint": "{name} does not know your technique: you hit. A roll under its passive Perception gives you away.",
+      "BindingHint": "On a hit there is no damage: the weapon stays in the shadow of {name}.",
+      "MercifulHint": "On a hit, {name} heals what the attack would deal.",
+      "Rolled": "attack roll {n}",
+      "Sure": "Hits {name} through its shadow.",
+      "Hits": "Hits {name}.",
+      "Misses": "Misses {name}.",
+      "Noticed": "{name} has seen the attack on its shadow.",
+      "Aware": "Knows the Shadow Strike of {name}",
+      "NoAnswer": "Without a connected GM the attack cannot be compared. The CE is already spent.",
+      "WeaponAway": "{item} is pinning a shadow. Pull it out first.",
+      "Unpin": "Pull the weapon out (one attack)",
+      "Unpinned": "The weapon comes out: {name} can move.",
+      "NoPin": "No weapon pins that shadow.",
+      "NotBound": "{name} is neither grappled nor restrained.",
+      "FarBinding": "{name} is more than 10 ft away.",
+      "Break": "Break the binding",
+      "Which": "What binds {name}",
+      "AskDC": "DC of «{name}»:",
+      "Broken": "{n} — «{binding}» on {name} breaks.",
+      "Holds": "{n} — «{binding}» still holds {name}."
+    },
+    "Gravity": {
+      "Falls": "{name} falls {feet} ft and takes {n} damage."
+    },
+    "Follow": {
+      "Add": "Add",
+      "Without": "Use without it",
+      "Who": "Who suffers it",
+      "Needles": "Needles",
+      "Nails": "Nails",
+      "PickOne": "Choose at least one creature.",
+      "Costs": "Costs {n} CE more.",
+      "Extra": "{n} necrotic damage to {names}.",
+      "TakeTrait": "Choose trait",
+      "Trait": "Trait",
+      "Element": "Element",
+      "rough": "Rough",
+      "smooth": "Smooth",
+      "elemental": "Elemental",
+      "Note": {
+        "rough": "+1 to attack and +2 to damage with raw cursed energy.",
+        "smooth": "+1 AC, +5 ft of speed and a reaction for more AC.",
+        "elemental": "Raw cursed energy deals your element, plus your proficiency bonus."
+      },
+      "TraitHint": "It stays on until you choose another.",
+      "Reads": "{n} — understands the technique of {name}.",
+      "NoReads": "{n} — does not understand the technique of {name}.",
+      "Wakes": "{n} — the potential of {name} wakes. It grows for {days} days.",
+      "Sleeps": "{n} — {name} does not wake (DC 25).",
+      "HasTechnique": "d100: {n}. It has an innate technique.",
+      "NoTechnique": "d100: {n}. No innate technique.",
+      "Burns": "Under 15: {name} takes {n} Transfiguration damage."
+    },
+    "Inversion": {
+      "NeedInverse": "Inverse is not active.",
+      "reflect": "Reflect damage",
+      "transfer": "Transfer pain",
+      "Type": "Damage type",
+      "Hint": {
+        "reflect": "Half of the last damage, to whoever hurt you.",
+        "transfer": "{n} damage to the creature you target."
+      },
+      "NoHit": "No inverted damage this turn. Pay it back from the panel if you want to undo it.",
+      "NotBelow": "The hit was {n}, not below the threshold ({threshold}).",
+      "NotWithin": "The hit was {n}, below the threshold ({threshold}).",
+      "NoSource": "Nobody to give it to.",
+      "Far": "{name} is more than 30 ft away.",
+      "Given": "{name} takes {n} damage."
     },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",

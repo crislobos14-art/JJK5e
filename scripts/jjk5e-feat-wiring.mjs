@@ -14,7 +14,7 @@
  *   healsHitDice   true                               the healing adds the target's hit dice, once per creature until it rests
  * On an item: turnBonus { to: [activity ids], formula } adds damage to the first of those uses each turn.
  * And on an effect: needsFeature "Convergence" (applied only when its user has that feature), whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy),
- * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), whileCentipede true.
+ * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), punishTechnique "effect name" (the same for a technique without an attack roll), whileCentipede true.
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
 
@@ -275,11 +275,17 @@ export function connectFeats(d) {
     if (!attacker?.isOwner) return;
     for (const tk of targets()) if (tk.actor.uuid !== attacker.uuid && punishers(tk.actor).length) Promise.resolve(viaTech("punish", { actorUuid: attacker.uuid, targetUuid: tk.uuid })).catch((err) => reportError("penalty", err));
   });
-  GM_EXTRA.punish = async ({ actorUuid, targetUuid }) => {
+  // «If a creature targets you with a cursed technique that is not an attack roll»
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    const caster = actorOf(activity);
+    if (!caster?.isOwner || !activity.id || activity.type === "attack" || !activity.item?.flags?.[ID]?.technique) return;
+    for (const tk of targets()) if (tk.actor.uuid !== caster.uuid && punishers(tk.actor).some((e) => e.flags[ID].punishTechnique)) await viaTech("punish", { actorUuid: caster.uuid, targetUuid: tk.uuid, technique: true });
+  });
+  GM_EXTRA.punish = async ({ actorUuid, targetUuid, technique = false }) => {
     const attacker = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(targetUuid).catch(() => null))?.actor;
     if (!isActiveGM() || !attacker || !target) return false;
     for (const ward of punishers(target)) {
-      const item = d.originItem(ward), source = [...(item?.effects ?? [])].find((e) => e.name === ward.flags[ID].punish);
+      const item = d.originItem(ward), source = [...(item?.effects ?? [])].find((e) => e.name === ward.flags[ID][technique ? "punishTechnique" : "punish"]);
       if (!source) continue;
       const { _id, ...effect } = source.toObject(), left = Number(ward.duration?.remaining);
       await attacker.createEmbeddedDocuments("ActiveEffect", [{ ...effect, transfer: false, disabled: false, origin: item.uuid, flags: { ...effect.flags, [ID]: { ...effect.flags?.[ID], punishedBy: ward.uuid } } }], { jjk5eLeft: left });

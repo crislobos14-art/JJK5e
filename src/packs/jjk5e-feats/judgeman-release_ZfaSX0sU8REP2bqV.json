@@ -123,9 +123,9 @@
    "forTechniques": [
     "Deadly Sentencing"
    ],
-   "rev": "35d49a7e61",
-   "automation": "partial",
-   "automationNotes": "While Judgeman is present, each attack roll against you gives the attacker −1 to attacks and saves; it adds up and ends when Judgeman disappears. The GM applies the −1 to the CE save DC of a creature that targets you with a technique without an attack roll."
+   "rev": "af613256f8",
+   "automation": "automated",
+   "automationNotes": "While Judgeman is present, each attack roll against you gives the attacker −1 to attacks and saves. A technique without an attack roll that targets you gives its user −1 to the CE save DC. They add up and end when Judgeman disappears."
   }
  },
  "folder": "cq0B0G5hxGuaBi5H",
@@ -204,10 +204,33 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "punish": "Judgeman: assault (−1)"
+     "punish": "Judgeman: assault (−1)",
+     "punishTechnique": "Judgeman: assault (−1 save DC)"
     }
    },
    "_key": "!items.effects!ZfaSX0sU8REP2bqV.t846MVnJoiRZWY5q"
+  },
+  {
+   "_id": "JmKodg3VUwVDR9uR",
+   "name": "Judgeman: assault (−1 save DC)",
+   "img": "modules/jjk5e/icons/techniques/deadly-sentencing.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "punishDC": 1
+    }
+   },
+   "_key": "!items.effects!ZfaSX0sU8REP2bqV.JmKodg3VUwVDR9uR"
   }
  ]
 }

@@ -135,9 +135,13 @@
     ],
     "level": 3
    },
-   "automation": "partial",
-   "rev": "b2dd1643fc",
-   "automationNotes": "Use the bonus action for a normal CE check, or spend your full turn for advantage. Resolve binding DC and removal at the table."
+   "automation": "automated",
+   "rev": "772a7539f2",
+   "automationNotes": "Target the bound creature within 10 ft, or nobody for yourself. The module asks which binding if there are several, rolls your Cursed Energy check against the DC of whoever made it and removes it. If the DC is unknown, the GM writes it.",
+   "breaksBindings": {
+    "jwGAvYjpOP58OqlB": "check",
+    "Gl52LaKiSUIVfsq3": "advantage"
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",
