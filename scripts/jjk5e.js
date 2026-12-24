@@ -48,6 +48,7 @@ import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs"
 import { rerollOutcome } from "./jjk5e-table-rules.mjs";
 import { connectMinions } from "./jjk5e-minions.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
+import { connectFinishers } from "./jjk5e-finishers.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
 import { connectMastery } from "./jjk5e-mastery.mjs";
 import { connectOutcomes } from "./jjk5e-outcomes.mjs";
@@ -1545,7 +1546,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, RULES = null;
+let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -5210,6 +5211,20 @@ async function setLimb(actor, key, status) {
   await chat(actor, `<p><strong>${esc(actor.name)}</strong> — ${esc(name)}</p><p>${t(`Limb.Effect.${key}.${status}`)}</p>`);
 }
 
+/** What a hit of that size does to a limb: broken at its threshold, lost at twice that. Undefined when it holds. */
+async function settleLimb(actor, key, damage) {
+  const limb = LIMBS.find((l) => l.key === key);
+  if (!limb || FINISHERS?.immutable(actor)) return;
+  const threshold = limbThreshold(actor, limb);
+  if (!(threshold > 0) || damage < threshold) return;
+  return queueCE(actor, async () => {
+    const old = actor.getFlag(MODULE_ID, "limbs")?.[limb.key];
+    const status = damage >= 2 * threshold ? "lost" : "broken";
+    if (old !== "lost" && old !== status) await setLimb(actor, limb.key, status);
+    return { key: limb.key, status: old === "lost" ? old : status };
+  });
+}
+
 /** `bare`: the die alone, without drawing from the world's table. */
 async function rollLimb(actor, { damage, limitToLimbs = false, bare = false } = {}) {
   actor = requireActor(actor);
@@ -5226,14 +5241,7 @@ async function rollLimb(actor, { damage, limitToLimbs = false, bare = false } = 
   const limb = LIMBS.find((l) => l.roll === r.total) ?? LIMBS[0];
   await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: `${t("Limb.Roll")}: ${t(`Limb.${limb.key}`)}` });
   if (!actor.isOwner || !Number.isFinite(damage)) return;
-  const threshold = limbThreshold(actor, limb);
-  if (!(threshold > 0) || damage < threshold) return;
-  return queueCE(actor, async () => {
-    const old = actor.getFlag(MODULE_ID, "limbs")?.[limb.key];
-    const status = damage >= 2 * threshold ? "lost" : "broken";
-    if (old !== "lost" && old !== status) await setLimb(actor, limb.key, status);
-    return { key: limb.key, status: old === "lost" ? old : status };
-  });
+  return settleLimb(actor, limb.key, damage);
 }
 
 /* -------------------------------------------- */
@@ -27070,6 +27078,10 @@ MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiv
 
 // 3.48: the hit points of the Cursed Centipede and the damage it shares (scripts/jjk5e-centipede.mjs).
 connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });
+
+// 3.48: the last steps of Heart Catch, Blazing Courage, Shrine and Technique Extermination (scripts/jjk5e-finishers.mjs).
+FINISHERS = connectFinishers({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor,
+  handTokens: loveHandTokens, isHand: isLoveHand, inOwnDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor), limbs: LIMBS, settleLimb });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

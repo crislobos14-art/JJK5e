@@ -16,8 +16,8 @@
  */
 import { flanks } from "./jjk5e-minions.mjs";
 import { SIZES } from "./jjk5e-contests.mjs";
+import { moreDice } from "./jjk5e-advanced.mjs";
 
-export const moreDice = (part, extra) => String(part).replace(/(\d*)d(\d+)/, (_m, n, faces) => `${(Number(n) || 1) + extra}d${faces}`);
 /**
  * The creatures a shot goes through, nearest first. Everything in feet from the shooter: `target` is a point,
  * `others` are { id, x, y, half }; `half` is half the side of the creature. Pure.

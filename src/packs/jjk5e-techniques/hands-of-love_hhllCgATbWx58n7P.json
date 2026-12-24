@@ -217,9 +217,9 @@
    "technique": "Heart Catch",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Creating the hands places two tokens with their AC and HP (setting: summons); you take a tenth of the damage they take, and the effect ends when both fall. Strikes use your martial arts die, or 1d4 without one, and reach 5 ft beyond the hands' range. At 3rd: +CE mod damage, grappled = restrained. Keep the hands within range yourself.",
-   "automation": "partial",
-   "rev": "fce1c29397",
+   "automationNotes": "Creating the hands places two tokens with their AC and HP (setting: summons). You take a tenth of the damage they take, and the effect ends when both fall. They stay within 15 ft of you, 30 ft with Handy: they follow you and cannot go further. Strikes use your martial arts die, or 1d4 without one. To grapple or shove, the module rolls your Athletics with advantage against its best of Athletics and Acrobatics.",
+   "automation": "automated",
+   "rev": "bb344b96c7",
    "needsEffect": {
     "names": [
      "Love Hands"

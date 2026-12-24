@@ -1,4 +1,27 @@
 # Changelog
+## 3.48.0 - Grapples that are rolled, a centipede that shares the damage and 23 traits that act by themselves
+
+**Techniques**
+- **Cursed Centipede** keeps its hit points between shroud and token. When one of you takes damage, a card lets the other take it.
+- **Hands of Love**: the hands stay within reach and follow you. Grapples and shoves are rolled.
+- **Slicing and Severing**: Dismantle as a bonus action or a reaction opens the attack. Cleave with 10 CE asks for a limb.
+- **Fire of the Heart** lights your best Ignition while the domain is open. **Maximum: Conflagration** asks for a melee weapon.
+- **Boosted System** stuns whoever fails Disorienting Gravity. **Technique Ignition** holds back the CE recovery of its aftermath.
+
+**Contests**
+- Grapple, knock prone and push are rolled by both sides: **Close Combat Specialist**, **Tavern Brawler**, **Black Belt**, **Vermin Techniques** and the Love Hands.
+- The claw hurts whoever it holds at the start of each turn.
+- **Beguiling Tactics**: the fake clap wastes the next attack.
+
+**Feats**
+- **Maximum: Best Friend**, **Piercing Burst**, **GG True Warstaff**, **Wing King Improvement**, **Reinforced Vermin**, **Ley Line Extension**, **Prime Time** and **Last Nail in the Coffin** apply their rules.
+- **Cursed Energy Trait Mastery**: fire, force, lightning and the three physical riders work, with their cap.
+- **Cursed Imbuement** rolls the check of a natural 1. **Malevolent Cursed Energy** gives its day of immunity.
+
+**Fixed**
+- **Cleave** did not ignore the resistances of a creature that had failed its save.
+- **Improved Resonance**: the seal now asks for the Charisma save before each feature that costs CE.
+
 ## 3.47.0 - Puppets, clones, claws, seances and 35 traits that act by themselves
 
 **Summons and bodies**

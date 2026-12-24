@@ -8,11 +8,11 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 
 | Técnica | Hechizos | Actividades | V | S | M | C | Sin | ? | Invocar | CD / salvación | Efectos visuales | Revisión |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| Antigravity System | 5 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 3 | vortex | 8bd5fd010d0f |
+| Antigravity System | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | vortex | 8e3a7ce7c077 |
 | Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | d8d20580b801 |
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | 711787eb3abb |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | c0a66fae49a8 |
-| Blazing Courage | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | rise | a0e0dcf2145e |
+| Blazing Courage | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | rise | e97fd35cfef6 |
 | Blood Manipulation | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | drops | 4174170154da |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | d3e54e0a4943 |
@@ -47,9 +47,9 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 014be631f668 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | a8aaadcc2cc4 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 0d267937ce1b |
-| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | c9283678be8a |
+| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 44534ebb8100 |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | f2e8ddb5590c |
-| Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | 4b14f6f33764 |
+| Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | a68162eec4d4 |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 920426b842a3 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 82b375f53227 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | daa5b6e69961 |
@@ -74,7 +74,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 557c031ec011 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 7a8abafa7465 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | e46b9d4497e0 |
-| Shrine | 5 | 8 | 1 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | slash | 8f978e5a7fa8 |
+| Shrine | 5 | 9 | 1 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | slash | baf3cf4f7b38 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 8e85d0f32e11 |
 | Solo Forbidden Zone | 5 | 8 | 1 | 2 | 0 | 2 | 0 | 6 | 0 | 1 | ring | 1863fb15feaf |
 | Star Dictator | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 2 | 1 | stars | 44153a5cb78f |

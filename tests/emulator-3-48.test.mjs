@@ -57,7 +57,7 @@ const WORLD = `for (const x of docs("shikigami")) w.addActor({ ...structuredClon
   let picks = {}; const answer = () => w.foundryExtra.autoDialogs({ pick: form => { for (const [name, value] of Object.entries(picks)) { if (Array.isArray(value)) for (const b of form.querySelectorAll('[name="' + name + '"]')) b.checked = value.some(v => String(b.value).startsWith(v)); else { const x = form.querySelector('[name="' + name + '"]'); if (x) x.value = value; } } } });`;
 
 test("Pure rules of holds, paths and the centipede", async () => {
-  const C = await import("../scripts/jjk5e-contests.mjs"), M = await import("../scripts/jjk5e-mastery.mjs"), P = await import("../scripts/jjk5e-centipede.mjs");
+  const C = await import("../scripts/jjk5e-contests.mjs"), M = { ...(await import("../scripts/jjk5e-mastery.mjs")), ...(await import("../scripts/jjk5e-advanced.mjs")) }, P = await import("../scripts/jjk5e-centipede.mjs");
   assert.deepEqual([C.canHold("med", "lg"), C.canHold("med", "huge"), C.canHold("lg", "tiny"), C.sizeBonus("sm"), C.sizeBonus("huge")], [true, false, true, 0, 2]);
   assert.deepEqual([M.moreDice("2d4 + @mod", 2), M.moreDice("d6", 1), M.moreDice("5", 1)], ["4d4 + @mod", "2d6", "5"]);
   const at = [{ id: "behind", x: 40, y: 1, half: 2.5 }, { id: "front", x: 10, y: 0, half: 2.5 }, { id: "aside", x: 20, y: 10, half: 2.5 }, { id: "back", x: -10, y: 0, half: 2.5 }, { id: "far", x: 90, y: 0, half: 2.5 }];
@@ -172,4 +172,37 @@ test("Passing the repeated save of Malevolent Cursed Energy also gives immunity;
     const [b, f] = kit("Clone", ["Meant to be Expendable"], { level: 11, hp: 100 }); await w.startCombat(b, f); await calm(); const cards2 = async () => { const n = () => [...w.game.messages].filter(m => /data-jjk5e-dmgreact/.test(m.content ?? "")).length, had = n(); await b.applyDamage([{ value: 5, type: "slashing" }]); await calm(6); return n() - had; };
     res.free = await cards2(); await b.createEmbeddedDocuments("ActiveEffect", [{ name: "Lightning", flags: { jjk5e: { rider: {}, noReaction: true } } }]); res.stopped = await cards2(); return res;`, false);
   assert.deepEqual(out, { immune: 1, after: [], free: 1, stopped: 0 });
+});
+
+test("Pure rules of the leash and of the best Ignition", async () => {
+  const F = await import("../scripts/jjk5e-finishers.mjs");
+  assert.deepEqual([F.leash({ x: 0, y: 0 }, { x: 30, y: 40 }, 25), F.leash({ x: 0, y: 0 }, { x: 3, y: 4 }, 5)], [{ x: 15, y: 20 }, null]);
+  assert.deepEqual([4, 9, 0].map((n) => F.bestIgnition([1, 2, 4, 6].map((x) => ({ name: `Ignition (${x} CE)` })), n)?.name ?? null), ["Ignition (4 CE)", "Ignition (6 CE)", null]);
+});
+
+test("The Love Hands stay in reach and follow; Fire of the Heart lights the best Ignition", { skip }, () => {
+  for (const player of [false, true]) {
+    const out = run(HELP + SWORD + WORLD + `const res = {}; { const [a] = kit("Heart Catch", ["Handy"].slice(1), { level: 2, hp: 60 }); await a.deleteEmbeddedDocuments("Item", [...a.items].filter(i => i.name === "Handy").map(i => i.id)); await use(act(a, "Hands of Love", "Create")); await calm(24); const hands = () => [...w.foundryExtra.scene.tokens].filter(k => k.actor?.flags?.jjk5e?.loveHand); res.n = hands().length; const h = hands()[0]; const far = k => Math.max(Math.abs(k.x - tokenOf(a).x), Math.abs(k.y - tokenOf(a).y)) / 20; const drag = x => w.Hooks.call("preUpdateToken", h, { x }, {}, w.game.user.id); res.stuck = [drag(3000), drag(1300), drag(1400)]; await h.update({ x: 1300, y: 1000 }); res.ok = h.x; await at(a, 1000, 2500); await calm(12); res.follow = hands().every(k => far(k) <= 15); res.apart = new Set(hands().map(k => k.x + "|" + k.y)).size; }
+    { const [a] = kit("Blazing Courage", [], { level: 18, hp: 150 }); await use(act(a, "Ignition", "Ignition — 2")); await calm(8); const f = () => [...a.effects].filter(x => /^Ignition/.test(x.name)).map(x => [x.name, x.disabled]); res.lit = f(); res.prof = a.system.attributes.prof; await expand(a); await calm(20); res.open = f(); await w.game.modules.get("jjk5e").api.closeDomain(a); await calm(24); res.closed = f(); } return res;`, true, player);
+    assert.deepEqual(out, {n: 2, stuck: [false, true, false], ok: 1300, follow: true, apart: 2, lit: [["Ignition (2 CE)", false]], prof: 6, open: [["Ignition (6 CE)", false]], closed: []}, `player: ${player}`);
+  }
+});
+
+test("Cleave ignores what the failed save adapted to and takes a limb with 10 CE; Dismantle as a bonus action", { skip }, () => {
+  for (const player of [false]) {
+    const out = run(HELP + SWORD + WORLD + `const res = {}; const [a, e] = kit("Shrine", [], { level: 11, hp: 100, ce: 500 }); const cut = act(a, "Cleave", "Cleave (1"), D = a.items.find(i => i.name === "Cleave"); const claims = async (types, key) => { await e.update({ "system.traits.dr.value": key === "dr" ? ["slashing"] : [], "system.traits.di.value": key === "di" ? ["slashing"] : [] }); const was = hp(e); await e.applyDamage([{ value: 20, type: "slashing" }], { originatingMessage: { getAssociatedActivity: () => cut, getAssociatedActor: () => a } }); await calm(); return was - hp(e); };
+    res.before = [await claims(0, "dr"), await claims(0, "di")]; const o = [...D.effects][0].toObject(); delete o._id; await e.createEmbeddedDocuments("ActiveEffect", [{ ...o, origin: D.uuid }]); res.after = [await claims(0, "dr"), await claims(0, "di")]; await claims(0, "");
+    picks = { limb: "rarm" }; let asked = 0; w.foundryExtra.autoDialogs({ pick: f => { const s = f.querySelector('[name="limb"]'); if (s) { asked++; s.value = "rarm"; } } }); w.foundryExtra.target(e); await e.update({ "system.details.cr": 1, "system.details.level": 1 }); await use(cut, { scaling: 4 }); await calm(16); const low = asked; w.dice.length = 0; w.dice.push(20, ...Array(14).fill(10)); w.foundryExtra.target(e); await use(cut, { scaling: 9 }); await calm(24); w.dice.length = 0; res.asked = [low, asked]; res.limb = e.flags.jjk5e?.limbs ?? null;
+    const kinds = []; w.Hooks.on("dnd5e.postUseActivity", x => kinds.push(x.name)); await use(act(a, "Slicing and Severing", "Dismantle as a bonus")); await calm(14); res.kinds = kinds; return res;`, true, player);
+    assert.deepEqual(out, {before: [10, 0], after: [20, 10], asked: [0, 1], limb: {rarm: "lost"}, kinds: ["Dismantle as a bonus action", "Dismantle (1+ CE, replaces an attack)"]}, `player: ${player}`);
+  }
+});
+
+test("Nauseating Gravity, Conflagration with a weapon in hand and the energy that does not come back", { skip }, () => {
+  for (const player of [false]) {
+    const out = run(HELP + SWORD + WORLD + `const res = {}; { const [a, e] = kit("Antigravity System", [], { level: 11, hp: 100 }); w.foundryExtra.target(e); w.dice.length = 0; w.dice.push(1, 1); await use(act(a, "Gravity Field", "Disorienting")); await calm(14); w.dice.length = 0; res.stun = names(e); }
+    { const [a, e] = kit("Blazing Courage", [], { level: 11, hp: 100 }); const burn = act(a, "Maximum: Conflagration", "Action"); res.bare = !!(await use(burn)); await own(a); w.foundryExtra.target(e); w.dice.length = 0; w.dice.push(1, 1); await use(burn); await calm(16); w.dice.length = 0; res.burn = names(e).sort(); }
+    { const [a] = kit("Technique Extermination", [], { level: 11, hp: 100 }); const pool = [...a.items].find(i => i.flags?.jjk5e?.cePool); await pool.update({ "system.uses.spent": 40 }); await a.createEmbeddedDocuments("ActiveEffect", [{ name: "x", flags: { jjk5e: { noRegain: true } } }]); await pool.update({ "system.uses.spent": 10 }); res.held = pool.system.uses.spent; await pool.update({ "system.uses.spent": 45 }); res.pay = pool.system.uses.spent; await a.deleteEmbeddedDocuments("ActiveEffect", [...a.effects].map(x => x.id)); await pool.update({ "system.uses.spent": 10 }); res.back = pool.system.uses.spent; } return res;`, true, player);
+    assert.deepEqual(out, {stun: ["Stunned (Nauseating Gravity)", "Disoriented by gravity"], bare: false, burn: ["Prone (Maximum: Conflagration)", "Severe burns"], held: 40, pay: 45, back: 10}, `player: ${player}`);
+  }
 });

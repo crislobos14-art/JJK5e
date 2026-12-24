@@ -492,6 +492,8 @@ Version 3.45 adds 27 more techniques and feats are complete, among them Invert C
 Version 3.46 adds automation for Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light and Maximum: Uzumaki, with live panels for shikigami and light constructs.
 
 Version 3.47 adds automation for Puppet Manipulation, Clone, Cursed Corpse Creation, Seance, Dark Claw and 20 feats.
+
+Version 3.48 adds rolled grapples and shoves, the shared damage of the Cursed Centipede, and automation for 8 techniques and 15 feats.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

@@ -136,9 +136,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "21fb53421a",
-   "automationNotes": "Automatic: technique damage dice one tier higher, the caster's CE modifier added to technique damage and, when the full minute ends, Extinguishment for 1 minute with the maximum CE reduced until a long rest. The table watches that it regains no cursed energy until the end of its next turn."
+   "automation": "automated",
+   "rev": "d46ede19b9",
+   "automationNotes": "Technique damage dice one tier higher and the caster's CE modifier added to technique damage. When the full minute ends: Extinguishment for 1 minute, the maximum CE reduced until a long rest, and no cursed energy comes back until the end of its next turn."
   }
  },
  "folder": "sHDJB680OC5pd1by",

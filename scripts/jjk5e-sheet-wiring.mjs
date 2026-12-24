@@ -200,7 +200,9 @@ export function connectSheetRules(d) {
     if (!flags.ignited || !(effect.duration?.expired === true || ignitionRanOut(flags.ignited, now))) return;
     const caster = originActor(effect), loss = Math.max(0, caster ? ceMod(caster) : 0);
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: "Extinguished", img: effect.img, origin: effect.origin, duration: { rounds: 10 }, description: `<p>${t("Tech.IgnitionAfter")}</p>`,
-      flags: { [MODULE_ID]: { technique: "Technique Extermination", noCE: true } } })]);
+      flags: { [MODULE_ID]: { technique: "Technique Extermination", noCE: true } } }),
+    // «They cannot regain cursed energy until the end of their next turn.»
+    fxData({ name: t("Finish.NoRegainName"), img: effect.img, origin: effect.origin, duration: { rounds: 1 }, flags: { dae: { specialDuration: ["turnEnd"] }, [MODULE_ID]: { technique: "Technique Extermination", noRegain: true } } })]);
     if (loss) { await actor.setFlag(MODULE_ID, "ceMaxLoss", Math.max(loss, Number(actor.getFlag(MODULE_ID, "ceMaxLoss")) || 0)); await applyScaling(actor); }
   });
   onHook("dnd5e.restCompleted", async (actor, result) => {

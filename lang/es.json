@@ -3315,6 +3315,16 @@
       "Object": "¿Qué imbuyes?",
       "OtherObject": "Otro objeto"
     },
+    "Finish": {
+      "Leash": "Las manos se quedan a {n} pies de ti.",
+      "Melee": "{item} necesita un arma cuerpo a cuerpo equipada.",
+      "Limb": "Extremidad de {name}",
+      "NoLimb": "Ninguna",
+      "Cut": "{limb} de {name}: {n} de daño alcanza su umbral.",
+      "Holds": "{limb} de {name} aguanta: {n} de daño no llega a su umbral.",
+      "NoRegain": "{name} aún no puede recuperar energía maldita.",
+      "NoRegainName": "Sin recuperar energía maldita"
+    },
     "Space": {
       "MoveByHand": "Mueve tu ficha al final de la línea.",
       "DarknessGone": "Oscuridad mágica disipada: {n}.",

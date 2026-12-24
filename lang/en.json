@@ -3315,6 +3315,16 @@
       "Object": "What do you imbue?",
       "OtherObject": "Another object"
     },
+    "Finish": {
+      "Leash": "The hands stay within {n} ft of you.",
+      "Melee": "{item} needs a melee weapon equipped.",
+      "Limb": "Limb of {name}",
+      "NoLimb": "None",
+      "Cut": "{limb} of {name}: {n} damage reaches its threshold.",
+      "Holds": "{limb} of {name} holds: {n} damage is under its threshold.",
+      "NoRegain": "{name} cannot regain cursed energy yet.",
+      "NoRegainName": "No cursed energy recovery"
+    },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",
       "DarknessGone": "Magical darkness dispelled: {n}.",

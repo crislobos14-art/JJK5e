@@ -19,7 +19,7 @@
    "QsakKkiLYbg9IwKI": {
     "_id": "QsakKkiLYbg9IwKI",
     "type": "utility",
-    "name": "Dismantle as bonus action / reaction",
+    "name": "Dismantle as a bonus action",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -39,10 +39,48 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
+     "override": true
+    }
+   },
+   "SliceReaction001": {
+    "_id": "SliceReaction001",
+    "type": "utility",
+    "name": "Dismantle as a reaction",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     }
    }
@@ -85,9 +123,13 @@
    "technique": "Shrine",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Use Dismantle's activity, changing its activation. Max Cleave (10 CE) can target a limb (Limb Damage table).",
-   "automation": "partial",
-   "rev": "781d7c0e7c"
+   "automationNotes": "Each activity spends the bonus action or the reaction and opens Dismantle. Cleave against whoever failed its save halves the damage of an immunity instead of losing it. With 10 CE, Cleave asks for a limb when you roll the damage: it breaks at its threshold and is lost at twice that.",
+   "automation": "automated",
+   "rev": "9a81cab143",
+   "slices": {
+    "bonus": "QsakKkiLYbg9IwKI",
+    "reaction": "SliceReaction001"
+   }
   }
  },
  "folder": "m9ZssDMA8savxH5G",

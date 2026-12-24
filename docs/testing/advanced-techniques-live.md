@@ -95,3 +95,22 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Greater Foresight | Un enemigo con tu Foresight te ataca y te tiene como objetivo. | Tira tres d20 y cuenta el menor. |
 | Omniscient Reader's Viewpoint | Marca una criatura con 6 segundos y empieza tu turno. Tras su ataque, usa la reacción. | Un d20 guardado por turno. El chat da el total nuevo. |
 | Dense Antigravity Shield | Levanta Antigravity Shield y después esta dote. | Reducción fija a todo el daño hasta tu próximo turno. |
+
+## Por técnica (3.48.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Cursed Centipede | Con el sudario puesto, recibe un golpe y pulsa la tarjeta. Quita el sudario y sácalo como ficha. | Recuperas los PG y él los pierde. La ficha sale con los PG que le quedaban. |
+| Hands of Love | Crea las manos, arrastra una lejos y después muévete tú. | La mano no pasa del límite. Las dos te siguen. |
+| Hands of Love, agarre | Agarra, derriba y empuja con una mano. | Una ventana pregunta qué haces. Tiran los dos y se aplica el resultado. |
+| Slicing and Severing | Usa Dismantle como reacción. Después, Cleave con 10 EM. | Se abre Dismantle. Al tirar el daño de Cleave, pregunta la extremidad. |
+| Cleave | Haz fallar la CON a una criatura con resistencia a cortante y repite Cleave. | La segunda vez recibe el daño entero. |
+| Fire of the Heart | Abre el dominio y ataca con un arma. Ciérralo. | Ignition al máximo mientras dura. Después, nada encendido. |
+| Technique Ignition | Deja pasar el minuto y descansa o recupera EM en ese turno. | La EM no sube hasta el final del próximo turno. |
+| Close Combat Specialist | Acierta con la garra, agarra y espera a su turno. Aléjalo. | Recibe el daño de la garra. Al alejarse, se suelta. |
+| Beguiling Tactics | Intercambia a un enemigo y usa la palmada falsa. | Su próximo ataque se pierde. |
+| Maximum: Best Friend | Elige a un aliado y flanquead a un enemigo. Intercámbialo. | Los dos sumáis competencia. El intercambio es gratis. |
+| Trait Mastery | Aplica fuego, relámpago y fuerza. | +2 de fuego, sin reacciones, 10 pies de empuje. |
+| Piercing Burst | Paga Piercing Schrift y dispara a través de una fila. | Quien queda en la línea recibe el mismo daño si la tirada le da. |
+| Cursed Imbuement | Saca un 1 natural con tu modificador de EM. | Prueba automática. Si falla, el arma queda rota y sin equipar. |
+| Improved Resonance | Sella a una criatura y que use un rasgo con EM. | Salvación de Carisma con desventaja antes de actuar. |

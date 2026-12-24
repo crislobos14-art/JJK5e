@@ -926,6 +926,8 @@ export const ACTIVITY_ES = Object.freeze({
   "Choose your Best Friend (start of combat)": "Elige a tu Best Friend (inicio del combate)",
   "Golden Hour as a free action (1 CE)": "Golden Hour como acción gratuita (1 EM)",
   "Improved Resonance through the doll (8 CE)": "Improved Resonance a través del muñeco (8 EM)",
+  "Dismantle as a bonus action": "Dismantle como acción adicional",
+  "Dismantle as a reaction": "Dismantle como reacción",
   "Spend 1 fate point: −5 to its next roll": "Gastar 1 punto de destino: −5 a su próxima tirada",
   "Once per round: +prof to AC": "Una vez por ronda: +competencia a la CA",
   "Once per round: +prof to your next save": "Una vez por ronda: +competencia a tu próxima salvación",
