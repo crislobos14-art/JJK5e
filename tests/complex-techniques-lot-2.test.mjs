@@ -122,7 +122,7 @@ test("Sweeping Gravity skips only lower Dexterity scores for this cast and resto
   assert.equal(save("dex", low.actor, {}), true);
   const other = { data: { system: {} } };
   await env.Hooks.run("dnd5e.preCreateUsageMessage", { ...activity, id: "other" }, other);
-  assert.equal(other.data.flags, undefined);
+  assert.equal(other.data.flags.jjk5e.sweepingGravity, undefined);
   assert.deepEqual(env.errors, []);
 });
 

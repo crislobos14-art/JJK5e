@@ -51,7 +51,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Body Manipulation | 7 | 3 P 4 M | 3 P 4 M | — | 7 | 1 |
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
 | Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 10 |
-| Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 104 |
+| Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 105 |
 | Comedian | 10 | 9 A 1 P | 8 A 2 P | — | 2 | 8 |
 | Construction | 9 | 5 A 3 P 1 M | 8 A 1 M | Construct, Insectoid Armor, Domain Expansion: Threefold Affliction | 1 | 12 |
 | Contractual Recreation | 9 | 6 A 3 P | 7 A 2 P | Master of Receipts | 2 | 5 |
@@ -65,7 +65,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 27 |
 | Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 11 |
 | Disaster Flames | 9 | 5 A 4 P | 5 A 4 P | — | 4 | 11 |
-| Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 12 |
+| Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 13 |
 | Disaster Tides | 9 | 8 A 1 M | 8 A 1 M | — | 1 | 6 |
 | Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 8 |
 | Disaster Vermin | 9 | 5 A 4 P | 8 A 1 P | Stillbirth Colony, Reinforced Vermin, Festering Life Sword | 1 | 7 |
@@ -75,14 +75,14 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Eight Heads | 10 | 8 A 2 P | 9 A 1 P | Fangs of Orochi | 1 | 14 |
 | Esoteric Art | 10 | 7 A 3 P | 7 A 3 P | — | 3 | 5 |
 | Explosive Flesh | 9 | 7 A 2 P | 8 A 1 P | Living Bomb | 1 | 9 |
-| Fa Jin | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 16 |
+| Fa Jin | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 17 |
 | Faceless God | 9 | 2 A 7 P | 6 A 3 P | Maximum: Rumination, Domain Expansion: Theia Mania, Face of Wisdom, Veil of the Faceless God | 3 | 11 |
 | Fate | 9 | 5 A 3 P 1 M | 6 A 3 P | Cursed Eyes of Fate, Web of Fate | 3 | 9 |
 | G Warstaff | 9 | 3 A 5 P 1 As | 8 A 1 P | Highlighted Panels, Predictable Strikes, Precognition, Greater Foresight, GG True Warstaff | 1 | 10 |
 | Golden Hour | 10 | 8 A 2 P | 10 A | Quick Pose, Prime Time | 0 | 7 |
 | Hair Manipulation | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 5 |
 | Heart Catch | 9 | 7 A 2 P | 9 A | Hands of Love, Handy Dandy | 0 | 6 |
-| Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 5 |
+| Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 6 |
 | Idle Transfiguration | 10 | 7 A 3 P | 8 A 2 P | Body Clone | 2 | 20 |
 | Illusive Mirage | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 2 |
 | Inverse | 9 | 5 A 4 P | 6 A 3 P | Maximum: Antithesis | 3 | 6 |
@@ -104,11 +104,11 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 5 |
 | Retrograde | 9 | 4 A 5 P | 5 A 4 P | Invert Causality | 4 | 7 |
 | Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 6 |
-| Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 16 |
+| Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 17 |
 | Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 9 |
 | Seance | 9 | 2 A 5 P 2 M | 5 A 4 P | Seance, Maximum: Black Seance, Cling to Life | 4 | 6 |
 | Shadow Killer | 10 | 1 A 9 P | 7 A 3 P | Shadow Strike, Dark Binding, Shadows of Mortality, Domain Expansion: Zero Hour, Merciful Shadow, Shadow Release | 3 | 6 |
-| Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 26 |
+| Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 27 |
 | Sky Manipulation | 9 | 7 A 2 P | 8 A 1 P | Sky Destruction | 1 | 4 |
 | Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 11 |
 | Star Dictator | 9 | 9 A | 9 A | — | 0 | 2 |
@@ -117,7 +117,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Straw Doll Technique | 9 | 6 A 3 P | 8 A 1 P | 1000 Needles, Maximum: Last Nail in the Coffin | 1 | 11 |
 | Technique Extermination | 9 | 8 A 1 P | 9 A | Technique Ignition | 0 | 4 |
 | Teleportation | 9 | 7 A 2 P | 8 A 1 P | Offensive Shunt | 1 | 9 |
-| Ten Shadows | 10 | 9 P 1 M | 4 A 6 P | Divine Dogs, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Maximum: Embodiment | 6 | 28 |
+| Ten Shadows | 10 | 9 P 1 M | 4 A 6 P | Divine Dogs, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Maximum: Embodiment | 6 | 29 |
 | Tool Manipulation | 12 | 10 A 1 P 1 M | 10 A 1 P 1 M | — | 2 | 8 |
 | Triple Core | 10 | 10 A | 9 A 1 P | — | 1 | 2 |
 | Vairocana | 10 | 8 A 2 P | 9 A 1 P | Tides of Harmony | 1 | 8 |

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { mainSource } from "./harness/source.mjs";
 import fs from "node:fs";
 import test from "node:test";
 
-const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const src = mainSource();
 const pack = (name) => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${name}.json`, import.meta.url), "utf8")).documents;
 
 test("applied effects are traced through system.origin as well as origin (dnd5e 6 on Foundry 14)", () => {

@@ -1,12 +1,13 @@
 // 3.41: findings of the full audit (texts, dialogs, tables, diagnostics).
 import { test } from "node:test";
+import { mainSource } from "./harness/source.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { countWords } from "../scripts/jjk5e-rules.mjs";
 
 const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const es = JSON.parse(read("lang/es.json")), en = JSON.parse(read("lang/en.json"));
-const main = read("scripts/jjk5e.js");
+const main = mainSource();
 const at = (tree, path) => path.split(".").reduce((o, k) => o?.[k], tree.JJK5E ?? tree);
 
 test("counted words agree with their number", () => {

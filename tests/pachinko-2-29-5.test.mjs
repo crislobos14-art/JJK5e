@@ -1,5 +1,6 @@
 // 2.29.5: Pachinko Fever tracks expectation, adds it to the bet and multiplier, detects a jackpot; stretchTo guard.
 import assert from "node:assert/strict";
+import { mainSource } from "./harness/source.mjs";
 import fs from "node:fs";
 import test from "node:test";
 import { pachinkoBonus, pachinkoAdd, jackpotTriple } from "../scripts/jjk5e-technique-passives.mjs";
@@ -43,6 +44,6 @@ test("pack: the bet and multiplier no longer ask for a manual scaling", () => {
     assert.equal(d.system.activities[id].roll.formula, "1d20");
     assert.equal(d.system.activities[id].consumption.scaling.allowed, false);
   }
-  const src = fs.readFileSync("scripts/jjk5e.js", "utf8");
+  const src = mainSource();
   assert.match(src.slice(src.indexOf("function playBetween"), src.indexOf("function animateHit")), /Math\.hypot\(a\.x - b\.x, a\.y - b\.y\) < 1/);
 });

@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { mainSource } from "./harness/source.mjs";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const src = readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const src = mainSource();
 const css = readFileSync(new URL("../styles/jjk5e.css", import.meta.url), "utf8");
 const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
 const es = JSON.parse(readFileSync(new URL("../lang/es.json", import.meta.url), "utf8"));

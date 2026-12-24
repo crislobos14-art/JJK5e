@@ -781,3 +781,18 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Al actualizar se conserva el estado de mesa de cada objeto (`KEEP_JJK`). Una marca nueva que guarde estado en un objeto debe añadirse ahí.
 - Un objeto imbuido, transformado o construido (`TRANSFORMED`) no se actualiza hasta que vuelve a ser el original.
 - El emulador lanza `updateCombat` al empezar el combate, como Foundry. Por eso Seance cuenta también el primer turno en su prueba.
+
+## 3.52.0 · Undo a whole use, and a lighter sheet
+- **Deshacer un uso** (`jjk5e-rewind.mjs`): el DJ activo guarda los 12 últimos usos en `sessionStorage`. Un cambio pertenece a un uso si algo lo nombra: la tarjeta del daño, o el objeto de origen de un efecto, una invocación o un área. Lo demás se enseña sin marcar. No se adivina.
+- Una actividad que otra lanza sola (menos de 1 segundo, misma criatura) es el mismo uso. Lo que el módulo cobra o gasta en los 3 segundos siguientes a la tarjeta también.
+- Prueba masiva en el emulador: 824 usos de las 81 técnicas, deshechos marcando todo. 813 vuelven al estado exacto. De los otros, 9 son del emulador, que recorta los PG al bajar el máximo y dnd5e no; Trial cierra el dominio y no lo reabre; Flower Field deja la EM que dio.
+- El cliente que cambia los PG anota en las opciones de la actualización (`options.jjkHP`) los PG de antes y la tarjeta. El DJ lo lee en `updateActor`.
+- Los PG vuelven por diferencia, no por copia. Las actualizaciones de deshacer llevan `jjkRewind` y `midiUndo`, para que ningún hook las tome por curación.
+- `operations` guarda también los usos sin coste, con la clave `card:<id>`.
+- Cerrar un dominio al deshacer escribe antes `lastDomainBurnout`: así no hay Technique Burnout ni tarjeta de condena.
+- La ficha se comprobó con las plantillas y los estilos reales de dnd5e 6.1.2 en Chrome, sin Foundry.
+- **División de `jjk5e.js`**: Eduardo la pidió ahora. Sustituye la nota que la dejaba para después de la prueba en vivo. Solo se movió texto: funciones y constantes que no dependen de una variable que cambie. Los hooks y los ajustes siguen en `jjk5e.js`, en el mismo orden.
+- Cada parte pide lo que usa en `let …` y `linkX(d)`. `jjk5e.js` lo entrega al final. No se puede entregar una variable que se reasigne después: quedaría una copia vieja. Una prueba lo comprueba.
+- Una parte nueva se añade a la lista de `tests/harness/foundry-mock.mjs`. Las pruebas que leen el código como texto usan `mainSource()` de `tests/harness/source.mjs`.
+- Pruebas adaptadas: 14 leen el código con `mainSource()`; `release-184-hardening` corta en otra marca; `complex-techniques-lot-2` mira solo su marca, porque ahora toda tarjeta lleva `flags.jjk5e.use`.
+- Issues abiertos revisados: el código de los diez está en `main`. Todos esperan la prueba en Foundry, así que ninguno se cierra.

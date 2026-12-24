@@ -1,11 +1,11 @@
 // 2.16: "Close domain" always closes, and closing leaves nothing on the map.
 import assert from "node:assert/strict";
-import fs from "node:fs";
+import { mainSource } from "./harness/source.mjs";
 import test from "node:test";
 import { createEnv } from "./harness/foundry-mock.mjs";
 
 const POOL = { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "40", spent: 0 } } };
-const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const src = mainSource();
 
 async function caster() {
   const env = createEnv(); await env.boot();

@@ -2003,7 +2003,8 @@
       "ShortRest": "Rest: CE",
       "Hotbar": "Hotbar",
       "Tab": "Jujutsu (JJK)",
-      "LevelDown": "Level down"
+      "LevelDown": "Level down",
+      "More": "Character and level"
     },
     "Midi": {
       "Title": "Full Midi automation (JJK)",
@@ -4211,6 +4212,34 @@
       },
       "Yes": "yes",
       "No": "no"
+    },
+    "Rewind": {
+      "Menu": "Undo this use",
+      "Last": "Last use, everything it did",
+      "Title": "Undo: {name}",
+      "Sure": "What {name}'s use did",
+      "Unsure": "Changed at the same time (tick it if it was this use)",
+      "Empty": "This use has not changed anything that can be given back.",
+      "Hint": "Rolls, movement and the turns that have passed stay as they are.",
+      "Count": "Changes that go back: {n}.",
+      "Pick": "Tick at least one change.",
+      "None": "This use can no longer be undone.",
+      "Asked": "The GM has been asked to undo this use.",
+      "Request": "{user} asks to undo: {name}.",
+      "Review": "Review and undo",
+      "Done": "Undone: {name}",
+      "Uses": "Uses and costs spent",
+      "Paid": "{n} HP",
+      "Gone": "{name} comes back",
+      "Effect": "{name} ends",
+      "Domain": "{name} closes, without Technique Burnout",
+      "Summon": "{name} leaves",
+      "Area": "Area removed: {name}",
+      "HP": {
+        "value": "{n} HP ({from} to {to})",
+        "temp": "{n} temporary HP ({from} to {to})",
+        "tempmax": "{n} maximum HP ({from} to {to})"
+      }
     }
   }
 }

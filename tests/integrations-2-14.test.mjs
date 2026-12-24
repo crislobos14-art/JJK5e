@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mainSource } from "./harness/source.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -117,11 +118,11 @@ test("screen shake has a profile per moment and Black Flash reacts to the flag o
   assert.equal(fx.levelOf({ level: { id: "lvl2" } }), "lvl2");
   // The pending flag is { activityUuid }: a strict `=== true` test never fired the sound or the animation.
   for (const f of ["scripts/jjk5e.js", "scripts/jjk-fx.mjs"]) assert.doesNotMatch(src(f), /pendingBlackFlash`?\)? === true\)/);
-  assert.match(src("scripts/jjk5e.js"), /await waitForDice\(checkMsg\)/);
+  assert.match(mainSource(), /await waitForDice\(checkMsg\)/);
 });
 
 test("Foundry 14 paths: no template creation without the document type, effects bound to the token's level", () => {
-  const code = src("scripts/jjk5e.js");
+  const code = mainSource();
   assert.match(code, /if \(!zone && CONFIG\.MeasuredTemplate\?\.documentClass\)/);
   assert.match(code, /const level = tokenLevelId\(source\);\r?\n\s+if \(level\) seq\.onLevels\?\.\(level\);/);
   assert.match(src("scripts/jjk-fx.mjs"), /const level = levelOf\(at\);\r?\n\s+if \(level\) eff\.onLevels\?\.\(level\);/);

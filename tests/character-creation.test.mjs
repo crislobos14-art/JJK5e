@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { mainSource } from "./harness/source.mjs";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const s=readFileSync(new URL("../scripts/jjk5e.js",import.meta.url),"utf8");
+const s=mainSource();
 const extract=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i);return s.slice(i,j);};
 test("creator cannot duplicate initial class, race or background or grant player free feats",async()=>{
   const game={user:{isGM:false},i18n:{lang:"es"}};

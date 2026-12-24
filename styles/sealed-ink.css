@@ -639,7 +639,7 @@
   height:auto;font-family:var(--jjk-display);font-size:1.15rem;line-height:1;color:var(--jjk-bone);text-shadow:none;
 }
 .jjk-sealed-sheet.dnd5e2.sheet.actor.character .sheet-body .sidebar .card .stats .lozenges .lozenge .label{
-  max-width:100%;color:var(--jjk-bone-2);font-size:9px;line-height:1.15;text-align:center;overflow-wrap:anywhere;
+  max-width:100%;color:var(--jjk-bone-2);font:700 9px/1.15 "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:0;text-align:center;overflow-wrap:anywhere;hyphens:auto;
 }
 .jjk-sealed-sheet.dnd5e2 .death-tray .pip.filled{background:var(--jjk-bone)}
 .jjk-sealed-sheet.dnd5e2 .death-tray .pip.filled.failure{background:var(--jjk-seal)}
@@ -740,6 +740,10 @@
    app's channel list; the tab body takes the rest. D&D5e's own layouts are kept: nothing is re-parented. */
 @container (max-width:700px){
   .jjk-sealed-sheet.dnd5e2.sheet.actor.character .sheet-body .main-content{--dnd5e-sheet-sidebar-width:176px}
+  /* The closed death saves tray is wider than a narrow sidebar and showed on both sides of the card. */
+  .jjk-sealed-sheet.dnd5e2.sheet.actor.character .sheet-body .sidebar .card .death-tray .death-saves{width:100%;gap:2px}
+  .jjk-sealed-sheet.dnd5e2.sheet.actor.character .sheet-body .sidebar .card .death-tray .death-saves .pips{flex-direction:row;gap:2px;min-width:0}
+  .jjk-sealed-sheet.dnd5e2.sheet.actor.character .sheet-body .sidebar .card .death-tray .death-saves .pip{width:14px;height:14px;flex:0 0 14px}
   .jjk-sealed-sheet.dnd5e2.character .sheet-header{--dnd5e-sheet-header-right-width:200px}
   /* Ability scores wrap in two rows of three instead of overflowing the fixed 546px strip. */
   .jjk-sealed-sheet.dnd5e2.character .ability-scores .rows{width:auto;max-width:100%;padding-inline:10px;justify-content:center;row-gap:8px}
@@ -831,8 +835,8 @@
 @container (max-width:460px){
   .jjk-actor-workspace[data-mode=tab]{grid-template-columns:minmax(0,1fr)}
   .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs{position:static;flex-direction:row;flex-wrap:wrap}
-  .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs button{width:auto;flex:1 1 30%}
-  .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs .jjk-workspace-back{flex-basis:100%}
+  .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs button{width:auto;flex:1 1 auto;min-height:28px;padding:4px 8px;justify-content:center}
+  .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs .jjk-workspace-back{margin-bottom:0}
 }
 
 /* Technique filters belong to the JJK shortcuts. Keep native dnd5e search and list controls intact. */
