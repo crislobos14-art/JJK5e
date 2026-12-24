@@ -78,6 +78,9 @@ export const SCENARIOS = [
   ["Schrift X", 20, "Domain Expansion", "Expand"],
   ["Schrift X", 20, "Domain Expansion", "Initiative 20", [["Domain Expansion", "Expand"], next]],
   ["Ten Shadows", 18, "Well", "Prepare", [(c) => c.actor.setFlag("jjk5e", "techTrackers", { shadows: { list: { "Divine Dogs": "tamed", Gama: "tamed", Nue: "tamed" } } })]],
+  ["Fate", 11, "Strong Destiny", "Unlucky", [["Fate Manipulation", "Bind"]], "enemy", { midi: true }],
+  ["Fate", 11, "Karmic Entanglement", "Spend 1 fate point", [["Karmic Entanglement", "Fate Control"], next, next]],
+  ["Fate", 20, "Domain Expansion: Road of Karma", "Initiative 20", [["Domain Expansion: Road of Karma", "Expand"]]],
   ["Earth Manipulation", 20, "Domain Expansion", "Initiative 20", [["Domain Expansion", "Expand"], next]],
   ["Solo Forbidden Zone", 20, "Domain Expansion", "Domain: max", [["Domain Expansion", "Expand"], next], "ally"],
   // True Mutual Love needs a technique copied from another sorcerer: tests/complex-techniques-*.test.mjs cover it.

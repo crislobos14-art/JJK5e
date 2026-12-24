@@ -81,8 +81,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "17b6edc8c7"
+   "automation": "partial",
+   "rev": "8d631a2727",
+   "automationNotes": "While it lasts you cannot use cursed energy, the guaranteed hit of domains does not affect you, nothing gives you disadvantage on attack rolls, ability checks or saving throws, and no Fate can bind you. The table decides other penalties and effects that target by cursed energy."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -98,13 +99,22 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>Cannot use CE (don't spend any); immune to domain guaranteed hits, CE-targeting effects, and disadvantage/penalties on attacks, checks and saves (remove disadvantage effects by hand).</p>",
-   "changes": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.noDisadvantage.all",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
    "duration": {
     "rounds": 10
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "freedom": true,
+     "noCE": true
     }
    },
    "_key": "!items.effects!T8WmjEnxsg55TuBB.7x94BjaBdajkZpA0"

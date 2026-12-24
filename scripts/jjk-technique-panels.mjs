@@ -502,10 +502,11 @@ const FATES = [["Bonds", 1, false, ["+2 AC to both", "+2 a la CA de ambos"]], ["
   ["Linked Suffering", 6, true, ["Damage to one is split half and half", "El daño a uno se reparte a medias"]],
   ["Destined Death", 11, true, ["Both have advantage or disadvantage on saves against each other", "Ambos tienen ventaja o desventaja en salvaciones entre sí"]]];
 function fatePanel(actor) {
-  const s = sheetStats(actor);
+  const s = sheetStats(actor), many = !!actor?.items?.some?.((i) => String(i.flags?.jjk5e?.originalName ?? i.name) === "Web of Fate");
+  const ends = many ? [`up to ${1 + s.prof} creatures`, `a hasta ${1 + s.prof} criaturas`] : ["two creatures", "a dos criaturas"];
   return status(esc(L(`Up to ${s.prof} Fates per binding.`, `Hasta ${s.prof} destinos por unión.`)), "",
-    L(`Fate Manipulation (action, 2 CE, 1 minute): bind two creatures within 30 ft. One Fate, +1 per 2 extra CE, up to ${s.prof}.`,
-    `Fate Manipulation (acción, 2 EM, 1 minuto): ata a dos criaturas a 30 pies. Un Destino, +1 por cada 2 EM extra, hasta ${s.prof}.`))
+    L(`Fate Manipulation (action, 2 CE, 1 minute): target and bind ${ends[0]} within 30 ft. One Fate, +1 per 2 extra CE, up to ${s.prof}.`,
+    `Fate Manipulation (acción, 2 EM, 1 minuto): marca y ata ${ends[1]} a 30 pies. Un Destino, +1 por cada 2 EM extra, hasta ${s.prof}.`))
     + table(L("Fates (while both stay within 30 ft)", "Destinos (mientras sigan a 30 pies)"), [L("Fate", "Destino"), L("Effect", "Efecto"), L("Needs", "Requiere")],
       FATES.map(([name, lvl, touch, text]) => ({ off: s.level < lvl, cells: [esc(name), esc(L(...text)), esc([lvl > 1 ? L(`level ${lvl}`, `nivel ${lvl}`) : "", touch ? L("touch", "toque") : ""].filter(Boolean).join(", ") || "—")] })));
 }

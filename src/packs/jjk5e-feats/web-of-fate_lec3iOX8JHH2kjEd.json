@@ -37,9 +37,9 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "1ba3e34f2f",
-   "automationNotes": "A Fate can bind 1 + proficiency bonus creatures in range (touch each one if it needs Touch).",
-   "automation": "manual"
+   "rev": "9b40c18ee5",
+   "automationNotes": "Your Fate Manipulation binds up to 1 + your proficiency bonus creatures in range. If a Fate needs Touch, touch each one.",
+   "automation": "automated"
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",

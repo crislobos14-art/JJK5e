@@ -9,6 +9,7 @@
  *   statuses   the save avoids or ends one of these conditions
  *   technique  the save is against a cursed technique (`spells`: or a spell)
  *   within     and its user is within this many feet
+ *   destinedOne  and the creature that saves is within 30 ft of its Destined One
  * On an effect, flags.jjk5e.saveVersus:
  *   "origin"   its bearer has disadvantage on saves against the creature that applied it
  *   "bearer"   the creature that applied it has advantage on saves against its bearer
@@ -43,7 +44,7 @@ function itemWorks(item) {
  * @param {(effect: object) => boolean} live
  * @returns {{advantage: string[], disadvantage: string[]}} the names of what applies
  */
-export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false }, originOf, live = () => true) {
+export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false }, originOf, live = () => true) {
   const out = { advantage: [], disadvantage: [] };
   if (!saver) return out;
   const add = (mode, name) => { if (!out[mode].includes(name)) out[mode].push(name); };
@@ -56,6 +57,7 @@ export function saveEdges({ saver, source = null, item = null, activityId = null
       if (edge.statuses && !edge.statuses.some((s) => statuses.has(s))) continue;
       if (edge.technique && !(technique || (edge.spells && spell))) continue;
       if (edge.within && !(feet >= 0 && feet <= edge.within)) continue;
+      if (edge.destinedOne && !destinedOne) continue;
       if (!edge.statuses && !edge.technique) continue;
       add(edge.mode, own.name);
     }

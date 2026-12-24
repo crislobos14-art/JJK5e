@@ -192,12 +192,20 @@
    "ceSteps": {
     "y0xkFff9ta46MTeq": 2
    },
-   "automationNotes": "Choose the Fates on use: the first costs 2 CE and each additional one 2 CE more, up to your proficiency bonus. Soul damage cuts the thread; no effect on creatures without CE.",
+   "automationNotes": "Target the two creatures (1 + proficiency bonus with Web of Fate) and choose the Fates: the first costs 2 CE and each additional one 2 CE more, up to your proficiency bonus. The threads count only within 30 ft of each other. Mirrored forces the other creature's next d20, Magnetic pulls at the start of each turn and Linked Suffering splits the damage. Damage to the soul cuts the thread; a creature without cursed energy cannot be bound. For Fates that need Touch, the table checks that you touched each target.",
    "automation": "automated",
-   "rev": "cb605d6351",
+   "rev": "513dcb982f",
    "chooseEffects": {
     "y0xkFff9ta46MTeq": {
      "perStep": 1
+    }
+   },
+   "forcedMove": {
+    "USf5hohC6x77pG3F": {
+     "feet": 10,
+     "pull": true,
+     "origin": "template",
+     "onTurn": true
     }
    }
   }
@@ -227,7 +235,7 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true
+     "fate": "bonds"
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.LxMNAzwPNMGFLhXf"
@@ -248,7 +256,7 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true
+     "fate": "promised"
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.AZKB9fcgXkjZZ3On"
@@ -269,14 +277,14 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true
+     "fate": "mirrored"
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.yEA2ycR0B6m2Yv2X"
   },
   {
    "_id": "OgLtvDfHxz0wnhqc",
-   "name": "Fate — Magnetic: pulled 10 ft together",
+   "name": "Fate — Magnetic: touch, pulled 10 ft together",
    "img": "modules/jjk5e/icons/techniques/fate.svg",
    "type": "base",
    "transfer": false,
@@ -290,14 +298,14 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true
+     "fate": "magnetic"
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.OgLtvDfHxz0wnhqc"
   },
   {
    "_id": "oY4X6nsq7vtnQXmo",
-   "name": "Fate — Shared Strengths (touch)",
+   "name": "Fate — Shared Strengths (6th)",
    "img": "modules/jjk5e/icons/techniques/fate.svg",
    "type": "base",
    "transfer": false,
@@ -311,7 +319,7 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true,
+     "fate": "shared",
      "minLevel": 6
     }
    },
@@ -333,7 +341,7 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true,
+     "fate": "suffering",
      "minLevel": 6
     }
    },
@@ -355,7 +363,7 @@
    "flags": {
     "jjk5e": {
      "technique": "Fate",
-     "fate": true,
+     "fate": "destined",
      "minLevel": 11
     }
    },
@@ -384,7 +392,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "prone"
+     "condition": "prone",
+     "fateTangle": true
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.WHT94lP5BNVkRv7g"

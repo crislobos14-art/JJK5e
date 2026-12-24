@@ -667,3 +667,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La acción limitada de Flowing Red Scale, Golden Week y Sakuga usa el mismo hueco que la mentalidad Professional: la toma el primer uso que encaje.
 - Blind Luck básico suma la competencia (V.6: «You add your proficiency bonus to the rolled amount»). La corrección de la 3.15 era un error.
 - Se cambió una prueba: la de Blind Luck de la 3.15 fijaba la fórmula equivocada.
+
+## 3.43.0 · Fate, thread by thread
+- Los hilos de Fate viven en `scripts/jjk5e-fate.mjs`. Cada efecto guarda a quién está unido (`fateLink`) y solo cuenta a 30 pies o menos.
+- El punto de destino y el bonificador de Destined One a una salvación se declaran antes de tirar. El manual permite hacerlo después de ver la tirada.
+- Linked Suffering reparte el daño ya reducido por la resistencia de quien lo recibe. La otra criatura recibe su mitad sin volver a reducirla. Con varios vinculados, esa mitad se divide entre ellos.
+- Con Web of Fate, Promised Time, Mirrored y los demás actúan entre todos los vinculados.
+- En Road of Karma el golpe garantizado es solo contra el Destined Foe.
+- La mesa comprueba el contacto (Touch): el módulo lo recuerda, no lo impide.

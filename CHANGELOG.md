@@ -1,4 +1,25 @@
 # Changelog
+## 3.43.0 - Fate, thread by thread
+
+Review of the Fate technique against the manual. Its numbers were right, but six of its seven Fates were a name on the sheet with no effect, and the feature was labelled "automated".
+
+**Fate Manipulation**
+- Target both creatures and choose the Fates. Each thread now knows who is on the other end and counts only while they are within 30 ft of each other.
+- **Promised Time** and **Destined Death** ask for advantage or disadvantage and apply it to attacks and saves between the bound creatures, and to nobody else.
+- **Mirrored:** a natural 20 or 1 on a creature's own turn makes the other's next d20 the opposite.
+- **Magnetic:** pulls 10 ft at the start of each turn. Within 5 ft both are tangled and prone.
+- **Shared Strengths** asks for the trait and gives it to whoever lacks it.
+- **Linked Suffering** splits the damage between both.
+- Damage to the soul cuts the threads. A creature without cursed energy, or too far away, is refused before you pay.
+
+**Rest of the technique**
+- **Fate Control** turns on its points: 3 each turn, and unused ones are lost (they piled up). A new action spends one for −5 to the next roll. Strong Destiny deals twice its dice meanwhile.
+- **Strong Destiny** needs a target under one of your Fates.
+- **Road of Karma:** all your attacks hit the Destined Foe inside your domain, and only it. It used to give advantage, and the guaranteed hit reached everyone.
+- **Freedom** had no effect. It now blocks your cursed energy, wards off sure hits and removes disadvantage.
+- **Destined One:** choose the creature. The bonus also works on a save, and you have advantage against being charmed or frightened near it.
+- **Web of Fate:** the binding reaches 1 + proficiency creatures.
+
 ## 3.42.0 - Techniques that need a state first
 
 The combat check left 81 different technique actions unused because they need something first: an open domain, a creature at 0 HP, a stored Miracle. Each one now has its own scenario, played as the GM, as a player and without Midi-QOL.

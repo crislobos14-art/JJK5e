@@ -3107,7 +3107,34 @@
       "NotEnough": "Not enough Jin charges: {need} needed, {have} stored."
     },
     "Fate": {
-      "Level": "{name} needs the caster to be level {level}."
+      "Level": "{name} needs the caster to be level {level}.",
+      "promised": "Promised Time: attacks against each other",
+      "destined": "Destined Death: saves against each other",
+      "shared": "Shared Strengths: what they share",
+      "Advantage": "Advantage",
+      "Disadvantage": "Disadvantage",
+      "Resistance": "Damage resistance",
+      "Immunity": "Damage immunity",
+      "Vulnerability": "Damage vulnerability",
+      "Condition": "Condition immunity",
+      "Type": "Damage or condition",
+      "Damage": "Damage",
+      "Conditions": "Conditions",
+      "Bind": "Bind",
+      "NobodyHas": "None of the targets has that trait. Choose one that a target already has.",
+      "Touch": "One of these Fates needs Touch: you must have touched every target.",
+      "NeedTwo": "Only one target: the Fate is applied, but no thread joins it to another creature. Target both creatures to link them.",
+      "TooMany": "Too many targets: this binding joins {n} creatures at most.",
+      "Far": "More than 30 ft from you: {names}.",
+      "Hollow": "No cursed energy, so Fate cannot bind it: {names}.",
+      "Free": "{name} is free of Fate: no penalty applies.",
+      "NoStack": "{name} already has a fate point against its next roll. It cannot stack.",
+      "Mirror": "Mirrored: the next d20 of {name} will be a natural {n}.",
+      "Suffers": "Linked Suffering: {name} takes {n} damage of what {from} suffered.",
+      "Cut": "The soul of {name} was damaged: its threads of Fate are cut.",
+      "NeedFate": "Strong Destiny needs a target under one of your Fates.",
+      "PickOne": "Target the creature you touch, other than yourself.",
+      "DestinedOne": "{name} is your Destined One."
     },
     "Warstaff": {
       "NeedSeconds": "Target a creature you can see at least {need} s into the future (manga panels from your Warstaff hits)."

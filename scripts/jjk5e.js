@@ -69,6 +69,7 @@ import { connectSaveMargins } from "./jjk5e-save-margins.mjs";
 import { connectFeats } from "./jjk5e-feat-wiring.mjs";
 import { connectInfinity } from "./jjk5e-infinity.mjs";
 import { connectRitual } from "./jjk5e-ritual.mjs";
+import { connectFate } from "./jjk5e-fate.mjs";
 import { connectBloodBags, hundredDollars } from "./jjk5e-blood-bags.mjs";
 
 const DATA_VERSION = "1.25.2";
@@ -1525,6 +1526,8 @@ const ownTurn = (actor) => !!game.combat?.started && !!actor && game.combat.comb
 // Only explicit JJK free actions are counted; ordinary object interactions are separate.
 /** Set at the end of this file by connectLimits: once per turn, extra reactions, Faster Throws, Piercer. */
 let LIMITS=null;
+/** Set at the end of this file by connectFate: threads of Fate, Destined Foe and Destined One. */
+let FATE=null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -4288,6 +4291,7 @@ function onPreRollAttack(config, message) {
   let sources = 0;
   if (!midiActive() && omenAttackAdvantage(actor, game.user?.targets)) { config.advantage = true; sources++; }
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
+  if (versus.promised) { config.advantage = true; sources++; }
   if (versus.advantage) {
     config.advantage = true; sources++;
     // Greater Foresight: three dice when the advantage comes from the technique.
@@ -9598,12 +9602,16 @@ function domainAttackImbued(actor, activity) {
     !!ownDomainSource(actor, "Domain Expansion: Fire of the Heart");
 }
 
+/** Road of Karma: every attack against the Destined Foe hits, and nobody else is hit for sure. null: another domain. */
+function destinedFoeRule(actor, target) {
+  return actor && FATE && ownDomainSource(actor, "Domain Expansion: Road of Karma") ? FATE.foeOf(actor, target) : null;
+}
 function applySureHit(actor, config) {
   if (!setting("domainSureHit") || !domainOpen(actor) || game.modules.get("midi-qol")?.active) return;
   const item = config?.subject?.item;
-  if (!item?.flags?.jjk5e?.technique && !domainAttackImbued(actor, config?.subject)) return;
-  if (sureHitBlocked(actor)) return;
   const targets = [...(game.user?.targets ?? [])];
+  if (!(destinedFoeRule(actor, targets[0]?.actor) ?? (item?.flags?.jjk5e?.technique || domainAttackImbued(actor, config?.subject)))) return;
+  if (sureHitBlocked(actor)) return;
   const state = getDomain(actor);
   // Vanilla attack-roll hooks are not target-specific. Do not grant an unconditional
   // sure hit when the targeted set contains mixed or unknown locations.
@@ -9901,7 +9909,8 @@ function versusOriginPlan(actor, targets) {
     [kind, "both"].includes(e.flags?.[MODULE_ID]?.versusOrigin) && liveWard(e) && originActor(e)?.uuid === other.uuid);
   const taunted = !!(actor && target) && [...(actor.effects ?? [])].some(e =>
     e.flags?.[MODULE_ID]?.versusOrigin === "others" && liveWard(e) && originActor(e) && originActor(e).uuid !== target.uuid);
-  return { advantage: has(target, actor, "grantsAdvantage"), disadvantage: has(actor, target, "disadvantage") || taunted };
+  const promised = FATE?.versus(actor, target, "promised");
+  return { advantage: has(target, actor, "grantsAdvantage"), disadvantage: has(actor, target, "disadvantage") || taunted || promised === "disadvantage", promised: promised === "advantage" };
 }
 
 /** Midi 14.7+ hands workflows TokenDocuments (14.8+ always); older builds hand Token placeables. */
@@ -10137,8 +10146,9 @@ function registerMidiHooks() {
   });
   // Domain sure-hit: every target of an innate-technique attack is hit.
   const sureHit = (workflow, target) => {
+    const foe = destinedFoeRule(workflow?.actor, target?.actor ?? target?.document?.actor);
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
-      && (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity)) && !sureHitBlocked(workflow.actor))) return false;
+      && (foe ?? (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity))) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
     if (domainWard(target) || barrierMarkerMeta(target)) return false;
     return !!state && !!target && insideDomain(state, target);
@@ -13713,6 +13723,7 @@ function domainWard(target,sources) {
   const actor = target?.actor ?? doc?.actor;
   if (!actor) return null;
   if (actor.flags?.jjk5e?.sureHitImmune) return "Celestial Body";
+  if (actor.effects?.some((e) => e.flags?.jjk5e?.freedom && liveWard(e))) return "Freedom";
   if (actor.effects?.some((e) => liveWard(e) && e.flags?.jjk5e?.kind === "fallingBlossomDefense")) return "Falling Blossom Emotion";
   if (actor.effects?.some((e) => liveWard(e) && e.flags?.jjk5e?.kind === "domainAmplification")) return "Domain Amplification";
   const scene = doc?.parent;
@@ -26274,7 +26285,11 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
   return { saver, source, item, spirit: isCursedSpiritData(saver), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1),
     statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
 }
-const saveEdgesOf = (cause) => saveEdges(cause, effectSource, liveWard);
+const saveEdgesOf = (cause) => {
+  const plan = saveEdges({ ...cause, destinedOne: !!FATE?.nearDestined(cause.saver) }, effectSource, liveWard), mode = FATE?.versus(cause.saver, cause.source, "destined");
+  if (mode) plan[mode].push(t("Fate.destined"));
+  return plan;
+};
 Hooks.on("dnd5e.preRollSavingThrowV2", (config, _dialog, message) => {
   const saver = config?.subject;
   // With Midi-QOL its own hook below decides, once, for the saves of a workflow.
@@ -26861,6 +26876,12 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
     for (const d of damages) if (d.type === "healing") d.value = 0;
   } catch (err) { reportError("reverse scale", err); }
 });
+
+// 3.43: the threads of Fate (scripts/jjk5e-fate.mjs).
+FATE = connectFate({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, tokenWithinFeet, tokenCenter, originItem, originActor,
+  updateOutputActivity, isHeavenlyOnly, fxData, healing: HEALING_TYPES,
+  // «Your innate technique features count your domain as being within range and you can ignore the Touch Requirement of Fates.»
+  domainCovers: (actor, token) => !!ownDomainSource(actor, "Domain Expansion: Road of Karma") && insideDomain(getDomain(actor), token) });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

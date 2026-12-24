@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 363 | 0 | 138 | 1 | 3 | 0 | 81 | 72 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 208 | 0 | 153 | 2 | 34 | 0 | 0 | 52 % automatizado, 91 % con ayuda |
+| Técnicas innatas | 586 | 362 | 0 | 139 | 1 | 3 | 0 | 81 | 72 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 209 | 0 | 153 | 2 | 33 | 0 | 0 | 53 % automatizado, 92 % con ayuda |
 | Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -66,7 +66,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Explosive Flesh | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 0 | 6 | 0 | 0 | 1 | 1 | 1 |
-| Fate | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Fate | 6 | 11 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | G Warstaff | 6 | 14 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
 | Golden Hour | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Hair Manipulation | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -144,7 +144,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Esoteric Art**: Sgraffito (parcial).
 - **Explosive Flesh**: Living Bomb (parcial).
 - **Faceless God**: Domain Expansion: Theia Mania (parcial), Face of Wisdom (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
-- **Fate**: Cursed Eyes of Fate (parcial), Karmic Entanglement (parcial).
+- **Fate**: Cursed Eyes of Fate (parcial), Freedom (parcial), Karmic Entanglement (parcial).
 - **G Warstaff**: Highlighted Panels (parcial), Precognition (parcial), Predictable Strikes (asistido).
 - **Heart Catch**: Hands of Love (parcial).
 - **Idle Transfiguration**: Body Clone (parcial).

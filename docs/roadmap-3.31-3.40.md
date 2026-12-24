@@ -184,3 +184,6 @@ Ventanas, diálogos, tarjetas, tablas, botones y números de los compendios. Ver
 
 ## 3.42.0 · Acciones que piden un estado previo
 69 escenarios nuevos en el emulador y correcciones de contadores y acciones adicionales. Ver `CHANGELOG.md` y `docs/testing/prueba-en-vivo-3-42.md`.
+
+## 3.43.0 · Fate
+La técnica completa: hilos entre criaturas, los siete Fates, puntos de destino, Destined Foe, Freedom y dotes. Ver `CHANGELOG.md` y `docs/testing/prueba-en-vivo-3-43.md`.
