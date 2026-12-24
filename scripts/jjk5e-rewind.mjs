@@ -80,8 +80,11 @@ export function connectRewind(d) {
       records = [{ id: message.id, actor: use.actor, cards: [card], targets: use.targets ?? [], name, who: actor?.name ?? "", at: Date.now(), rows: {} }, ...list()].slice(0, REWIND_KEPT);
     }
     keep();
-    for (const x of EARLY.splice(0)) if (x.item === use.item && Date.now() - x.at < 10000 && !(x.data.kind === "fx" && !get(x.data.uuid))) row(records[0], x.key, x.data);
-    keep();
+    for (const x of EARLY.splice(0)) if (x.item === use.item && Date.now() - x.at < 10000 && !(x.data.kind === "fx" && !get(x.data.uuid))) {
+      // Until its card arrived, the same item used before, or whatever was going on, had taken it.
+      drop(x.key);
+      row(chained ?? records[0], x.key, x.data);
+    }
   }));
 
   /* ---- hit points: the client that changes them says from what and because of which card ---- */
@@ -110,7 +113,7 @@ export function connectRewind(d) {
   /* ---- effects ---- */
   /** The item an effect came from; an effect that depends on concentration came from the item that asked for it. */
   const sourceItem = (effect) => {
-    const own = originItem(effect);
+    const own = originItem(effect) ?? get(flags(effect).cause);
     if (own) return own;
     const origin = get(effect.origin), from = origin?.documentName === "ActiveEffect" ? origin : null;
     if (from?.parent?.documentName === "Item") return from.parent;
@@ -189,7 +192,9 @@ export function connectRewind(d) {
       if (r.kind === "hp") {
         const target = get(r.uuid), now = hpOf(target);
         if (!now) continue;
-        const back = hpUndone(now, r.change, target.system.attributes.hp.max), change = hpChange(now, back);
+        // A lowered maximum of this same use comes back first.
+        const lowered = Object.values(record.rows).some((x) => x.lowers && x.actor === r.uuid && get(x.uuid));
+        const back = hpUndone(now, r.change, lowered ? Infinity : target.system.attributes.hp.max), change = hpChange(now, back);
         if (change) out.push({ key, sure: r.sure, label: r.on, note: REWIND_HP.filter((k) => change[k]).map((k) => t(`Rewind.HP.${k}`, { n: signed(change[k]), from: now[k], to: back[k] })).join(" · ") });
       } else if (r.kind === "domain") {
         const state = getDomain(get(r.actor));

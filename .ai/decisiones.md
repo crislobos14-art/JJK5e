@@ -796,3 +796,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Una parte nueva se añade a la lista de `tests/harness/foundry-mock.mjs`. Las pruebas que leen el código como texto usan `mainSource()` de `tests/harness/source.mjs`.
 - Pruebas adaptadas: 14 leen el código con `mainSource()`; `release-184-hardening` corta en otra marca; `complex-techniques-lot-2` mira solo su marca, porque ahora toda tarjeta lleva `flags.jjk5e.use`.
 - Issues abiertos revisados: el código de los diez está en `main`. Todos esperan la prueba en Foundry, así que ninguno se cierra.
+
+## 3.52.1 · Tables that fit every window, and a more exact undo
+- En las vistas "amplia" y "compacta" las tablas no pasan a tarjetas: por debajo de 640 px se desplazan dentro de `.jjk-table-wrap`. Una tabla nunca debe ensanchar su ventana.
+- `tools/ui-qa/resize.mjs` cambia de tamaño cada ventana abierta. Ejecútalo en las cinco vistas al tocar estilos de tablas o ventanas.
+- Todo `DialogV2` del módulo lleva la clase `jjk5e-ui` y `resizable: true`; lo comprueba `tests/adaptive-tables.test.mjs`.
+- Un efecto que el módulo crea sin `origin` puede guardar en `flags.jjk5e.cause` el uuid del objeto que lo causó. Solo lo lee el deshacer.
+- Límites conocidos del deshacer: no reabre un dominio que se cerró por su propio veredicto (Deadly Sentencing), no quita la EM temporal que da el dominio al empezar el turno (Disaster Verdure) y, si dos usos de Get Crushed suman en un mismo efecto, deshacer el segundo no baja la suma.

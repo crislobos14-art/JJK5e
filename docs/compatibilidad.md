@@ -23,7 +23,7 @@ Qué hace JJK 5e con cada módulo y qué pasa sin él. **Solo se ha probado sin 
 
 El informe de integración del DJ dice qué módulos están activos y si falta alguna función que JJK necesita.
 
-## Migrar a 3.52.0
+## Migrar a 3.52.1
 
 1. Haz una copia del mundo.
 2. Instala la versión y recarga con F5 en todos los navegadores.
@@ -33,4 +33,4 @@ El informe de integración del DJ dice qué módulos están activos y si falta a
    Quien ya tenga una Cursewrought Armor, Gradient Armor o Floating Armor debe quitarla y añadirla otra vez para elegir su armadura.
 4. Las criaturas invocadas antes de actualizar siguen con su registro anterior. Si una da problemas, devuélvela y vuelve a invocarla.
 
-No hay cambio de datos del mundo: se puede volver a la 3.51.1 con `rollback-v3.51.1.zip`.
+No hay cambio de datos del mundo: se puede volver a la 3.52.0 con `rollback-v3.52.0.zip`.

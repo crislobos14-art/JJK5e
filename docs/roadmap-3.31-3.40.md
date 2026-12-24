@@ -217,3 +217,6 @@ Actualización de personajes, turnos hacia atrás, nombre de Soul Awareness y re
 
 ## 3.52.0 · Deshacer un uso, ficha y división del script
 Deshacer completo desde la tarjeta, tarjeta JJK de la ficha más corta y 15 módulos por tema.
+
+## 3.52.1 · Tablas en ventanas estrechas y deshacer
+Revisión de cada ventana al cambiar de tamaño, vistas amplia y compacta, historial de EM del monitor y dos correcciones del deshacer.

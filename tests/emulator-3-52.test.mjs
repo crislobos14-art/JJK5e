@@ -107,6 +107,15 @@ test("An attack that a technique starts by itself goes back with it", { skip }, 
   assert.deepEqual(undo(`const [a, e] = kit("Shrine", undefined, { level: 11 }), was = ceOf(a).value, h = hp(e); dice(18, 5, 5, 5, 5); await use(act(a, "Slicing and Severing", "Dismantle as a bonus action")); await calm(20); const n = uses().length, r = [n > 1, h - hp(e) > 0, was - ceOf(a).value > 0]; await back(uses()[0].id); return [...r, h - hp(e), was - ceOf(a).value, uses().every(m => m.flags.jjk5e.undone)];`), [true, true, true, 0, 0, true]);
 });
 
+test("The concentration of a second use belongs to it, not to the first one", { skip }, () => {
+  // dnd5e begins concentration before the card is in the chat.
+  assert.deepEqual(undo(`const [a] = kit("Vairocana", undefined, { level: 11 }), find = act(a, "Harmony", "Locate Creature"), rows = id => api.rewind.lines(id).filter(l => /Concentrating/.test(l.label)).length; await use(find); await calm(20); const one = last(); later(8); await use(find); await calm(20); const two = last(), r = [one !== two, rows(one), rows(two)]; await back(one); r.push(names(a).filter(n => /Concentrating/.test(n)).length); await back(two); return [...r, names(a).filter(n => /Concentrating/.test(n)).length];`), [true, 0, 1, 1, 0]);
+});
+
+test("Maximum hit points that a use took come back with the current ones", { skip }, () => {
+  assert.deepEqual(undo(`const [a, e] = kit("Cursed Speech"), crush = act(a, "Power of Words", "Get Crushed"); await use(crush); await calm(20); const id = last(), hit = [hp(e) < 9000, api.rewind.lines(id).every(l => l.sure)]; await back(id); return [...hit, hp(e), names(e)];`), [true, true, 9000, []]);
+});
+
 test("The window ticks what names the use; a player asks the GM", { skip }, () => {
   assert.deepEqual(undo(`const [a, e] = kit("Fa Jin", undefined, { level: 11 }), was = ceOf(a).value; dice(1); await use(act(a, "Fist of Explosive Power", "Blunt")); await calm(20); const id = last(); await e.createEmbeddedDocuments("ActiveEffect", [{ name: "Loose" }]); await calm(); await api.rewind.ask(id); await calm(20); return [was - ceOf(a).value, hp(e)];`), [0, 9000]);
   const asked = undo(`const [a, e] = kit("Fa Jin", undefined, { level: 11 }); await use(act(a, "Negative Jin", "Negative Jin")); await calm(10); const id = last(), sent = await api.rewind.ask(id); await calm(10); const card = [...w.game.messages.values()].at(-1); return [sent, /data-jjk5e-rewind/.test(card.content), card.whisper?.length > 0, !!w.game.messages.get(id).flags.jjk5e.undone];`, true);

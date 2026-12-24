@@ -626,6 +626,11 @@ table.jjk-fit th { hyphens: manual; }
 table.jjk-fit tr:has(button, input) > :is(th, td) { vertical-align: middle; }
 table.jjk-fit td > strong { overflow-wrap: normal; hyphens: none; }
 table.jjk-fit :is(td, th) img { max-width: 100%; height: auto; }
+/* 3.52.1: two columns stay a table at any width, so in the narrowest windows their long words break instead of leaving the window. */
+@container jjk-table (max-width: 330px) {
+  :where([data-jjk-tables]:not([data-jjk-tables=scroll])) table.jjk-fit:is([data-jjk-cols="1"], [data-jjk-cols="2"]):not(.jjk-fit-form) :is(th, td) { overflow-wrap: anywhere; hyphens: auto; }
+  :where([data-jjk-tables]:not([data-jjk-tables=scroll])) table.jjk-fit[data-jjk-cols="2"]:not(.jjk-fit-form) :is(th, td):first-child { min-width: 5.5em; }
+}
 
 /* Comfortable: wide windows get room to breathe. */
 @container jjk-table (min-width: 760px) {
@@ -638,6 +643,12 @@ table.jjk-fit :is(td, th) img { max-width: 100%; height: auto; }
   :where([data-jjk-tables=auto]) table.jjk-fit :is(th, td) { padding: 3px 5px; font-size: .92em; }
 }
 :where([data-jjk-tables=compact]) table.jjk-fit :is(th, td) { padding: 3px 5px; font-size: .92em; line-height: 1.25; }
+/* 3.52.1: these two views never turn into cards, so in a narrow window their tables scroll sideways inside their own box instead of
+   leaving the window. Wide windows keep the header that follows the scroll. */
+:where([data-jjk-tables=comfortable], [data-jjk-tables=compact]) .window-content { container-type: inline-size; }
+@container (max-width: 640px) {
+  :where([data-jjk-tables=comfortable], [data-jjk-tables=compact]) .jjk-table-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+}
 
 /* Cards: narrow windows (or the forced view) show each row as a card with the column name beside its value. */
 @container jjk-table (max-width: 420px) {

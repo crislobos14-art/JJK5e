@@ -69,7 +69,7 @@ async function history(actor) {
   const rows=api().ceHistory(actor);
   const states={reserved:"Reservada",review:"En revisión",committed:"Confirmada",cancelled:"Cancelada",refunded:"Devuelta"};
   const content=rows.map(r=>`<li>${esc(r.time?new Date(r.time).toLocaleString():"—")} · ${esc(r.label)} · ${metric(r.amount)} ${tr("EM","CE")} · ${esc(tr(states[r.state]??r.state,r.state))}</li>`).join("");
-  return foundry.applications.api.DialogV2.wait({window:{title:actor.name,resizable:true},
+  return foundry.applications.api.DialogV2.wait({classes:["jjk5e-ui","jjk5e-dialog"],window:{title:actor.name,resizable:true},
     content:"<ol>"+(content||"<li>"+tr("Sin movimientos","No entries")+"</li>")+"</ol>",
     buttons:[{action:"close",label:tr("Cerrar","Close")}],rejectClose:false});
 }

@@ -1,4 +1,15 @@
 # Changelog
+## 3.52.1 - Tables that fit every window, and a more exact undo
+
+**Tables and windows**
+- With the table view set to **Comfortable** or **Compact**, tables no longer leave a narrow window. They scroll sideways inside their own box.
+- In the narrowest windows, two-column tables break their long words instead of being cut off.
+- The cursed energy history opened from the combat monitor now has the look of the other windows.
+
+**Undo a whole use**
+- The concentration of a second use of the same technique belongs to that use. Undoing the first one no longer offers to end it.
+- **Get Crushed**: undoing it also gives back the current hit points lost with the maximum, and its effect comes ticked.
+
 ## 3.52.0 - Undo a whole use, and a lighter sheet
 
 **Undo a whole use**

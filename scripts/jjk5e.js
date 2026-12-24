@@ -13933,13 +13933,13 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
 
 /* ---- Get Crushed: the damage is lost maximum HP (back on a long rest), again at the start of each of its turns ---- */
 const crushEffect = (actor) => actor?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.kind === "crushLoss");
-async function applyCrushLoss(actor, amount) {
+async function applyCrushLoss(actor, amount, cause = null) {
   const n = Math.floor(Number(amount));
   if (!actor?.isOwner || !(n > 0)) return 0;
   const total = (Number(crushEffect(actor)?.flags?.[MODULE_ID]?.crushTotal) || 0) + n;
   await setKindEffect(actor, "crushLoss", { name: `${t("CursedSpeech.CrushName")} (-${total})`, img: "modules/jjk5e/icons/reduced.svg",
     changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
-    description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total } } });
+    description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total, ...(cause ? { cause } : {}) } } });
   const hp = actor.system?.attributes?.hp ?? {};
   const max = healthMax262(hp);
   if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
@@ -13965,7 +13965,7 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
 });
 Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
   if (!(Number(options?.jjk5eMaxLoss) > 0)) return;
-  applyCrushLoss(actor, options.jjk5eMaxLoss).catch((err) => reportError("get crushed", err));
+  applyCrushLoss(actor, options.jjk5eMaxLoss, maxHpOnlySource(options)?.item?.uuid).catch((err) => reportError("get crushed", err));
 });
 Hooks.on("updateCombat", (combat, changes) => {
   if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
