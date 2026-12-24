@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 410 | 0 | 92 | 1 | 2 | 0 | 81 | 81 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 256 | 0 | 109 | 2 | 30 | 0 | 0 | 64 % automatizado, 92 % con ayuda |
+| Técnicas innatas | 586 | 411 | 0 | 91 | 1 | 2 | 0 | 81 | 81 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 271 | 0 | 96 | 2 | 28 | 0 | 0 | 68 % automatizado, 93 % con ayuda |
 | Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -39,7 +39,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Blood Manipulation | 7 | 19 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Body Manipulation | 4 | 2 | 0 | 2 | 2 | 0 | 1 | 0 | 0 |
 | Boogie Woogie | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Centipede Shroud | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
+| Centipede Shroud | 6 | 13 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Clone | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Comedian | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Construction | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -124,7 +124,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Blazing Courage**: Domain Expansion: Fire of the Heart (parcial), Freezing Resolve (parcial), Mantle of Resolve (parcial), Maximum: Conflagration (parcial).
 - **Body Manipulation**: Brain Manipulation (parcial), Graverobber (parcial), Immortality (manual), Skill Theft (manual).
 - **Boogie Woogie**: Boogie (parcial).
-- **Centipede Shroud**: Cursed Centipede (parcial), Earthquake (parcial), Insect Storage (parcial).
+- **Centipede Shroud**: Earthquake (parcial), Insect Storage (parcial).
 - **Contractual Recreation**: Contractual Control (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial).

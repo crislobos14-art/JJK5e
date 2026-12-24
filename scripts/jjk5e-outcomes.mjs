@@ -5,8 +5,10 @@
  * On an item, flags.jjk5e:
  *   blackened     { effect, max }                              a CON save against the technique failed by 5 gives that effect
  *   neurotoxin    { ready, save, success, fail, badly }        `ready`: the activity that pays; `save`: [item, activityId] it replaces; lists of effect ids
+ *   onSuccess     { [activityId]: { effect?, immune? } }      a success gives that effect, or seconds of immunity to the item's effects
  *   omniscient    { store, swap }                              the activity that rolls the die, and the one that uses it
- * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }.
+ * On an effect: wary true: advantage on the next save against the item it comes from.
+ * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }, immuneTo { [caster_item]: world time }.
  */
 /** Which outcome of Crippling Neurotoxin a save earns. Pure. */
 export const neuroTier = (total, dc) => (total >= dc ? "success" : dc - total >= 5 ? "badly" : "fail");
@@ -21,7 +23,7 @@ export function fistFormula(formula, dice) {
 }
 
 export function connectOutcomes(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel, liveWard, hasFeatureNamed, actorToken, originActor, docClass, seconds, midiActive, updateActivity } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel, liveWard, hasFeatureNamed, actorToken, originActor, originItem, docClass, seconds, midiActive, updateActivity } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
@@ -33,7 +35,8 @@ export function connectOutcomes(d) {
   const DONE = new Set();
   const blackenedFor = (activity) => { const item = withFlag(actorOf(activity), "blackened"); return item && flags(activity.item).technique === "Rot" && [...(activity.save?.ability ?? [])].includes("con") ? item : null; };
   const neuroFor = (activity) => { const actor = actorOf(activity), item = withFlag(actor, "neurotoxin"), save = flags(item).neurotoxin?.save; return save && baseName(activity.item) === save[0] && activity.id === save[1] && live(actor, (f) => f.neuroReady).length ? item : null; };
-  const wants = (activity) => activity?.type === "save" && (blackenedFor(activity) || neuroFor(activity));
+  const wants = (activity) => activity?.type === "save" && (blackenedFor(activity) || neuroFor(activity) || winFor(activity));
+  const winFor = (activity) => (activity?.id ? flags(activity.item).onSuccess?.[activity.id] : null) ?? null;
   async function outcome({ activityUuid, targetUuid, total, dc: rolled = null, useKey }) {
     const activity = await fromUuid(activityUuid).catch(() => null), found = await fromUuid(targetUuid).catch(() => null), target = found?.actor ?? found, dc = Number(rolled ?? activity?.save?.dc?.value);
     if (!activity || target?.documentName !== "Actor" || !Number.isFinite(dc) || !Number.isFinite(Number(total))) return false;
@@ -43,6 +46,9 @@ export function connectOutcomes(d) {
     if (DONE.size > 500) DONE.delete(DONE.values().next().value);
     const actor = actorOf(activity), black = blackenedFor(activity), neuro = neuroFor(activity);
     const give = (item, ids, extra = {}) => target.createEmbeddedDocuments("ActiveEffect", ids.map((id) => item.effects.get(id)).filter(Boolean).map((e) => { const { _id, ...data } = e.toObject(); return fxData({ ...data, transfer: false, disabled: false, origin: item.uuid, flags: { ...(data.flags ?? {}), [ID]: { ...(data.flags?.[ID] ?? {}), ...extra } } }); }));
+    const win = total >= dc ? winFor(activity) : null;
+    if (win?.effect) await give(activity.item, [win.effect]);
+    if (win?.immune) await immunize(target, activity.item, win.immune);
     if (black && dc - total >= 5) {
       const rule = flags(black).blackened, next = blackenedNext(flags(target).blackened?.[actor.id], target.system?.attributes?.exhaustion, rule.max);
       if (next) { await target.setFlag(ID, `blackened.${actor.id}`, next); await give(black, [rule.effect]); }
@@ -78,6 +84,33 @@ export function connectOutcomes(d) {
     if (!activityUuid || !actor || !Number.isFinite(dc)) return;
     outcome({ activityUuid, targetUuid: actor.uuid, total: Number(roll.total), dc, useKey: `msg:${message.system.origin ?? message.id}` }).catch((err) => reportError("save outcome", err));
   });
+
+  /* ---- «Once a creature passes this saving throw, it becomes immune to this effect for 24 hours» ---- */
+  const immuneKey = (item) => `${item?.actor?.id}_${item?.id}`, clock = () => Number(game.time?.worldTime) || 0;
+  const immuneRule = (item) => Object.values(flags(item).onSuccess ?? {}).find((r) => r?.immune) ?? null;
+  const immunize = (target, item, time) => target.setFlag(ID, `immuneTo.${immuneKey(item)}`, clock() + time);
+  Hooks.on("preCreateActiveEffect", quiet("immunity", (effect) => {
+    const target = effect?.parent, item = target?.documentName === "Actor" && effect.origin ? originItem(effect) : null;
+    if (!immuneRule(item) || !(Number(flags(target).immuneTo?.[immuneKey(item)]) > clock())) return;
+    ui.notifications.info(t("Outcome.Immune", { name: target.name, item: item.name }));
+    return false;
+  }));
+  // The save repeated at the end of its turns counts too.
+  onHook("dnd5e.rollSavingThrow", async (rolls, data) => {
+    const target = data?.subject, roll = [rolls].flat()[0], dc = Number(roll?.options?.target);
+    if (target?.documentName !== "Actor" || !target.isOwner || !Number.isFinite(dc) || roll.total < dc) return;
+    for (const item of new Set(live(target, (_f, e) => !e.transfer && e.origin).map((e) => originItem(e)))) {
+      const rule = immuneRule(item), activity = rule && item.system.activities.get(Object.keys(flags(item).onSuccess).find((id) => flags(item).onSuccess[id] === rule));
+      if (activity && [...(activity.save?.ability ?? [])].includes(data.ability)) await immunize(target, item, rule.immune);
+    }
+  });
+  /* ---- «advantage on the next save against this feature that happens within 1 minute» ---- */
+  Hooks.on("dnd5e.preRollSavingThrowV2", quiet("wary", (config) => {
+    const target = config?.subject, effect = live(target, (f) => f.wary)[0], item = effect && originItem(effect), activity = item?.system?.activities?.get?.(Object.keys(flags(item).onSuccess ?? {})[0]), dc = Number(config?.target ?? config?.rolls?.[0]?.options?.target);
+    if (!activity || !target.isOwner || ![...(activity.save?.ability ?? [])].includes(config.ability) || (Number.isFinite(dc) && dc !== Number(activity.save.dc?.value))) return;
+    config.advantage = true;
+    target.deleteEmbeddedDocuments("ActiveEffect", [effect.id]).catch((err) => reportError("wary", err));
+  }));
 
   /* ---- Crippling Neurotoxin: paid before the save, and stronger than the poison it replaces ---- */
   onHook("dnd5e.postUseActivity", async (activity) => {

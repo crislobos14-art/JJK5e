@@ -23,6 +23,45 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "BestFriendPick01": {
+    "_id": "BestFriendPick01",
+    "type": "utility",
+    "name": "Choose your Best Friend (start of combat)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +76,10 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "rev": "67892b1c2c",
-   "automationNotes": "Choose the Best Friend at the start of combat; its benefits are applied by hand.",
-   "automation": "manual"
+   "rev": "2c271fe523",
+   "automationNotes": "Target an ally at the start of combat. Swapping it costs no CE. When you two flank a creature, you both add your proficiency bonus to melee damage. If it takes the place of an ally that had an enemy in reach, the attack with advantage of Round of Applause has 3 more critical range. It ends with the combat.",
+   "automation": "automated",
+   "befriend": "BestFriendPick01"
   }
  },
  "folder": "lYPG7qB66tA5vtjF",

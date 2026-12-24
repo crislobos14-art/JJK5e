@@ -16,7 +16,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Blood Manipulation | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | drops | 4174170154da |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | d3e54e0a4943 |
-| Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | 58ff1d9ef6fd |
+| Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | 9ba9f72f88f8 |
 | Clone | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | frames | 6d0c285cd101 |
 | Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | stars | c9dcf16e7cbe |
 | Construction | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | crack | 63aa18d8c3b2 |
@@ -47,7 +47,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 014be631f668 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | a8aaadcc2cc4 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 0d267937ce1b |
-| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 91cf63e011c8 |
+| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | c9283678be8a |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | f2e8ddb5590c |
 | Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | 4b14f6f33764 |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 920426b842a3 |
@@ -80,7 +80,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Star Dictator | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 2 | 1 | stars | 44153a5cb78f |
 | Star Rage | 3 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 1 | vortex | 131555eed7e5 |
 | Starlight Symphony | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 2 | 1 | petals | 928e13d0ef65 |
-| Straw Doll Technique | 5 | 14 | 0 | 1 | 8 | 0 | 0 | 5 | 0 | 3 | burst | 510294737e27 |
+| Straw Doll Technique | 5 | 14 | 0 | 1 | 8 | 0 | 0 | 5 | 0 | 3 | burst | 1e99d2f7a01a |
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | 6d355a8c3740 |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
 | Ten Shadows | 6 | 29 | 0 | 1 | 0 | 0 | 0 | 28 | 14 | 0 | smoke | e3b810f8992d |

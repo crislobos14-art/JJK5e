@@ -47,6 +47,9 @@ import { createSummonEngine, activeEntries, summonerDead, summonInheritance, sum
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { rerollOutcome } from "./jjk5e-table-rules.mjs";
 import { connectMinions } from "./jjk5e-minions.mjs";
+import { connectCentipede } from "./jjk5e-centipede.mjs";
+import { connectContests } from "./jjk5e-contests.mjs";
+import { connectMastery } from "./jjk5e-mastery.mjs";
 import { connectOutcomes } from "./jjk5e-outcomes.mjs";
 import { connectSeance } from "./jjk5e-seance.mjs";
 import { connectDamageRules } from "./jjk5e-damage-rules.mjs";
@@ -796,7 +799,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const signature = !scaling && !maximumMode && actor?.getFlag?.(MODULE_ID,"signatureMove");
   const freeSignature = signature && signature.itemId === activity.item.id && signature.activityId === activity.id &&
     hasSignature(actor) && eligibleSignature(activity);
-  const domainWaivesCE = freeSignature || RULES?.freeNow(activity) || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = freeSignature || RULES?.freeNow(activity) || MASTERY?.freeSwap(actor, activity) || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
@@ -1542,7 +1545,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, RULES = null;
+let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, RULES = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -1586,6 +1589,7 @@ function spendFreeChoice(actor) {
   if (actor.isOwner) actor.setFlag(MODULE_ID,"freeChoice",turn).catch(error=>reportError("Free",error));
 }
 function reactionSpent(actor, { recheck = false, ordinary = false } = {}) {
+  if (MASTERY?.stopsReaction(actor)) return true;
   const cycle = reactionCycle(actor);
   const local = cycle !== null && COMBAT_REACTIONS.get(game.combat.id)?.get(actor.uuid) === cycle;
   const stamp=reactionStamp252(actor);
@@ -5542,9 +5546,10 @@ GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid, use
   const before = new Map(swaps.flat().map((d) => [d.id, { x: d.x, y: d.y, elevation: d.elevation }]));
   const updates = swaps.flatMap(([a, b]) => [{ _id: a.id, ...before.get(b.id) }, { _id: b.id, ...before.get(a.id) }]);
   await scene.updateEmbeddedDocuments("Token", updates, { animate: false, teleport: true, jjk5eTokenSwap: true });
+  await CONTESTS?.swapped(actor, swaps.flat()).catch((err) => reportError("swap", err));
   // Woogie: an enemy teleported is disoriented and loses its reaction.
   if (woogie) await woogieDisorient(actor, source, swaps.flat().filter((d) => d.id !== source.id)).catch((err) => reportError("woogie", err));
-  if (hasBoogieFeature(actor, "Round of Applause")) await applauseAfterSwap(actor, scene, source, before).catch((err) => reportError("round of applause", err));
+  if (hasBoogieFeature(actor, "Round of Applause")) await applauseAfterSwap(actor, scene, source, before, swaps).catch((err) => reportError("round of applause", err));
 };
 
 /** Woogie: swapped enemies get the item's Disoriented effect (1 round) and, with Midi-QOL, their reaction is spent. */
@@ -5564,7 +5569,7 @@ async function woogieDisorient(actor, source, moved) {
   }
 }
 /** Round of Applause: a swap that brings allies and enemies into (or out of) melee grants advantage on the next attack. */
-async function applauseAfterSwap(actor, scene, source, before) {
+async function applauseAfterSwap(actor, scene, source, before, swaps = []) {
   const ppf = ftToPx(scene, 1), mine = Number(source.disposition);
   const side = (d) => (d.id === source.id || Number(d.disposition) === mine ? "ally"
     : mine !== 0 && Number(d.disposition) === -mine ? "enemy" : null);
@@ -5576,7 +5581,11 @@ async function applauseAfterSwap(actor, scene, source, before) {
   const others = [...scene.tokens].filter((d) => !before.has(d.id) && (d.actor?.system?.attributes?.hp?.value ?? 1) > 0)
     .map((d) => ({ id: d.id, side: side(d), at: feet(d) }));
   if (!applauseAdvantage(moved, others)) return false;
-  await actor.setFlag(MODULE_ID, "applauseAdvantage", { at: Date.now() });
+  // Maximum: Best Friend: the ally that the friend replaced had an enemy in reach right before the swap.
+  const foes = [...others.map((o) => ({ ...o, was: o.at })), ...moved.map((m) => ({ ...m, was: m.from }))].filter((o) => o.side === "enemy");
+  const melee = (tk) => { const p = moved.find((m) => m.id === tk.id)?.from; return !!p && foes.some((o) => Math.hypot(o.was.x - p.x, o.was.y - p.y) <= 7.5); };
+  const crit = MASTERY?.friendCritical(actor, swaps, melee) || 0;
+  await actor.setFlag(MODULE_ID, "applauseAdvantage", { at: Date.now(), ...(crit ? { crit } : {}) });
   await chat(actor, `<p><strong>Round of Applause</strong> — ${t("Notify.ApplauseAdvantage")}</p>`);
   return true;
 }
@@ -24021,11 +24030,13 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   const effect = neuralDisruptionOf(actor);
-  if (!effect || !activity?.item?.flags?.[MODULE_ID]?.technique || usageConfig?.jjk5eNeuralOk) return;
+  // Improved Resonance: every feature that costs CE, with Charisma and disadvantage.
+  const seal = effect?.flags?.[MODULE_ID]?.resonanceSeal;
+  if (!effect || usageConfig?.jjk5eNeuralOk || !(seal ? activityCost(activity, actor) > 0 : activity?.item?.flags?.[MODULE_ID]?.technique)) return;
   const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
   const dc = Number(effect.flags[MODULE_ID].neuralDC) || originSaveDC(effect);
   (async () => {
-    const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+    const rolls = await actor.rollSavingThrow?.({ ability: seal ? "cha" : "con", target: dc, ...(seal ? { disadvantage: true } : {}) });
     const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
     if (total >= dc) return original?.use?.({ ...(usageConfig ?? {}), jjk5eNeuralOk: true });
     const cost = Math.max(0, activityCost(activity, actor));
@@ -27048,8 +27059,17 @@ connectSeance({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTec
   poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, inOwnDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor) });
 
 // 3.47: what follows a save or a d20 for some feats (scripts/jjk5e-outcomes.mjs).
-connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, docClass, midiActive,
+connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, originItem, docClass, midiActive,
   characterLevel: (actor) => techniqueLevel(actor) || characterLevel(actor), seconds: secondsMarked, updateActivity: updateOutputActivity, outcomes: rerollOutcome });
+
+// 3.48: grapples, shoves and the fake clap (scripts/jjk5e-contests.mjs); feats that sharpen another feature (scripts/jjk5e-mastery.mjs).
+const summonTokens = (actor) => [...((actorToken(actor)?.document ?? actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.flags?.[MODULE_ID]?.summon?.summonerUuid === actor?.uuid);
+CONTESTS = connectContests({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
+MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC: ceSaveDCOf, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor, isRawCE,
+  updateActivity: updateOutputActivity, summonTokens, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1 });
+
+// 3.48: the hit points of the Cursed Centipede and the damage it shares (scripts/jjk5e-centipede.mjs).
+connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

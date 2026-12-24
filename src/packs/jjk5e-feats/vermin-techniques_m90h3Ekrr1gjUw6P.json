@@ -24,12 +24,13 @@
    "QzFDMV0IXGLPeejj": {
     "_id": "QzFDMV0IXGLPeejj",
     "type": "utility",
-    "name": "Action (3 CE): grappled",
+    "name": "Grasping Hand (3 CE, replaces an attack)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -38,29 +39,26 @@
      }
     },
     "range": {
-     "value": "5",
-     "units": "ft"
+     "units": "spec",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
     },
-    "effects": [
-     {
-      "_id": "6ZxHV2sYty5yvxbe",
-      "onSave": false
-     }
-    ]
+    "effects": []
    },
    "saNRHq0C4UVYRRca": {
     "_id": "saNRHq0C4UVYRRca",
     "type": "utility",
-    "name": "Action (6 CE): Vermin Techniques",
+    "name": "Transport Via Bugs (6 CE)",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -109,9 +107,23 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "683e4246fb",
+   "rev": "0efd016a6e",
    "automation": "partial",
-   "automationNotes": "The activity marks the action and its cost. Resolve the grapple with Grapple and the damage of each turn by hand."
+   "automationNotes": "Grasping Hand rolls a Cursed Energy (Arcana) check from your closest swarm, with +1 and 5 ft more for each size over Medium. The table moves whoever is pulled into the swarm, and whoever travels between two swarms. Insect Cloak: add the hit points of the swarm as temporary hit points by hand.",
+   "contest": {
+    "QzFDMV0IXGLPeejj": {
+     "mine": [
+      "ce"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "6ZxHV2sYty5yvxbe",
+     "reach": 5,
+     "from": "Insect Swarm"
+    }
+   }
   }
  },
  "effects": [

@@ -110,7 +110,19 @@
       "onSave": false
      },
      {
-      "_id": "zYndTX9AcXuLtuiv",
+      "_id": "L4YuTworCJBEFwZV",
+      "onSave": false
+     },
+     {
+      "_id": "zEwcHbtZSQnJExnS",
+      "onSave": false
+     },
+     {
+      "_id": "wReJyKUEjFWsuiCx",
+      "onSave": false
+     },
+     {
+      "_id": "puFjGpkeSoXeeN9X",
       "onSave": false
      }
     ],
@@ -138,7 +150,7 @@
    "ceCosts": {
     "sUe5ynj33eA6bhwN": 1
    },
-   "rev": "1df7b2205c",
+   "rev": "03feba978a",
    "prereq": {
     "features": [
      [
@@ -149,8 +161,13 @@
    "chooseEffects": {
     "OAalhcbCD5UTCA78": {}
    },
-   "automation": "partial",
-   "automationNotes": "Enable the trait you chose. The elemental rider asks which effect to apply and lasts CE modifier rounds. The extra fire damage, the lost reactions, the ignored resistance and the 10-ft push of force are resolved at the table."
+   "automation": "automated",
+   "automationNotes": "Enable the trait you chose. The elemental rider asks which effect to apply, once per turn: it lasts CE modifier rounds and stacks up to your proficiency bonus. Fire adds 2 to the damage of your cursed energy. Lightning takes away the reactions. Force pushes 10 ft. The physical types make your damage ignore that resistance.",
+   "forcedMove": {
+    "OAalhcbCD5UTCA78": {
+     "feet": 10
+    }
+   }
   }
  },
  "effects": [
@@ -355,7 +372,8 @@
    "statuses": [],
    "flags": {
     "jjk5e": {
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "rider": {}
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.70rt2v4YjpgbwPaP"
@@ -381,7 +399,8 @@
    "statuses": [],
    "flags": {
     "jjk5e": {
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "rider": {}
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.1XT1GIDbeH8xGdzY"
@@ -402,7 +421,10 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "rider": {
+      "fire": 2
+     }
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.kta7XeVAYnvrrFyE"
@@ -423,31 +445,12 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "rider": {},
+     "noReaction": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.NnQzkCyeJnYZ3Ggh"
-  },
-  {
-   "_id": "zYndTX9AcXuLtuiv",
-   "name": "Bludgeoning, piercing or slashing: resistance ignored (Elemental Mastery)",
-   "img": "modules/jjk5e/icons/feat.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [],
-   "duration": {
-    "rounds": 1
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": null,
-     "durationCEModRounds": true
-    }
-   },
-   "_key": "!items.effects!rxWwehwG1wa5VsCa.zYndTX9AcXuLtuiv"
   },
   {
    "_id": "AzjR4ZYeivtXtxGY",
@@ -480,6 +483,99 @@
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.AzjR4ZYeivtXtxGY"
+  },
+  {
+   "_id": "L4YuTworCJBEFwZV",
+   "name": "Bludgeoning: resistance ignored (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModRounds": true,
+     "rider": {
+      "ignores": "bludgeoning"
+     }
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.L4YuTworCJBEFwZV"
+  },
+  {
+   "_id": "zEwcHbtZSQnJExnS",
+   "name": "Piercing: resistance ignored (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModRounds": true,
+     "rider": {
+      "ignores": "piercing"
+     }
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.zEwcHbtZSQnJExnS"
+  },
+  {
+   "_id": "wReJyKUEjFWsuiCx",
+   "name": "Slashing: resistance ignored (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModRounds": true,
+     "rider": {
+      "ignores": "slashing"
+     }
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.wReJyKUEjFWsuiCx"
+  },
+  {
+   "_id": "puFjGpkeSoXeeN9X",
+   "name": "Force: knocked back 10 ft (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "rider": {
+      "pushes": 10
+     }
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.puFjGpkeSoXeeN9X"
   }
  ],
  "folder": "58RlNbYPWxO2Xi4E",

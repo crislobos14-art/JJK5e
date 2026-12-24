@@ -38,8 +38,18 @@
      }
     },
     "duration": {
-     "value": "1",
-     "units": "minute"
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
@@ -53,9 +63,9 @@
    "ceCosts": {
     "9oDXUcz09THGyoVb": 1
    },
-   "rev": "96aca61a6f",
-   "automation": "partial",
-   "automationNotes": "Your weapon attacks can use the CE modifier. On a natural 1, make the CE check by hand. Imbuing an object is resolved at the table."
+   "rev": "6d9e38d76f",
+   "automation": "automated",
+   "automationNotes": "Your weapon attacks can use the CE modifier. On a natural 1 with it, the module rolls the CE check: a failure shatters the weapon, which is unequipped and cannot attack, or burns you for 1 necrotic damage. Imbuing asks which weapon: it deals necrotic damage for 1 minute."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

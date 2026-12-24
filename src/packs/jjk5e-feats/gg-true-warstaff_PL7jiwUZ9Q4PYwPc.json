@@ -51,75 +51,13 @@
      "value": "1",
      "units": "minute",
      "concentration": false
-    }
-   },
-   "73MXEjLFdFJ2k2RA": {
-    "_id": "73MXEjLFdFJ2k2RA",
-    "type": "attack",
-    "name": "GG True Warstaff strike (15 ft)",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
-     "override": true
     },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "value": "15",
-     "units": "ft",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "attack": {
-     "ability": "spellcasting",
-     "bonus": "",
-     "critical": {
-      "threshold": null
-     },
-     "flat": false,
-     "type": {
-      "value": "melee",
-      "classification": "weapon"
+    "effects": [
+     {
+      "_id": "q3xEpAe4T2YgH9A7",
+      "onSave": false
      }
-    },
-    "damage": {
-     "includeBase": false,
-     "parts": [
-      {
-       "number": 2,
-       "denomination": 4,
-       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
-       "types": [
-        "piercing"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {}
-      }
-     ]
-    }
+    ]
    }
   },
   "prerequisites": {
@@ -142,20 +80,36 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "9d64ab673b",
-   "critByLevel": {
-    "73MXEjLFdFJ2k2RA": [
-     [
-      1,
-      19
-     ]
-    ]
-   },
-   "automation": "partial",
-   "automationNotes": "For 1 minute use this strike instead of the Warstaff's: one more damage die, 15 ft and a critical on 19 or 20. On a critical hit use Ink twice to mark 2 seconds."
+   "rev": "1fb5033ce9",
+   "automation": "automated",
+   "automationNotes": "For 1 minute the Warstaff strike has one more damage die, 15 ft of reach and 1 more critical range. After a critical hit, the next Ink of that turn marks 2 seconds."
   }
  },
  "folder": "hKb2rJntQlJugE10",
  "sort": 200,
- "_key": "!items!PL7jiwUZ9Q4PYwPc"
+ "_key": "!items!PL7jiwUZ9Q4PYwPc",
+ "effects": [
+  {
+   "_id": "q3xEpAe4T2YgH9A7",
+   "name": "GG True Warstaff",
+   "img": "modules/jjk5e/icons/techniques/g-warstaff.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "ggStaff": true
+    }
+   },
+   "_key": "!items.effects!PL7jiwUZ9Q4PYwPc.q3xEpAe4T2YgH9A7"
+  }
+ ]
 }

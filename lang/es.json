@@ -3070,6 +3070,12 @@
       "Failed": "Disrupción neural: falla la salvación de Constitución (CD {dc}); {name} no tiene efecto y se desperdician {cost} de EM."
     },
     "Centipede": {
+      "Hit": "{name} recibe {n} de daño.",
+      "It": "Lo recibe el ciempiés ({hp}/{max} PG)",
+      "You": "Lo recibe {name}",
+      "Dies": "El ciempiés de {name} muere.",
+      "TookIt": "El ciempiés de {name} recibe {n} de daño en su lugar.",
+      "TookYou": "{name} recibe {n} de daño en lugar del ciempiés.",
       "AlreadySummoned": "Ese shikigami ya está invocado.",
       "OneOnly": "Hasta el nivel 11 no puedes tener invocados a la vez el ciempiés y el milpiés.",
       "NeedSummoned": "Earthquake como acción adicional requiere tener invocado tu ciempiés maldito."
@@ -3270,6 +3276,7 @@
       "NoTechnique": "No puedes usar tu técnica innata durante una sesión."
     },
     "Outcome": {
+      "Immune": "{name} es inmune a {item} por ahora.",
       "NoneMarked": "Ninguna criatura de aquí está marcada por 6 segundos.",
       "Whose": "¿De quién sustituirás una tirada?",
       "Stored": "Dado guardado para <strong>{name}</strong>: {die}.",
@@ -3278,6 +3285,35 @@
       "NoDie": "No guardas ningún dado.",
       "NoRoll": "{name} no tiene un ataque ni una salvación reciente.",
       "Swapped": "<strong>{name}</strong>, {kind}: el d20 pasa a ser {die}. Total {old}, ahora <strong>{total}</strong>."
+    },
+    "Contest": {
+      "One": "Marca una sola criatura.",
+      "NoBody": "{name} no está en la escena.",
+      "Far": "{name} está fuera de alcance.",
+      "Unknown": "Aún no has intercambiado a {name}.",
+      "Big": "{name} es demasiado grande.",
+      "Choose": "¿Qué le haces a {name}?",
+      "hold": "Agarrar",
+      "prone": "Derribar",
+      "push": "Empujar 5 pies",
+      "Won": "{mine} contra {theirs}: {name} pierde.",
+      "Lost": "{mine} contra {theirs}: {name} resiste.",
+      "Wasted": "<strong>{name}</strong> ataca hacia el lado equivocado con {item}: el ataque se pierde."
+    },
+    "Mastery": {
+      "OneAlly": "Marca a un aliado.",
+      "Friend": "Best Friend de {name}",
+      "OneSwarm": "Marca uno de tus enjambres.",
+      "Reinforced": "{name} ya está reforzado.",
+      "Through": "El disparo también atraviesa a {names}.",
+      "ThroughNone": "El disparo no acierta a nadie más en su trayectoria.",
+      "NoActions": "{name}: todavía sin acciones.",
+      "Held": "1 natural. Prueba {total} contra CD {dc}: {item} aguanta.",
+      "Shattered": "1 natural. Prueba {total} contra CD {dc}: {item} se rompe.",
+      "Burned": "1 natural. Prueba {total} contra CD {dc}: 1 de daño necrótico.",
+      "Broken": "{item} está roto. Vuelve a equiparlo cuando esté reparado.",
+      "Object": "¿Qué imbuyes?",
+      "OtherObject": "Otro objeto"
     },
     "Space": {
       "MoveByHand": "Mueve tu ficha al final de la línea.",

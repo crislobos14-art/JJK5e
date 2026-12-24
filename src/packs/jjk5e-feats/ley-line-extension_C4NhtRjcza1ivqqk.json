@@ -83,9 +83,9 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "25fb119dce",
-   "automationNotes": "Use it when you create the Ley Line. The effect adds proficiency to melee damage. Remove it if the ally leaves the area; the advantage against being moved is applied at the table.",
-   "automation": "partial",
+   "rev": "9889012de4",
+   "automationNotes": "Use it when you create the Ley Line. The allies you target add their proficiency bonus to melee damage. The benefit rests while they are more than 30 ft from you or at another height, and ends with your Ley Line. The advantage against being moved is a reminder for the roll.",
+   "automation": "automated",
    "needsEffect": {
     "names": [
      "Ley Line"
@@ -125,7 +125,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "leyLink": true
     }
    },
    "_key": "!items.effects!C4NhtRjcza1ivqqk.578x6QwVJjNg46uy"

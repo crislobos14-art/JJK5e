@@ -3070,6 +3070,12 @@
       "Failed": "Neural disruption: the Constitution save (DC {dc}) failed — {name} does nothing and its {cost} CE is wasted."
     },
     "Centipede": {
+      "Hit": "{name} takes {n} damage.",
+      "It": "The centipede takes it ({hp}/{max} HP)",
+      "You": "{name} takes it",
+      "Dies": "The centipede of {name} dies.",
+      "TookIt": "The centipede of {name} takes {n} damage in its place.",
+      "TookYou": "{name} takes {n} damage in the place of the centipede.",
       "AlreadySummoned": "That shikigami is already summoned.",
       "OneOnly": "Until level 11 you cannot have your centipede and millipede summoned at the same time.",
       "NeedSummoned": "Earthquake as a bonus action needs your Cursed Centipede summoned."
@@ -3270,6 +3276,7 @@
       "NoTechnique": "You cannot use your innate technique during a seance."
     },
     "Outcome": {
+      "Immune": "{name} is immune to {item} for now.",
       "NoneMarked": "No creature here is marked by 6 seconds.",
       "Whose": "Whose roll will you replace?",
       "Stored": "Die kept for <strong>{name}</strong>: {die}.",
@@ -3278,6 +3285,35 @@
       "NoDie": "You keep no die.",
       "NoRoll": "{name} has no recent attack or save.",
       "Swapped": "<strong>{name}</strong>, {kind}: the d20 becomes {die}. Total {old}, now <strong>{total}</strong>."
+    },
+    "Contest": {
+      "One": "Target one creature.",
+      "NoBody": "{name} is not on the scene.",
+      "Far": "{name} is out of reach.",
+      "Unknown": "{name} has not been swapped by you yet.",
+      "Big": "{name} is too big.",
+      "Choose": "What do you do to {name}?",
+      "hold": "Grapple",
+      "prone": "Knock prone",
+      "push": "Push 5 ft",
+      "Won": "{mine} against {theirs}: {name} loses.",
+      "Lost": "{mine} against {theirs}: {name} resists.",
+      "Wasted": "<strong>{name}</strong> attacks the wrong way with {item}: the attack is lost."
+    },
+    "Mastery": {
+      "OneAlly": "Target one ally.",
+      "Friend": "Best Friend of {name}",
+      "OneSwarm": "Target one of your swarms.",
+      "Reinforced": "{name} is already reinforced.",
+      "Through": "The shot also goes through {names}.",
+      "ThroughNone": "The shot hits nobody else in its path.",
+      "NoActions": "{name}: no actions yet.",
+      "Held": "natural 1. Check {total} against DC {dc}: {item} holds.",
+      "Shattered": "natural 1. Check {total} against DC {dc}: {item} shatters.",
+      "Burned": "natural 1. Check {total} against DC {dc}: 1 necrotic damage.",
+      "Broken": "{item} is shattered. Equip it again once it is repaired.",
+      "Object": "What do you imbue?",
+      "OtherObject": "Another object"
     },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",

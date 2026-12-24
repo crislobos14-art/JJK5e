@@ -114,6 +114,45 @@
       "onSave": false
      }
     ]
+   },
+   "BlackBeltTakedwn": {
+    "_id": "BlackBeltTakedwn",
+    "type": "utility",
+    "name": "Takedown (bonus action, after a melee hit)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -134,7 +173,26 @@
     "Divergent Fist"
    ],
    "automation": "automated",
-   "rev": "984baa53aa"
+   "rev": "b8dd3f8f5a",
+   "contest": {
+    "BlackBeltTakedwn": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "wbawhgwGCDSbdYMT",
+     "reach": 5,
+     "shove": true
+    }
+   },
+   "forcedMove": {
+    "BlackBeltTakedwn": {
+     "feet": 5
+    }
+   }
   }
  },
  "folder": "wZIFQphpPzNuXv3W",
@@ -189,6 +247,27 @@
     }
    },
    "_key": "!items.effects!fwuPOkYpGbemJ4mA.zbttPQ3XNqccQ7Rb"
+  },
+  {
+   "_id": "wbawhgwGCDSbdYMT",
+   "name": "Grappled (Takedown)",
+   "img": "modules/jjk5e/icons/techniques/divergent-fist.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "condition": "grappled"
+    }
+   },
+   "_key": "!items.effects!fwuPOkYpGbemJ4mA.wbawhgwGCDSbdYMT"
   }
  ]
 }

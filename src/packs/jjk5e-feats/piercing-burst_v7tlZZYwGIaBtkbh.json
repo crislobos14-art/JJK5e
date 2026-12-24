@@ -37,9 +37,9 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "c7d95a354a",
-   "automationNotes": "Piercing Schrift also hits up to proficiency bonus creatures in its path, using the same attack roll.",
-   "automation": "manual"
+   "rev": "1ee41b2146",
+   "automationNotes": "Pay Piercing Schrift and attack one target at range. The module looks for the enemies in the path of the shot, in front and behind, up to your proficiency bonus, compares your roll with their AC and gives them the same damage when you roll it.",
+   "automation": "automated"
   }
  },
  "folder": "udJs5rzXyPeZN5uV",
