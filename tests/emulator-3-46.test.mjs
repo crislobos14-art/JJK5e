@@ -286,10 +286,10 @@ test("Light Speed takes its user to the end of the line; Dark of Dawn ends the m
   assert.equal(lineOf({ shapes: [{ type: "circle", x: 0, y: 0, radius: 5 }] }, 20), null);
   for (const player of [false, true]) {
     const out = run(HELP + `const res = {}; const [a, e] = kit("Dark and Light", ["Reverse Cursed Technique", "Cursed Technique Reversal", "Light Speed Versatility"], { level: 11, hp: 300 }); const scene = w.foundryExtra.scene, line = act(a, "Maximum: Light Speed", "Action"), area = (id, activity, shape) => scene.regions.set(id, { id, flags: { dnd5e: { activity: activity.uuid } }, shapes: [shape], parent: scene, delete: async () => scene.regions.delete(id) });
-      await at(a, 200, 1000); area("line000000000001", line, { type: "line", x: 250, y: 1050, length: 1200, width: 100, rotation: 0 }); w.foundryExtra.autoDialogs({ pick: f => { const n = f.querySelector('[name="n"]'); if (n) n.value = "0"; } }); await use(line); await calm(12); res.end = [tokenOf(a).x, tokenOf(a).y];
-      await at(a, 200, 1000); await at(e, 1400, 1000); await use(line); await calm(12); res.busy = [tokenOf(a).x, tokenOf(a).y];
+      const go = async who => { area("line000000000001", line, { type: "line", x: 250, y: 1050, length: 1200, width: 100, rotation: 0 }); w.Hooks.callAll("createRegion", scene.regions.get("line000000000001"), {}, who ?? w.game.user.id); await calm(12); }; await at(a, 200, 1000); await go("someone else"); res.other = tokenOf(a).x; await go(); res.end = [tokenOf(a).x, tokenOf(a).y];
+      await at(a, 200, 1000); await at(e, 1400, 1000); await go(); res.busy = [tokenOf(a).x, tokenOf(a).y];
       const foe = addCharacter(w, { level: 11, ce: 100, items: ["████ and Dark"], flags: { jjk5e: { technique: "Dark and Light" } } }); w.foundryExtra.placeToken(foe, { x: 3000, y: 3000, disposition: -1 }); const dark = [...foe.items.find(i => /and Dark/.test(i.name)).system.activities.values()][0]; await at(a, 1000, 1000);
       area("dark000000000001", dark, { type: "circle", x: 1500, y: 1050, radius: 300 }); area("dark000000000002", dark, { type: "circle", x: 3500, y: 1050, radius: 300 }); area("othe000000000001", line, { type: "circle", x: 1000, y: 1050, radius: 300 }); await use(act(a, "Light Techniques", "Dark of Dawn")); await calm(14); res.left = [...scene.regions.keys?.() ?? []].filter(k => /^(dark|othe)/.test(k)); return res;`, true, player);
-    assert.deepEqual(out, { end: [1400, 1000], busy: [1300, 1000], left: ["dark000000000002", "othe000000000001"] }, player ? "player" : "GM");
+    assert.deepEqual(out, { other: 200, end: [1400, 1000], busy: [1300, 1000], left: ["dark000000000002", "othe000000000001"] }, player ? "player" : "GM");
   }
 });

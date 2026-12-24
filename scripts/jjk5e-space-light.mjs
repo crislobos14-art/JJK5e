@@ -149,20 +149,28 @@ export function connectSpaceLight(d) {
   }, { priority: -85, label: "dazzling glare" });
 
   /* ---- Light Speed: «you instantaneously move in a 5 ft wide line» ---- */
-  onHook("dnd5e.postUseActivity", async (activity, _usage, results) => {
+  // The area can be placed after the use has ended, so the move waits for it and not for the use.
+  const travel = async (area, _options, userId) => {
+    if (userId !== game.user?.id) return;
+    let activity = null;
+    try { activity = fromUuidSync(area.flags?.dnd5e?.activity ?? area.flags?.dnd5e?.origin ?? ""); } catch { return; }
     const actor = actorOf(activity);
-    if (!(flags(activity?.item).lineMove ?? []).includes?.(activity.id) || !actor?.isOwner) return;
-    const token = docOf(d.actorToken(actor)), scene = token?.parent, area = [...(results?.templates ?? [])].at(-1) ?? areasOf(scene, activity.uuid).at(-1);
+    if (!(flags(activity?.item).lineMove ?? []).includes?.(activity?.id) || !actor?.isOwner) return;
+    const token = docOf(d.actorToken(actor)), scene = area.parent;
+    if (!token || token.parent?.id !== scene?.id) return;
     const line = token && area && lineOf(area.toObject?.() ?? area, pxPerFoot(scene));
     if (!line || !token.isOwner) return ui.notifications.info(t("Space.MoveByHand"));
     const size = Number(scene.grid?.size) || 100, w = (Number(token.width) || 1) * size, h = (Number(token.height) || 1) * size, map = scene.dimensions?.sceneRect ?? { x: 0, y: 0, width: Number(scene.dimensions?.width ?? scene.width) || Infinity, height: Number(scene.dimensions?.height ?? scene.height) || Infinity };
     for (const at of stopsOf(line, size)) {
       const raw = { x: at.x - w / 2, y: at.y - h / 2 }, to = token.getSnappedPosition?.(raw) ?? { x: Math.round(raw.x / size) * size, y: Math.round(raw.y / size) * size }, centre = { x: to.x + w / 2, y: to.y + h / 2 };
       if (centre.x < map.x || centre.y < map.y || centre.x > map.x + map.width || centre.y > map.y + map.height || spaceTaken(scene, token, centre, tokenCenter)) continue;
+      // Foundry 14 can tie an area to its token: the line stays where it was drawn.
+      if (area.attachment?.token) await area.update({ "attachment.token": null });
       return token.update({ x: to.x, y: to.y }, { animate: false, teleport: true });
     }
     ui.notifications.info(t("Space.MoveByHand"));
-  });
+  };
+  for (const name of ["createRegion", "createMeasuredTemplate"]) onHook(name, travel);
 
   /* ---- Dark of Dawn: «any magical darkness within 30 feet of you is dispelled» ---- */
   const isDarkness = (activity) => { const item = activity?.item; return !!item && ((flags(item).magicDarkness ?? []).includes?.(activity.id) || (item.type === "spell" && (item.system?.identifier === "darkness" || /^(darkness|oscuridad)$/i.test(item.name)))); };
