@@ -14,7 +14,7 @@
 **Damage and saves**
 - **Dark Claw**: you choose your claw options once, and they act on the claws only.
 - **Crippling Neurotoxin** and **Blackened Blood** follow the result of the save.
-- **Innate Luck**, **Gravity**, **Offensive Shunt**, **Fog of Exorcism**, **Rock Burst**, **Dense Antigravity Shield**, **Shatter**, **Panacea**, **Kamikaze**, **Bird Strike**, **Black Mahakala**, **Insectoid Armor**, **Gourmand** and **Sancrosanct** no longer need hand work.
+- **Innate Luck**, **Gravity**, **Offensive Shunt**, **Fog of Exorcism**, **Rock Burst**, **Dense Antigravity Shield**, **Shatter**, **Panacea**, **Kamikaze**, **Bird Strike**, **Black Mahakala**, **Insectoid Armor**, **Gourmand** and **Sancrosanct** apply their own rules. A damaged limb is rolled and announced; the GM applies the loss.
 - **Armored Missile Fist**: +2 AC only with bare hands, and your unarmed strikes become Missile Fists.
 
 **G Warstaff**
