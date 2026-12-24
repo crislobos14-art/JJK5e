@@ -349,9 +349,11 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
   }
 
   const env = { context, game, Hooks, hooks, chat, dice, notes, prompts, errors: [], Actor, Item, ActiveEffect, fire,
-    async settle() {
+    /** `inside`: called from work that a hook may itself be waiting for, so it does not wait for that hook for ever. */
+    async settle(inside = false) {
+      const tick = () => new Promise((r) => setImmediate(r)), some = async () => { for (let n = 0; n < 20; n++) await tick(); };
       // Hooks that do not return their promise still finish within a few macrotasks.
-      for (let i = 0; i < 30; i++) { await Promise.allSettled([...pending]); await new Promise((r) => setImmediate(r)); }
+      for (let i = 0; i < 30; i++) { const all = Promise.allSettled([...pending]); await (inside === true ? Promise.race([all, some()]) : all); await tick(); }
     },
     addActor(data) { const a = new Actor(data); actors.set(a.id, a); return a; },
     async combatRound(round, combat = {}) {
