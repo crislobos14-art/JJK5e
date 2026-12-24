@@ -116,9 +116,9 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "a24be4da4e",
-   "automation": "partial",
-   "automationNotes": "Use it with Majestic Pose: four times the speed and +5 to attack rolls. When time resumes, remove it and use the second activity: speed 0. The table keeps that you take no actions until the end of your next turn."
+   "rev": "f9857eac4a",
+   "automation": "automated",
+   "automationNotes": "Use it with Majestic Pose: four times the speed and +5 to attack rolls. When time resumes, delete the effect or let it expire: your speed is 0 and the module refuses your actions until the end of your next turn."
   }
  },
  "effects": [
@@ -153,7 +153,9 @@
    },
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "afterTime": "uP9xceGsL7GF65QW"
+    }
    },
    "_key": "!items.effects!qmglOL1QfW3iLuPN.fjqzcx5oiYrYXmbX"
   },
@@ -180,7 +182,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "originTurnEnd": true
+     "originTurnEnd": true,
+     "noActions": true
     }
    },
    "_key": "!items.effects!qmglOL1QfW3iLuPN.uP9xceGsL7GF65QW"

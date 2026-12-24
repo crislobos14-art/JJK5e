@@ -14,6 +14,7 @@
  * On an effect: luckMax true (Innate Luck: the next die of the technique rolls its maximum).
  * On an actor: darkClaws { list: ["brutal", "pure+", …], element }; the plus is the upgraded option.
  */
+import { askInk, inkCard, inkGroup, inkTable } from "./jjk5e-ink-forms.mjs";
 export const CLAWS = ["brutal", "elemental", "absorbing", "pure", "barbed"], ELEMENTS = ["fire", "cold", "lightning", "thunder", "acid"];
 /** How many claw options, and how many of them upgraded, at this level. Pure. */
 export const clawRoom = (level, upgraded) => ({ options: level < 3 ? 0 : 2 + [6, 11, 18].filter((n) => level >= n).length, upgraded: !upgraded || level < 6 ? 0 : level >= 11 ? 2 : 1 });
@@ -73,11 +74,17 @@ export function connectDamageRules(d) {
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity);
     if (!activity?.id || flags(activity.item).clawChoice !== activity.id || !actor?.isOwner) return;
-    const room = clawRoom(characterLevel(actor), hasFeatureNamed(actor, "Ultimate Claws")), own = { options: readClaws(flags(actor).darkClaws?.list), element: flags(actor).darkClaws?.element };
-    const out = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 440 }, rejectClose: false,
-      content: `<p>${t("ClawOption.Hint", { n: room.options, up: room.upgraded })}</p>${CLAWS.map((key) => `<label class="jjk-pick"><span>${t(`ClawOption.${key}`)}</span><select name="${key}">${[0, 1, ...(room.upgraded ? [2] : [])].map((n) => `<option value="${n}"${(Number(own.options?.[key]) || 0) === n ? " selected" : ""}>${t(`ClawOption.State${n}`)}</option>`).join("")}</select></label>`).join("")}
-        <label class="jjk-pick"><span>${t("ClawOption.Element")}</span><select name="element">${ELEMENTS.map((x) => `<option value="${x}"${own.element === x ? " selected" : ""}>${esc(CONFIG.DND5E?.damageTypes?.[x]?.label ?? x)}</option>`).join("")}</select></label>`,
-      ok: { label: t("Common.OK"), callback: (_e, button) => ({ options: Object.fromEntries(CLAWS.map((key) => [key, Number(button.form.elements[key].value) || 0]).filter(([, n]) => n)), element: button.form.elements.element.value }) } });
+    const level = characterLevel(actor), room = clawRoom(level, hasFeatureNamed(actor, "Ultimate Claws")), own = { options: readClaws(flags(actor).darkClaws?.list), element: flags(actor).darkClaws?.element };
+    const read = (form) => ({ options: Object.fromEntries(CLAWS.map((key) => [key, Number([...form.querySelectorAll(`input[name="${key}"]`)].find((x) => x.checked)?.value) || 0]).filter(([, n]) => n)), element: [...form.querySelectorAll('input[name="element"]')].find((x) => x.checked)?.value ?? ELEMENTS[0] });
+    const note = (key) => (room.upgraded ? `${t(`ClawOption.Note.${key}`)} ${t("ClawOption.Up", { text: t(`ClawOption.NoteUp.${key}`, { n: level >= 11 ? 3 : 2 }) })}` : t(`ClawOption.Note.${key}`));
+    const out = await askInk({ title: activity.item.name, width: 560, action: t("ClawOption.Save"), cancel: t("Common.Cancel"), read,
+      content: inkTable(t("ClawOption.Option"), [[0, t("ClawOption.State0")], [1, t("ClawOption.State1")], ...(room.upgraded ? [[2, t("ClawOption.State2")]] : [])], CLAWS.map((key) => ({ key, label: t(`ClawOption.${key}`), note: note(key), state: Math.min(Number(own.options?.[key]) || 0, room.upgraded ? 2 : 1) })))
+        + inkGroup(t("ClawOption.Element"), ELEMENTS.map((x, i) => inkCard({ type: "radio", name: "element", value: x, label: CONFIG.DND5E?.damageTypes?.[x]?.label ?? x, checked: own.element ? own.element === x : !i })).join(""), { key: "element" }),
+      check: (form) => {
+        const { options } = read(form), used = Object.keys(options).length, up = Object.values(options).filter((n) => n === 2).length, group = form.querySelector('[data-group="element"]'), data = { used, n: room.options, upUsed: up, up: room.upgraded };
+        if (group) group.hidden = !options.elemental;
+        return clawsFit(options, room) ? { text: t(room.upgraded ? "ClawOption.CountUp" : "ClawOption.Count", data) } : { blocked: true, text: t(used > room.options ? "ClawOption.OverOptions" : "ClawOption.OverUp", { ...data, over: used > room.options ? used - room.options : up - room.upgraded }) };
+      } });
     if (!out) return;
     if (!clawsFit(out.options, room)) return warn("ClawOption.TooMany", { n: room.options, up: room.upgraded });
     await actor.setFlag(ID, "darkClaws", { list: Object.entries(out.options).map(([key, n]) => (n === 2 ? `${key}+` : key)), element: out.element });

@@ -38,13 +38,66 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "D7i3RPeErs9wcPHF",
+      "onSave": false
+     }
+    ]
+   },
+   "QuickPoseFree001": {
+    "_id": "QuickPoseFree001",
+    "type": "utility",
+    "name": "Golden Hour as a free action (1 CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ZpeX2y9rTrE43Gb8",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -55,7 +108,8 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "JT234T44PNaxfWeZ": 5
+    "JT234T44PNaxfWeZ": 5,
+    "QuickPoseFree001": 1
    },
    "prereq": {
     "features": [
@@ -67,12 +121,96 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "bb04871c0d",
+   "rev": "c327a1c4d8",
    "automation": "partial",
-   "automationNotes": "The activity spends the CE. The additional movement, actions or turns are resolved at the table."
+   "automationNotes": "Golden Hour has its free action here. The reaction gives you one turn: when it ends, delete the effect, and your speed is 0 and the module refuses your actions until the end of your next turn. Take Golden Week as a bonus action from 6th level at the table."
   }
  },
  "folder": "d3tvju1gFLiRbf1c",
  "sort": 100,
- "_key": "!items!77BiPkIICiOOUXS1"
+ "_key": "!items!77BiPkIICiOOUXS1",
+ "effects": [
+  {
+   "_id": "io8AqiMHzdF6sRss",
+   "name": "Quick Pose: lethargy",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 0,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 2
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "originTurnEnd": true,
+     "noActions": true
+    }
+   },
+   "_key": "!items.effects!77BiPkIICiOOUXS1.io8AqiMHzdF6sRss"
+  },
+  {
+   "_id": "D7i3RPeErs9wcPHF",
+   "name": "Quick Pose: your extra turn",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "afterTime": "io8AqiMHzdF6sRss"
+    }
+   },
+   "_key": "!items.effects!77BiPkIICiOOUXS1.D7i3RPeErs9wcPHF"
+  },
+  {
+   "_id": "ZpeX2y9rTrE43Gb8",
+   "name": "Time Stop",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>You can't use CE; advantage vs creatures; they auto-fail STR/DEX saves and have no reactions.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Golden Hour"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!77BiPkIICiOOUXS1.ZpeX2y9rTrE43Gb8"
+  }
+ ]
 }

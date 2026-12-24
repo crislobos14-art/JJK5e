@@ -3070,9 +3070,21 @@
       "Failed": "Disrupción neural: falla la salvación de Constitución (CD {dc}); {name} no tiene efecto y se desperdician {cost} de EM."
     },
     "Centipede": {
+      "Hit": "{name} recibe {n} de daño.",
+      "It": "Que lo reciba el ciempiés",
+      "You": "Que lo reciba {name}",
+      "Dies": "El ciempiés de {name} muere.",
+      "TookIt": "El ciempiés de {name} recibe {n} de daño en su lugar.",
+      "TookYou": "{name} recibe {n} de daño en lugar del ciempiés.",
       "AlreadySummoned": "Ese shikigami ya está invocado.",
       "OneOnly": "Hasta el nivel 11 no puedes tener invocados a la vez el ciempiés y el milpiés.",
-      "NeedSummoned": "Earthquake como acción adicional requiere tener invocado tu ciempiés maldito."
+      "NeedSummoned": "Earthquake como acción adicional requiere tener invocado tu ciempiés maldito.",
+      "If": "Si lo pasas",
+      "Now": "PG ahora",
+      "Then": "PG después",
+      "Name": "Ciempiés",
+      "Done": "Daño traspasado",
+      "Late": "Tarde: el turno ya pasó"
     },
     "Gate": {
       "Needs": "Requiere un efecto activo: {names}.",
@@ -3168,14 +3180,13 @@
       "Taken": "Extrae {names} por {n} EM."
     },
     "Minion": {
-      "Points": "Reparte {n} puntos entre sus puntuaciones.",
       "PointsWrong": "Gasta exactamente {n} puntos.",
       "TraitsWrong": "Demasiados rasgos de una categoría.",
       "Tier": {
-        "minor": "Rasgos menores (hasta {n})",
-        "lesser": "Rasgos inferiores (hasta {n})",
-        "advanced": "Rasgos avanzados (hasta {n})",
-        "absolute": "Rasgos absolutos (hasta {n})"
+        "minor": "Rasgos menores",
+        "lesser": "Rasgos inferiores",
+        "advanced": "Rasgos avanzados",
+        "absolute": "Rasgos absolutos"
       },
       "Built": "<strong>{name}</strong> está lista: {hp} puntos de golpe. Rasgos: {traits}.",
       "Wearing": "Ya llevas puesta una marioneta.",
@@ -3188,11 +3199,9 @@
       "NoCorpse": "Marca un cadáver maldito que tenga su propia EM.",
       "AlreadyPrized": "{name} ya es tu favorito.",
       "PrizedWrong": "Elige dos puntuaciones distintas y tres mutaciones.",
-      "Ability": "Puntuación de característica",
-      "ThreeMutations": "Tres mutaciones",
       "Climb": "Trepar 30 pies",
       "Swim": "Nadar 30 pies",
-      "Save": "tirada de salvación",
+      "Save": "Tirada de salvación",
       "TwoSkills": "Dos habilidades en su lugar",
       "Skill": "Habilidad",
       "RollAgain": "Ya tiene {name}: vuelve a tirar.",
@@ -3211,7 +3220,23 @@
         "autonomy": "Autonomía",
         "cores": "Capacidad de núcleos",
         "generation": "Autogeneración"
-      }
+      },
+      "Create": "Crear marioneta",
+      "Scores": "Puntuaciones de la marioneta",
+      "Left": "Quedan {n} puntos por repartir.",
+      "Over": "Sobran {n} puntos.",
+      "Ready": "Puntos repartidos. Rasgos elegidos: {n}.",
+      "Resize": "Cambiar tamaño",
+      "Apply": "Aplicar mutación",
+      "OtherSkill": "Elige dos habilidades distintas.",
+      "ReadyMutation": "La elección queda en la ficha del cadáver.",
+      "Improve": "Mejorar {name}",
+      "FirstAbility": "Primera puntuación (+4)",
+      "SecondAbility": "Segunda puntuación (+4)",
+      "Mutations": "Mutaciones",
+      "OtherAbility": "Elige dos puntuaciones distintas.",
+      "MoreMutations": "Faltan {n} mutaciones por elegir.",
+      "PrizedReady": "{name} pasa a ser tu favorito. No puede haber otro."
     },
     "Luck": {
       "Total": "{kind}: {old} + {die} = <strong>{total}</strong>.",
@@ -3236,7 +3261,28 @@
       "State2": "Mejorada",
       "Element": "Elemento",
       "TooMany": "Hasta {n} opciones, y {up} mejoradas.",
-      "Chosen": "Opciones de garra: {list}."
+      "Chosen": "Opciones de garra: {list}.",
+      "Save": "Guardar garras",
+      "Option": "Garra",
+      "Up": "Mejorada: {text}",
+      "Count": "{used} de {n} opciones.",
+      "CountUp": "{used} de {n} opciones, {upUsed} de {up} mejoradas.",
+      "OverOptions": "Sobran {over} opciones: el máximo es {n}.",
+      "OverUp": "Sobran {over} mejoras: el máximo es {up}.",
+      "Note": {
+        "brutal": "Un dado de daño más.",
+        "elemental": "Tu elemento sustituye al cortante.",
+        "absorbing": "Al acertar, 1 EM: 1d6 necrótico, y te curas lo mismo.",
+        "pure": "Ignora resistencias.",
+        "barbed": "Una vez por turno al acertar, 2 EM: Constitución o sangrado de 1d6."
+      },
+      "NoteUp": {
+        "brutal": "además, +{n} a ataque y daño.",
+        "elemental": "además, tu bonificador de competencia al daño.",
+        "absorbing": "{n}d6.",
+        "pure": "ignora también inmunidades.",
+        "barbed": "2d6."
+      }
     },
     "Seance": {
       "NoDC": "Escribe la CD de la salvación del muerto.",
@@ -3244,12 +3290,12 @@
       "Dead": "El muerto",
       "Other": "Otro, que no está en la escena",
       "Vessel": "Quién lo recibe",
-      "Physical": "Información física (2 EM)",
-      "Soul": "Información del alma (2 EM)",
-      "Ritual": "Tras el Ritual of Resurrection",
-      "Overload": "Sobrecarga (5 EM)",
+      "Physical": "Cuerpo",
+      "Soul": "Alma",
+      "Ritual": "El ritual está completo",
+      "Overload": "Sobrecarga",
       "None": "No",
-      "OverBody": "Sus puntos de golpe",
+      "OverBody": "Sus puntos de golpe, como temporales",
       "OverSoul": "Todos los rasgos de su técnica",
       "Nothing": "Elige el cuerpo, el alma o ambos.",
       "Busy": "{name} ya tiene una sesión.",
@@ -3257,8 +3303,8 @@
       "Beast": "Una bestia solo te da su cuerpo.",
       "Far": "El recipiente debe estar a 15 pies o menos.",
       "OverloadNeeds": "La sobrecarga necesita el ritual, esa información y una criatura muerta en la escena.",
-      "Short": "No hay EM suficiente.",
-      "Features": "Elige hasta {n} rasgos.",
+      "Short": "Necesita {n} EM y tienes {have}.",
+      "Features": "Rasgos de {name}",
       "TooMany": "Hasta {n} rasgos.",
       "Unknown": "el muerto",
       "Begun": "<strong>{name}</strong> entra en {vessel}: {n} rasgos, {temp} puntos de golpe temporales.",
@@ -3267,9 +3313,21 @@
       "NoCE": "Sin EM: {name} se va.",
       "Possessed": "Poseído por {name}",
       "TakesOver": "<strong>{name}</strong> toma el control de {vessel} hasta que termine la sesión.",
-      "NoTechnique": "No puedes usar tu técnica innata durante una sesión."
+      "NoTechnique": "No puedes usar tu técnica innata durante una sesión.",
+      "Start": "Empezar sesión",
+      "Brings": "Qué trae",
+      "Ranked": "{name} (nivel o VD {n})",
+      "PhysicalNote": "Fuerza, Destreza, Constitución, competencias, rasgos y {n} puntos de golpe temporales.",
+      "SoulNote": "Hasta {n} rasgos de su técnica. Una salvación de Carisma cada turno.",
+      "RitualNote": "Nivel o VD hasta {n}, y un recipiente a 30 pies.",
+      "Cost": "{n} EM",
+      "Price": "Cuesta {n} EM. Te quedan {left}. Después, 1 EM por turno.",
+      "Take": "Tomar rasgos",
+      "TakeReady": "Se van cuando la sesión termina.",
+      "TakeOne": "Elige al menos un rasgo."
     },
     "Outcome": {
+      "Immune": "{name} es inmune a {item} por ahora.",
       "NoneMarked": "Ninguna criatura de aquí está marcada por 6 segundos.",
       "Whose": "¿De quién sustituirás una tirada?",
       "Stored": "Dado guardado para <strong>{name}</strong>: {die}.",
@@ -3277,7 +3335,72 @@
       "NotYourTurn": "Solo al inicio de tu turno.",
       "NoDie": "No guardas ningún dado.",
       "NoRoll": "{name} no tiene un ataque ni una salvación reciente.",
-      "Swapped": "<strong>{name}</strong>, {kind}: el d20 pasa a ser {die}. Total {old}, ahora <strong>{total}</strong>."
+      "Swapped": "<strong>{name}</strong>, {kind}: el d20 pasa a ser {die}. Total {old}, ahora <strong>{total}</strong>.",
+      "Roll": "Tirar y guardar d20",
+      "Hint": "El dado se pierde al inicio de tu próximo turno."
+    },
+    "Contest": {
+      "One": "Marca una sola criatura.",
+      "NoBody": "{name} no está en la escena.",
+      "Far": "{name} está fuera de alcance.",
+      "Unknown": "Aún no has intercambiado a {name}.",
+      "Big": "{name} es demasiado grande.",
+      "Choose": "¿Qué le haces a {name}?",
+      "hold": "Agarrar",
+      "prone": "Derribar",
+      "push": "Empujar",
+      "Won": {
+        "hold": "{name} queda agarrado.",
+        "prone": "{name} cae derribado.",
+        "push": "{name} retrocede."
+      },
+      "Lost": "{name} resiste.",
+      "Wasted": "<strong>{name}</strong> ataca hacia el lado equivocado con {item}: el ataque se pierde.",
+      "Fooled": "{name} cae en el engaño: pierde su próximo ataque.",
+      "Try": "Tirar prueba",
+      "Note": {
+        "hold": "Queda agarrado, con velocidad 0.",
+        "prone": "Cae al suelo.",
+        "push": "Retrocede {n} pies."
+      },
+      "Rolls": "Tiras 1d20 {n}. Si hay empate, nada cambia.",
+      "RollsTwice": "Tiras 2d20 {n} y te quedas el mayor. Si hay empate, nada cambia."
+    },
+    "Mastery": {
+      "OneAlly": "Marca a un aliado.",
+      "Friend": "Best Friend de {name}",
+      "OneSwarm": "Marca uno de tus enjambres.",
+      "Reinforced": "{name} ya está reforzado.",
+      "Through": "El disparo también atraviesa a {names}.",
+      "ThroughNone": "El disparo no acierta a nadie más en su trayectoria.",
+      "NoActions": "{name}: todavía sin acciones.",
+      "Held": "1 natural. Prueba {total} contra CD {dc}: {item} aguanta.",
+      "Shattered": "1 natural. Prueba {total} contra CD {dc}: {item} se rompe.",
+      "Burned": "1 natural. Prueba {total} contra CD {dc}: 1 de daño necrótico.",
+      "Broken": "{item} está roto. Vuelve a equiparlo cuando esté reparado.",
+      "Object": "¿Qué imbuyes?",
+      "OtherObject": "Otro objeto",
+      "Imbue": "Imbuir objeto (1 EM)",
+      "Equipped": "Equipada",
+      "OtherNote": "Solo gasta la EM; la mesa lleva su efecto.",
+      "ImbueHint": "Hace daño necrótico durante 1 minuto."
+    },
+    "Finish": {
+      "Leash": "Las manos se quedan a {n} pies de ti.",
+      "Melee": "{item} necesita un arma cuerpo a cuerpo equipada.",
+      "Limb": "Extremidad de {name}",
+      "NoLimb": "Sin extremidad",
+      "Cut": "{limb} de {name}: {n} de daño alcanza su umbral.",
+      "Holds": "{limb} de {name} aguanta: {n} de daño no llega a su umbral.",
+      "NoRegain": "{name} aún no puede recuperar energía maldita.",
+      "NoRegainName": "Sin recuperar energía maldita",
+      "Aim": "Cortar extremidad",
+      "LimbHint": "{n} de daño. Se rompe en su umbral y se pierde al doble.",
+      "PickLimb": "{n} de daño. Elige dónde cae el corte."
+    },
+    "Ink": {
+      "Less": "Menos {name}",
+      "More": "Más {name}"
     },
     "Space": {
       "MoveByHand": "Mueve tu ficha al final de la línea.",

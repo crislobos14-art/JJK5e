@@ -288,8 +288,8 @@
    "technique": "Centipede Shroud",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "4f80394f96",
+   "automation": "automated",
+   "rev": "2a5261b7e3",
    "summons": {
     "KS4KSeWm3NqGBdGH": {
      "name": "Cursed Centipede",
@@ -308,7 +308,7 @@
      "limit": 1
     }
    },
-   "automationNotes": "Choose between the shroud (effect on you) and the creature on the map. To change from one to the other, remove the effect or the token and use the option you want without paying again. Redirecting damage between both is done by hand."
+   "automationNotes": "Choose between the shroud (effect on you) and the creature on the map. To change from one to the other, remove the effect or the token and use the option you want without paying again: it keeps its hit points. When one of you takes damage, a card lets the other take it, and what the centipede cannot take stays on you."
   }
  },
  "folder": "CxDLBZfVDaXb8XWS",

@@ -159,9 +159,9 @@
    },
    "domainActivity": "xNYX0YBHrZTeoFYZ",
    "spellFrom": "feat",
-   "automationNotes": "At initiative 20 select creatures in your domain and use the GM card. The pulse uses maximum Ignition and honors domain wards. The sure-hit setting covers equipped melee weapons for eligible targets. The GM adjudicates maximum Ignition weapon damage.",
-   "automation": "partial",
-   "rev": "cda74e1ff8",
+   "automationNotes": "While your domain is open you have the highest Ignition that your proficiency bonus pays, and it goes out when the domain ends. At initiative 20 choose the creatures and use the card: Mantle of Courage with that Ignition. The guaranteed hit covers your equipped melee weapons.",
+   "automation": "automated",
+   "rev": "65490c9952",
    "fireHeartPulse": "XvOjzGkK9xeig97f",
    "domainSign": true,
    "domainPulse": {

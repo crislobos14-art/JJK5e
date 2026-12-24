@@ -199,3 +199,6 @@ Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 
 
 ## 3.47.0 · Marionetas, clones, garras y sesiones
 35 rasgos pasan a automáticos y 8 mejoran sin llegar a serlo. Quedan parciales sobre todo los que piden una decisión del DJ. Seguimiento en `docs/advanced-technique-automation.md`.
+
+## 3.48.0 · Agarres, ciempiés y remates
+8 rasgos de técnica y 15 dotes pasan a automáticos. Seguimiento en `docs/advanced-technique-automation.md`.

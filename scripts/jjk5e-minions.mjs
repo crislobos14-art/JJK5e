@@ -12,6 +12,7 @@
  *   prized / mutate  activityId                  Prized Creation, and a rolled mutation, on the targeted cursed corpse
  * On an effect: hourlyCE n (CE its bearer regains every hour), worn { token } (the puppet that is being worn).
  */
+import { askInk, inkCard, inkGroup, inkPick, inkStepper } from "./jjk5e-ink-forms.mjs";
 export const PUPPET_SCORES = { str: 15, con: 14, dex: 13 };
 const TIER = /\((Minor|Lesser|Advanced|Absolute)\)$/;
 /** The traits of a puppet sheet by tier. Pure. */
@@ -65,9 +66,7 @@ export function connectMinions(d) {
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const warn = (key, data) => { ui.notifications.warn(t(key, data)); return false; };
-  const ask = (title, content, read) => foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title }, position: { width: 480 }, rejectClose: false, content, ok: { label: t("Common.OK"), callback: (_e, button) => read(button.form) } });
-  const options = (rows, chosen) => rows.map(([id, text]) => `<option value="${esc(id)}"${id === chosen ? " selected" : ""}>${esc(text)}</option>`).join("");
-  const pick = (name, label, rows, chosen) => `<label class="jjk-pick"><span>${label}</span><select name="${name}">${options(rows, chosen)}</select></label>`;
+  const ask = (options) => askInk({ cancel: t("Common.Cancel"), ...options });
   const abilities = () => Object.entries(CONFIG.DND5E?.abilities ?? {}).map(([key, x]) => [key, x.label ?? key]);
   const targetOf = () => { const list = [...(game.user?.targets ?? [])].map(docOf).filter((tk) => tk?.actor); return list.length === 1 ? list[0] : null; };
   /** Asks before anything is paid. `open` answers what the second use carries, or null to leave it. */
@@ -92,9 +91,12 @@ export function connectMinions(d) {
     const profile = [...(activity.profiles ?? [])][0], source = profile && await fromUuid(profile.uuid).catch(() => null), known = puppetTraits(source?.items), cemod = Math.max(0, ceMod(actor)), last = actor.getFlag(ID, "puppetLast")?.[activity.id];
     if (!known.length) return { plain: true };
     const start = last && Object.values(last.points ?? {}).reduce((n, x) => n + x, 0) === cemod ? last.points : { str: cemod, dex: 0, con: 0 };
-    const points = ["str", "dex", "con"].map((key) => `<label>${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key)} ${PUPPET_SCORES[key]} + <input type="number" name="${key}" min="0" max="${cemod}" step="1" value="${start[key] ?? 0}"></label>`).join("");
-    const groups = Object.entries(allowed).filter(([, n]) => n > 0).map(([tier, n]) => `<fieldset><legend>${t(`Minion.Tier.${tier}`, { n })}</legend>${known.filter((x) => x.tier === tier).map((x) => `<label class="jjk-check"><input type="checkbox" name="trait" value="${esc(x.name)}"${last?.traits?.includes(x.name) ? " checked" : ""}> ${esc(x.name.replace(TIER, ""))}</label>`).join("")}</fieldset>`).join("");
-    const out = await ask(activity.item.name, `<p>${t("Minion.Points", { n: cemod })}</p>${points}${groups}`, (form) => ({ points: Object.fromEntries(["str", "dex", "con"].map((key) => [key, Number(form.elements[key].value) || 0])), traits: [...form.querySelectorAll('input[name="trait"]:checked')].map((x) => x.value) }));
+    const label = (key) => CONFIG.DND5E?.abilities?.[key]?.label ?? key, plain = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim(), text = (name) => { const all = plain([...(source?.items ?? [])].find((i) => i.name === name)?.system?.description?.value); return all.length > 130 ? `${all.slice(0, 127).trimEnd()}…` : all; };
+    const read = (form) => ({ points: Object.fromEntries(["str", "dex", "con"].map((key) => [key, Number(form.elements[key].value) || 0])), traits: [...form.querySelectorAll('input[name="trait"]:checked')].map((x) => x.value) });
+    const points = ["str", "dex", "con"].map((name) => inkStepper({ name, label: label(name), value: start[name] ?? 0, max: cemod, base: PUPPET_SCORES[name], less: t("Ink.Less", { name: label(name) }), more: t("Ink.More", { name: label(name) }) })).join("");
+    const groups = Object.entries(allowed).filter(([, n]) => n > 0).map(([tier, n]) => inkGroup(t(`Minion.Tier.${tier}`), known.filter((x) => x.tier === tier).map((x) => inkCard({ name: "trait", value: x.name, label: x.name.replace(TIER, "").trim(), note: text(x.name), checked: !!last?.traits?.includes(x.name) })).join(""), { max: n })).join("");
+    const out = await ask({ title: activity.item.name, width: 560, action: t("Minion.Create"), icon: "fas fa-puzzle-piece", content: inkGroup(t("Minion.Scores"), points, { wide: true }) + groups, read,
+      check: (form) => { const left = cemod - Object.values(read(form).points).reduce((n, x) => n + x, 0); return left ? { blocked: true, text: t(left > 0 ? "Minion.Left" : "Minion.Over", { n: Math.abs(left) }) } : { text: t("Minion.Ready", { n: read(form).traits.length }) }; } });
     if (!out) return null;
     const why = puppetReady(out, { cemod, allowed, known });
     if (why) { warn(why === "points" ? "Minion.PointsWrong" : "Minion.TraitsWrong", { n: cemod }); return null; }
@@ -219,7 +221,7 @@ export function connectMinions(d) {
   const jelly = (actor, item) => activeEntries(summons.readRegistry(actor)).find((e) => e.itemId === item.id);
   before("resize summon", (activity) => flags(activity.item).resizeSummon === activity.id, async (actor, activity) => {
     if (!jelly(actor, activity.item)) { warn("Minion.NoSummon"); return null; }
-    const size = await ask(activity.item.name, pick("size", t("Shadow.Size"), Object.keys(sizes).map((key) => [key, CONFIG.DND5E?.actorSizes?.[key]?.label ?? key])), (form) => form.elements.size.value);
+    const size = await ask({ title: activity.item.name, width: 400, action: t("Minion.Resize"), content: inkGroup(t("Shadow.Size"), Object.keys(sizes).map((key, i) => inkCard({ type: "radio", name: "size", value: key, label: CONFIG.DND5E?.actorSizes?.[key]?.label ?? key, checked: !i })).join("")), read: (form) => [...form.querySelectorAll('input[name="size"]')].find((x) => x.checked)?.value ?? null });
     return size ? { size } : null;
   });
   onHook("dnd5e.postUseActivity", async (activity, usage) => { const actor = actorOf(activity); if (usage?.jjkMinion?.size && actor?.isOwner) await viaTech("resizeSummon", { actorUuid: actor.uuid, itemId: activity.item.id, size: usage.jjkMinion.size }); });
@@ -240,17 +242,19 @@ export function connectMinions(d) {
     const asks = new Set(list.map((n) => MUTATIONS[n].ask).filter(Boolean));
     if (!asks.size) return {};
     const skills = Object.entries(CONFIG.DND5E?.skills ?? {}).map(([key, x]) => [key, x.label ?? key]);
-    return ask(title, [asks.has("move") ? pick("move", mutationName(2), [["climb", t("Minion.Climb")], ["swim", t("Minion.Swim")]]) : "",
-      asks.has("skills") ? `${pick("save", `${mutationName(3)}: ${t("Minion.Save")}`, [["", t("Minion.TwoSkills")], ...abilities()])}${pick("skillA", t("Minion.Skill"), skills)}${pick("skillB", t("Minion.Skill"), skills, skills[1]?.[0])}` : "",
-      asks.has("ability") ? pick("ability", mutationName(9), abilities()) : ""].join(""), (form) => Object.fromEntries(["move", "save", "skillA", "skillB", "ability"].map((key) => [key, form.elements[key]?.value ?? null])));
+    const same = (form) => asks.has("skills") && !form.elements.save.value && form.elements.skillA.value === form.elements.skillB.value;
+    return ask({ title, action: t("Minion.Apply"), check: (form) => (same(form) ? { blocked: true, text: t("Minion.OtherSkill") } : { text: t("Minion.ReadyMutation") }), content: [asks.has("move") ? inkGroup(mutationName(2), [["climb", t("Minion.Climb")], ["swim", t("Minion.Swim")]].map(([value, label], i) => inkCard({ type: "radio", name: "move", value, label, checked: !i })).join("")) : "",
+      asks.has("skills") ? inkGroup(mutationName(3), `${inkPick("save", t("Minion.Save"), [["", t("Minion.TwoSkills")], ...abilities()])}${inkPick("skillA", t("Minion.Skill"), skills)}${inkPick("skillB", t("Minion.Skill"), skills, skills[1]?.[0])}`, { wide: true }) : "",
+      asks.has("ability") ? inkPick("ability", mutationName(9), abilities()) : ""].join(""), read: (form) => Object.fromEntries(["move", "save", "skillA", "skillB", "ability"].map((key) => [key, (key === "move" ? [...form.querySelectorAll('input[name="move"]')].find((x) => x.checked) : form.elements[key])?.value ?? null])) });
   }
   before("prized creation", (activity) => flags(activity.item).prized === activity.id, async (actor, activity) => {
     const corpse = corpseOf();
     if (!corpse) { warn("Minion.NoCorpse"); return null; }
     if ([...corpse.effects].some((e) => flags(e).prized)) { warn("Minion.AlreadyPrized", { name: corpse.name }); return null; }
     const had = held(corpse), free = Object.keys(MUTATIONS).map(Number).filter((n) => !had.has(n));
-    const out = await ask(activity.item.name, `${pick("a", t("Minion.Ability"), abilities())}${pick("b", t("Minion.Ability"), abilities(), abilities()[1]?.[0])}<fieldset><legend>${t("Minion.ThreeMutations")}</legend>${free.map((n) => `<label class="jjk-check"><input type="checkbox" name="mutation" value="${n}"> ${esc(mutationName(n))}</label>`).join("")}</fieldset>`,
-      (form) => ({ two: [form.elements.a.value, form.elements.b.value], list: [...form.querySelectorAll('input[name="mutation"]:checked')].map((x) => Number(x.value)) }));
+    const need = Math.min(3, free.length), read = (form) => ({ two: [form.elements.a.value, form.elements.b.value], list: [...form.querySelectorAll('input[name="mutation"]:checked')].map((x) => Number(x.value)) });
+    const out = await ask({ title: activity.item.name, width: 520, action: t("Minion.Improve", { name: corpse.name }), icon: "fas fa-star", read, content: inkPick("a", t("Minion.FirstAbility"), abilities()) + inkPick("b", t("Minion.SecondAbility"), abilities(), abilities()[1]?.[0]) + inkGroup(t("Minion.Mutations"), free.map((n) => inkCard({ name: "mutation", value: n, label: mutationName(n) })).join(""), { max: need }),
+      check: (form) => { const { two, list } = read(form); return two[0] === two[1] ? { blocked: true, text: t("Minion.OtherAbility") } : list.length < need ? { blocked: true, text: t("Minion.MoreMutations", { n: need - list.length }) } : { text: t("Minion.PrizedReady", { name: corpse.name }) }; } });
     if (!out) return null;
     if (out.two[0] === out.two[1] || out.list.length !== Math.min(3, free.length)) { warn("Minion.PrizedWrong"); return null; }
     const picks = await choices(activity.item.name, out.list);

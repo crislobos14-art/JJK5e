@@ -24,7 +24,7 @@
    "43gAxkU856GL819t": {
     "_id": "43gAxkU856GL819t",
     "type": "utility",
-    "name": "Action: Beguiling Tactics",
+    "name": "Fake clap: Insight against your Deception or Performance",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,12 +38,21 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": []
    },
    "ETOPgLOKqEaLcAOg": {
     "_id": "ETOPgLOKqEaLcAOg",
@@ -118,9 +127,27 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "rev": "95cb5914ee",
-   "automation": "partial",
-   "automationNotes": "The save after the swap is automatic and counts once per round for each creature. The fake clap and the advantage on the next save within 1 minute are resolved at the table."
+   "rev": "dbe46e22fb",
+   "automation": "automated",
+   "automationNotes": "The save after the swap is automatic and counts once per round for each creature. Whoever succeeds has advantage on its next save against this feat within 1 minute. The fake clap works on a creature that you have already swapped: if its Insight loses against your Deception or Performance, its next attack is lost.",
+   "contest": {
+    "43gAxkU856GL819t": {
+     "mine": [
+      "dec",
+      "prf"
+     ],
+     "theirs": [
+      "ins"
+     ],
+     "effect": "o29edR7sih6FiE6b",
+     "known": true
+    }
+   },
+   "onSuccess": {
+    "ETOPgLOKqEaLcAOg": {
+     "effect": "WWj68Dyp6mbJaMFg"
+    }
+   }
   }
  },
  "folder": "lYPG7qB66tA5vtjF",
@@ -147,6 +174,50 @@
     }
    },
    "_key": "!items.effects!pnmkM59H5o15rIF7.6IqziTBHpWIo8Bew"
+  },
+  {
+   "_id": "o29edR7sih6FiE6b",
+   "name": "Misdirected: its next attack is lost",
+   "img": "modules/jjk5e/icons/techniques/boogie-woogie.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "wastedAttack": true
+    }
+   },
+   "_key": "!items.effects!pnmkM59H5o15rIF7.o29edR7sih6FiE6b"
+  },
+  {
+   "_id": "WWj68Dyp6mbJaMFg",
+   "name": "Wary of Beguiling Tactics (advantage on the next save)",
+   "img": "modules/jjk5e/icons/techniques/boogie-woogie.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "wary": true
+    }
+   },
+   "_key": "!items.effects!pnmkM59H5o15rIF7.WWj68Dyp6mbJaMFg"
   }
  ]
 }

@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 410 | 0 | 92 | 1 | 2 | 0 | 81 | 81 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 256 | 0 | 109 | 2 | 30 | 0 | 0 | 64 % automatizado, 92 % con ayuda |
+| Técnicas innatas | 586 | 418 | 0 | 84 | 1 | 2 | 0 | 81 | 83 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 271 | 0 | 96 | 2 | 28 | 0 | 0 | 68 % automatizado, 93 % con ayuda |
 | Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -31,15 +31,15 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 
 | Técnica | Rasgos | Acciones | Automatizado | Parcial | Asistido / manual | Pendiente | Inversiones | Maximum | Dominio |
 |---|---|---|---|---|---|---|---|---|---|
-| Antigravity System | 6 | 16 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
+| Antigravity System | 6 | 15 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
 | Auspicious Beast Summon | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Black Bird Manipulation | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 10 | 2 | 5 | 0 | 0 | 2 | 1 | 1 |
-| Blazing Courage | 7 | 19 | 3 | 4 | 0 | 0 | 2 | 1 | 1 |
+| Blazing Courage | 7 | 18 | 5 | 2 | 0 | 0 | 2 | 1 | 1 |
 | Blood Manipulation | 7 | 19 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Body Manipulation | 4 | 2 | 0 | 2 | 2 | 0 | 1 | 0 | 0 |
 | Boogie Woogie | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Centipede Shroud | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
+| Centipede Shroud | 6 | 13 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Clone | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Comedian | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Construction | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -70,9 +70,9 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | G Warstaff | 6 | 14 | 5 | 0 | 1 | 0 | 1 | 0 | 1 |
 | Golden Hour | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Hair Manipulation | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Heart Catch | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Heart Catch | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ice Formation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Idle Transfiguration | 6 | 21 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Idle Transfiguration | 6 | 21 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Illusive Mirage | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Inverse | 6 | 8 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Laplace’s Demon | 7 | 15 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
@@ -97,14 +97,14 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Schrift X | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Seance | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 0 | 7 | 0 | 0 | 2 | 0 | 1 |
-| Shrine | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Shrine | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Sky Manipulation | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Solo Forbidden Zone | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Dictator | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Rage | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Starlight Symphony | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Straw Doll Technique | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Technique Extermination | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
+| Technique Extermination | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ten Shadows | 7 | 34 | 2 | 5 | 0 | 0 | 1 | 0 | 1 |
 | Tool Manipulation | 9 | 14 | 9 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -117,14 +117,14 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 
 Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en la tabla de la técnica, explica qué hacer.
 
-- **Antigravity System**: Antigravity (parcial), Antigravity Shield (parcial), Boosted System (parcial), Domain Expansion: Zero Gravity (parcial), Gravity Field (parcial), Gravity System (parcial).
+- **Antigravity System**: Antigravity (parcial), Antigravity Shield (parcial), Domain Expansion: Zero Gravity (parcial), Gravity Field (parcial), Gravity System (parcial).
 - **Auspicious Beast Summon**: Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial).
 - **Black Bird Manipulation**: White Bird Manipulation (parcial).
 - **Black Box**: Dark Cube (parcial), Glass Box (parcial), Glass Weakening (parcial), Maximum: Midnight Armor (parcial), Perfect Cube (parcial).
-- **Blazing Courage**: Domain Expansion: Fire of the Heart (parcial), Freezing Resolve (parcial), Mantle of Resolve (parcial), Maximum: Conflagration (parcial).
+- **Blazing Courage**: Freezing Resolve (parcial), Mantle of Resolve (parcial).
 - **Body Manipulation**: Brain Manipulation (parcial), Graverobber (parcial), Immortality (manual), Skill Theft (manual).
 - **Boogie Woogie**: Boogie (parcial).
-- **Centipede Shroud**: Cursed Centipede (parcial), Earthquake (parcial), Insect Storage (parcial).
+- **Centipede Shroud**: Earthquake (parcial), Insect Storage (parcial).
 - **Contractual Recreation**: Contractual Control (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial).
@@ -139,8 +139,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Faceless God**: Domain Expansion: Theia Mania (parcial), Face of Wisdom (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
 - **Fate**: Freedom (parcial), Karmic Entanglement (parcial).
 - **G Warstaff**: Predictable Strikes (asistido).
-- **Heart Catch**: Hands of Love (parcial).
-- **Idle Transfiguration**: Body Clone (parcial).
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
 - **Limitless**: Lapse Blue (parcial), Offensive Infinity (parcial), Teleportation (parcial).
 - **Love Rendezvous**: Love Rendezvous (parcial).
@@ -155,10 +153,8 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Rot**: Lifeblood (parcial).
 - **Seance**: Blessing of the Grateful Dead (parcial), Possession (parcial).
 - **Shadow Killer**: Dark Binding (parcial), Domain Expansion: Zero Hour (parcial), Merciful Shadow (parcial), Shadow Release (parcial), Shadow Strike (parcial), Shadows of Mortality (parcial), Void Steps (parcial).
-- **Shrine**: Slicing and Severing (parcial).
 - **Sky Manipulation**: Sky Destruction (parcial), Sky Shape (parcial).
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
-- **Technique Extermination**: Technique Ignition (parcial).
 - **Ten Shadows**: Light Manipulation (parcial), Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial).
 - **Voracity**: Digestion (parcial), Hunger of the Accursed (parcial), Maximum: Body of the Devourer (parcial).
