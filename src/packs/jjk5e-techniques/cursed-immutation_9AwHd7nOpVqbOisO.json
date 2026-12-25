@@ -103,9 +103,9 @@
    "ceSteps": {
     "L3G1u2szCEVZuHDz": 1
    },
-   "automationNotes": "Temporary HP equal to what your Reverse Cursed Technique would heal with the CE spent (10 HP per CE, or your Support Specialist rate). While they last, the module applies no limb damage. The advantage against form-altering effects and the protection of an object are resolved at the table.",
-   "automation": "partial",
-   "rev": "b0eb68e953"
+   "automationNotes": "Temporary HP equal to what your Reverse Cursed Technique would heal with the CE spent (10 HP per CE, or your Support Specialist rate). While they last, the module applies no limb damage. The table decides which effects would alter your form, for the advantage, and protects an object.",
+   "automation": "assisted",
+   "rev": "04240c5cde"
   }
  },
  "folder": "sHDJB680OC5pd1by",

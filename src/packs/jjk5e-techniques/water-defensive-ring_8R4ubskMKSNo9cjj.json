@@ -167,10 +167,27 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "63c2b21d18",
+   "rev": "057ed24b41",
    "blockedBy": {
     "names": [
      "Water Defensive Ring"
+    ]
+   },
+   "damageReaction": {
+    "activity": "9UsTF81pn5oUAYgE",
+    "formula": "15 * @jjk.cemod",
+    "label": "Water Defensive Ring",
+    "soak": true,
+    "halves": [
+     "bludgeoning",
+     "piercing",
+     "slashing"
+    ],
+    "stops": [
+     "cold"
+    ],
+    "applyEffects": [
+     "ZGq8HAIZkRoUm89g"
     ]
    }
   }

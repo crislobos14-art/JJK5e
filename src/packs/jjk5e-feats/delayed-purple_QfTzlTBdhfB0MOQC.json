@@ -180,9 +180,9 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "25935986db",
-   "automation": "partial",
-   "automationNotes": "Needs one of your Blues on the scene, and its area goes to the centre of that Blue. It pays the 2 CE of the Red. Every creature within 100 ft saves, you included, and takes the maximum of Hollow Purple, 240, or half. A failure also costs one level of exhaustion and rolls the Limb Damage table. The table checks that the Blue is within reach of your Red.",
+   "rev": "c99359d0be",
+   "automation": "automated",
+   "automationNotes": "Needs one of your Blues on the scene, within the reach of your Red (15 ft, 30 ft from level 11), and its area goes to the centre of that Blue. It pays the 2 CE of the Red. Every creature within 100 ft saves, you included, and takes the maximum of Hollow Purple, 240, or half. A failure also costs one level of exhaustion and rolls the Limb Damage table.",
    "limbFail": {
     "ioYrXlMkJHpr07YM": {},
     "DelayedAsAction1": {}
@@ -194,6 +194,11 @@
    "ceCosts": {
     "ioYrXlMkJHpr07YM": 2,
     "DelayedAsAction1": 2
+   },
+   "blueWithin": {
+    "feet": 15,
+    "more": 15,
+    "level": 11
    }
   }
  },

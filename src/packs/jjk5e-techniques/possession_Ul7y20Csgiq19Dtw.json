@@ -144,9 +144,20 @@
      ]
     ]
    },
-   "automationNotes": "Willing or helpless target. Control its token; you keep your stats except its technique features and CE.",
-   "automation": "partial",
-   "rev": "5d1fce0fca"
+   "automationNotes": "Target a willing or helpless creature: you get control of its token and its sheet, with your ability scores on it, its technique and its cursed energy, and your own body falls unconscious where it is. At the start of each of your turns a card offers to pay 1 CE; if you end the turn without paying, you go back.",
+   "automation": "automated",
+   "rev": "f1b7054693",
+   "possess": {
+    "take": "886Pnz5kN0SnYAWF",
+    "keep": "dEqDSnBQ0OyqQ900",
+    "lie": "oALlN7r7MOQmcoD1"
+   },
+   "turnAsk": [
+    {
+     "activity": "dEqDSnBQ0OyqQ900",
+     "while": "Unconscious (Possession)"
+    }
+   ]
   }
  },
  "effects": [

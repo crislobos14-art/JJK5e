@@ -70,9 +70,9 @@
    "ceCosts": {
     "WXaJ2kTOUtBHKcxS": 20
    },
-   "automationNotes": "Uses the same trial and Evidence rolls as Deadly Sentencing; costs 20 CE without a free use.",
-   "automation": "automated",
-   "rev": "cda7bc5d10"
+   "automationNotes": "The button charges 20 CE and your reaction. The trial is played at the table: open the domain, revive the accused while it lasts and apply the verdict with the GM.",
+   "automation": "assisted",
+   "rev": "c8ca7b58d0"
   }
  },
  "folder": "sHDJB680OC5pd1by",

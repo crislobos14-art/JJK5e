@@ -208,9 +208,20 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "cfa694a4cc",
-   "automation": "partial",
-   "automationNotes": "The damage and the saves are automatic. Place the area and decide who touches it at the table."
+   "rev": "507d964e1d",
+   "automation": "assisted",
+   "automationNotes": "Place the 100-ft lava. For 10 minutes, whoever goes into it or starts its turn touching it saves and takes the damage by itself. The action makes two cursed energy attacks against a creature within 60 ft of it. The table decides what melts and moves the lava 10 ft: drag its area.",
+   "zones": {
+    "IEN7JyEj9hDNJAgs": {
+     "when": [
+      "enter",
+      "start"
+     ],
+     "roll": "JGTPSWbBbVbL0qXu",
+     "minutes": 10,
+     "ground": true
+    }
+   }
   }
  },
  "folder": "4qq7EY8SFVGjnL4g",

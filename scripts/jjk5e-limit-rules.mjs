@@ -39,6 +39,10 @@ export const USE_LIMITS = Object.freeze({
   // 3.32: found by reading every "once per turn" of the manuals again. Wing King Imitation shoots three lines as its one free action.
   "2cUDqkMm4IqTNfDG": turn(), yeV8F2czuJFM8Ed2: turn(), v9ss24w8aOAbQREB: turn(), "6Y20vzbRskj57gj8": turn(), ahsdDDLy7vI1nanY: turn(), AetherSplitCube1: turn({ target: true }), uOweOCwhKYX1KgkR: turn(),
   VUfvQg06LTflb0f5: turn({ n: 3 }),
+  // 3.56: «You can spend 1 CE to gain an additional reaction each round» (Combat IQ).
+  SiejWGgxs13QdBxS: round(),
+  // 3.57: «you can launch up to two Sound Blasts […] At 11th level you can make up to three»: the first one is the action (Jacked Audio).
+  QZslfH06BotZdDRL: turn({ levels: { 11: 2 } }),
   piercer: turn()
 });
 /** Uses that take the place of one attack of the Attack action: they spend an attack, not an action (3.32). */
@@ -52,11 +56,12 @@ export function limitKeys(activityId, itemId, targets = []) {
   return rule.target ? targets.map((uuid) => `${base}|${String(uuid).replaceAll(".", "_")}`) : [base];
 }
 /** Targets (or the limit itself) already used up in this turn or round. `now` is { turn, round }; null out of combat. */
-export function limitSpent(activityId, itemId, used, now, targets = []) {
+export function limitSpent(activityId, itemId, used, now, targets = [], level = 0) {
   const rule = USE_LIMITS[activityId], stamp = rule && now?.[rule.per];
   if (!stamp) return [];
+  const most = Object.entries(rule.levels ?? {}).reduce((n, [from, more]) => (level >= Number(from) ? more : n), rule.n);
   const keys = limitKeys(activityId, itemId, targets);
-  return keys.map((key, i) => (used?.[key]?.at === stamp && used[key].n >= rule.n ? (rule.target ? targets[i] : key) : null)).filter(Boolean);
+  return keys.map((key, i) => (used?.[key]?.at === stamp && used[key].n >= most ? (rule.target ? targets[i] : key) : null)).filter(Boolean);
 }
 /** The ledger after one more use: old turns and rounds drop out, so it never grows. */
 export function limitAdd(activityId, itemId, used, now, targets = []) {
@@ -74,16 +79,21 @@ export const EXTRA_REACTIONS = Object.freeze([
   // «You gain one extra action and reaction»: any reaction, while the effect lasts.
   { feature: "Flowing Red Scale: Stack", n: 1, effect: true },
   // «additional reactions equal to half of your proficiency bonus (rounded up) […] At 18th level […] equal to your proficiency bonus.»
-  { feature: "Quick Inversion", byProficiency: 18, activities: ["PGfjGscigHI5RyTB"] }
+  { feature: "Quick Inversion", byProficiency: 18, activities: ["PGfjGscigHI5RyTB"] },
+  // «a number of additional reactions equal to your Cursed Energy modifier that can only be used to mark other creatures»
+  { feature: "Effective Marking", byCE: true, activities: ["No9KmbGtcneLQgGi"] },
+  // «At the cost of one CE, […] use the reactions from effective markings for other purposes»: from the same ones, once the ordinary reaction is gone.
+  { feature: "Comet Reactions", pool: "Effective Marking", byCE: true, any: true, after: true, pays: 1 }
 ]);
 /** How many of those reactions somebody has each round. Pure. */
-export const extraReactionsOf = (rule, actor) => {
+export const extraReactionsOf = (rule, actor, ce = 0) => {
+  if (rule?.byCE) return Math.max(0, Math.floor(Number(ce) || 0));
   const prof = Number(actor?.system?.attributes?.prof) || 2, level = Number(actor?.system?.details?.level) || 1;
   return rule?.byProficiency ? (level >= rule.byProficiency ? prof : Math.ceil(prof / 2)) : rule?.n ?? 0;
 };
 /** `has`: the actor owns that feature. `active`: an effect with that name is on the actor. */
 export const extraReactionRule = (activityId, flags, has, active = () => false) => EXTRA_REACTIONS.find((r) => r.effect ? active(r.feature) : has(r.feature) &&
-  (r.activities ? r.activities.includes(activityId) : flags?.technique === r.technique && !!flags.tokenSwap?.[activityId])) ?? null;
+  (r.any || (r.activities ? r.activities.includes(activityId) : flags?.technique === r.technique && !!flags.tokenSwap?.[activityId]))) ?? null;
 
 /** Combat Tool Improvement by the size of the tool; Tool Mastery adds +1 AC and one die; the tool's own bonuses count. */
 export const TOOL_SIZES = Object.freeze({ tiny: [1, 1, 4], sm: [2, 2, 4], med: [3, 2, 6], lg: [4, 2, 8], huge: [5, 2, 10] });

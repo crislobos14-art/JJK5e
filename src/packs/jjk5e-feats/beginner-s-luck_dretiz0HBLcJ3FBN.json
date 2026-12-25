@@ -37,9 +37,13 @@
    "forTechniques": [
     "Miracle"
    ],
-   "automationNotes": "Store CE mod additional Miracles.",
+   "automationNotes": "The maximum of Little Miracles grows by your CE modifier, and goes back if you remove this feat.",
    "automation": "automated",
-   "rev": "b1344ef483"
+   "rev": "df9493a8dd",
+   "raisesUses": {
+    "item": "Little Miracles",
+    "by": "max(@abilities.wis.mod, @abilities.cha.mod)"
+   }
   }
  },
  "folder": "Ja2gS6J7aZ9mXHwS",

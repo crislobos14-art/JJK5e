@@ -130,6 +130,41 @@
      "override": true
     },
     "effects": []
+   },
+   "TeleCirclePrep01": {
+    "_id": "TeleCirclePrep01",
+    "type": "utility",
+    "name": "Prepare a circle here (binding vow)",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -179,9 +214,13 @@
     "JwvU7XUNyvApOkhe": 1,
     "QdXYPPF95EqhZQSF": 2
    },
-   "automation": "partial",
-   "rev": "29cdb36e95",
-   "automationNotes": "On a square grid the module asks for the destination, charges 1 CE per 10 ft (2 CE per 10 ft for two travelers) and moves the tokens. On other grids, or with 0,0, the GM moves them. The table confirms touch, consent and any prepared circle."
+   "automation": "automated",
+   "rev": "82ded862c4",
+   "automationNotes": "Click the destination on the map: the ring shows how far your CE takes you, and the cost follows the distance, 1 CE per 10 ft, or 2 CE for two travelers. Escape cancels without spending. Target who travels: you, or a willing creature you touch. Prepared circles, one for each active binding vow, are stored on your sheet and work between maps.",
+   "circles": {
+    "prepare": "TeleCirclePrep01",
+    "use": "At7bjdMzlox5qjrP"
+   }
   }
  },
  "folder": "9dzjvEM8kgWba7oJ",

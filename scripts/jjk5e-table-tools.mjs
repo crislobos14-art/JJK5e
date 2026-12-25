@@ -149,7 +149,7 @@ export async function undoLastCE(actor, id = null) {
     }
     const ok=await doSpendCE(actor,poolValue(current)-record.before,t("Tools.UndoLabel",{label:record.label}),{exact:true});
     if (ok && CE_UNDO.get(actor.uuid)?.id===record.id) CE_UNDO.delete(actor.uuid);
-    if (ok) Hooks.callAll("jjk5e.ceUndone",actor,record.id);
+    if (ok) Hooks.callAll("jjk5e.ceUndone",actor,record.id,undefined,Math.round((record.before-record.after)*1000)/1000);
     return ok;
   });
 }

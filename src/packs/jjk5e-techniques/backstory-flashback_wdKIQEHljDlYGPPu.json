@@ -74,9 +74,9 @@
      ]
     ]
    },
-   "automationNotes": "See its past: 1 week per second marked.",
-   "automation": "automated",
-   "rev": "b59e4d51d7"
+   "automationNotes": "You see one week of its past for each second marked. The GM tells what it did.",
+   "automation": "assisted",
+   "rev": "fbacdd2e01"
   }
  },
  "folder": "sHDJB680OC5pd1by",

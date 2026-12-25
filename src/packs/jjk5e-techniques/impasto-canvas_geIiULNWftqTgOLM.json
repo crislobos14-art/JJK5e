@@ -547,8 +547,8 @@
    "ceSteps": {
     "U2P7BTV8Ey6KHkeh": 1
    },
-   "automation": "automated",
-   "rev": "2d9aadf91c",
+   "automation": "partial",
+   "rev": "601b59abe4",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [
@@ -598,7 +598,7 @@
      "name": "Ink Wolf"
     }
    },
-   "automationNotes": "The wolves appear anywhere inside your painting, act on your initiative and obey verbal commands."
+   "automationNotes": "The wolves and the traps are automatic. Move the exit of the painting and place the terrain and the structures by hand."
   }
  },
  "effects": [

@@ -1,29 +1,48 @@
 # Compatibilidad
 
-Qué hace JJK 5e con cada módulo y qué pasa sin él. **Solo se ha probado sin Foundry**: con el emulador del repositorio, que imita dnd5e y Midi-QOL, y con pruebas de Node. Una mesa real puede dar otro resultado.
+Qué hace JJK 5e con cada módulo y qué pasa sin él. **Nada de esto se ha probado en Foundry real.** Ningún módulo de la lista es obligatorio para las reglas: los que se instalan con JJK son una comodidad de la mesa.
 
-| Módulo | Con él | Sin él | Probado con |
+**Cómo leer la última columna**
+
+- **Emulador**: un escenario del repositorio imita ese módulo y pasa.
+- **Prueba de Node**: una prueba comprueba la función de JJK que habla con él.
+- **Código leído**: se ha leído la versión indicada para comprobar qué avisos y campos usa. No se ha ejecutado.
+- **Pendiente**: JJK no tiene código para él, o no se ha podido leer. Hay que mirarlo en la mesa.
+
+| Módulo | Con él | Sin él | Comprobado |
 |---|---|---|---|
-| Midi-QOL (se instala con JJK) | Infinity, los márgenes de salvación, la garra de Mimicry y las ventajas se resuelven solos. | Tarjetas normales de dnd5e. El módulo pregunta el resultado o lo aplica la mesa. | Emulador con y sin Midi |
-| DAE (se instala con JJK) | Aplica y transfiere efectos. | Efectos nativos de Foundry. | Datos y pruebas de Node |
 | libWrapper | Cobra la EM dentro del consumo de dnd5e y ajusta algunas tiradas sin chocar con otros módulos. | El cobro usa los avisos normales de dnd5e. Algunos ajustes de tiradas no actúan. | Emulador, con él |
-| socketlib | JJK no lo usa. Las peticiones al DJ van por las consultas de Foundry. | Nada cambia. | Emulador con jugador y DJ |
-| Sequencer (se instala con JJK), JB2A | Animaciones de cada técnica. | Sin animación. La mecánica es la misma. | Pruebas de Node |
-| Automated Animations (se instala con JJK) | JJK no anima dos veces lo que ya anima él. | Nada cambia. | Pruebas de Node |
-| Token Magic FX (se instala con JJK) | Auras de efectos. Desde la 3.46.0 se quitan aunque el efecto caduque sin borrarse. | Sin auras. | Pruebas de Node |
-| Dice So Nice | Muestra las tiradas del chat. | Nada cambia. | Sin prueba propia |
-| BG3 Inspired HUD (se instala con JJK) | Lista las técnicas como actividades de dnd5e, con su pago. | Se usan desde la ficha o el panel JJK. | Pruebas de Node |
-| Monk's TokenBar | Salvaciones de grupo del DJ. | Tarjeta de chat con el botón de dnd5e. | Pruebas de Node |
-| Sheet Tailor | Botones JJK en fichas libres. | Ficha normal. | Sin prueba propia |
-| Carousel Combat Tracker | Medidor de EM en cada retrato. | Rastreador de Foundry. | Pruebas de Node |
-| Bar Brawl | Puede leer el recurso de EM. | Barras de Foundry. | Sin prueba propia |
-| Visual Active Effects | Muestra efectos JJK, con botones para cerrar el dominio o abrir los votos. | Lista de efectos de la ficha. | Sin prueba propia |
-| Vision 5e | Usa los sentidos JJK (visión ciega, verdadera, en la oscuridad). | Visión de Foundry. | Pruebas de Node |
-| Multilevel Tokens | Las copias de una ficha no cuentan dos veces. | Nada cambia. | Pruebas de Node |
+| Midi-QOL | Infinity, márgenes de salvación, ventajas y golpes se resuelven solos. Desde la 3.57 no pregunta por las reacciones de JJK, solo por las demás. | Tarjetas de dnd5e. El módulo lee la tirada de la tarjeta o la aplica la mesa. | Emulador, con él y sin él. Código leído |
+| Monk's Active Tile Triggers | JJK no lo usa. Una casilla activa salta también cuando JJK mueve una ficha. Mientras teletransporta una ficha, descarta los demás movimientos, también los de JJK. | Nada cambia. | Código leído (14.01). Pendiente |
+| Monk's Enhanced Journal | JJK no lo usa. El compendio de reglas son diarios normales. | Nada cambia. | Pendiente |
+| Monk's TokenBar | Salvaciones de grupo del DJ. | Tarjeta de chat con el botón de dnd5e. | Prueba de Node |
+| Multilevel Tokens | Las copias de una ficha no cuentan dos veces al medir ni dentro de un dominio. | Nada cambia. | Prueba de Node. Código leído (1.7.0; su autor lo comprobó con Foundry 12) |
+| Point of Interest Teleporter | JJK no lo usa. Cambia de escena desde una nota del mapa. | Nada cambia. | Código leído (0.3.0; su autor lo comprobó con Foundry 10). Pendiente |
+| Sequencer | Animaciones de cada técnica. | Sin animación. La mecánica es la misma. | Prueba de Node. Código leído (10.0.0) |
+| Sheet Tailor | Botones JJK en fichas libres. | Ficha normal. | Pendiente |
+| socketlib | JJK no lo usa. Las peticiones al DJ van por las consultas de Foundry. | Nada cambia. | Emulador, con jugador y DJ |
+| Splatter | Color de sangre por criatura. Deshacer un daño cura, y eso no salpica. | Sin sangre. | Prueba de Node. Código leído (0.1) |
+| TheRipper93's System Abstraction | Biblioteca de otros módulos. JJK no la usa. | Nada cambia. | Pendiente |
+| Token Magic FX | Auras de efectos. Se quitan aunque el efecto caduque sin borrarse. | Sin auras. | Prueba de Node. Código leído (0.8.4) |
+| Vision 5e | Usa los sentidos JJK: visión ciega, verdadera y en la oscuridad. | Visión de Foundry. | Prueba de Node. Código leído (3.2.3) |
+| Visual Active Effects | Muestra efectos JJK, con botones para cerrar el dominio o abrir los votos. | Lista de efectos de la ficha. | Pendiente |
+| 3DS: ATLAS | JJK no escribe efectos de luz para él. | Nada cambia. | Pendiente |
+| Automated Animations | JJK no anima dos veces lo que ya anima él. | Nada cambia. | Prueba de Node. Código leído (7.0.0) |
+| Bar Brawl | Puede leer el recurso de EM. | Barras de Foundry. | Pendiente |
+| Beneos Module | JJK no cambia sus criaturas. Se les puede dar EM desde su ficha. | Nada cambia. | Código leído (14.4.13). Pendiente |
+| BG3 Inspired HUD Core | Lee de JJK si quedan acción, acción adicional y reacción. | Se usa la ficha o el panel JJK. | Prueba de Node. Código leído (0.8.0) |
+| BG3 Inspired HUD D&D5e | Lista las técnicas como actividades de dnd5e, con su pago. | Se usa la ficha o el panel JJK. | Prueba de Node. Código leído (0.8.0) |
+| Calendaria | Avanza el reloj una vez en un descanso de grupo y guarda notas de los votos con fecha. | El tiempo de Foundry. | Prueba de Node. Código leído |
+| Carousel Combat Tracker | Medidor de EM en cada retrato. | Rastreador de Foundry. | Prueba de Node |
+| D&D5e Animations | JJK no tiene código para él. | Nada cambia. | Pendiente |
+| Dice So Nice | Muestra las tiradas del chat, también los dados que tiran las reacciones. | Nada cambia. | Pendiente |
+| DAE | Aplica y transfiere efectos, y los caduca. | Efectos nativos de Foundry, que JJK caduca. | Prueba de Node. Código leído |
+| Gambit's FXMaster | JJK para sus propios efectos de clima al cerrar un dominio. | Sin clima. | Prueba de Node. Código leído (8.4.2) |
+| JB2A Free Content | Vídeos de las animaciones. | Sequencer sin esos archivos no dibuja esas animaciones. | Prueba de Node |
 
 El informe de integración del DJ dice qué módulos están activos y si falta alguna función que JJK necesita.
 
-## Migrar a 3.53.0
+## Migrar a 3.57.0
 
 1. Haz una copia del mundo.
 2. Instala la versión y recarga con F5 en todos los navegadores.
@@ -33,4 +52,4 @@ El informe de integración del DJ dice qué módulos están activos y si falta a
    Quien ya tenga una Cursewrought Armor, Gradient Armor o Floating Armor debe quitarla y añadirla otra vez para elegir su armadura.
 4. Las criaturas invocadas antes de actualizar siguen con su registro anterior. Si una da problemas, devuélvela y vuelve a invocarla.
 
-No hay cambio de datos del mundo: se puede volver a la 3.52.4 con `rollback-v3.52.4.zip`.
+No hay cambio de datos del mundo: se puede volver a la 3.56.0 con `rollback-v3.56.0.zip`.

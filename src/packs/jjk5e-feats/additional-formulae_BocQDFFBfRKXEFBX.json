@@ -175,7 +175,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -213,7 +213,21 @@
     ]
    },
    "automation": "automated",
-   "rev": "cbb21ef86d"
+   "rev": "6d416422cc",
+   "repeat": {},
+   "swapScores": "80J8JI5DclCqX99g",
+   "turnsDamage": {
+    "activity": "obJj6z1U5ZX9b5vc",
+    "types": [
+     "acid",
+     "cold",
+     "fire",
+     "lightning",
+     "poison",
+     "thunder"
+    ]
+   },
+   "automationNotes": "Modify Attributes asks which two scores change places. Transmute Element changes the type of your next damage of one of those six types."
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

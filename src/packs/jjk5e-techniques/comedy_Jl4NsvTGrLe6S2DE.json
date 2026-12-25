@@ -60,12 +60,12 @@
    "tpClhmu9pI4LbleE": {
     "_id": "tpClhmu9pI4LbleE",
     "type": "utility",
-    "name": "Gag dodge — Reaction (1 CE)",
+    "name": "Gag dodge (1 CE): take no damage",
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "When you take damage while Comedy is active",
      "override": true
     },
@@ -183,7 +183,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "43b5afda6b",
+   "rev": "a09e0a2fbe",
    "blockedBy": {
     "names": [
      "Straight Man",
@@ -222,7 +222,17 @@
     "effect": "BEZZmMHF3bqxmvys",
     "dc": 15
    },
-   "automationNotes": "You are proficient in Performance. When a creature that knows your technique uses its action to deconstruct your humor, target it and use the activity: both roll. If it wins, Comedy stops and cannot be used until you make the DC 15 Wisdom save at the end of one of your turns."
+   "automationNotes": "You are proficient in Performance. When a creature that knows your technique uses its action to deconstruct your humor, target it and use the activity: both roll. If it wins, Comedy stops and cannot be used until you make the DC 15 Wisdom save at the end of one of your turns.",
+   "damageReaction": {
+    "activity": "tpClhmu9pI4LbleE",
+    "formula": "all",
+    "label": "Gag dodge",
+    "free": true,
+    "whileStarts": [
+     "Comedy (active)",
+     "Peak Comedy"
+    ]
+   }
   }
  },
  "folder": "8AlwpNPBMedHlchF",

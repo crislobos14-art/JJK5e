@@ -69,6 +69,50 @@
       }
      ]
     }
+   },
+   "PeopleSpikesCov1": {
+    "_id": "PeopleSpikesCov1",
+    "type": "utility",
+    "name": "People Spikes: cover a 5-ft area per human (action)",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "@prof"
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "square",
+      "size": "5",
+      "units": "ft",
+      "count": "max(1, @scaling)",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -88,9 +132,18 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "rev": "479ccbde9a",
+   "rev": "871e827beb",
    "automation": "partial",
-   "automationNotes": "People Spikes rolls its damage. Remote Transfiguration, Wall of Flesh and Human Weapon are resolved at the table."
+   "automationNotes": "People Spikes: place one 5-ft area for each human, and whoever walks through them takes 2d8 for each square by itself; delete the areas when the spikes are gone. Remote Transfiguration, Wall of Flesh and Human Weapon are resolved at the table: the wall has your CE save DC as AC and 5 × the combined CR in hit points, and the weapon gets +1 for each 5 CR, up to +4.",
+   "zones": {
+    "PeopleSpikesCov1": {
+     "when": [
+      "path"
+     ],
+     "roll": "BRAjjurH92eMbIxw",
+     "ground": true
+    }
+   }
   }
  },
  "folder": "AzMxVgHP2Otjp6Ju",

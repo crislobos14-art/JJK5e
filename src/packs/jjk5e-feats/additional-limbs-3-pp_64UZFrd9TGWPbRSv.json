@@ -54,7 +54,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -67,10 +67,13 @@
      ]
     ]
    },
-   "rev": "5bdb866d90",
+   "rev": "83a6afb101",
    "automation": "partial",
    "automationNotes": "Choose how many are arms and how many are legs. Each arm adds 2 to the grapples that the module rolls. Each leg adds 2 to contests and saves against being knocked prone or moved. When you dash, count 5 ft more for each leg.",
-   "extraLimbs": "yORThY1HOT0aWGOY"
+   "extraLimbs": "yORThY1HOT0aWGOY",
+   "repeat": {
+    "max": 4
+   }
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

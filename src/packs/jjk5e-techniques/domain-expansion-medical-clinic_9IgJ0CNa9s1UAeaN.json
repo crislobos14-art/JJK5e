@@ -19,11 +19,11 @@
    "A5Xa3C8jrRwuQgM6": {
     "_id": "A5Xa3C8jrRwuQgM6",
     "type": "utility",
-    "name": "Free Analgesic (once per damage instance)",
+    "name": "Free Analgesic (no reaction, once per damage instance)",
     "sort": 0,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -217,7 +217,7 @@
    "domainActivity": "9TpuXLdyC6HKIOQZ",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a72e2287da",
+   "rev": "873969b828",
    "domainSign": true,
    "domainPulse": {
     "VkSyJ3TwbGc7zKwT": {

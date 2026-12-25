@@ -22,8 +22,8 @@
     "name": "Reactive gaze (2 CE): DEX or disadvantage on its attack",
     "sort": 0,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -123,7 +123,7 @@
    "spellFrom": "feat",
    "automationNotes": "Creatures under Immobilizing Eyes fail automatically.",
    "automation": "automated",
-   "rev": "eef6ce19f6",
+   "rev": "f570bc31d7",
    "onSuccess": {
     "5rA6Nn0tE6dkoFCV": {
      "strain": 1

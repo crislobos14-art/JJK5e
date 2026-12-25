@@ -24,7 +24,7 @@
    "aM69oK0ZIb9m7gIb": {
     "_id": "aM69oK0ZIb9m7gIb",
     "type": "utility",
-    "name": "Bonus Action (3 CE): Hands of Madness",
+    "name": "Summon one hand (3 CE, 10 minutes)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "10",
      "units": "minute",
@@ -243,7 +248,7 @@
    "dlkVVavNHXbgxejI": {
     "_id": "dlkVVavNHXbgxejI",
     "type": "utility",
-    "name": "Bonus Action (6 CE, 11th): both hands",
+    "name": "Summon both hands (6 CE, level 11)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -298,11 +303,18 @@
    "forTechniques": [
     "Faceless God"
    ],
-   "automationNotes": "Hand attacks raise Mental Corruption by 5% once per turn. Right Hand: advantage vs 50%+ corruption.",
+   "automationNotes": "Choose the hand when you summon it: only the one that you wear can attack. The first hit of each turn adds 5% of Mental Corruption. The right hand has advantage against 50% or more, and a hit of the left hand asks for its Wisdom save by itself.",
    "automation": "automated",
-   "rev": "e67db07b3b",
+   "rev": "cbab69aa5c",
    "activityLevel": {
     "dlkVVavNHXbgxejI": 11
+   },
+   "hands": {
+    "start": "aM69oK0ZIb9m7gIb",
+    "both": "dlkVVavNHXbgxejI",
+    "right": "h1clizDgHtiXV1Hp",
+    "left": "hYqKqbPGgdyE1IH6",
+    "save": "Dlvh9vifewh1plqH"
    }
   }
  },

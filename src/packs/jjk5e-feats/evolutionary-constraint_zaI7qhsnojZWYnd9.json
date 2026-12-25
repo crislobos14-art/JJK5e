@@ -23,11 +23,48 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "WombConstraint01": {
+    "_id": "WombConstraint01",
+    "type": "utility",
+    "name": "Choose from the table",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "f026663d42",
+   "rev": "a4c0ca0c24",
    "prereq": {
     "features": [
      [
@@ -35,36 +72,16 @@
      ]
     ]
    },
-   "automation": "partial",
-   "automationNotes": "Enable the effect if your constraint uses it. Write the others on the sheet."
+   "automation": "assisted",
+   "automationNotes": "Choose each constraint, and mark it as reborn when it becomes a strength (level 8 or 11; only the GM can go earlier). The module applies AC, hit points, speed, size, Strength rolls, the CE maximum and the Affinity. The racial ability points and the greater improvements are changed on the sheet.",
+   "choices": {
+    "table": "womb",
+    "activity": "WombConstraint01"
+   }
   }
  },
  "folder": "TuD75Es2qNSvVZN6",
- "effects": [
-  {
-   "_id": "dyfMITajCNRXAuCy",
-   "name": "Evolutionary Constraint (toggle)",
-   "img": "modules/jjk5e/icons/pact.svg",
-   "changes": [
-    {
-     "key": "system.abilities.str.check.roll.mode",
-     "mode": 2,
-     "value": "1",
-     "priority": null
-    }
-   ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
-   "flags": {
-    "jjk5e": {
-     "auto": "toggle"
-    }
-   },
-   "_key": "!items.effects!zaI7qhsnojZWYnd9.dyfMITajCNRXAuCy"
-  }
- ],
+ "effects": [],
  "sort": 600,
  "_key": "!items!zaI7qhsnojZWYnd9"
 }

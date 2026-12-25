@@ -238,8 +238,9 @@
    "technique": "Regalia",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "acd750f568"
+   "automation": "partial",
+   "rev": "1dfed252ce",
+   "automationNotes": "The button charges the energy and keeps the minute. Move the weapon and attack from it yourself; its armor class is 12 + CE modifier + proficiency, and its hit points are its pool."
   }
  },
  "folder": "jfP5e1LgOxgMmS1g",

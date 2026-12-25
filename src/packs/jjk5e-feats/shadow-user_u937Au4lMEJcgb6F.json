@@ -24,7 +24,7 @@
    "uzaPSkvTozqMkPuD": {
     "_id": "uzaPSkvTozqMkPuD",
     "type": "utility",
-    "name": "Action (2 CE): Shadow User",
+    "name": "Shadow Skulker (2 CE): enter the shadows",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,29 +38,179 @@
      }
     },
     "range": {
-     "value": "10",
-     "units": "ft"
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "effects": [
+     {
+      "_id": "SkulkerKillerFx1",
+      "onSave": false
+     }
+    ]
+   },
+   "ShadowSkulkMove1": {
+    "_id": "ShadowSkulkMove1",
+    "type": "utility",
+    "name": "Shadow Skulker: move into a shadow within 10 ft (action)",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "ShadowSkulkExit2": {
+    "_id": "ShadowSkulkExit2",
+    "type": "utility",
+    "name": "Shadow Skulker: come out of a shadow within 10 ft",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "ShadowEnvoyAct01": {
+    "_id": "ShadowEnvoyAct01",
+    "type": "utility",
+    "name": "Shadow Envoy (2 CE): leave a strike or a message in a shadow",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
-     "units": "inst"
-    }
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "ShadowUserSpell2": {
+    "_id": "ShadowUserSpell2",
+    "type": "utility",
+    "name": "Two shadow spells of 4th level or lower",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "uzaPSkvTozqMkPuD": 2
+    "uzaPSkvTozqMkPuD": 2,
+    "ShadowEnvoyAct01": 2
    },
    "prereq": {
     "features": [
@@ -72,12 +222,56 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "e50b18ef5d",
-   "automation": "partial",
-   "automationNotes": "The costs and the save are automatic. Movement between shadows and cover are resolved on the map."
+   "rev": "f54fe1b78f",
+   "automation": "assisted",
+   "automationNotes": "Use the option you chose. Shadow Skulker gives full cover for your CE modifier in rounds; one action moves you to a shadow within 10 ft, and coming out ends the cover. Shadow Envoy charges its CE: you and the GM set the trigger, and then you use Shadow Strike, with advantage if the target is unaware, or read the five words. The two spells are chosen in the compendium browser and cost their level in CE.",
+   "goes": {
+    "ShadowSkulkMove1": {
+     "feet": 10,
+     "needs": "Shadow Skulker: full cover"
+    },
+    "ShadowSkulkExit2": {
+     "feet": 10,
+     "needs": "Shadow Skulker: full cover"
+    }
+   },
+   "endsOnMove": {
+    "ShadowSkulkExit2": "Shadow Skulker: full cover"
+   },
+   "learnSpells": {
+    "activity": "ShadowUserSpell2",
+    "n": 2,
+    "max": 4
+   },
+   "repeat": {}
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",
  "sort": 100,
- "_key": "!items!u937Au4lMEJcgb6F"
+ "_key": "!items!u937Au4lMEJcgb6F",
+ "effects": [
+  {
+   "_id": "SkulkerKillerFx1",
+   "name": "Shadow Skulker: full cover",
+   "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "coverTotal"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationPerScaling": "cemod"
+    }
+   },
+   "_key": "!items.effects!u937Au4lMEJcgb6F.SkulkerKillerFx1"
+  }
+ ]
 }

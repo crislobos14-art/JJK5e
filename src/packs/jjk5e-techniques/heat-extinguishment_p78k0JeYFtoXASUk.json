@@ -66,7 +66,13 @@
      "triggeredActivityConsume": false,
      "triggeredActivityConfigure": false,
      "triggeredActivityConditionText": ""
-    }
+    },
+    "effects": [
+     {
+      "_id": "QuenchedFlames01",
+      "onSave": false
+     }
+    ]
    },
    "TwHrX3jWHk1dqtBs": {
     "_id": "TwHrX3jWHk1dqtBs",
@@ -319,7 +325,13 @@
     },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "QuenchedFlames01",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -348,9 +360,9 @@
      ]
     ]
    },
-   "automationNotes": "When you take fire damage, the card offers the reaction (2 CE) and gives back 6d8 of it. Failing Hypothermic Touch by 5 or more leaves its speed at 0 until the end of its turn. Nullifying an area of fire is resolved at the table.",
-   "automation": "partial",
-   "rev": "34d3fc7440",
+   "automationNotes": "When you take fire damage, the card offers the reaction (2 CE) and gives back 6d8 of it; if nothing is left, the effects of that attack go away. Against an area of fire, place the 10-ft cube: the next cursed technique that deals fire damage does nothing to whoever is inside. Failing Hypothermic Touch by 5 or more leaves its speed at 0 until the end of its turn.",
+   "automation": "automated",
+   "rev": "901c2c1918",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {
@@ -367,7 +379,8 @@
     "label": "Heat Extinguishment",
     "types": [
      "fire"
-    ]
+    ],
+    "nullifies": true
    }
   }
  },
@@ -397,6 +410,34 @@
    "description": "<p>Failed the save by 5 or more: speed 0 until the end of its turn.</p>",
    "flags": {},
    "_key": "!items.effects!p78k0JeYFtoXASUk.HeatFrozenStill1"
+  },
+  {
+   "_id": "QuenchedFlames01",
+   "name": "Flames extinguished",
+   "img": "modules/jjk5e/icons/techniques/disaster-flames.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Disaster Flames",
+     "quench": {
+      "type": "fire"
+     }
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEndSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!p78k0JeYFtoXASUk.QuenchedFlames01"
   }
  ]
 }

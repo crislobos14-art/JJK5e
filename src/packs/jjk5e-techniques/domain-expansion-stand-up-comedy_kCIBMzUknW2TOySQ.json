@@ -250,9 +250,9 @@
    },
    "domainActivity": "x3NkVloeCy6AcxFi",
    "spellFrom": "feat",
-   "automationNotes": "Tell a joke: your Persuasion against the Insight of everyone inside, and whoever rolls lower takes 8d8 psychic. At initiative 20, choose who goes into the cutaway. The GM decides whether an attack fits the gag.",
-   "automation": "partial",
-   "rev": "60d3160bd8",
+   "automationNotes": "Tell a joke: your Persuasion against the Insight of everyone inside, and whoever rolls lower takes 8d8 psychic. At initiative 20, choose who goes into the cutaway. The GM decides whether an attack fits the gag; the boo rolls its damage once per round.",
+   "automation": "assisted",
+   "rev": "81c803690d",
    "domainSign": true,
    "domainPulse": {
     "Txjz1RQRrosTHZOK": {

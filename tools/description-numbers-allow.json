@@ -314,5 +314,9 @@
  "Y4dv3CGqUaPgeAZk.MandalaShell0001.ce": {
   "where": "Domain Expansion: Mandala of Dependant Origination | Transmute willing creatures: Shell (1 CE per 5 temp HP)",
   "reason": "El coste viene de Chemical Formulae, que el dominio deja usar en criaturas voluntarias; revisado contra el manual el 2026-12-25."
+ },
+ "EJxDOAJZ1UjcbLR9.JackedAudioPush1.save.str": {
+  "where": "Jacked Audio | Sound Blast push (STR or 10 ft)",
+  "reason": "La descarga adicional es la de Sound Amplification, cuya descripción pide la salvación de Fuerza."
  }
 }

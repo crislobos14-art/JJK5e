@@ -276,8 +276,17 @@
     "3WIBlVLm7ivlPge7": 10,
     "hvxX84zD0lRa9UPm": 20
    },
-   "automation": "automated",
-   "rev": "4b77aeb74d"
+   "automation": "partial",
+   "rev": "da139cb6da",
+   "writesReceipt": {
+    "XmQ2fuxQMF1I5MeG": "tiny",
+    "XD6mUwaX4C1uxgPj": "sm",
+    "4aCeVrqIFxKzqBSf": "med",
+    "Ubc0FZuF7ujgdwIM": "lg",
+    "3WIBlVLm7ivlPge7": "huge",
+    "hvxX84zD0lRa9UPm": "grg"
+   },
+   "automationNotes": "Write what the object is and its receipt goes to your sheet; Recreation burns it later. The GM decides if the object can become one."
   }
  },
  "folder": "sHDJB680OC5pd1by",

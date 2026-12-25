@@ -836,3 +836,48 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Con Midi los efectos llegan después de `postUseActivity`. "Solo queda el último circuito" se resuelve en `createActiveEffect`.
 - Perfect Form (Stirring y Awakened) y Demigod's Figure quedan como parciales: el manual no dice qué limitación del canto se ignora, y la comida, el agua y el aire no se registran en la mesa virtual. Perfected Bond sigue manual: solo da un permiso.
 - Shoal es parcial porque el manual no da perfil a sus criaturas. No se inventa ninguno.
+
+## 3.54.0 · Combat stability: undoing in any order, buttons that work once and no leftovers
+- El deshacer guarda en `log` cada cambio de PG mientras haya usos que deshacer. `hpReplay` repite los cambios posteriores sobre el nuevo estado. Un cambio de PG hecho por el deshacer lleva `jjkRewind` y no entra en el registro.
+- `apply` devuelve cada parte por separado y la borra del registro en cuanto vuelve. Lo que falla se queda, y el DJ puede reintentarlo.
+- Un botón de chat que cambia PG, efectos o recursos pasa por `CARDS.once(message, clave, actor, fn)`. El DJ activo decide quién llega primero.
+- `jjk5e.ceUndone` recibe un cuarto dato, `amount`, cuando la EM se deshizo con su propio botón.
+- Se limpia sola la zona de un dominio cuyo lanzador se borró. Los tokens de invocaciones sin dueño solo se listan: borrarlos es decisión del DJ.
+- `tools/emulator/transactions.mjs` y `tools/emulator/undo.mjs` prueban el compendio entero. Ejecútalos al tocar costes, reacciones o el deshacer.
+
+## 3.55.0 · Innate techniques: places on the map, areas that stay, Ten Shadows and Limitless complete
+- `PLACES.pick(token, { feet, test })` es la única forma de elegir un lugar en el mapa. En pruebas se sustituye con `api.places.hands.pick`.
+- Una actividad que mueve a alguien declara `flags.jjk5e.goes`; una zona que hace daño, `zones`; una oferta al empezar el turno, `turnAsk`; una que sigue a otra, `afterUse` o `thenOffer`.
+- Las zonas las resuelve solo el DJ activo. Una criatura sufre cada zona una vez por turno, salvo las de camino (`path`), que cuentan casillas.
+- El arma que rompe Dark Vortex no se borra: queda renombrada, desequipada y con `flags.jjk5e.broken`. El DJ puede arreglarla.
+- Soul Swap y Possession no copian hojas. Cambian las puntuaciones con un efecto y los permisos de la hoja, y los devuelven al borrarse el efecto.
+- Los conjuros que enseña una dote usan `method: "technique"`: sin espacios y con `ceCosts` igual a su nivel.
+- Clasificación: `assisted` cuando el módulo hace todas las cuentas y solo queda una decisión de la mesa; `partial` cuando queda una operación mecánica.
+- Las criaturas de un perfil se buscan con `summonDoc`: por su UUID y, si no existe en el mundo, por su nombre en los compendios.
+
+## 3.56.0 · Feats: requirements, repetitions, tables of choices and feats that did nothing
+- `flags.jjk5e.repeat` dice si una dote se repite: `{}`, `{ every }`, `{ max }` o `{ step }`. Va siempre con `system.prerequisites.repeatable`. Lo comprueba una prueba contra el texto.
+- Lo que da una dote lleva `fromFeat` con el id de la dote. Al quitarla, se va con ella. La RCT de un pacto se queda si el personaje ya la tenía por un Breakthrough o por Support Specialist.
+- Las elecciones de una tabla se guardan en `chosen` y se convierten en un solo efecto de la dote. No se escribe ninguna puntuación en la ficha.
+- `capAt { n, max }` en un efecto: un aumento que no pasa de ese máximo. Se recalcula al cambiar la puntuación.
+- La excepción del DJ no cambia nada más: la dote entra, y sus usos, costes y límites siguen igual.
+- Orden de los costes: primero lo que cambia el coste base, después las restas (Domain Refinement, Awakened Understanding, Pachinko Manifest), después las mitades redondeadas hacia arriba, y al final Circuit. Cada paso tiene su mínimo de 1. El manual no fija el orden.
+- Una dote solo se marca automática si alguna parte del módulo la nombra, usa su id o lee una de sus marcas.
+
+## 3.57.0 · Reactions: offered at their moment, in one place, and applied to what called them
+- `scripts/jjk5e-moments-data.mjs` es la única lista de momentos. La clave es el id de la actividad, así que vale para las copias que ya están en las fichas. Una prueba exige una fila o un motivo para cada reacción.
+- El DJ activo decide a quién se ofrece algo: es el único cliente que puede leer a todas las criaturas. Sin DJ, lo hace el cliente que tiró, solo con lo suyo.
+- Sin temporizador. Una oferta vale hasta el siguiente turno de su dueño. Las curaciones y Clash siguen valiendo solo durante el turno del golpe, como antes.
+- El módulo no fija un orden entre reacciones. Cada una se comprueba otra vez al pulsarla, contra lo que haya en ese momento.
+- Cuando la tirada ya está hecha, se resuelve como si la reacción hubiera llegado a tiempo: desventaja tira el segundo d20, la CA se compara otra vez y el daño vuelve. Lo que el manual obliga a elegir antes de tirar (Future and Past, Butterfly Effect) no se acepta tarde.
+- Las reacciones que cambian la tirada de otro se ofrecen cuando pueden servir: contra un acierto de un enemigo o un fallo propio o de un aliado. Desde la ficha se pueden usar siempre.
+- Harden, Reiki, Maculation, Antigravity Shield y Weave no nombran su momento en el manual. Se ofrecen cuando atacan a su dueño, porque dan CA o desventaja. Usarlas en otro momento sigue siendo posible.
+- Una reacción con `damageReaction.free` no gasta la reacción. Solo se pone cuando el texto dice «puedes gastar» y no «como reacción».
+- `Hooks.callAll("jjk5e.moment", …)` avisa a las macros de cada momento, con uuids y sin números de la ficha.
+- Un rasgo no es automático porque su botón gaste energía. Si el botón no hace otra cosa que la regla pida, es parcial o asistido y su nota dice qué queda. `scripts/jjk5e-payoffs.mjs` reúne los que ahora sí actúan.
+- «−2 a la salvación por cada grado» (Riches to Rags) se aplica como +2 a la CD contra esa criatura. El resultado es el mismo.
+- Una herramienta sellada pierde bono, efectos y poderes, pero sigue siendo un arma o una armadura corriente. El manual no dice que desaparezca. Una destruida se queda en la ficha con cantidad 0: nadie pierde un objeto por un botón.
+- Chanting: la EM se cobra al usar la técnica. Si antes se rompe la concentración, se cobra entonces. Es el mismo gasto que dice el manual y no exige devolver nada.
+- Joint Bankruptcy: el manual no dice cuántas tiradas hace cada criatura ni cuándo. Las tiradas quedan en la mesa y el módulo aplica el resultado.
+- Los datos que viajan en el uso de una actividad no llevan UUID como clave: Foundry parte las claves con puntos.
+- `jjkCause` y `jjkWas` en una operación sobre un objeto dicen qué uso la causó y qué había antes. Con eso, deshacer el uso lo devuelve.

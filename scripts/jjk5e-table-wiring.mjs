@@ -151,14 +151,15 @@ export function connectTableRules(d) {
 
   /* ---- rerolls: each creature keeps its last rolls while someone in the world can repeat them ---- */
   const REROLL = { pZKg6UrTUuDaEMX6: "self", V1XYlDRPVyUKryna: "other", lzbo6ZrJFbpS0kof: "self", GyzMO0Gq5npdBKci: "any" }, ENHANCED = "lzbo6ZrJFbpS0kof", WITH_ADVANTAGE = "ueJph2JGyPKrbpjB";
-  const canReroll = (actor) => !!actor?.items?.some?.((i) => (["Reversion", "Caesura", "Miraculous Outcome", "Ratio"].includes(baseName(i)) && i.flags?.[ID]?.technique) || i.flags?.[ID]?.omniscient || i.flags?.[ID]?.turnsMiss);
+  const canReroll = (actor) => !!actor?.items?.some?.((i) => (["Reversion", "Caesura", "Miraculous Outcome", "Ratio"].includes(baseName(i)) && i.flags?.[ID]?.technique) || i.flags?.[ID]?.omniscient || i.flags?.[ID]?.turnsMiss) || !!d.wantsRolls?.(actor);
   const sceneActors = () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean));
   const roundKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
   function remember(actor, type, rolls, extra = {}) {
     const list = [rolls].flat().filter(Boolean);
     if (!actor?.isOwner || !list.length || ![...sceneActors()].some(canReroll)) return;
-    const natural = list[0].dice?.find?.((x) => x.faces === 20)?.total ?? null;
-    actor.setFlag(ID, `lastRolls.${type}`, { type, formula: list.map((r) => r.formula), types: list.map((r) => r.options?.type ?? null), total: list.reduce((n, r) => n + (Number(r.total) || 0), 0), natural, at: Date.now(), ...extra })
+    const die = list[0].dice?.find?.((x) => x.faces === 20), natural = die?.total ?? null, options = list[0].options ?? {};
+    actor.setFlag(ID, `lastRolls.${type}`, { type, formula: list.map((r) => r.formula), types: list.map((r) => r.options?.type ?? null), total: list.reduce((n, r) => n + (Number(r.total) || 0), 0), natural, at: d.atOf?.(list[0]) ?? Date.now(),
+      ...(natural === null || type === "damage" ? {} : { d20s: [...(die.results ?? [])].map((r) => Number(r.result)), advantage: !!(options.advantage ?? (options.advantageMode > 0)), disadvantage: !!(options.disadvantage ?? (options.advantageMode < 0)) }), ...extra })
       .catch((err) => reportError("last roll", err));
   }
   const quiet = (fn) => (...args) => { try { fn(...args); } catch (err) { reportError("last roll", err); } };

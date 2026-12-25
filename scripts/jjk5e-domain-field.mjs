@@ -211,6 +211,8 @@ export function simpleDomainIntercept(actor,amount,options){
   const doc=damageToken278(actor,options);
   const simple=doc && (priorAreaBarrier(doc,src)??simpleDomainAt(doc,null,src.ownerOnly));
   if(!simple)return true;
+  // Minor Cursed Technique: only «cursed techniques or spells».
+  if(simple.flags?.jjk5e?.techniquesOnly&&!(src.item.flags?.jjk5e?.technique||src.item.type==="spell"))return true;
   // The GM decides how much the barrier takes (one shared record per card and barrier, whoever applies the damage).
   // Without a GM the damage goes through unchanged.
   if(!isActiveGM()&&typeof game.users?.activeGM?.query!=="function")return true;
@@ -348,7 +350,8 @@ export function domainWard(target,sources) {
 }
 export async function activateDomainProtection(actor, item, activity) {
   if (!actor?.isOwner || !item || !activity) return;
-  const name = baseName(item);
+  // The simpler versions of Creeps and Curses use the same wards: «Simple Domain (Minor Cursed Technique)».
+  const name = baseName(item).replace(/ \((?:Minor|Major) Cursed Technique\)$/, "");
   const cost = Number(item.flags?.jjk5e?.ceCosts?.[activity.id]);
   const rounds = outputRounds(actor, 10);
   const duration = { rounds, seconds: 6 * rounds };
@@ -377,7 +380,7 @@ export async function activateDomainProtection(actor, item, activity) {
     return setKindEffect(actor,"simpleDomainBarrier",{name:`Simple Domain (${radius} ft)`,img:`${ICONS}/domain.svg`,
       disabled:false,duration,
       description:`<p>${t("Domain.Ward.SimpleDomain",{hp})}</p>`,
-      flags:{jjk5e:{hp,max:hp,events:[],radius,originTokenUuid:origin.uuid,x:center.x,y:center.y,levelId:tokenLevelId(origin),elevation:Number(origin.elevation??0)}}});
+      flags:{jjk5e:{hp,max:hp,events:[],radius,...(item.flags?.jjk5e?.techniquesOnly?{techniquesOnly:true}:{}),originTokenUuid:origin.uuid,x:center.x,y:center.y,levelId:tokenLevelId(origin),elevation:Number(origin.elevation??0)}}});
   }
   const radius = outputDistance(actor, 15);
   const chosen = [origin, ...[...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk)]

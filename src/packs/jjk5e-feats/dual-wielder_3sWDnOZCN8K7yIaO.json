@@ -27,9 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "5127e6fca1",
-   "automationNotes": "+1 AC turns itself on while two one-handed melee weapons are equipped.",
-   "automation": "partial"
+   "rev": "aac2339db7",
+   "automationNotes": "+1 AC turns itself on while two one-handed melee weapons are equipped. Weapons that are not light offer the attack of the other hand on their sheet. Drawing or stowing two weapons at once is narrated.",
+   "automation": "automated"
   }
  },
  "effects": [
@@ -56,6 +56,32 @@
     }
    },
    "_key": "!items.effects!3sWDnOZCN8K7yIaO.Ts8LJh1UruR70nGK"
+  },
+  {
+   "_id": "DualWieldLightF1",
+   "name": "Dual Wielder (weapons that are not light)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.dnd5e.enhancedDualWielding",
+     "mode": 5,
+     "value": "true",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "auto": "passive"
+    }
+   },
+   "_key": "!items.effects!3sWDnOZCN8K7yIaO.DualWieldLightF1"
   }
  ],
  "folder": "cxPIGjcxqJdZTMQ5",

@@ -504,6 +504,14 @@ Version 3.51 adds the audit of the 81 innate techniques and their reversals: dom
 Version 3.52 adds a button that undoes a whole use (energy, hit points, effects, summons and domain) and a lighter JJK card on the sheet.
 
 Version 3.53 adds corrected results after a reroll, reactions offered when their moment comes, and about 30 more automated traits.
+
+Version 3.54 adds undo that survives later damage, rests and reloads; chat buttons that work once; no zones or effects left behind.
+
+Version 3.55 adds a map picker for teleports and short moves, areas that hurt by themselves, a complete Ten Shadows and Limitless, borrowed bodies and spells taught by feats.
+
+Version 3.56 adds feats that check their requirements and repetitions, pacts and constraints chosen from their tables, and nine feats that now work.
+
+Version 3.57 adds reactions offered at their moment in one card and one window, applied to the attack, save or damage that called them. It also makes about 20 traits work whose button only spent energy.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

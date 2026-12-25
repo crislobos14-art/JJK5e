@@ -19,6 +19,8 @@ export function connectInfinity(d) {
   const docOf = (token) => token?.document ?? token, list = (set) => [...(set?.documents ?? set ?? [])];
   // «You can not use your Innate Technique unless you dismiss Domain Amplification»: Infinity rests while its bearer wears a domain.
   const active = (actor) => !hasKind(actor, "domainAmplification") && [...(actor?.effects ?? [])].some((e) => liveWard(e) && !e.transfer && e.name === "Infinity");
+  // The Minor Innate Technique of Creeps and Curses: always a 4 or higher, with no exception written for poison or for what is not seen.
+  const minor = (actor) => { const e = [...(actor?.effects ?? [])].find((x) => liveWard(x) && !x.transfer && x.name === "Infinity"); return e?.flags?.[ID]?.minorInfinity === true; };
   const ROLLED = new WeakMap();
   const dodging = (actor) => ["dodge", "dodging"].some((s) => actor?.statuses?.has?.(s)) || [...(actor?.effects ?? [])].some((e) => liveWard(e) && /^(dodge|dodge action|esquivar)$/i.test(e.name));
   /** Whose Infinity covers this token: its own, or that of a dodging ally that has it within reach («you can grant its benefits to any creatures within your reach»). */
@@ -29,7 +31,7 @@ export function connectInfinity(d) {
   };
   /** The d6 of one creature, with what it has paid for. True when Infinity stops it. */
   async function d6(actor, name) {
-    const six = sustained(actor) || actor.getFlag(ID, "infinityNext"), roll = await new Roll(six ? "6" : dodging(actor) ? "2d6kh" : "1d6").evaluate(), need = infinityNeeds(characterLevel(actor)), stops = roll.total >= need;
+    const six = sustained(actor) || actor.getFlag(ID, "infinityNext"), roll = await new Roll(six ? "6" : dodging(actor) ? "2d6kh" : "1d6").evaluate(), need = minor(actor) ? 4 : infinityNeeds(characterLevel(actor)), stops = roll.total >= need;
     if (actor.getFlag(ID, "infinityNext") && !sustained(actor) && actor.isOwner) await actor.unsetFlag(ID, "infinityNext");
     await chat(actor, `<p><strong>Infinity</strong>: ${t(stops ? "Infinity.Stops" : "Infinity.Passes", { roll: roll.total, need, name: esc(name ?? "") })}</p>`, six ? {} : { rolls: [roll] });
     return stops;
@@ -38,7 +40,7 @@ export function connectInfinity(d) {
   // 1 CE spent off your own turn is the automatic 6 of the next roll; on your turn the same activity is the upkeep.
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = activity?.actor ?? activity?.item?.actor;
-    if (activity?.id !== "5U2nqwCaRX6vM4sS" || !actor?.isOwner || (game.combat?.started && game.combat.combatant?.actor?.uuid === actor.uuid)) return;
+    if ((activity?.id !== "5U2nqwCaRX6vM4sS" && !(activity?.id && activity.item?.flags?.[ID]?.infinitySix === activity.id)) || !actor?.isOwner || (game.combat?.started && game.combat.combatant?.actor?.uuid === actor.uuid)) return;
     await actor.setFlag(ID, "infinityNext", true);
     ui.notifications.info(t("Infinity.Next"));
   });
@@ -51,7 +53,7 @@ export function connectInfinity(d) {
     const stopped = [];
     ROLLED.set(workflow, stopped);
     for (const token of bearers) {
-      const actor = coverOf(token), level = characterLevel(actor);
+      const actor = coverOf(token), level = minor(actor) ? 6 : characterLevel(actor);
       const damage = new Set((activity.damage?.parts ?? []).flatMap((p) => [...(p.types ?? [])]));
       let seen = true; try { seen = globalThis.MidiQOL?.canSense?.(docOf(token), workflow.token ?? workflow.tokenUuid) !== false; } catch { seen = true; }
       if (infinityBypass({ level, seen, poison: damage.size === 1 && damage.has("poison"), own: attacker.uuid === actor.uuid || attacker.uuid === docOf(token).actor?.uuid, type, melee: activity.attack?.type?.value === "melee",

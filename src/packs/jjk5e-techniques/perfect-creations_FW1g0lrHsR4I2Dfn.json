@@ -91,8 +91,9 @@
    "technique": "Cursed Corpse Creation",
    "level": 18,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "d28fe48323"
+   "automation": "assisted",
+   "rev": "23150f36b4",
+   "automationNotes": "The button spends your bonus action. The table decides what the corpses do and how long they last without cursed energy."
   }
  },
  "folder": "qwzwYySzpsiw4XHW",

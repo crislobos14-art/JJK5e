@@ -35,9 +35,13 @@
      ]
     ]
    },
-   "rev": "3d9214fd4c",
-   "automationNotes": "Replace Cursed Energy Affinity with Increased Affinity on the sheet.",
-   "automation": "manual"
+   "rev": "4a3f7a940e",
+   "automationNotes": "It adds Increased Affinity (10 hit points for each CE) and Cursed Energy Affinity can no longer be used. Both changes end if you remove it.",
+   "automation": "automated",
+   "gives": {
+    "feat": "Increased Affinity"
+   },
+   "replaces": "Cursed Energy Affinity"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

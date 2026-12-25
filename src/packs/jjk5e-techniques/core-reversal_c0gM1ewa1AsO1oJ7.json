@@ -24,11 +24,11 @@
    "VYmTtxWPdiN9XqyP": {
     "_id": "VYmTtxWPdiN9XqyP",
     "type": "utility",
-    "name": "Blocking Blows (on melee hit taken, 2 CE): resistance",
+    "name": "Blocking Blows (2 CE): resistance to a melee hit",
     "sort": 0,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": ""
     },
     "consumption": {
@@ -246,8 +246,16 @@
     ]
    },
    "automation": "automated",
-   "rev": "ec02e73a1f",
-   "automationNotes": "Offensive Form: +2 × your current CE to melee damage; it charges 2 CE at the start of each of your turns and ends when you cannot pay."
+   "rev": "675be63634",
+   "automationNotes": "Offensive Form: +2 × your current CE to melee damage; it charges 2 CE at the start of each of your turns and ends when you cannot pay.",
+   "damageReaction": {
+    "activity": "VYmTtxWPdiN9XqyP",
+    "formula": "half",
+    "label": "Blocking Blows",
+    "free": true,
+    "melee": true,
+    "attack": true
+   }
   }
  },
  "effects": [

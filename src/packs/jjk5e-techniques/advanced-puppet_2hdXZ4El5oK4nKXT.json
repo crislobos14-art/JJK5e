@@ -162,9 +162,9 @@
    "technique": "Puppet Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "When you use it, the module asks how you split your CE modifier among Strength, Dexterity and Constitution and which traits the puppet has, then builds its sheet: scores, hit points, traits and size. It remembers your last choice. If you choose Minor Magic or Major Magic, add those spells to the sheet of the puppet.",
-   "automation": "partial",
-   "rev": "ce2122e1d8",
+   "automationNotes": "When you use it, the module asks how you split your CE modifier among Strength, Dexterity and Constitution and which traits the puppet has, then builds its sheet: scores, hit points, traits and size. It remembers your last choice. With Minor Magic or Major Magic it also asks for the spells in the compendium browser: the leveled ones have one use per long rest.",
+   "automation": "automated",
+   "rev": "2842f41fa8",
    "summons": {
     "f7qA14YARgv3w3AZ": {
      "name": "Wooden Puppet",

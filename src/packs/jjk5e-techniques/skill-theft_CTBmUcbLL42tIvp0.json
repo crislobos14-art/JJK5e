@@ -19,15 +19,73 @@
    "value": "class",
    "subtype": ""
   },
-  "requirements": "Body Manipulation 3"
+  "requirements": "Body Manipulation 3",
+  "activities": {
+   "SkillTheftPick01": {
+    "_id": "SkillTheftPick01",
+    "type": "utility",
+    "name": "Choose the features you keep from past bodies",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
+  }
  },
  "flags": {
   "jjk5e": {
    "technique": "Body Manipulation",
    "level": 3,
-   "rev": "98f40cad18",
-   "automation": "manual",
-   "automationNotes": "Choose two Innate Technique features, Cursed Energy features or proficiencies from bodies you have inhabited (two more at levels 6, 11 and 18) and add them to the sheet with the GM. Only one innate technique can be active at a time; the table tracks it."
+   "rev": "b4ec87931b",
+   "automation": "assisted",
+   "automationNotes": "The module remembers the bodies you wore with Graverobber. Choose here the innate technique and cursed energy features that you keep: two, four from 6th level, six from 11th and eight from 18th. Proficiencies are written by hand. Only one innate technique can be active at a time; the table tracks it.",
+   "skillTheft": {
+    "activity": "SkillTheftPick01",
+    "rows": [
+     [
+      3,
+      2
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      11,
+      6
+     ],
+     [
+      18,
+      8
+     ]
+    ]
+   }
   }
  },
  "folder": "suKJQVV38yYdZJCL",

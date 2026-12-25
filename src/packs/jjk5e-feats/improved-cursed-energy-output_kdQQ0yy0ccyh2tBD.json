@@ -70,9 +70,14 @@
    "prereq": {
     "ceScore": 18
    },
-   "rev": "210f8151de",
+   "rev": "93bbc73fbb",
    "automation": "automated",
-   "automationNotes": "Midi-QOL offers +CE modifier damage once per turn, and the reaction (1 CE) reduces the next damage by 3 × CE modifier. Every feature that accepts extra CE takes 1 more, 2 from level 6 and 3 from level 11."
+   "automationNotes": "Midi-QOL offers +CE modifier damage once per turn. The reaction (1 CE) is offered after a hit and reduces that damage by 3 × CE modifier. Every feature that accepts extra CE takes 1 more, 2 from level 6 and 3 from level 11.",
+   "damageReaction": {
+    "activity": "KwgDnJItx9FjAI8r",
+    "formula": "3 * @jjk.cemod",
+    "label": "Improved Cursed Energy Output"
+   }
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

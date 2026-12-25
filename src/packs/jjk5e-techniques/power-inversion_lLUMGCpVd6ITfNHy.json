@@ -107,8 +107,17 @@
     ]
    },
    "automation": "automated",
-   "rev": "2289e68c94",
-   "automationNotes": "Automated while active: damage you deal is inverted around your threshold and limit when it is applied from your chat card."
+   "rev": "118c71a573",
+   "automationNotes": "Automated while active: damage you deal is inverted around your threshold and limit when it is applied from your chat card.",
+   "extendEffect": {
+    "qIib3E8DkVWEhv4W": {
+     "names": [
+      "Power Inversion"
+     ],
+     "seconds": 120,
+     "add": true
+    }
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

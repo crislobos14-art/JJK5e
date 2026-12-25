@@ -89,9 +89,9 @@
     ],
     "breakthroughs": 2
    },
-   "automationNotes": "Spend one use when the bonded summon uses Cursed Strike (roll it from your Cursed Strike).",
-   "automation": "automated",
-   "rev": "ff897a8fbb"
+   "automationNotes": "Spend one use when the bonded summon uses Cursed Strike, and roll it from your own Cursed Strike.",
+   "automation": "assisted",
+   "rev": "39e4d84442"
   }
  },
  "_key": "!items!GfPvTPQ0LLeTBYhP"

@@ -24,7 +24,7 @@
    "wwjUOeAohIbRQrMH": {
     "_id": "wwjUOeAohIbRQrMH",
     "type": "utility",
-    "name": "Reaction (4 CE): Simple Domain (Minor Cursed Technique)",
+    "name": "Reaction (4 CE): Simple Domain",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -47,6 +47,41 @@
      "concentration": false
     },
     "useConditionText": "false"
+   },
+   "SimpleMinorActn1": {
+    "_id": "SimpleMinorActn1",
+    "type": "utility",
+    "name": "Action (4 CE): Simple Domain",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -57,11 +92,14 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "wwjUOeAohIbRQrMH": 4
+    "wwjUOeAohIbRQrMH": 4,
+    "SimpleMinorActn1": 4
    },
-   "rev": "1e48fc7abb",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "72a74623d1",
+   "automation": "automated",
+   "automationNotes": "It uses the same 10-ft barrier as Simple Domain: it takes the damage of techniques and spells first, what is left goes on, and it ends if you move. Weapon attacks are not stopped, unlike in the feat of V.6.",
+   "simpleDomainBarrier": true,
+   "techniquesOnly": true
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

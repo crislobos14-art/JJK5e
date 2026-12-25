@@ -76,7 +76,9 @@
     "level": 12
    },
    "automation": "automated",
-   "rev": "04fef322a2"
+   "rev": "d83e6ec4f6",
+   "chant": "pzx16Gg2f6lpE7M4",
+   "automationNotes": "Choose the activity that you recite. Its next use has advantage or its saves have disadvantage, doubles its dice and treats an immunity as a resistance. If the concentration breaks first, its cost is lost."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",
@@ -98,7 +100,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "chantMark": true
     }
    },
    "_key": "!items.effects!zWsgayPGpQ7Bv4xk.NXf30NMELeBUYxcJ"

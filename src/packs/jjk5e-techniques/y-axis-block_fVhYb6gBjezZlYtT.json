@@ -27,8 +27,8 @@
     "name": "Y-Axis Block (6 CE): a ranged attack misses",
     "sort": 0,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "Target the attacker: its attack automatically misses."
     },
     "consumption": {
@@ -85,7 +85,7 @@
     "level": 3
    },
    "automation": "automated",
-   "rev": "249983cdcf"
+   "rev": "b0c109d5a9"
   }
  },
  "folder": "sHDJB680OC5pd1by",

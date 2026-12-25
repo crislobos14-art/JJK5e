@@ -101,9 +101,23 @@
    "ceSteps": {
     "FvH5I4W3ZUZWcWcO": 1
    },
-   "automationNotes": "The leg is temporary hit points: what is left disappears at the start of your next turn. Its AC is your CE save DC.",
+   "automationNotes": "Offered after an attack hits you: the leg takes that damage first, and what is left of it stays as temporary hit points until the start of your next turn. Its AC is your CE save DC.",
    "automation": "automated",
-   "rev": "67a9368381"
+   "rev": "1fe5ba2039",
+   "damageReaction": {
+    "activity": "FvH5I4W3ZUZWcWcO",
+    "formula": "10",
+    "label": "Leg Aegis",
+    "choose": {
+     "max": "2 * @jjk.cemod"
+    },
+    "per": 10,
+    "soak": true,
+    "attack": true,
+    "applyEffects": [
+     "SgR9Lc4jxsAMLbot"
+    ]
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

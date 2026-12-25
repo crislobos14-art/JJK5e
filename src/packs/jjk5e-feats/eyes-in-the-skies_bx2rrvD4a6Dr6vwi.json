@@ -38,7 +38,8 @@
     "Tool Manipulation"
    ],
    "automation": "automated",
-   "rev": "4368fa0f33"
+   "rev": "aca289484f",
+   "automationNotes": "Turn on the effect while you ride your Floating Tool: +5 to passive Perception and Investigation, and your Dexterity saves use your CE modifier when it is better."
   }
  },
  "folder": "U8kbD3GeDP98vXc5",
@@ -66,12 +67,19 @@
      "mode": 2,
      "value": "+5",
      "priority": 20
+    },
+    {
+     "key": "system.abilities.dex.save.roll.bonus",
+     "mode": 2,
+     "value": "max(0, max(@abilities.wis.mod, @abilities.cha.mod) - @abilities.dex.mod)",
+     "priority": 20
     }
    ],
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "auto": "toggle"
     }
    },
    "_key": "!items.effects!bx2rrvD4a6Dr6vwi.HfHXzm0ToCMS9oMi"

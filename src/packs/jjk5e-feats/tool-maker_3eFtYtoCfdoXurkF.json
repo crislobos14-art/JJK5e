@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "ToolMakerGrades1": {
+    "_id": "ToolMakerGrades1",
+    "type": "utility",
+    "name": "Grades that you can make, and how long they take",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
@@ -31,9 +68,12 @@
     "ceScore": 16,
     "skill": "arc"
    },
-   "rev": "4bd032ae25",
-   "automation": "partial",
-   "automationNotes": "The ability or skill bonus is automatic. The rest is resolved at the table."
+   "rev": "77337f9159",
+   "automation": "assisted",
+   "automationNotes": "The Arcana is automatic. The action says which grades you can make at your level, with the hours and days of work. With the money rules on, you can sell them from the panel. The GM sets the cost of the materials and counts the days.",
+   "tells": {
+    "ToolMakerGrades1": "tools"
+   }
   }
  },
  "effects": [

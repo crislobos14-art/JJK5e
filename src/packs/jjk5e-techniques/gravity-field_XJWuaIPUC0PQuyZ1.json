@@ -168,9 +168,9 @@
    "technique": "Antigravity System",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Light Fall validates the caster and up to their proficiency bonus in other creatures within 120 feet. Move falling creatures at 60 feet per round. In dnd5e versions with typed falling damage, applying that damage honors the effect's immunity and ends the effect. For other landings, the GM removes it after landing.",
-   "automation": "partial",
-   "rev": "23259444d0",
+   "automationNotes": "Light Fall validates the caster and up to their proficiency bonus in other creatures within 120 feet. Whoever has it comes down 60 feet at the end of each of its turns, takes no fall damage and loses the effect on landing.",
+   "automation": "automated",
+   "rev": "768b7e30f5",
    "lightFallActivity": "OuJ0Q9ywU3SspZxe"
   }
  },
@@ -191,7 +191,9 @@
    "flags": {
     "jjk5e": {
      "technique": "Antigravity System",
-     "lightFall": true
+     "lightFall": true,
+     "endsOnLanding": true,
+     "slowFall": 60
     }
    },
    "_key": "!items.effects!XJWuaIPUC0PQuyZ1.Slsf0rVjotCHyxD3"

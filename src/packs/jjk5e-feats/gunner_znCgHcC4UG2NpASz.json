@@ -27,9 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1fdde6408e",
-   "automation": "automated",
-   "automationNotes": "The Dexterity bonus is automatic. With Midi-QOL, a hostile creature within 5 ft does not give disadvantage to your ranged attacks. The module never limits the loading property."
+   "rev": "9fefb36a6f",
+   "automation": "partial",
+   "automationNotes": "The Dexterity bonus is automatic. With Midi-QOL, a hostile creature within 5 ft does not give disadvantage to your ranged attacks. The module never limits the loading property. Mark the firearms that you carry as proficient on their sheet."
   }
  },
  "effects": [
@@ -57,7 +57,11 @@
    "description": "<p>Dexterity +1.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "passive"
+     "auto": "passive",
+     "capAt": {
+      "n": 1,
+      "max": 20
+     }
     }
    },
    "_key": "!items.effects!znCgHcC4UG2NpASz.fEXMQoHSaeyZfnMB"

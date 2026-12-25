@@ -194,9 +194,12 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "e5d071f8ab",
-   "automationNotes": "Automated: after the line the user falls into Technique Burnout until the end of the next turn (innate technique features are blocked). Objects and structures take maximum damage (GM)."
+   "automation": "automated",
+   "rev": "31f7ca9e63",
+   "automationNotes": "After the line the user falls into Technique Burnout until the end of the next turn, and innate technique features are blocked. After the damage roll the chat says the maximum damage, for objects and structures; a vehicle takes it by itself.",
+   "objects": {
+    "K5tMSDrkCbisKcMD": "max"
+   }
   }
  },
  "folder": "jTg0Bf76dJeyMkqJ",

@@ -37,9 +37,9 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "automationNotes": "1 CE: use Effective Marking reactions for other purposes.",
+   "automationNotes": "When your reaction is spent, one of the additional reactions of Effective Marking pays for another reaction, for 1 CE more. It uses the same number per round: your CE modifier.",
    "automation": "automated",
-   "rev": "f9a6e29d28"
+   "rev": "04744addc9"
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

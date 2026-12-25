@@ -264,9 +264,9 @@
    "technique": "Dark and Light",
    "reversal": true,
    "spellFrom": "feat",
-   "automationNotes": "Concentration, 1 minute. Maintaining it repeats the save as an action. A failed save pulls the creature 10 ft, and at Maximum Output the limb table is rolled for each creature within 5 ft that fails. Absorb (reaction) gives back the damage it reduces. The GM destroys a melee weapon below Grade 1.",
-   "automation": "partial",
-   "rev": "180b5c3eec",
+   "automationNotes": "Concentration, 1 minute. At the start of your turn a card offers to maintain it: the action repeats the save. A failed save pulls the creature 10 ft, and at Maximum Output the limb table is rolled for each creature within 5 ft that fails. Absorb (reaction) gives back the damage it reduces; if nothing is left, the effects of that attack go away. After a melee weapon attack, the GM gets a button to destroy the weapon when it is below Grade 1.",
+   "automation": "automated",
+   "rev": "683144d5d3",
    "dmgScale": {
     "z0ZuXBlsQJj8QDH1": [
      [
@@ -309,7 +309,9 @@
     "activity": "DarkVortexAbsorb",
     "formula": "(6 + 4 * floor(min(@details.level, 6) / 6) + 4 * floor(min(@details.level, 11) / 11) + 4 * floor(min(@details.level, 18) / 18))d10",
     "label": "Absorb (while maintaining the vortex)",
-    "whileConcentrating": true
+    "whileConcentrating": true,
+    "nullifies": true,
+    "breaks": true
    },
    "forcedMove": {
     "z0ZuXBlsQJj8QDH1": {
@@ -330,7 +332,13 @@
      "maximum": "z0ZuXBlsQJj8QDH1",
      "within": 5
     }
-   }
+   },
+   "turnAsk": [
+    {
+     "activity": "HYyYEzjQxtbFtOSu",
+     "while": "concentration"
+    }
+   ]
   }
  },
  "folder": "CcReversalFold01",

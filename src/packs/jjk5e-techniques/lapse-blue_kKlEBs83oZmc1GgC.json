@@ -309,9 +309,9 @@
     "0XCLedJf9yzGwtvr": 1,
     "5B8fy04xt5snjVur": 1
    },
-   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. From level 11, a failure by 5 or more restrains them and, with Midi-QOL, deals the maximum damage. Maximum Output starts at 5 CE and uses concentration for up to 1 minute: in combat, whoever starts its turn within reach saves by itself. Its bonus action moves the area up to 30 ft in the direction you choose, with the creatures stuck in it. Without Midi-QOL, add the damage left to the maximum yourself.",
-   "automation": "partial",
-   "rev": "70f434b046",
+   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. From level 11, a failure by 5 or more restrains them and deals the maximum damage. Maximum Output starts at 5 CE and uses concentration for up to 1 minute: in combat, whoever starts its turn within reach saves by itself. Its bonus action moves the area up to 30 ft in the direction you choose, with the creatures stuck in it.",
+   "automation": "automated",
+   "rev": "108d9268b6",
    "lapseBlue": {
     "cast": "0XCLedJf9yzGwtvr",
     "maximum": "5B8fy04xt5snjVur",

@@ -22,7 +22,7 @@
   "requirements": "Cursed Spirit, 3 Profane Points",
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -35,8 +35,9 @@
      ]
     ]
    },
-   "rev": "40b03522dd",
-   "automation": "automated"
+   "rev": "d0f4ab8e15",
+   "automation": "automated",
+   "repeat": {}
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

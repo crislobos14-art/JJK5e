@@ -188,7 +188,19 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "fc6909d83d"
+   "rev": "7045896676",
+   "damageReaction": {
+    "activity": "e6DAqsMKaDe7MZSY",
+    "formula": "half",
+    "label": "Ley Line",
+    "whileStarts": [
+     "Ley Line"
+    ],
+    "resists": true,
+    "applyEffects": [
+     "V0T4lIY91iXzfq4H"
+    ]
+   }
   }
  },
  "folder": "xkcQZ0iOxpoEyfI2",

@@ -77,6 +77,9 @@ export function connectSpaceLight(d) {
   const blueOf = (actor, scene = canvas?.scene) => { const item = [...(actor?.items ?? [])].find((i) => flags(i).lapseBlue), rule = flags(item).lapseBlue; return rule ? [rule.cast, rule.maximum].flatMap((id) => areasOf(scene, item.system?.activities?.get?.(id)?.uuid)).at(-1) ?? null : null; };
   onHook("dnd5e.preUseActivity", (activity) => {
     if ((flags(activity?.item).needsBlue ?? []).includes?.(activity.id) && !blueOf(actorOf(activity))) return refuse("Space.NoBlue");
+    // «If it is within range»: as far as the cone of the Red goes.
+    const red = activity?.id && flags(activity.item).blueWithin, blue = red && areaOf(blueOf(actorOf(activity)), 1), me = blue && docOf(d.actorToken(actorOf(activity)));
+    if (me && Math.hypot(blue.x - tokenCenter(me).x, blue.y - tokenCenter(me).y) / pxPerFoot(me.parent) > red.feet + (characterLevel(actorOf(activity)) >= red.level ? red.more : 0) + 2.5) return refuse("Space.BlueFar");
   }, { priority: -85, label: "delayed purple" });
   const centreOnBlue = quiet("delayed purple", (area) => {
     let activity = null;

@@ -155,12 +155,12 @@
    },
    "domainActivity": "fSyYXmjs128rP092",
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "8b4e1f84f7",
+   "automation": "automated",
+   "rev": "b07d608542",
    "amberCharges": {
     "nwtK0vlUy47TnaAw": "domain"
    },
-   "automationNotes": "Use the initiative 20 activity once per round. It adds three charges to each eligible token in the active domain, without the normal per-target cap.",
+   "automationNotes": "At initiative 20, use its activity once per round: every eligible creature in the active domain gets three charges, without the normal cap per target.",
    "domainSign": true,
    "domainPulse": {
     "nwtK0vlUy47TnaAw": {

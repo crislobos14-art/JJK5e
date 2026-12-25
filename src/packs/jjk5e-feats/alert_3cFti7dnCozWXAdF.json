@@ -27,9 +27,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "d23b6609ba",
-   "automation": "partial",
-   "automationNotes": "The initiative bonus is automatic. Surprise and the advantage of unseen attackers are resolved at the table."
+   "rev": "576658fc8c",
+   "automation": "automated",
+   "automationNotes": "The initiative bonus is automatic. The surprised condition is not applied to you while you are conscious. With Midi-QOL, whoever you cannot see loses the advantage that comes only from that.",
+   "sure": {
+    "surprise": true,
+    "unseen": true
+   }
   }
  },
  "effects": [

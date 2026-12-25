@@ -24,7 +24,7 @@
    "Db3MfNDft4wx6loX": {
     "_id": "Db3MfNDft4wx6loX",
     "type": "utility",
-    "name": "Action (6 CE): Soul Swap",
+    "name": "Soul Swap (6 CE): two willing creatures, 1 hour",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,9 +38,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "willing",
+      "count": "2",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "hour",
@@ -68,9 +77,10 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "2adeadbdae",
+   "rev": "9166b8823c",
    "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "automationNotes": "Target two willing creatures within 5 ft. For 1 hour each one plays the sheet of the other body, with its own Intelligence, Wisdom and Charisma on it; the owners of the sheets change and come back at the end. Deleting either effect ends it. The table keeps the feats that are not physical, which stay with the mind, and the training rules.",
+   "soulSwap": "Db3MfNDft4wx6loX"
   }
  },
  "folder": "giRwgEP8Enx3V3vx",

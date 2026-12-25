@@ -187,8 +187,8 @@
    "technique": "Fate",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "63b92dc190",
+   "automation": "assisted",
+   "rev": "ef411c10e3",
    "automationNotes": "Fate Control turns on the fate points: 3 at the start of each of your turns, and the unused ones are lost. Spend one on a creature you see within 30 ft before it rolls: −5 to its next attack roll, ability check or saving throw, once at a time. While it lasts, Strong Destiny deals twice its dice. The entanglement itself is a one-week ritual without CE cost, resolved at the table.",
    "trackerUse": {
     "dz82WwVrCykNwCWW": {

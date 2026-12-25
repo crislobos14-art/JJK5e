@@ -38,9 +38,9 @@
    "forTechniques": [
     "Technique Extermination"
    ],
-   "automationNotes": "Gain a Blessing (DMG) chosen by the GM.",
-   "automation": "automated",
-   "rev": "99e71bfe2c"
+   "automationNotes": "The GM chooses a Blessing from the Dungeon Master’s Guide and adds it to the sheet.",
+   "automation": "manual",
+   "rev": "e4763de0a0"
   }
  },
  "folder": "gjva3zbKGp06jB9X",

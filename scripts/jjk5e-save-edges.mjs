@@ -44,7 +44,7 @@ function itemWorks(item) {
  * @param {(effect: object) => boolean} live
  * @returns {{advantage: string[], disadvantage: string[]}} the names of what applies
  */
-export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false, flying = false, dc = NaN }, originOf, live = () => true) {
+export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false, flying = false, dc = NaN, chanted = false }, originOf, live = () => true) {
   const out = { advantage: [], disadvantage: [] };
   if (!saver) return out;
   const add = (mode, name) => { if (!out[mode].includes(name)) out[mode].push(name); };
@@ -88,6 +88,7 @@ export function saveEdges({ saver, source = null, item = null, activityId = null
     if ((levelOf(source) ?? 0) >= (harder.level ?? 0) && (small || (Number.isFinite(score) && (harder.below ? score < dc : score <= dc)))) add("disadvantage", item.name);
   }
   else if (harder && harder !== "spirit" && [...(source?.items ?? [])].some((i) => i.name === harder || String(i.name).startsWith(`${harder} (`))) add("disadvantage", harder);
+  if (chanted) add("disadvantage", "Chanting");
   const byLevel = activityId ? item?.flags?.jjk5e?.saveByLevel?.[activityId] : null;
   const mine = levelOf(source), theirs = levelOf(saver);
   if (byLevel && mine !== null && theirs !== null) {

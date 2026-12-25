@@ -162,9 +162,9 @@
    },
    "domainActivity": "Z20EDNbUB9Sz5WZN",
    "spellFrom": "feat",
-   "automationNotes": "Your Reversion attack rerolls are guaranteed hits; chosen creatures get Reversion's base effect.",
-   "automation": "automated",
-   "rev": "5388eeb1c9",
+   "automationNotes": "Your Reversion rerolls are guaranteed hits and the chosen creature is marked. The table undoes its first act, with the undo of its card if it has one.",
+   "automation": "partial",
+   "rev": "380bb38424",
    "domainSign": true,
    "domainPulse": {
     "pfI8SVbvyNVoDQgU": {

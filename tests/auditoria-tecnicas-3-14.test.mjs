@@ -26,15 +26,16 @@ test("3.14 · Totality sigue el ejemplo del manual (Nue 16 + Divine Dog 12 = 17)
   assert.equal(plan.speeds.walk, 60);
 });
 
-test("3.14 · Teleportation describe el movimiento automático en cuadrícula cuadrada", () => {
+test("3.14 · Teleportation describe el movimiento automático", () => {
   const item = docs("techniques").find(d => d.name === "Teleportation" && d.flags.jjk5e.technique === "Limitless");
-  assert.match(item.flags.jjk5e.automationNotes, /^On a square grid the module asks for the destination/);
+  assert.match(item.flags.jjk5e.automationNotes, /^Click the destination on the map/);
   assert.notEqual(automationNote(item.flags.jjk5e.automationNotes, "es"), item.flags.jjk5e.automationNotes);
 });
 
 test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
-  for (const name of ["Boogie", "Dark Cube"])
-    assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
+  // 3.55: of the Dark Cube only the light inside is left, and the table decides it.
+  for (const [name, state] of [["Boogie", "partial"], ["Dark Cube", "assisted"]])
+    assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, state, name);
   // 3.44 completed the first four, 3.46 Uzumaki and 3.53 Cursed Doll Transformation; tests/emulator-3-44, -3-46 and -3-53 use each one.
   for (const name of ["Curse Infused Spirits", "Domain Expansion: Womb Profusion", "Projection", "Acceleration", "Maximum: Uzumaki", "Cursed Doll Transformation"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "automated", name);
@@ -45,13 +46,13 @@ test("3.15 · Cursed Immutation da los PG temporales de la RCT del personaje", (
   const heal = Object.values(item.system.activities).find(a => a.type === "heal");
   assert.equal(heal.healing.custom.formula, "@scaling * @jjk.rctper");
   assert.match(src, /resolveDice: mantleOfResolveDice\(actor\), rctper: rctHealPerCE\(actor\) \};/);
-  assert.equal(item.flags.jjk5e.automation, "partial");
+  assert.equal(item.flags.jjk5e.automation, "assisted");
   assert.notEqual(automationNote(item.flags.jjk5e.automationNotes, "es"), item.flags.jjk5e.automationNotes);
 });
 
-test("3.15 · Graverobber deja el cambio de cuerpo a la mesa", () => {
+test("3.55 · Graverobber hace el cambio de cuerpo (tests/emulator-3-55 lo usa)", () => {
   const flags = docs("techniques").find(d => d.name === "Graverobber").flags.jjk5e;
-  assert.equal(flags.automation, "partial");
+  assert.equal(flags.automation, "automated");
   assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes);
 });
 
@@ -136,9 +137,10 @@ test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como pa
   assert.equal(all.find(i => i.name === "Combat Tool Improvement").flags.jjk5e.automation, "automated");
   // 3.51: the five benefits of Digestion change the stolen ability by themselves (tests/emulator-3-51.test.mjs).
   assert.equal(all.find(i => i.name === "Digestion").flags.jjk5e.automation, "automated");
-  for (const n of ["Hunger of the Accursed", "Maximum: Body of the Devourer"]) {
+  // 3.55: Hunger only leaves the description of the body to the table.
+  for (const [n, state] of [["Hunger of the Accursed", "assisted"], ["Maximum: Body of the Devourer", "partial"]]) {
     const j = all.find(i => i.name === n).flags.jjk5e;
-    assert.equal(j.automation, "partial", n);
+    assert.equal(j.automation, state, n);
     assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);
   }
 });

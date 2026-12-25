@@ -299,3 +299,38 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-ink-share th:first-child { text-align: start; font-weight: 600; }
 .jjk-ink-share thead th { color: var(--jjk-si-text-muted); font-weight: 400; font-size: var(--jjk-si-fs-aux); }
 .jjk-ink-share td.is-up { color: var(--jjk-si-success); } .jjk-ink-share td.is-down { color: var(--jjk-si-danger); }
+
+/* 3.57 · Reactions (scripts/jjk5e-reactions.mjs): one card for each creature and moment, the same in the chat and in the window. */
+.jjk-moment { display: grid; gap: var(--jjk-si-space-2); padding: var(--jjk-si-space-2); color: var(--jjk-si-text); background: var(--jjk-si-surface, var(--jjk-si-sunken)); border: var(--jjk-si-border-w) solid var(--jjk-si-border); border-inline-start: 3px solid var(--jjk-si-seal); border-radius: var(--jjk-si-radius-sm); font: 400 var(--jjk-si-fs-body)/var(--jjk-si-lh) var(--jjk-si-font-body); container-type: inline-size; }
+.jjk-moment > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--jjk-si-space-2); }
+.jjk-moment > header > i { color: var(--jjk-si-seal); }
+.jjk-moment > header > span { flex: 1 1 100%; color: var(--jjk-si-text-muted); }
+.jjk-moment ul { display: grid; gap: var(--jjk-si-space-1); margin: 0; padding: 0; list-style: none; }
+.jjk-moment .jjk-moment-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: var(--jjk-si-space-2); margin: 0; padding: var(--jjk-si-space-1) var(--jjk-si-space-2); background: var(--jjk-si-sunken); border: var(--jjk-si-border-w) solid var(--jjk-si-border); border-radius: var(--jjk-si-radius-sm); }
+.jjk-moment .jjk-moment-row > img { width: 32px; height: 32px; margin: 0; border: 0; object-fit: contain; }
+.jjk-moment .jjk-moment-text { min-width: 0; overflow-wrap: anywhere; }
+.jjk-moment .jjk-moment-text > b { display: block; font-weight: 600; line-height: 1.25; }
+.jjk-moment .jjk-moment-text > p { margin: 2px 0 0; }
+.jjk-moment small { display: block; color: var(--jjk-si-text-muted); font-size: var(--jjk-si-fs-aux); font-variant-numeric: tabular-nums; }
+.jjk-moment .jjk-moment-state { color: var(--jjk-si-warning); }
+.jjk-moment .jjk-moment-state:empty { display: none; }
+.jjk-moment .jjk-moment-do { display: grid; grid-template-columns: auto 32px; gap: var(--jjk-si-space-1); }
+.jjk-moment button { width: auto; min-height: 32px; margin: 0; padding: 0 var(--jjk-si-space-2); color: var(--jjk-si-text); background: var(--jjk-si-raised); border: var(--jjk-si-border-w) solid var(--jjk-si-border-strong); border-radius: var(--jjk-si-radius-sm); font: 600 var(--jjk-si-fs-body)/1 var(--jjk-si-font-body); cursor: pointer; }
+.jjk-moment .jjk-moment-do > button:first-child { color: #fff; background: var(--jjk-si-seal); border-color: var(--jjk-si-seal); }
+.jjk-moment .jjk-moment-more { padding: 0; }
+.jjk-moment button:disabled, .jjk-moment .jjk-moment-do > button:first-child:disabled { color: var(--jjk-si-text-muted); background: var(--jjk-si-sunken); border: var(--jjk-si-border-w) dashed var(--jjk-si-border-strong); opacity: 1; cursor: not-allowed; }
+.jjk-moment button:focus-visible { outline: 2px solid var(--jjk-si-grade); outline-offset: 1px; }
+.jjk-moment > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jjk-si-space-2); }
+.jjk-moment-left { color: var(--jjk-si-text-muted); font-size: var(--jjk-si-fs-aux); font-variant-numeric: tabular-nums; }
+.jjk-moment-away { display: none !important; }
+.jjk-moment-window .jjk-moment-list { display: grid; gap: var(--jjk-si-space-2); align-content: start; overflow-y: auto; }
+.jjk-moment-window .jjk-moment-none { margin: 0; color: var(--jjk-si-text-muted); }
+@container (max-width: 330px) {
+  .jjk-moment .jjk-moment-row { grid-template-columns: 24px minmax(0, 1fr); }
+  .jjk-moment .jjk-moment-row > img { width: 24px; height: 24px; align-self: start; }
+  .jjk-moment .jjk-moment-do { grid-column: 1 / -1; grid-template-columns: 1fr 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jjk-moment-cue .jjk-moment { animation: jjk-moment-cue 700ms ease-out 1; }
+}
+@keyframes jjk-moment-cue { from { box-shadow: 0 0 0 3px var(--jjk-si-seal-soft); } to { box-shadow: 0 0 0 0 transparent; } }

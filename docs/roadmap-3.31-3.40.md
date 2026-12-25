@@ -232,3 +232,15 @@ Marcas y contadores de personaje y objeto, inspiración, agotamiento, EM máxima
 
 ## 3.53.0 · Resultados que cambian, reacciones a tiempo y rasgos rápidos
 Tandas 1 y 2 de la revisión de los rasgos parciales y manuales. Quedan las tandas 3 (elegir y repartir), 4 (zonas de daño), 5 (versiones menores) y 6 (cambios de cuerpo).
+
+## 3.54.0 · Estabilidad y transacciones
+Primera de las cuatro versiones pedidas. Sigue la 3.55.0 con las técnicas innatas.
+
+## 3.55.0 · Técnicas innatas
+Segunda de las cuatro versiones pedidas. Sigue la 3.56.0 con las dotes.
+
+## 3.56.0 · Dotes
+Tercera de las cuatro versiones pedidas. Sigue la 3.57.0 con las reacciones.
+
+## 3.57.0 · Reacciones
+Última de las cuatro versiones pedidas. Falta la prueba en Foundry real de las cuatro.

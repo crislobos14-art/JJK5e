@@ -92,9 +92,9 @@
    "ceSteps": {
     "hNJjLKYxQtIoCxkj": 0.5
    },
-   "automationNotes": "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. From the card, the GM can prepare a separate sheet with the altered hit points, size and donor feature, place its unlinked tokens and register them. While any remain registered and active, unaltered shikigami are unavailable to the player.",
-   "automation": "partial",
-   "rev": "47302cdb60",
+   "automationNotes": "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. With Chimerafication you can add a second alteration. After you pay, a button of the GM makes the sheet with the altered hit points, size and features, places the tokens beside you and registers them. While any remain, you cannot summon unaltered shikigami.",
+   "automation": "automated",
+   "rev": "55a216df8c",
    "abyssFusion": "hNJjLKYxQtIoCxkj"
   }
  },

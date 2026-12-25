@@ -167,6 +167,41 @@
       }
      ]
     }
+   },
+   "CentipedePoints1": {
+    "_id": "CentipedePoints1",
+    "type": "utility",
+    "name": "Share the stat points of your centipede",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -248,9 +283,19 @@
      ]
     ]
    },
-   "automationNotes": "Only creatures on the ground. Centipede stat points: edit your centipede actor.",
-   "automation": "partial",
-   "rev": "37774cd2b0"
+   "automationNotes": "Creatures in the air take nothing. Share the 5 stat points, 10 from 11th level, in their window: the centipede has them each time it appears, up to 22 in a score.",
+   "automation": "automated",
+   "rev": "0769ca0585",
+   "groundOnly": [
+    "7pKnjFDhrMXc50tL",
+    "LvZX5Mfz0UdFWmOa"
+   ],
+   "statPoints": {
+    "activity": "CentipedePoints1",
+    "budget": "5 + 5 * floor(min(@details.level, 11) / 11)",
+    "max": 22,
+    "summon": "Cursed Centipede"
+   }
   }
  },
  "effects": [

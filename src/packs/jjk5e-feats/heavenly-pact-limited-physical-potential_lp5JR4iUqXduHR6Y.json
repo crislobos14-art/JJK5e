@@ -23,14 +23,55 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "PactLimitedBody1": {
+    "_id": "PactLimitedBody1",
+    "type": "utility",
+    "name": "Choose from the table",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "9c1491cfa9",
-   "automationNotes": "Apply the pact's limits as described; the ability changes are made by hand.",
-   "automation": "manual",
-   "heavenlyPact": true
+   "rev": "9826c80a0c",
+   "automationNotes": "Choose the limits: the module applies the lost abilities, hit points, speed and vulnerabilities, the CE you gain, and +1 to the CE save DC and to CE attacks for each limit. The 30 ft more of range for one technique for each limit, and the technique kept from 600 miles away, are resolved at the table.",
+   "automation": "partial",
+   "heavenlyPact": true,
+   "choices": {
+    "table": "limitedBody",
+    "activity": "PactLimitedBody1"
+   }
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

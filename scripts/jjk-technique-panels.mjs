@@ -568,7 +568,9 @@ function tenShadowsPanel(actor) {
   }
   const body = [...(actor?.effects ?? [])].find((e) => !e.disabled && e.flags?.[ID]?.embodied), stored = [...(actor?.items ?? [])].filter((i) => i.system?.container === "JjkShadowStorage").length;
   return strip([[L("out at once", "a la vez"), `${registry.filter((e) => e.technique === "Ten Shadows" && !e.gardenCopy).length} / ${Math.ceil(sheetStats(actor).level / 2)}`], stored ? [L("stored in your shadow", "en tu sombra"), String(stored)] : null, body ? [L("embodied", "encarnado"), body.name.replace(/^[^:]+:\s*/, "")] : null])
-    + table(L("Shikigami: state and CE to summon", "Shikigami: estado y EM para invocar"), [L("Shikigami", "Shikigami"), L("CE", "EM"), L("State", "Estado"), L("Gives when fused", "Aporta al fusionarse"), L("Action", "Acción")], rows);
+    + table(L("Shikigami: state and CE to summon", "Shikigami: estado y EM para invocar"), [L("Shikigami", "Shikigami"), L("CE", "EM"), L("State", "Estado"), L("Gives when fused", "Aporta al fusionarse"), L("Action", "Acción")], rows)
+    // The GM corrects the roster, calls off rituals and removes a Totality from here.
+    + (globalThis.game?.user?.isGM ? uses([`<button type="button" class="jjk-tt-use" data-action="techTracker" data-tracker="shadows" data-op="manage"><i class="fas fa-scroll" aria-hidden="true"></i> ${esc(L("Manage the roster (GM)", "Gestionar la lista (DJ)"))}</button>`]) : "");
 }
 const IDLE_ALTER = [["Sword Arms", 2, ["Unarmed strikes slash; light, finesse, martial", "Golpes sin armas cortantes; ligeros, sutiles, marciales"], ["No Spike Hands or Wings", "Sin Spike Hands ni Wings"]],
   ["Spike Hands", 2, ["Unarmed strikes pierce, + proficiency damage", "Golpes sin armas perforantes, + competencia al daño"], ["No Sword Arms or Wings", "Sin Sword Arms ni Wings"]],

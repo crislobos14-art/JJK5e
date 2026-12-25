@@ -125,9 +125,9 @@
      ]
     ]
    },
-   "automationNotes": "Reverse order; crashing objects/creatures take half.",
-   "automation": "automated",
-   "rev": "85c42e2f74"
+   "automationNotes": "The button charges the 2 CE. The table reverses the order of the stars and rolls the crash; objects and creatures with the star take half.",
+   "automation": "assisted",
+   "rev": "32ab00c2de"
   }
  },
  "folder": "sHDJB680OC5pd1by",

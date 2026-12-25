@@ -231,9 +231,9 @@
      ]
     ]
    },
-   "automationNotes": "Also usable as a bonus action or reaction. Destroying your own Construction tool refunds half its CE; a 4th-grade tool gives 5 CE (+5 per grade above).",
-   "automation": "automated",
-   "rev": "5492900ba7"
+   "automationNotes": "It also works as a bonus action or a reaction. The button charges the energy of each size; the GM removes the object. Destroying your own Construction tool gives back half its CE, and a 4th-grade tool gives 5 CE, 5 more per grade: add it in the panel.",
+   "automation": "partial",
+   "rev": "8f54fe6e0b"
   }
  },
  "folder": "sHDJB680OC5pd1by",

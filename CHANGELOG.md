@@ -1,4 +1,111 @@
 # Changelog
+## 3.57.0 - Reactions: offered at their moment, in one place, and applied to what called them
+
+**One place for reactions**
+- When something happens that a creature can answer, its owner and the GM get one card with every option for that moment: name, technique, cost, target, effect and conditions, with Use, Ignore and the full description.
+- A window gathers the open cards. It keeps its size and place, and closes by itself when nothing is left. The attacks opened by a Simple Domain are there too.
+- Only what can be done is offered: the module checks the reaction, cursed energy, uses, distance, sight, burnout, concentration, domains, once-a-turn limits and the effects that each feature needs.
+- There is no timer. An offer lasts until the next turn of its owner, and is gone if its attack is undone or no longer deals damage. The old window that closed after 30 seconds is gone.
+
+**When**
+- 132 reactions have their moment: an attack declared, a hit, a miss, a save asked or made, damage, a fall to 0 hit points, cursed energy, a domain, the start of a turn, movement, a teleport or lost concentration. Another 38 are used from the sheet, because the manual names no moment or the map cannot tell. `docs/inventario-reacciones.md` lists them all.
+
+**What they change**
+- Disadvantage rolls the second d20 for the attack that is already on the table: Protection, Major Precognition, Dazzling Glare, Shadow Ridge, Antigravity Shield.
+- Cadence and Y-Axis Block make that attack miss. Damage already applied goes back.
+- Interception, Analgesic and Titan's Grasp reduce the damage of the ally. Several creatures never give back more than the hit took.
+- Swift Dodge, Improved Cursed Energy Output, Leg Aegis, Blood Shield, Water Defensive Ring, Ley Line, Blind Luck and Deadly Miracle apply to the hit that calls them, and not to the next one.
+- Cursed Shield, Curse Enhanced Body and Celestial Raiment correct the save. Soft Beats Hard compares its attack with the damage. Sorcerer Killer and Sorcerer Hunter make their attack.
+
+**Corrections**
+- Eight features used the reaction although the manual never asks for it: Gag dodge, Deadly Miracle, Reactive Eye Movement, Deadpan, Y-Axis Block, Blocking Blows and Kirin's Flames, and the free Analgesic of Medical Clinic.
+- Midi-QOL no longer asks for these reactions after any hit. It still asks for those of other modules.
+- An effect that is only for one attack no longer waits for the next one when that attack was already rolled.
+- Armor Class bonuses with a formula, such as Smooth or Gradient, are counted against the attack.
+
+**Buttons that only spent energy**
+- A last audit looked for traits marked as automated whose button did nothing else. These now do what the manual says: Chanting, Unblockable Blows and Crippling Strikes, Improved Extinguishment, Riches to Rags, Quick Spender, Jacked Audio, Parthenogenesis, Regression, Additional Formulae, Long Lasting Medicine, Drill Claws, Drink of Pugilism, Cursed Soaked Kukri, and the extra minutes of Aircraft Hair, Inversion and Power Inversion.
+- Others do their part and say what is left for the table: Sky Shape Improvement, Dustify, Weapon Breaker, Contractual Transformation, Joint Bankruptcy and Entropy.
+- 22 traits lose the word automated because the table still does something: 20 of innate techniques, Weapon Breaker and Cursed Bond. Their note says what. `docs/comparacion-3.53-3.57.md` lists every change.
+- Undoing a use also gives back the items that it made, burned or wore down, and the attunement that it broke.
+
+**Settings**
+- For the table: offer reactions, group them. For each screen: cards in the chat, window, remember its place, highlight.
+
+## 3.56.0 - Feats: requirements, repetitions, tables of choices and feats that did nothing
+
+**Taking and removing feats**
+- A feat that the manual lets you take once is refused the second time. The 17 that can be repeated are offered again, with their limits: once for every 3 levels, up to four times, or 2 Profane Points more each time.
+- When the GM gives a feat whose requirements are not met, a notice says what is missing. The feat stays, with its costs and limits.
+- Removing a feat takes away what it put on its owner and what it gave: the feats of a pact or of an understanding, languages, its container if it is empty.
+- The Reverse Cursed Energy pact makes its owner ineligible for the feats that the manual forbids.
+
+**Fixed numbers**
+- Immense Cursed Energy added 2 to the score instead of 1. Old characters are not touched twice.
+- The feats that give +1 to a score never take it over 20.
+- Size Increase now changes the size, the token and the dice of unarmed strikes.
+
+**Tables of choices**
+- Heavenly Pact: Limited Cursed Energy, Limited Physical Potential and Evolutionary Constraint open a window with the table of the manual. The module applies points, hit points, CE maximum, speed, size, AC and what can no longer be used.
+- Linguist chooses its languages. General, Cursed Energy and Technique Understanding give their feat. Greater Affinity replaces the old affinity.
+
+**Feats that said automatic and were not**
+- Pachinko Manifest, Beginner's Luck, Blessing of Fortune, Comet Reactions, Musical Climax, Disassembly, Hands of Madness and Minimum: Uzumaki now do what the manual says. Effective Marking has its additional reactions.
+- Combat IQ gives the reaction back, and Iceshape adds its cold once a turn.
+- Archangel's Present is marked as manual and Gunner as partial.
+
+**Other feats**
+- Alert ignores surprise and unseen attackers. Actor, Keen Mind, Tool Maker, Dual Wielder, Closed Circuit, Retrograde Station and Communication Puppets finish on their own.
+- The simpler Simple Domain, Infinity, Voracity and Falling Blossom Emotion of Creeps and Curses use the engines of the full ones.
+- `docs/inventario-dotes.md` lists the 397 feats with type, source, requirements, cost, activation, duration, frequency and state.
+
+## 3.55.0 - Innate techniques: places on the map, areas that stay, Ten Shadows and Limitless complete
+
+**On the map**
+- Teleportation asks for the destination with a click. A ring shows how far your CE goes, the cost follows the distance and Escape spends nothing. It takes a willing ally that you do not own, works on any grid and keeps your prepared circles, one for each binding vow.
+- The same picker serves Shadow Skulker, Squall, Flying Nimbus and Conga Line.
+- Areas that hurt whoever enters them, starts its turn in them or walks through them do it by themselves: Hellscape, Heavenly Star of Darkness, Transmute Aether and People Spikes.
+- After a roll that hurts objects more, the chat says how much objects and structures take.
+
+**Ten Shadows**
+- Trial: a berserk shikigami names its nearest creature each turn. With more people in the ritual you make no death saves until all of them fall.
+- Shadow Manipulation: the trap reads darkness, veils and your domain. The creature counts for your carrying capacity, runs out of air and comes out prone beside you.
+- Well's Unknown Abyss: one button makes, places and registers the altered shikigami. Chimerafication adds a second alteration.
+- The technique table has a GM window that corrects the roster, calls off rituals and removes a Totality.
+- Shikigami that were never imported into the world now appear in Totality, Abyss, Embodiment and the puppets.
+
+**Limitless, Dark and Light, Vengeful Spirit**
+- Offensive Infinity looks for the wall, ends beyond 10 ft and offers to keep crushing after Maximum Output.
+- Lapse Blue deals its maximum on a failure by 5 without Midi-QOL too. Delayed Purple checks the reach of the Red.
+- Light Speed counts creatures and walls on its line. Dark Vortex offers to maintain it, cancels an attack that it absorbs whole and breaks weapons under Grade 1 once the GM agrees.
+- True Mutual Love can cast copies that last, not only instantaneous ones.
+
+**Other techniques and feats**
+- Graverobber wears a corpse and Skill Theft keeps features of past bodies. Possession and Soul Swap change who plays each sheet and give it back.
+- Spells that a feat teaches are chosen in the compendium browser and cost their level in CE. Puppets with magic get theirs.
+- Points for a summon: Earthquake, Shikigami Specialist and Shikigami Master.
+- Faceless God offers its aura, Paranoia and Madness Enhancement at their moment.
+- Heat Extinguishment, Contractual Control, Megaphone, Double Time, Conga Line, Gravity Field and Amber Release finish on their own.
+- `docs/pendientes-mesa.md` lists what every other feature leaves to the table, and why.
+
+## 3.54.0 - Combat stability: undoing in any order, buttons that work once and no leftovers
+
+**Undo**
+- Hit points come back as if the use had never happened: every later hit, heal and temporary hit point counts again on the new total. Before, a heal that reached the maximum or damage at 0 hit points gave a wrong number.
+- A use cannot be undone twice: not with two clicks, two windows, a reload in the middle, or after undoing its energy with its own button. That last case gave the energy back twice.
+- If one part cannot go back, the rest does, the GM reads what is missing and can try again.
+- The window offers the reactions that answered the use, to undo both together.
+- After a rest, what the rest already recovered is not given back again.
+
+**Chat buttons**
+- Damage reactions, attacks that a moment opens and repeated damage work once for each card, whoever clicks first, also after a reload.
+- A damage reaction no longer answers an attack that the GM took back.
+
+**Leftovers**
+- Deleting the caster of an open domain removes its zone.
+- When concentration ends, effects of that activity put by hand end too.
+- The Technique Inspector lists what is left in the scenes and repairs what is safe. It never deletes a token, an actor or an effect.
+
 ## 3.53.0 - Results that change after the roll, reactions on time and 30 more traits automated
 
 **New results replace old ones.** When a reroll changes an attack, a save or a damage roll, the module gives back what the first result did and offers the new one:

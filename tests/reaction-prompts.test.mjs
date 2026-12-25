@@ -24,10 +24,16 @@ async function setup({ spent = 0, energy = 10, hp = 40, temp = 0 } = {}) {
   const activity = item.system.activities[REACT];
   Object.assign(activity, { id: activity._id, uuid: `${item.uuid}.Activity.${REACT}`, use: (...args) => uses.push(args) });
   Object.defineProperty(activity, "item", { value: item });
-  const offers = [];
-  const dialog = env.context.foundry.applications.api.DialogV2;
-  const wait = dialog.wait;
-  dialog.wait = config => { offers.push(config); return wait(config); };
+  // 3.57: the offer is a card for its owner and the GM instead of a window that closed itself after 30 seconds.
+  const offers = env.chat ? new Proxy([], { get: (_t, key) => { const list = cards(); return typeof list[key] === "function" ? list[key].bind(list) : list[key]; } }) : [];
+  function cards() { return env.chat.filter((m) => String(m.content ?? "").includes("data-jjk5e-healreact")); }
+  /** Draws a card and gives back its button, as each client does. */
+  function draw(message) {
+    const buttons = [...message.content.matchAll(/<button[^>]*data-jjk5e-healreact="([^"]*)"[^>]*data-turn="([^"]*)"/g)].map(([, id, turn]) => { const on = []; return { dataset: { jjk5eHealreact: id, turn }, disabled: false, addEventListener: (_type, fn) => on.push(fn), click() { for (const fn of on) fn({ preventDefault() {} }); } }; });
+    env.Hooks.call("renderChatMessageHTML", message, { querySelectorAll: (selector) => (selector.includes("healreact") ? buttons : []), querySelector: () => null });
+    return buttons[0];
+  }
+  const press = async (message) => { const button = draw(message); if (button.disabled) return false; button.click(); await env.settle(); return true; };
   async function damage(updates, { times = 1, amount = 5, options = {} } = {}) {
     env.Hooks.call("dnd5e.preApplyDamage", actor, amount, updates, options);
     await actor.update(updates);
@@ -35,29 +41,30 @@ async function setup({ spent = 0, energy = 10, hp = 40, temp = 0 } = {}) {
     await env.settle();
     assert.deepEqual(env.errors, []);
   }
-  return { actor, activity, item, uses, offers, env, dialog, damage };
+  return { actor, activity, item, uses, offers, env, draw, press, damage };
 }
 
-test("confirmed damage offers one prompt; accepting starts normal self-healing use", async () => {
-  const { damage, activity, env, offers, uses, item } = await setup();
-  env.prompts.push("0");
+test("confirmed damage offers one card; accepting starts normal self-healing use", async () => {
+  const { damage, activity, offers, uses, item, press } = await setup();
   await damage({ [HP]: 35 }, { times: 2 });
   assert.equal(offers.length, 1);
-  assert.deepEqual(Array.from(offers[0].buttons, button => button.action), ["use", "skip"]);
+  assert.match(offers[0].content, /data-jjk5e-healreact[\s\S]*data-jjk5e-ignore/, "it can be used or ignored");
   assert.equal(activity.target.affects.type, "self");
+  assert.equal(uses.length, 0, "nothing happens before its owner says so");
+  await press(offers[0]);
   assert.equal(uses.length, 1);
   assert.equal(uses[0][1].configure, true);
-  assert.equal(item.system.uses.spent, 0, "the prompt itself does not consume resources");
+  assert.equal(item.system.uses.spent, 0, "the card itself does not consume resources");
 });
 
-test("skipping a hit absorbed by temporary HP leaves the reaction available", async () => {
-  const { damage, env, offers, uses } = await setup({ temp: 10 });
-  env.prompts.push("skip", "0");
+test("leaving a hit absorbed by temporary HP unanswered leaves the reaction available", async () => {
+  const { damage, offers, uses, press } = await setup({ temp: 10 });
   await damage({ [TEMP]: 5 });
   assert.equal(offers.length, 1);
   assert.equal(uses.length, 0);
   await damage({ [HP]: 35, [TEMP]: 0 });
   assert.equal(offers.length, 2);
+  await press(offers[1]);
   assert.equal(uses.length, 1);
 });
 
@@ -81,13 +88,21 @@ test("recovery, cancelled damage, full HP and insufficient resources do not prom
 });
 
 test("accepting after a turn change or after the reserve was spent cannot start healing", async () => {
-  const { actor, damage, dialog, env, offers, uses, item } = await setup();
+  const { actor, damage, draw, env, offers, uses, item } = await setup();
   env.game.combat = { id: "combat", started: true, round: 2, turn: 0, turns: [{ actor }] };
-  const wait = dialog.wait;
-  dialog.wait = async config => { await wait(config); env.game.combat.turn++; return "0"; };
   await damage({ [HP]: 35 });
-  dialog.wait = async config => { await wait(config); await item.update({ "system.uses.spent": 25 }); return "0"; };
+  const early = draw(offers[0]);
+  assert.equal(early.disabled, false);
+  env.game.combat.turn++;
+  early.click();
+  await env.settle();
+  assert.equal(uses.length, 0, "drawn before the change and pressed after it");
+  assert.equal(draw(offers[0]).disabled, true);
   await damage({ [HP]: 30 });
+  const second = draw(offers[1]);
+  await item.update({ "system.uses.spent": 25 });
+  second.click();
+  await env.settle();
   assert.equal(offers.length, 2);
   assert.equal(uses.length, 0);
 });
@@ -102,30 +117,24 @@ test("Midi-QOL delegates only the shared reactions, leaving its other candidates
   assert.deepEqual(activities, [keep]);
 });
 
-test("the damage host routes the offer to the active owner, where an outsider cannot open it", async () => {
-  const { actor, damage, env, offers, uses } = await setup();
-  const requests = [];
-  const player = {
-    id: "player", active: true, isGM: false,
-    async query(query, offer) { requests.push({ query, offer }); }
-  };
+test("the card goes to the owner and the GM, and an outsider cannot use it", async () => {
+  const { actor, damage, draw, env, offers, uses } = await setup();
+  const player = { id: "player", active: true, isGM: false }, outsider = { id: "outsider", active: true, isGM: false };
   const gm = env.game.user;
   env.game.users.set(player.id, player);
+  env.game.users.set(outsider.id, outsider);
   actor.testUserPermission = user => user.id === player.id;
   await damage({ [HP]: 35 });
-  assert.equal(requests.length, 1);
-  assert.equal(offers.length, 0);
-
-  env.game.user = player;
-  const { query, offer } = requests[0];
-  const receive = env.context.CONFIG.queries[query];
-  receive(offer, { user: { id: "outsider", active: true } });
-  await env.settle();
-  assert.equal(offers.length, 0);
-  env.prompts.push("0");
-  receive(offer, { user: gm });
-  await env.settle();
   assert.equal(offers.length, 1);
+  assert.deepEqual([...offers[0].whisper].sort(), [gm.id, player.id].sort());
+  assert.equal(uses.length, 0);
+
+  const owned = Object.getOwnPropertyDescriptor(actor, "isOwner");
+  Object.defineProperty(actor, "isOwner", { configurable: true, value: false });
+  assert.equal(draw(offers[0]).disabled, true);
+  if (owned) Object.defineProperty(actor, "isOwner", owned); else delete actor.isOwner;
+  draw(offers[0]).click();
+  await env.settle();
   assert.equal(uses.length, 1);
 });
 

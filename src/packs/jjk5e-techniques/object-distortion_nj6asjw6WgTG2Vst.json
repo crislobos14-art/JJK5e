@@ -172,9 +172,9 @@
    "ceSteps": {
     "gFS3FTelaA2euILe": 1
    },
-   "automationNotes": "Tiny 1, Small 2, Medium 3, Large 4, Huge 6, Gargantuan 10 CE. Investigation vs your DC to discern.",
-   "automation": "automated",
-   "rev": "334efa1e76"
+   "automationNotes": "The button charges the energy: Tiny 1, Small 2, Medium 3, Large 4, Huge 6, Gargantuan 10 CE. The table decides who notices it: Investigation against your DC.",
+   "automation": "assisted",
+   "rev": "b7420cdeb3"
   }
  },
  "folder": "8b1T5CIAvTiipny3",

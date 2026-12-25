@@ -114,8 +114,10 @@ export const corpseDays = (cemod, level) => Math.max(1, Math.floor(cemod)) * (le
  * How many abilities can be held: below level 6, as many as the CE modifier; from 6th, from CE modifier + 2 creatures.
  * In both cases no more than the CE modifier from one corpse. Returns the reason of the refusal, or null.
  */
-export function devourRefusal(held, source, { cemod = 0, level = 1 } = {}) {
+export function devourRefusal(held, source, { cemod = 0, level = 1, minor = 0 } = {}) {
   const limit = Math.max(1, Math.floor(cemod));
+  // The Minor Innate Technique: up to the proficiency bonus from one corpse, from as many creatures as the CE modifier.
+  if (minor) return held.filter((h) => h.source === source).length >= minor ? "corpse" : !held.some((h) => h.source === source) && new Set(held.map((h) => h.source)).size >= limit ? "creatures" : null;
   if (held.filter((h) => h.source === source).length >= limit) return "corpse";
   if (level < 6) return held.length >= limit ? "total" : null;
   const creatures = new Set(held.map((h) => h.source));

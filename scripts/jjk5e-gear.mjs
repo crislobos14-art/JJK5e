@@ -169,14 +169,15 @@ export function connectGear(d) {
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
     const actor = actorOf(activity), item = owned(activity), f = flags(item), id = activity?.id;
     if (!item || !id || !actor?.isOwner) return;
-    const rest = f.restsFor?.[id];
+    const rest = f.restsFor?.[id], called = f.parry === id ? d.eventOf?.(activity) : null;
     if (rest) { const key = rest.group ?? id; await item.setFlag(ID, `resting.${key}`, [...restingPlaces(f.resting?.[key], now()), ...Array(rest.takes ?? 1).fill(now() + rest.seconds)]); }
     if (f.opensVows === id) openVows(actor);
     if (f.releases === id) await viaTech("gearRelease", { actorUuid: actor.uuid, itemUuid: item.uuid });
     if (f.thirdOfSlash === id && usage?.jjkThird) await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: item.name, img: item.img, origin: item.uuid, transfer: false, duration: { rounds: 1 }, flags: { [ID]: { slashThird: { item: item.id, n: Math.floor((Number(f.lastSlash) || 0) / 3), to: usage.jjkThird } } } })]);
     if (f.parry === id) {
       const roll = await new Roll("1d6").evaluate();
-      await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${item.name} +${roll.total}`, img: item.img, origin: item.uuid, transfer: false, duration: { rounds: 1 }, changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: `+${roll.total}`, priority: 20 }], flags: { dae: { specialDuration: ["isAttacked"] } } })]);
+      // Against an attack that is already rolled, that roll is judged again; otherwise the bonus waits for it.
+      if (!(called && await d.raised?.(activity, called, roll.total))) await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${item.name} +${roll.total}`, img: item.img, origin: item.uuid, transfer: false, duration: { rounds: 1 }, changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: `+${roll.total}`, priority: 20 }], flags: { dae: { specialDuration: ["isAttacked"] } } })]);
       await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Gear.Parry", { n: roll.total, ac: Number(actor.system?.attributes?.ac?.value) || 0 })}</p>`, { rolls: [roll] });
     }
     if (f.zipLimb === id && usage?.jjkLimb) {

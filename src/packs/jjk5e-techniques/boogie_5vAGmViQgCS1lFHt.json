@@ -186,9 +186,9 @@
     "bwBonusAction001": true,
     "bwReaction002CEa": true
    },
-   "automationNotes": "The module moves the tokens. Magical objects are moved on the map. Boogie: one willing creature (yours, another player’s or an ally). Woogie (3rd): unwilling creatures, or two targeted creatures swap with each other; swapped enemies lose their reaction. Clap Back: 45 ft and −1 CE. Round of Applause: 60 ft, up to four creatures in pairs, advantage after a favourable swap.",
+   "automationNotes": "The module moves the tokens: one willing creature (yours, another player’s or an ally). Woogie (3rd): unwilling creatures, or two targeted creatures swap with each other; swapped enemies lose their reaction. Clap Back: 45 ft and −1 CE. Round of Applause: 60 ft, up to four creatures in pairs, advantage after a favourable swap. Partial because a magical object has no token: move it on the map by hand.",
    "automation": "partial",
-   "rev": "c566cba36a"
+   "rev": "c4edb99987"
   }
  },
  "folder": "JUFxrHmgG8mOdlrV",

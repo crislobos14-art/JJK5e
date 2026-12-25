@@ -158,9 +158,9 @@
    },
    "domainActivity": "0vPM0TTqHOBPGPlY",
    "spellFrom": "feat",
-   "automationNotes": "Innate technique activities cost no CE while the caster is inside this active domain. The pulse grants one extra activation at initiative 20. The GM card casts a supported instantaneous copy against eligible hostiles and deducts one use of it. Resolve other copies at the table.",
-   "automation": "partial",
-   "rev": "dc585e4d7a",
+   "automationNotes": "Innate technique activities cost no CE while the caster is inside this active domain. The pulse grants one extra activation at initiative 20: the GM card uses a copy that affects others against every eligible hostile creature and deducts one use of it. Copies that only affect you, summon something or take a full turn cannot use that action.",
+   "automation": "automated",
+   "rev": "90f51bd8d0",
    "trueMutualLovePulse": "yoaWIwKA6Doz07c7",
    "domainSign": true,
    "domainPulse": {

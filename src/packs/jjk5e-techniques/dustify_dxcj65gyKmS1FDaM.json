@@ -188,14 +188,19 @@
     ],
     "level": 11
    },
-   "automationNotes": "Each touch: −1 attack/damage (weapon) or AC (armor); at −3 it crumbles.",
-   "automation": "automated",
-   "rev": "ddb85afcaa",
+   "automationNotes": "Mark the creature and choose its cursed tool: each touch takes 1 from its bonus, and at −3 it is destroyed. The GM decides if it is made of earth, stone or metal, and what happens to small objects.",
+   "automation": "partial",
+   "rev": "1c8d5788f4",
    "activityLevel": {
     "p7fcuymVzpAu8NwL": 11,
     "Jkp96IkWbBmwVRmQ": 6,
     "7snVRA0htNuDtBgA": 11,
     "eEo9E2p8NB9u8sws": 18
+   },
+   "dusts": {
+    "Jkp96IkWbBmwVRmQ": 3,
+    "7snVRA0htNuDtBgA": 4,
+    "eEo9E2p8NB9u8sws": 5
    }
   }
  },

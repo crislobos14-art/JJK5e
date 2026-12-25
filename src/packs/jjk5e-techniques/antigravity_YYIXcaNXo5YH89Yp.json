@@ -328,9 +328,9 @@
      ]
     ]
    },
-   "automationNotes": "Whoever fails goes up to the top of the cylinder: 30, 50, 100 or 200 ft by level. When the effect ends the module brings it down and applies the fall damage, which nothing reduces. Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below your CE save DC fail on their own. Under a ceiling, the GM lowers the token and rolls the fall for the height that is left; loose objects are for the table.",
+   "automationNotes": "Whoever fails goes up to the top of the cylinder: 30, 50, 100 or 200 ft by level. When the effect ends the module brings it down and applies the fall damage, which nothing reduces. Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below your CE save DC fail on their own. Partial because the map has no ceilings: under one, the GM lowers the token and rolls the fall for the height that is left.",
    "automation": "partial",
-   "rev": "fcaddb158b",
+   "rev": "9fbc6654e4",
    "ceSteps": {
     "MMpYKCffDsrJ2Qfk": 1
    },

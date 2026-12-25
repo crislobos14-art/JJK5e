@@ -15,6 +15,16 @@ export function connectSaveMargins(d) {
    * Items map a save activity to the extra effects a big failure earns: flags.jjk5e.failBy = { [activityId]: [{ by, effects }] }.
    * Native dnd5e: the active GM reads each save message (type "save", system.activity, the roll's target DC).
    * Midi-QOL: the workflow's client reads the failed saves at postCheckSaves and asks the GM to apply them. */
+  /** Without Midi-QOL: who takes the maximum of the next damage of that activity. */
+  const FULL = new Map(), midi = () => !!game.modules.get("midi-qol")?.active;
+  Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+    try {
+      const activity = options?.originatingMessage?.getAssociatedActivity?.(), key = `${activity?.uuid}|${actor?.uuid}`, rolls = [...(options?.originatingMessage?.rolls ?? [])];
+      if (!activity || midi() || !Array.isArray(damages) || !(Date.now() - (FULL.get(key) ?? 0) < 600000)) return;
+      FULL.delete(key);
+      damages.forEach((x, i) => { if (rolls[i] && x.value === Number(rolls[i].total)) x.value = highest(rolls[i]); });
+    } catch (err) { reportError("fail by 5", err); }
+  });
   const MARGIN_DONE = new Set();   // "<use>|<target>": a re-rolled or re-posted save never applies its extra effects twice
   async function applyMarginOutcome({ activityUuid, targetUuid, total, dc: rolledDC = null, useKey = null, extra = 0 }) {
     if (!game.user.isGM) return false;
@@ -27,6 +37,7 @@ export function connectSaveMargins(d) {
     const open = tiers.filter((tier) => !(Number(tier?.level) > characterLevel(item.actor)));
     // A tier can ask for the maximum damage: `extra` is what the dice left to reach it.
     const top = open.some((tier) => tier.maxDamage && dc - Number(total) >= Number(tier.by)) ? Math.min(500, Math.max(0, Math.floor(Number(extra) || 0))) : 0;
+    if (!midi() && open.some((tier) => tier.maxDamage && dc - Number(total) >= Number(tier.by))) FULL.set(`${activity.uuid}|${(await fromUuid(targetUuid).catch(() => null))?.uuid ?? targetUuid}`, Date.now());
     const ids = marginOutcomes(open.filter((tier) => tier.effects?.length), total, dc);
     if (!ids.length && !top) return false;
     let target = await fromUuid(targetUuid).catch(() => null);

@@ -143,9 +143,9 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "9f19ecd2b7",
-   "automationNotes": "The puppet has twice the traits of the Absolute Puppet, four of each tier, for twice the CE. The module asks for the points and the traits and builds its sheet. The double materials and time to make it, and the spells of Minor Magic or Major Magic, are for the table.",
-   "automation": "partial",
+   "rev": "e82ecf90d1",
+   "automationNotes": "The puppet has twice the traits of the Absolute Puppet, four of each tier, for twice the CE. The module asks for the points, the traits and the spells and builds its sheet. The double materials and time to make it are for the table.",
+   "automation": "assisted",
    "ceCosts": {
     "UltimatePuppet01": 20
    },

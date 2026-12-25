@@ -45,13 +45,92 @@
      ]
     }
    }
+  },
+  "activities": {
+   "LinguistLearn001": {
+    "_id": "LinguistLearn001",
+    "type": "utility",
+    "name": "Choose three languages",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "LinguistCipher01": {
+    "_id": "LinguistCipher01",
+    "type": "utility",
+    "name": "Write a cipher: DC to read it",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "ae5fb9b179",
-   "automation": "partial",
-   "automationNotes": "The ability or skill bonus is automatic. The rest is resolved at the table."
+   "rev": "30193013b8",
+   "automation": "automated",
+   "automationNotes": "Choose three languages when you take it: they are added to the sheet and leave with the feat. The action for ciphers says the DC to read them.",
+   "choices": {
+    "table": "languages",
+    "activity": "LinguistLearn001"
+   },
+   "tells": {
+    "LinguistCipher01": "cipher"
+   }
   }
  },
  "effects": [
@@ -73,7 +152,11 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "auto": "passive"
+     "auto": "passive",
+     "capAt": {
+      "n": 1,
+      "max": 20
+     }
     }
    },
    "_key": "!items.effects!x3lg19IMgMgdhJlR.aw8eKYyPYCKC11oG"

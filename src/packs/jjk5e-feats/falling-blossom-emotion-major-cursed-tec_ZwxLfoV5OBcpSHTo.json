@@ -24,7 +24,7 @@
    "IEzwtJesWIj39TzJ": {
     "_id": "IEzwtJesWIj39TzJ",
     "type": "utility",
-    "name": "Reaction (5 CE): Falling Blossom Emotion (Major Cursed Technique)",
+    "name": "Reaction (5 CE): Defensive Mode",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -51,7 +51,7 @@
    "qBFeI24c97Icjpe1": {
     "_id": "qBFeI24c97Icjpe1",
     "type": "utility",
-    "name": "Action (4 CE): Falling Blossom Emotion (Major Cursed Technique)",
+    "name": "Action (4 CE): Offensive Mode",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -73,6 +73,41 @@
      "units": "minute",
      "concentration": false
     }
+   },
+   "FbeMajorDefense1": {
+    "_id": "FbeMajorDefense1",
+    "type": "utility",
+    "name": "Action (5 CE): Defensive Mode",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -84,11 +119,12 @@
   "jjk5e": {
    "ceCosts": {
     "IEzwtJesWIj39TzJ": 5,
-    "qBFeI24c97Icjpe1": 4
+    "qBFeI24c97Icjpe1": 4,
+    "FbeMajorDefense1": 5
    },
-   "rev": "0dfbf5fa49",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "626731b281",
+   "automation": "automated",
+   "automationNotes": "It uses the same defenses as Falling Blossom Emotion. Defensive: guaranteed hits do nothing to you for 1 minute. Offensive: a card offers the attack with advantage and a sure critical hit when you are attacked, once."
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

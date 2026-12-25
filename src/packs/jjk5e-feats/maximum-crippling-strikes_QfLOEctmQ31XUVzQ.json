@@ -55,13 +55,16 @@
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
-    "effects": []
+    "effects": [
+     {
+      "_id": "JjkCripplingHit1",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -84,10 +87,36 @@
     "RJdhrmHu0fxhnrOW": 1
    },
    "automation": "automated",
-   "rev": "98a17433fa"
+   "rev": "5ebae13468",
+   "needsEffect": [
+    "Unblockable"
+   ],
+   "automationNotes": "Use it after Unblockable Blows: on that hit an immunity is only a resistance."
   }
  },
  "folder": "82rPUBoGJ4IokyPC",
  "sort": 100,
- "_key": "!items!QfLOEctmQ31XUVzQ"
+ "_key": "!items!QfLOEctmQ31XUVzQ",
+ "effects": [
+  {
+   "_id": "JjkCripplingHit1",
+   "name": "Crippling Strike",
+   "img": "modules/jjk5e/icons/techniques/triple-core.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "unblockable": 2
+    }
+   },
+   "_key": "!items.effects!QfLOEctmQ31XUVzQ.JjkCripplingHit1"
+  }
+ ]
 }

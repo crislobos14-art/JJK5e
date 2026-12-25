@@ -12,6 +12,7 @@
  *   advantage        the user rolls twice
  *   loses            «If they roll higher, your technique deactivates»: the item says what the user loses (losesControl)
  *   known            only against a creature that the user's swaps have already moved
+ *   fools            nobody is held: the other has to beat the user to notice the deceit
  * } }
  * On an effect: clawHold { by, item, activity }: that activity's damage at the start of each turn of whoever is held.
  * On an effect: wastedAttack true: the next attack is lost.
@@ -78,13 +79,14 @@ export function connectContests(d) {
     if (!rule || actor?.uuid !== actorUuid || !target || problem(actor, rule, token)) return false;
     const act = rule.shove ? (waysOf(rule).includes(choice) ? choice : waysOf(rule)[0]) : "hold", body = doer(actor, rule, token), best = (who, keys) => Math.max(...keys.map((key) => bonusOf(who, key))), limbs = (who) => d.limbsOf?.(who) ?? { arms: 0, legs: 0 };
     // Additional Limbs: +2 for each arm to grapple, +2 for each leg against being knocked down or moved.
-    const grip = act === "hold" && !rule.from ? 2 * limbs(actor).arms : 0, stand = act === "hold" ? 0 : 2 * limbs(target).legs;
-    const mine = await new Roll(`${rule.advantage || (act === "hold" && !rule.from && !rule.known && d.gripsTwice?.(actor)) ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0) + grip}`).evaluate(), theirs = await new Roll(`${act === "hold" && !rule.known && d.gripsTwice?.(target) ? "2d20kh" : "1d20"} + ${best(target, rule.theirs) + stand}`).evaluate();
+    const grip = act === "hold" && !rule.from && !rule.fools ? 2 * limbs(actor).arms : 0, stand = act === "hold" ? 0 : 2 * limbs(target).legs;
+    const mine = await new Roll(`${rule.advantage || (act === "hold" && !rule.from && !rule.known && !rule.fools && d.gripsTwice?.(actor)) ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0) + grip}`).evaluate(), theirs = await new Roll(`${act === "hold" && !rule.known && !rule.fools && d.gripsTwice?.(target) ? "2d20kh" : "1d20"} + ${best(target, rule.theirs) + stand}`).evaluate();
     // A tie leaves things as they were.
-    const won = mine.total > theirs.total;
-    const result = won ? t(rule.known ? "Contest.Fooled" : `Contest.Won.${act}`, { name: token.name }) : t("Contest.Lost", { name: token.name });
+    const won = rule.fools ? mine.total >= theirs.total : mine.total > theirs.total;
+    const result = rule.fools ? t(won ? "Contest.Fools" : "Contest.SeenThrough", { name: token.name }) : won ? t(rule.known ? "Contest.Fooled" : `Contest.Won.${act}`, { name: token.name }) : t("Contest.Lost", { name: token.name });
     await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>${inkVersus({ mine: mine.total, theirs: theirs.total, me: actorToken(actor)?.name ?? actor.name, other: token.name, won, text: result })}</div>`, { rolls: [mine, theirs] });
     if (rule.loses && theirs.total > mine.total) await d.beaten?.(actor, activity.item);
+    if (rule.fools) return won;
     if (!won || !rule.effect && rule.loses) return false;
     if (act === "prone") await target.toggleStatusEffect?.("prone", { active: true });
     else if (act === "push") await GM_EXTRA.forcedMove({ actorUuid, activityUuid, results: [{ uuid: token.uuid, failed: true }], steps: rule.love && hasFeatureNamed(actor, "Lover’s Embrace") ? 2 : 1 });

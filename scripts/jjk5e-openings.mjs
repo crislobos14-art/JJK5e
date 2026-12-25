@@ -26,7 +26,7 @@ export function crossing(center, radius, from, to, jump = false) {
 }
 
 export function connectOpenings(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim, saveActivity, reactionSpent, spendReaction, claimBlossom } = d;
+  const { cards, MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim, saveActivity, reactionSpent, spendReaction, claimBlossom } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
@@ -37,13 +37,13 @@ export function connectOpenings(d) {
   /* ---- the card that offers it, for whoever decides for that creature ---- */
   /** `against` is an actor or a token uuid; `swing`: { n, melee, wielded, advantage, critical, type } makes weapon attacks after the activity. */
   async function offer(actor, activity, { against, text, swing = null, blossom = null }) {
-    if (!activity && !blossom) return null;
-    return chat(actor, `<p>${text}</p><button type="button" data-jjk5e-opening><i class="fas fa-bolt" inert></i> ${esc(blossom ? t("Opening.Counter") : activity.item.name)}</button>`,
-      { whisper: [...new Set([...[...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id), ...deciders(actor)])], flags: { [ID]: { opening: { actor: actor.uuid, activity: activity?.uuid ?? null, against, swing, blossom } } } });
+    if (!activity && !blossom && !swing) return null;
+    return chat(actor, `<section class="jjk-moment is-opening"><header><i class="fas fa-bolt" inert></i><b>${esc(actor.name)}</b><span>${text}</span></header><footer><span></span><button type="button" data-jjk5e-opening>${esc(blossom ? t("Opening.Counter") : activity?.item.name ?? t("Opening.Attack"))}</button></footer></section>`,
+      { whisper: [...new Set([...[...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id), ...deciders(actor)])], flags: { [ID]: { opening: { actor: actor.uuid, activity: activity?.uuid ?? null, against, swing, blossom, at: stamp() } } } });
   }
   const tokenFor = (uuid) => { const doc = get(uuid); return doc?.documentName === "Token" ? doc : doc ? docOf(actorToken(doc)) : null; };
   async function take(message) {
-    const o = flags(message).opening, actor = get(o?.actor), activity = get(o?.activity), token = tokenFor(o?.against);
+    const o = flags(message).opening, actor = get(o?.actor), activity = get(o?.activity), token = o?.against ? tokenFor(o.against) : docOf([...(game.user?.targets ?? [])][0]);
     if (!actor?.isOwner || flags(message).taken) return false;
     if (!token) return refuse("Opening.Gone");
     await aim([token.id]);
@@ -55,17 +55,20 @@ export function connectOpenings(d) {
   }
   GM_EXTRA.openingTaken = async ({ actorUuid, messageId }) => { const message = game.messages?.get?.(messageId); return flags(message).opening?.actor === actorUuid ? !!await message.update({ [`flags.${ID}.taken`]: true }) : false; };
   TECH_ACTIONS.add("openingTaken");
-  Hooks.on("renderChatMessageHTML", quiet("opening", (message, html) => {
+  /** Whether somebody can still take it: what the window of reactions gathers (jjk5e-reactions.mjs). */
+  const waiting = (message) => { const o = flags(message).opening; return !!o && !flags(message).taken && !cards.done(message, "opening") && (!o.at || o.at === stamp()); };
+  function bind(message, html) {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-opening]") ?? []) {
-      b.disabled = !!flags(message).taken;
+      b.disabled = !!flags(message).taken || cards.done(message, "opening");
       b.addEventListener("click", (event) => {
         event.preventDefault();
         if (b.disabled) return;
         b.disabled = true;
-        take(message).then((done) => { if (!done) b.disabled = false; }).catch((err) => { b.disabled = false; reportError("opening", err); });
+        cards.once(message, "opening", get(flags(message).opening?.actor), () => take(message)).then((done) => { if (!done) b.disabled = false; }).catch((err) => { b.disabled = false; reportError("opening", err); });
       });
     }
-  }));
+  }
+  Hooks.on("renderChatMessageHTML", quiet("opening", bind));
 
   /* ---- a weapon attack that costs no action ---- */
   const isMelee = (a) => (a.attack?.type?.value || (/R$/.test(String(a.item?.system?.type?.value ?? "")) ? "ranged" : "melee")) === "melee";
@@ -119,6 +122,7 @@ export function connectOpenings(d) {
       if (!barrier) continue;
       const way = crossing(tokenCenter(source), ftToPx(doc.parent, flags(barrier).radius ?? 10) + 1, from, to, !!options?.teleport || ["blink", "teleport", "displace"].includes(doc.movement?.action));
       if (!way) continue;
+      Hooks.callAll("jjk5e.moment", { kind: way === "enter" ? "areaEnter" : "areaLeave", source: doc.actor.uuid, subject: source.actor.uuid, activity: null, root: null });
       for (const item of source.actor.items ?? []) {
         const rule = flags(item).crossing, activity = rule && item.system?.activities?.get?.(rule.activity);
         if (!activity || (rule.way === "enter" && way !== "enter") || !once(`${item.uuid}|${doc.uuid}|${stamp()}`)) continue;
@@ -234,5 +238,5 @@ export function connectOpenings(d) {
     // It is spent on this technique: everybody it asks for a save fails, and a later attack does not find it.
     if (effect && !flags(effect).sureFor) await effect.update({ [`flags.${ID}.sureFor`]: activity.uuid, [`flags.${ID}.nextD20`]: null });
   });
-  return { offer, swing };
+  return { offer, swing, bind, waiting, dodging: d.dodging };
 }

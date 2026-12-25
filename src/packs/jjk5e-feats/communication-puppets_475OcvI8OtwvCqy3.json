@@ -24,7 +24,7 @@
    "QYlA5GiB5Oxm1Gkm": {
     "_id": "QYlA5GiB5Oxm1Gkm",
     "type": "utility",
-    "name": "Special: Communication Puppets",
+    "name": "Activate a puppet (free action or its trigger)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -32,7 +32,14 @@
      "condition": ""
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
      "scaling": {
       "allowed": false
      }
@@ -49,6 +56,17 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "formula",
+     "formula": "1"
+    }
+   ]
   }
  },
  "flags": {
@@ -63,9 +81,9 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "7a4fa412ed",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "255fd4733d",
+   "automation": "automated",
+   "automationNotes": "Its uses are the puppets that are ready, up to your proficiency bonus: each long rest makes one. Activating one spends it; its charge lasts five minutes. What it says and what they share is narrated."
   }
  },
  "folder": "tHLyqviVXptUEOWk",

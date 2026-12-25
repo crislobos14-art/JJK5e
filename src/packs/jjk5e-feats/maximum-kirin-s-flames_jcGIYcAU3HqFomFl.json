@@ -28,12 +28,12 @@
    "F5sEdjcffnNMW06B": {
     "_id": "F5sEdjcffnNMW06B",
     "type": "damage",
-    "name": "Reaction: attacker takes fire = 2 × damage taken",
+    "name": "Kirin’s Flames: the attacker takes fire = 2 × damage taken",
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -96,7 +96,7 @@
    ],
    "automationNotes": "Set the scaling to the damage you took (+1 = 1): fire = 2 × that. Only while Kirin is active.",
    "automation": "automated",
-   "rev": "cfab1bb358"
+   "rev": "ade7610476"
   }
  },
  "folder": "mHzbbOlvnwQSEnjZ",

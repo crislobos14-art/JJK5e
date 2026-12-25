@@ -122,9 +122,14 @@
     "Esoteric Art"
    ],
    "automation": "automated",
-   "rev": "d9a1171176",
+   "rev": "fe15e6cddf",
    "turnsMiss": {
     "slXxfPKTSGzE5tG0": {}
+   },
+   "selfEffects": {
+    "zT7Fbp86ixwt1t6A": [
+     "GradientActive01"
+    ]
    }
   }
  },
@@ -163,6 +168,26 @@
     }
    },
    "_key": "!items.effects!zFvaQiJRjOIqt9N3.5lXsqyMgB7q17WpB"
+  },
+  {
+   "_id": "GradientActive01",
+   "name": "Gradient (active)",
+   "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!zFvaQiJRjOIqt9N3.GradientActive01"
   }
  ]
 }

@@ -82,7 +82,8 @@
    "level": 18,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "e33170c49f"
+   "rev": "c7576c0789",
+   "automationNotes": "Deadly Sentencing counts these free uses by itself: open the domain from its own button."
   }
  },
  "folder": "jvdEqnCHI6BBkSgt",

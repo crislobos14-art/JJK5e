@@ -22,7 +22,7 @@
   "requirements": "Cursed Spirit, 1 Profane Point",
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   },
   "activities": {
    "Dnk8EPIjpGsaSLZA": {
@@ -108,7 +108,7 @@
      ]
     ]
    },
-   "rev": "ed9b467f3c",
+   "rev": "54d7cd4243",
    "dmgScale": {
     "Dnk8EPIjpGsaSLZA": [
      [
@@ -126,7 +126,9 @@
     ]
    },
    "automationNotes": "Pick the damage type of your weapon (claws slashing, fangs piercing, fists/tail bludgeoning) on the roll.",
-   "automation": "automated"
+   "automation": "automated",
+   "repeat": {},
+   "naturalWeapon": true
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

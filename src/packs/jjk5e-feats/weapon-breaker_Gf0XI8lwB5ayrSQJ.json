@@ -94,8 +94,10 @@
    "forTechniques": [
     "Ratio"
    ],
-   "automation": "automated",
-   "rev": "498eca9337"
+   "automation": "partial",
+   "rev": "df89fbe20e",
+   "breaksWeapon": "mO03FVBZbC4mtnDz",
+   "automationNotes": "On a failed save the weapon of that attack is destroyed; a cursed tool needs one of its grade in your hand. Against an unarmed strike, roll the critical damage and the limb at the table."
   }
  },
  "folder": "b0K9kretIN46uAAM",
@@ -117,7 +119,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "breaksOne": true
     }
    },
    "_key": "!items.effects!Gf0XI8lwB5ayrSQJ.pYry6YNfQB9V8BNP"

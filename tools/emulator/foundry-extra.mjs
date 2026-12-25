@@ -169,8 +169,10 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     const doc = { ...structuredClone(data), _id: id, id, documentName: type, parent: scene, uuid: `${scene.uuid}.${type}.${id}`, flags: data.flags ?? {},
       getFlag(s, k) { return this.flags?.[s]?.[k]; }, async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; },
       async update(c) { ctx.foundry.utils.mergeObject(this, ctx.foundry.utils.expandObject(c)); return this; },
+      updateSource(c) { ctx.foundry.utils.mergeObject(this, ctx.foundry.utils.expandObject(c)); return c; },
       toObject() { const { parent: _p, ...data } = this; return JSON.parse(JSON.stringify(data)); },
       async delete() { coll.delete(id); env.Hooks.callAll(`delete${type}`, this, {}, game.user.id); return this; } };
+    if (type !== "Token") env.Hooks.call(`preCreate${type}`, doc, data, {}, game.user.id);
     coll.set(id, doc);
     env.Hooks.callAll(`create${type}`, doc, {}, game.user.id);
     return doc;
@@ -200,7 +202,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     get texture() { return { src: this.actor?.img ?? "" }; }
     getFlag(s, k) { return this.flags?.[s]?.[k]; }
     async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; }
-    async update(changes = {}, options = {}) { Object.assign(this, ctx.foundry.utils.expandObject(changes)); env.Hooks.callAll("updateToken", this, changes, options, game.user.id); return this; }
+    async update(changes = {}, options = {}) { if (env.Hooks.call?.("preUpdateToken", this, changes, options, game.user.id) === false) return undefined; Object.assign(this, ctx.foundry.utils.expandObject(changes)); env.Hooks.callAll("updateToken", this, changes, options, game.user.id); return this; }
     async delete() { scene.tokens.delete(this.id); env.Hooks.callAll("deleteToken", this, {}, game.user.id); return this; }
     toObject() { const o = { ...this }; delete o.object; delete o.baseActor; return structuredClone(o); }
   }
@@ -260,6 +262,13 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
 
   /* -------------------------------------------- canvas (opt-in) */
 
+  // As Foundry: the source of an actor carries its items.
+  const actorSource = Actor.prototype.toObject;
+  Actor.prototype.toObject = function (...args) {
+    const o = actorSource.apply(this, args);
+    if (!Array.isArray(o.items) && this.items) o.items = [...this.items].map((i) => i.toObject());
+    return o;
+  };
   Object.defineProperty(Actor.prototype, "isToken", { configurable: true, get() { return !!this.token; } });
   /** The synthetic actor of an unlinked token: the base actor's data with the token's delta on top. */
   function syntheticActor(base, delta = {}, token) {
