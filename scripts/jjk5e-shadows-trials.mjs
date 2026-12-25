@@ -946,11 +946,17 @@ export async function runTrial(judge, defendant, { evidenceOnly = false } = {}) 
     }
     if (verdict.punish.includes("death")) lines.push(`<p>${t("Trial.Death")}</p>`);
     // V.6: a conviction with Confiscation or Death Penalty spares the judge Technique Burnout; the domain then ends.
-    if (state?.openingId) await judge.setFlag(MODULE_ID, "burnoutSpared", state.openingId);
+    if (state?.openingId) {
+      if (judge.getFlag(MODULE_ID, "burnoutSpared") !== state.openingId) Hooks.callAll("jjk5e.burnoutSpared", judge, item, state.openingId);
+      await judge.setFlag(MODULE_ID, "burnoutSpared", state.openingId);
+    }
   }
   await chat(judge, `<div class="jjk5e-card"><h3><i class="fas fa-scale-balanced"></i> ${t("Trial.Title", { name: esc(defendant.name) })}</h3>${lines.join("")}</div>`);
   // The sentence lasts 1 minute and the domain ends; the Executioner's Sword stays usable until it does.
-  if (verdict.convicted && state?.open && !verdict.punish.includes("death")) await closeDomainOf(judge, "", state.openingId);
+  if (verdict.convicted && state?.open && !verdict.punish.includes("death")) {
+    Hooks.callAll("jjk5e.domainEndsBy", judge, item);
+    await closeDomainOf(judge, "", state.openingId);
+  }
   return { evidence, tier: tier.key, judge: judgeTotal, defendant: defTotal, ...verdict };
 }
 const trialTargets277 = new WeakMap();

@@ -220,3 +220,6 @@ Deshacer completo desde la tarjeta, tarjeta JJK de la ficha más corta y 15 mód
 
 ## 3.52.1 · Tablas en ventanas estrechas y deshacer
 Revisión de cada ventana al cambiar de tamaño, vistas amplia y compacta, historial de EM del monitor y dos correcciones del deshacer.
+
+## 3.52.2 · Límites del deshacer
+Reabrir dominios cerrados por un uso, EM temporal de dominio y pérdidas de PG máximos que suman varios usos.

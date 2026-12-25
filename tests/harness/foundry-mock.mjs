@@ -106,6 +106,8 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
       if (Hooks.call(`preUpdate${this.documentName}`, this, exp, options, user.id) === false) return this;
       mergeInto(this, exp);
       this.prepare?.();
+      // As Foundry: the actor or item that carries an effect is prepared again when the effect changes.
+      if (this.documentName === "ActiveEffect") this.parent?.prepare?.();
       await fire(`update${this.documentName}`, this, exp, options, user.id);
       return this;
     }

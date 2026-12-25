@@ -63,11 +63,11 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Cursed Transmutation | 9 | 6 A 2 P 1 M | 6 A 3 P | Amplified Transmute | 3 | 7 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
 | Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 27 |
-| Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 11 |
+| Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 12 |
 | Disaster Flames | 9 | 5 A 4 P | 5 A 4 P | — | 4 | 11 |
 | Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 13 |
 | Disaster Tides | 9 | 8 A 1 M | 8 A 1 M | — | 1 | 6 |
-| Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 8 |
+| Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 9 |
 | Disaster Vermin | 9 | 5 A 4 P | 8 A 1 P | Stillbirth Colony, Reinforced Vermin, Festering Life Sword | 1 | 7 |
 | Divergent Fist | 8 | 7 A 1 P | 8 A | Opportunistic Blow | 0 | 10 |
 | Dragon Vein | 9 | 6 A 3 P | 7 A 2 P | Ley Line Extension | 2 | 5 |
@@ -83,7 +83,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Hair Manipulation | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 5 |
 | Heart Catch | 9 | 7 A 2 P | 9 A | Hands of Love, Handy Dandy | 0 | 6 |
 | Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 6 |
-| Idle Transfiguration | 10 | 7 A 3 P | 8 A 2 P | Body Clone | 2 | 20 |
+| Idle Transfiguration | 10 | 7 A 3 P | 8 A 2 P | Body Clone | 2 | 21 |
 | Illusive Mirage | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 2 |
 | Inverse | 9 | 5 A 4 P | 6 A 3 P | Maximum: Antithesis | 3 | 6 |
 | Laplace’s Demon | 10 | 8 A 2 P | 10 A | Hyper-Intellect, Calculate Scenario | 0 | 4 |
