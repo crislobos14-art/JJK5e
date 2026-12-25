@@ -72,7 +72,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Divergent Fist | 8 | 7 A 1 P | 8 A | Opportunistic Blow | 0 | 10 |
 | Dragon Vein | 9 | 6 A 3 P | 7 A 2 P | Ley Line Extension | 2 | 5 |
 | Earth Manipulation | 11 | 8 A 2 P 1 M | 10 A 1 P | Density Manipulation, Rock Burst | 1 | 9 |
-| Eight Heads | 10 | 8 A 2 P | 9 A 1 P | Fangs of Orochi | 1 | 14 |
+| Eight Heads | 10 | 8 A 2 P | 9 A 1 P | Fangs of Orochi | 1 | 15 |
 | Esoteric Art | 10 | 7 A 3 P | 7 A 3 P | — | 3 | 5 |
 | Explosive Flesh | 9 | 7 A 2 P | 8 A 1 P | Living Bomb | 1 | 9 |
 | Fa Jin | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 17 |

@@ -206,6 +206,15 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
   }
   loading = "runtime";
 
+  // A few items call creatures of dnd5e's own monsters pack, which is not here: a plain creature takes the place of each one.
+  const find = env.context.fromUuid, creatures = new Map();
+  env.context.fromUuid = async (uuid, ...rest) => {
+    const found = await find(uuid, ...rest);
+    if (found || !/^Compendium\.dnd5e\.monsters\.Actor\./.test(uuid ?? "")) return found;
+    if (!creatures.has(uuid)) creatures.set(uuid, env.addActor({ name: "dnd5e creature", type: "npc", system: { details: { cr: 1 }, attributes: { hp: { value: 20, max: 20 }, ac: { flat: 12, value: 12 } } } }));
+    return creatures.get(uuid);
+  };
+
   return Object.assign(env, { profile: prof, dom, window: dom.window, document: dom.window.document, log, report, lifecycle,
     api: entry.api, modulesLoaded: cache.size,
     /** Free the DOM (jsdom window). The world is unusable afterwards. */

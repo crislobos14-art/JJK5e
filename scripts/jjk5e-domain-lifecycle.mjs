@@ -32,6 +32,7 @@ export function createDomainLifecycle({
   detectClash,
   syncClashZones,
   domainSuperiority,
+  takeBackSuperiority,
   domainActor,
   domainFXIds,
   domainSceneFX,
@@ -245,23 +246,52 @@ export function createDomainLifecycle({
     return true;
   }
 
+  /** The domains that a state is in a clash with, as they are now: what the undo of a use needs to put them back. */
+  const clashPeers = (state) => [state?.clash?.with ?? []].flat().map((uuid) => ({ uuid, other: fromUuidSync(uuid) })).filter((p) => p.other).map(({ uuid, other }) => foundry.utils.deepClone({ uuid,
+    openingId: getDomain(other)?.openingId ?? null, clash: getDomain(other)?.clash ?? null, superiority: other.flags?.[MODULE_ID]?.domainSuperiority ?? [], clashes: other.flags?.[MODULE_ID]?.sessionStats?.clashes ?? 0 }));
+
+  /**
+   * Close a domain as if it had never opened: its zone, marker and clash go as always, without Technique Burnout, and nobody has beaten it.
+   * Resolves once all of that is done; call it outside the queue of domain work.
+   */
+  async function takeBackOpening(actor, openingId, queue) {
+    const state = getDomain(actor), peers = clashPeers(state);
+    if (!isActiveGM() || !state?.open || state.openingId !== openingId) return false;
+    // The deletion hook puts the closing in the queue: what comes after it waits for that.
+    for (const e of actor.effects.filter(isDomainEffect)) await safeDelete(e, { jjk5eRest: true });
+    await queue(async () => {
+      if (getDomain(actor)?.openingId === openingId) await finishDomain(actor, openingId, state.incomplete, true);
+      for (const peer of peers) await step("domain superiority", () => takeBackSuperiority(fromUuidSync(peer.uuid), actor.uuid, peer));
+    });
+    return !getDomain(actor)?.open;
+  }
+
   /**
    * Open again a domain that closed, as it was then: `state` and `data` are its recorded state and its effect. The recorded opening goes
-   * back first, so the new effect is not taken for another opening and no reaction is offered. A clash is decided again.
+   * back first, so the new effect is not taken for another opening and no reaction is offered. `peers` are the domains it was in a clash with
+   * (uuid, openingId, clash and what winning gave them): while all of them are still open the clash goes on where it was, else it is decided again.
    */
-  async function reopenDomain(actor, state, data) {
+  async function reopenDomain(actor, state, data, peers = []) {
     actor = liveActor(actor);
     if (!isActiveGM() || !actor || !state?.openingId || !data?._id || getDomain(actor)?.open || actor.effects.some(isDomainEffect)) return false;
+    const rivals = peers.map((peer) => ({ peer, other: fromUuidSync(peer.uuid) })), names = new Set([actor.uuid, ...peers.map((p) => p.uuid)]);
+    const same = rivals.length > 0 && rivals.every(({ peer, other }) => { const s = getDomain(other); return s?.open && s.openingId === peer.openingId && [s.clash?.with ?? []].flat().every((uuid) => names.has(uuid)); });
     // Its next closing brings Technique Burnout again.
     if (actor.getFlag(MODULE_ID, "lastDomainBurnout") === state.openingId) await actor.unsetFlag(MODULE_ID, "lastDomainBurnout");
-    await setDomain(actor, { ...state, open: true, zone: null, clash: null, reactionRootUuid: null, reactionRootOpening: null });
+    await setDomain(actor, { ...state, open: true, zone: null, clash: same ? state.clash : null, reactionRootUuid: null, reactionRootOpening: null });
     const [effect] = (await actor.createEmbeddedDocuments("ActiveEffect", [data], { keepId: true })) ?? [];
     if (!effect) { await setDomain(actor, null); return false; }
     if (state.sceneId && !state.noBarrier && setting("autoBarrierMarker")) await step("domain barrier marker", () => ensureBarrierMarker(actor));
     await step("domain animation", () => animateDomainOpening(actor, getDomain(actor), state.tokenUuid ? fromUuidSync(state.tokenUuid) : null));
     if (state.sceneId && Number.isFinite(state.x) && setting("domainZones")) await step("domain zone", () => GM_EXTRA.domainZone({ sceneId: state.sceneId,
       name: `${t("Domain.Zone")}: ${actor.name}`, color: "#a77fe0", actorUuid: actor.uuid, openingId: state.openingId }));
-    await step("domain clash", () => detectClash(actor));
+    // Whoever stayed won nothing after all.
+    for (const { peer, other } of rivals) if (other) await step("domain superiority", () => takeBackSuperiority(other, actor.uuid, peer));
+    if (same) {
+      for (const { peer, other } of rivals) await step("domain clash", () => setDomain(other, { ...getDomain(other), clash: peer.clash }));
+      const scene = state.sceneId && game.scenes.get(state.sceneId);
+      if (scene) await step("clash zone", () => syncClashZones?.(scene));
+    } else await step("domain clash", () => detectClash(actor));
     refreshDomainApps(actor);
     return true;
   }
@@ -401,6 +431,8 @@ export function createDomainLifecycle({
     domainClosed,
     closeDomainOf,
     reopenDomain,
+    takeBackOpening,
+    clashPeers,
     applyBurnoutConsequences,
     clearBurnoutSummons,
     sweepDomainLeftovers

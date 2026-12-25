@@ -90,8 +90,6 @@ async function play(run, { quiet = false } = {}) {
   });
   const foes = [0, 1].map((i) => { const foe = addTarget(w, { name: `Foe ${i + 1}`, hp: 400 }); w.foundryExtra.placeToken(foe, { x: 1100 + 100 * i, y: 1100, disposition: -1 }); return foe; });
   for (const d of CREATURES) w.addActor(structuredClone(d));
-  // Eight creatures come from dnd5e's own monsters pack, which the emulator does not have: a stand-in takes their place.
-  const find = context.fromUuid, stand = [...w.game.actors].at(-1); context.fromUuid = async (uuid, ...rest) => (await find(uuid, ...rest)) ?? (/^Compendium\.dnd5e\.monsters\./.test(uuid ?? "") ? stand : null);
   w.foundryExtra.openCanvas(); w.foundryExtra.autoDialogs();
   for (const actor of team) await w.api.applyScaling?.(actor);
   await w.settle();

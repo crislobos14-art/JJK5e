@@ -61,8 +61,9 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
   const hooks = new Map();
   const Hooks = {
     on(name, fn) { if (!hooks.has(name)) hooks.set(name, []); hooks.get(name).push(fn); return fn; },
-    once(name, fn) { return Hooks.on(name, fn); },
-    off() {},
+    once(name, fn) { const one = (...args) => { Hooks.off(name, one); return fn(...args); }; one.once = fn; return Hooks.on(name, one); },
+    // Whoever is called right now sees the list as it was, as in Foundry.
+    off(name, id) { hooks.set(name, (hooks.get(name) ?? []).filter((fn) => fn !== id && fn.once !== id)); },
     callAll(name, ...args) { for (const fn of hooks.get(name) ?? []) fn(...args); return true; },
     call(name, ...args) { for (const fn of hooks.get(name) ?? []) if (fn(...args) === false) return false; return true; },
     async run(name, ...args) { for (const fn of hooks.get(name) ?? []) { try { await fn(...args); } catch (e) { env.errors.push(e); } } }

@@ -812,3 +812,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La EM que presta un dominio (`ceTemp`, claves `domain_`) avisa con `jjk5e.ceLent` y `jjk5e.ceLentEnds`.
 - Quedan resueltos los tres límites del deshacer anotados en la 3.52.1.
 - El emulador vuelve a preparar al actor cuando cambia uno de sus efectos, como Foundry. Eso destapó que Sfumato contaba dos veces la velocidad perdida. En dnd5e 6 la velocidad de origen está en `movement.speeds`: `_source…movement.walk` no existe.
+
+## 3.52.3 · Undoing a domain leaves nothing behind
+- `takeBackOpening` en `jjk5e-domain-lifecycle.mjs` cierra un dominio como si nunca se hubiera abierto. Marcar `lastDomainBurnout` antes de cerrar no sirve: `onDeleteEffect` sale antes de limpiar y el dominio queda abierto en la escena.
+- `clashPeers(state)` guarda cómo estaban los rivales de un choque. `reopenDomain` lo usa para seguir el choque y `takeBackSuperiority` devuelve lo que ganó el rival.
+- Una prueba que deshace un dominio debe mirar `domainState` y las regiones de la escena, no solo los efectos.
+- `tools/emulator/kits.mjs` prueba en un combate propio lo que el orden normal no alcanza (`SCENES` y `STATES`). Una técnica nueva que pida un estado concreto se añade a `STATES`. `WHY=1` muestra cada intento.
+- El emulador pone una criatura sencilla en lugar de las de `dnd5e.monsters`, y `Hooks.once` y `Hooks.off` funcionan como en Foundry.
+- La prueba de Chrome espera 60 s y arranca Chrome otra vez solo si se agota ese tiempo. Lo que comprueba no cambia.

@@ -36,3 +36,11 @@ Comprobado sin Foundry: emulador, pruebas de Node y Chrome con las plantillas re
 | Get Crushed dos veces | Úsalo dos veces sobre el mismo objetivo. Deshaz una. | Solo vuelven los PG máximos de ese uso. |
 | Daño al alma | Golpea dos veces con daño al alma. Deshaz un golpe. | El otro golpe sigue contando. |
 | Sfumato | Úsalo sobre alguien con 30 pies de velocidad y pasa sus turnos. | Pierde 5 pies por turno. Queda Restrained al llegar a 0, en el sexto. |
+
+## 3.52.3
+
+| Qué | Pasos | Debe pasar |
+|---|---|---|
+| Deshacer una apertura | Abre un dominio con zona y marcador de barrera. Deshaz ese uso. | Desaparecen el efecto, la zona, el marcador y el HUD. No hay Technique Burnout. |
+| Choque | Abre dos dominios con el mismo refinamiento. Con un uso reciente, cierra uno y deshaz ese uso marcando "vuelve a abrirse". | El choque sigue como estaba y el rival no conserva los 100 puntos de refinamiento. |
+| Dominio vencido | Abre un dominio 100 puntos más fuerte sobre otro. Deshaz su apertura y marca que el vencido vuelve a abrirse. | Se va el fuerte y vuelve el otro, sin Technique Burnout. |

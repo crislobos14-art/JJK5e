@@ -145,6 +145,8 @@ Son pares, no todas las combinaciones de tres. Los niveles son 1, 5, 6, 8, 10, 1
 
 `node tools/emulator/kits.mjs` juega cada técnica innata con todos sus rasgos dentro de un combate: uno por turno, dos vueltas, 12 rondas más, fin del combate y descanso largo.
 
+Lo que ese orden no alcanza se prueba después en un combate propio, con lo que pueda necesitar: un arma, el dominio abierto, un aliado como objetivo, un espíritu a 0 PG, otra acción antes (`SCENES`), o el estado concreto que pide (`STATES`). `WHY=1` muestra cada intento y el motivo del rechazo.
+
 | Opción | Efecto |
 |---|---|
 | `--levels 1,3,6,11,18` | Niveles del personaje (por defecto, 18). Cada nivel tarda alrededor de un minuto. |

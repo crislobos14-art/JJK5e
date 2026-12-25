@@ -139,12 +139,12 @@ function isActiveGM() {
 }
 
 /** Delete a document that another client or module may already be deleting (no error popups). */
-async function safeDelete(doc) {
+async function safeDelete(doc, options = {}) {
   if (!doc || doc._jjkDeleting) return;
   const coll = doc.parent?.[doc.constructor?.metadata?.collection ?? "effects"];
   if (doc.parent && coll?.get && !coll.get(doc.id)) return;
   doc._jjkDeleting = true;
-  try { await doc.delete(); } catch (err) { if (!/does not exist|not exist/i.test(String(err?.message))) console.warn(`${MODULE_ID} | delete`, err); }
+  try { await doc.delete(options); } catch (err) { if (!/does not exist|not exist/i.test(String(err?.message))) console.warn(`${MODULE_ID} | delete`, err); }
   finally { doc._jjkDeleting = false; }
 }
 
@@ -4621,6 +4621,17 @@ async function domainSuperiority(winner, loserUuid) {
   if (log.some((e) => e.uuid === loserUuid) || log.some((e) => now - (Number(e.time) || 0) < MONTH_SECONDS)) return 0;
   await winner.setFlag(MODULE_ID, "domainSuperiority", [...log, { uuid: loserUuid, time: now }]);
   return addRefinement(winner, 100, "Domain.SuperiorityChat");
+}
+/** For the undo of a use: what beating a domain that is open again had given. `before` is the winner as it was: { superiority, clashes }. */
+async function takeBackSuperiority(winner, loserUuid, before = {}) {
+  if ((Number(winner.getFlag(MODULE_ID, "sessionStats")?.clashes) || 0) > (Number(before.clashes) || 0)) await bumpStat(winner, "clashes", -1);
+  const log = actorFlagArray(winner, "domainSuperiority"), had = before.superiority ?? [];
+  if (had.some((e) => e.uuid === loserUuid) || !log.some((e) => e.uuid === loserUuid)) return;
+  await winner.setFlag(MODULE_ID, "domainSuperiority", log.filter((e) => e.uuid !== loserUuid));
+  const rows = actorFlagArray(winner, "refinementLog"), at = rows.findLastIndex((e) => e?.reason === "Superiority");
+  if (at < 0) return;
+  await winner.setFlag(MODULE_ID, "refinement", clamp(refinementOf(winner) - (Number(rows[at].n) || 0), 1, 1000));
+  await winner.setFlag(MODULE_ID, "refinementLog", rows.toSpliced(at, 1));
 }
 function actorFlagArray(actor, key) { const v = actor.getFlag(MODULE_ID, key); return Array.isArray(v) ? v : []; }
 
@@ -13513,6 +13524,8 @@ const {
   domainClosed,
   closeDomainOf,
   reopenDomain,
+  takeBackOpening,
+  clashPeers,
   applyBurnoutConsequences,
   clearBurnoutSummons,
   sweepDomainLeftovers
@@ -13533,6 +13546,7 @@ const {
   detectClash,
   syncClashZones,
   domainSuperiority,
+  takeBackSuperiority,
   domainActor,
   domainFXIds,
   domainSceneFX,
@@ -16695,8 +16709,8 @@ STANDING = connectStanding({ MODULE_ID, t, esc, chat, setting, onHook, reportErr
   summonerOf: (token) => token?.flags?.[MODULE_ID]?.summon?.summonerUuid ?? token?.flags?.[MODULE_ID]?.summonedBy ?? token?.flags?.[MODULE_ID]?.cloneOrigin ?? null });
 
 // 3.52: undo a whole use (scripts/jjk5e-rewind.mjs).
-REWIND = connectRewind({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, requestDomainAuthority, summons: SUMMONS, takeBackLoss, kindEffect,
-  reopenDomain: (...args) => queueDomainWork(() => reopenDomain(...args)), lendCE: (...args) => DETAILS.lendAgain(...args), endLentCE: (...args) => DETAILS.endCE(...args),
+REWIND = connectRewind({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, summons: SUMMONS, takeBackLoss, kindEffect,
+  reopenDomain: (...args) => queueDomainWork(() => reopenDomain(...args)), takeBackOpening: (actor, id) => takeBackOpening(actor, id, queueDomainWork), clashPeers, lendCE: (...args) => DETAILS.lendAgain(...args), endLentCE: (...args) => DETAILS.endCE(...args),
   ceEntry: (actor, id) => (id ? ceLedger(findPool(actor)).find((entry) => entry?.id === id) ?? null : null) });
 
 // 3.51: the small print of the techniques (scripts/jjk5e-details.mjs).
