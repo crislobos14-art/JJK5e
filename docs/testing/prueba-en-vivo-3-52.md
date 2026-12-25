@@ -44,3 +44,13 @@ Comprobado sin Foundry: emulador, pruebas de Node y Chrome con las plantillas re
 | Deshacer una apertura | Abre un dominio con zona y marcador de barrera. Deshaz ese uso. | Desaparecen el efecto, la zona, el marcador y el HUD. No hay Technique Burnout. |
 | Choque | Abre dos dominios con el mismo refinamiento. Con un uso reciente, cierra uno y deshaz ese uso marcando "vuelve a abrirse". | El choque sigue como estaba y el rival no conserva los 100 puntos de refinamiento. |
 | Dominio vencido | Abre un dominio 100 puntos más fuerte sobre otro. Deshaz su apertura y marca que el vencido vuelve a abrirse. | Se va el fuerte y vuelve el otro, sin Technique Burnout. |
+
+## 3.52.4
+
+| Qué | Pasos | Debe pasar |
+|---|---|---|
+| Contadores | Con Straw Doll Technique, clava un clavo y deshaz. | El contador de clavos vuelve a su valor. |
+| Inspiración | Gasta la inspiración en una mentalidad y deshaz. | Vuelve la inspiración. |
+| Quick Pose | Úsalo y deshaz. | Se va el turno extra y no queda letargo. |
+| Una vez por turno | En combate, usa Marcado y deshaz. Úsalo otra vez en el mismo turno. | Se puede usar. |
+| Eternal Peach | Come el melocotón y deshaz. | La EM máxima vuelve a su valor. |

@@ -190,9 +190,10 @@ export function connectGear(d) {
     if (f.unfold?.back === id) { for (const e of entries(actor, item)) await summons.dismiss(actor, e.id); await item.setFlag(ID, `resting.${f.unfold.throw}`, [now() + f.unfold.seconds]); }
     if (f.cutsBarrier?.activity === id) await d.cutBarrier(actor, docOf(actorToken(actor)), item, f.cutsBarrier.feet);
   });
-  onHook("deleteActiveEffect", async (effect) => {
+  // The undo of a use deletes with jjkRewind: what the end of the effect would bring never happens.
+  onHook("deleteActiveEffect", async (effect, options) => {
     const actor = effect?.parent, limb = flags(effect).zipped;
-    if (limb && isActiveGM() && actor?.documentName === "Actor") await setLimb(actor, limb, "lost");
+    if (limb && !options?.jjkRewind && isActiveGM() && actor?.documentName === "Actor") await setLimb(actor, limb, "lost");
   });
   const onScene = (actor) => [...(docOf(actorToken(actor))?.parent?.tokens ?? canvas?.scene?.tokens ?? [])];
   GM_EXTRA.gearRelease = async ({ itemUuid, actorUuid }) => {
@@ -212,9 +213,9 @@ export function connectGear(d) {
     await actor.toggleStatusEffect?.("dead", { active: true, overlay: true });
     return true;
   };
-  onHook("deleteActiveEffect", async (effect) => {
+  onHook("deleteActiveEffect", async (effect, options) => {
     const actor = effect?.parent, back = flags(effect).returnsAs;
-    if (!back || !isActiveGM() || actor?.documentName !== "Actor") return;
+    if (!back || options?.jjkRewind || !isActiveGM() || actor?.documentName !== "Actor") return;
     await actor.toggleStatusEffect?.("dead", { active: false });
     await actor.update({ "system.attributes.hp.value": back.hp });
     await chat(actor, `<p><strong>Honorable Death</strong>: ${t("Gear.Returns", { name: esc(actor.name), n: back.hp })}</p>`);

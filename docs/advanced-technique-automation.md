@@ -47,7 +47,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Black Bird Manipulation | 9 | 5 A 4 P | 8 A 1 P | Bird Strike, Domain Expansion: Black Mahakala, Maximum: Kamikaze | 1 | 8 |
 | Black Box | 10 | 4 A 6 P | 7 A 3 P | Maximum: Midnight Armor, Glass Box, Glass Weakening | 3 | 11 |
 | Blazing Courage | 11 | 7 A 4 P | 11 A | Maximum: Conflagration, Domain Expansion: Fire of the Heart, Freezing Resolve, Mantle of Resolve | 0 | 9 |
-| Blood Manipulation | 13 | 12 A 1 P | 13 A | Domain Expansion: Bloodbath | 0 | 24 |
+| Blood Manipulation | 13 | 12 A 1 P | 13 A | Domain Expansion: Bloodbath | 0 | 25 |
 | Body Manipulation | 7 | 3 P 4 M | 3 P 4 M | — | 7 | 1 |
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
 | Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 10 |
@@ -59,7 +59,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Cursed Circuitry | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 3 |
 | Cursed Corpse Creation | 9 | 3 A 3 P 3 M | 5 A 2 P 2 M | Maximum: Prized Creation, Mutate Specialist | 4 | 3 |
 | Cursed Speech | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 14 |
-| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 13 |
+| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 14 |
 | Cursed Transmutation | 9 | 6 A 2 P 1 M | 6 A 3 P | Amplified Transmute | 3 | 7 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
 | Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 27 |
@@ -79,7 +79,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Faceless God | 9 | 2 A 7 P | 6 A 3 P | Maximum: Rumination, Domain Expansion: Theia Mania, Face of Wisdom, Veil of the Faceless God | 3 | 11 |
 | Fate | 9 | 5 A 3 P 1 M | 6 A 3 P | Cursed Eyes of Fate, Web of Fate | 3 | 9 |
 | G Warstaff | 9 | 3 A 5 P 1 As | 8 A 1 P | Highlighted Panels, Predictable Strikes, Precognition, Greater Foresight, GG True Warstaff | 1 | 10 |
-| Golden Hour | 10 | 8 A 2 P | 10 A | Quick Pose, Prime Time | 0 | 7 |
+| Golden Hour | 10 | 8 A 2 P | 10 A | Quick Pose, Prime Time | 0 | 8 |
 | Hair Manipulation | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 5 |
 | Heart Catch | 9 | 7 A 2 P | 9 A | Hands of Love, Handy Dandy | 0 | 6 |
 | Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 6 |
@@ -97,7 +97,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Pachinko Fever | 9 | 8 A 1 P | 9 A | Maximum: Love Train | 0 | 13 |
 | Pain Killer | 10 | 8 A 2 P | 10 A | Pain Breaker, Maximum: Panacea | 0 | 6 |
 | Paralyzing Gaze | 9 | 8 A 1 P | 9 A | Eye Drops | 0 | 5 |
-| Prayer Song | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 8 |
+| Prayer Song | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 9 |
 | Projection Sorcery | 9 | 6 A 3 P | 9 A | Projection, Acceleration, Air Shatter | 0 | 11 |
 | Puppet Manipulation | 9 | 2 A 6 P 1 M | 4 A 4 P 1 M | Ultimate Mechamaru, Puppet Armor | 5 | 2 |
 | Ratio | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 5 |
@@ -114,7 +114,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Star Dictator | 9 | 9 A | 9 A | — | 0 | 2 |
 | Star Rage | 9 | 8 A 1 P | 9 A | Virtual Mass Decrease | 0 | 6 |
 | Starlight Symphony | 9 | 8 A 1 P | 9 A | Maximum: Fog of Exorcism | 0 | 5 |
-| Straw Doll Technique | 9 | 6 A 3 P | 8 A 1 P | 1000 Needles, Maximum: Last Nail in the Coffin | 1 | 11 |
+| Straw Doll Technique | 9 | 6 A 3 P | 8 A 1 P | 1000 Needles, Maximum: Last Nail in the Coffin | 1 | 12 |
 | Technique Extermination | 9 | 8 A 1 P | 9 A | Technique Ignition | 0 | 4 |
 | Teleportation | 9 | 7 A 2 P | 8 A 1 P | Offensive Shunt | 1 | 9 |
 | Ten Shadows | 10 | 9 P 1 M | 4 A 6 P | Divine Dogs, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Maximum: Embodiment | 6 | 29 |

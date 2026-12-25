@@ -226,3 +226,6 @@ Reabrir dominios cerrados por un uso, EM temporal de dominio y pérdidas de PG m
 
 ## 3.52.3 · Dominios al deshacer y emulador
 Apertura deshecha sin restos en la escena, choques que siguen al reabrir y las 1040 actividades de técnica probadas en combate.
+
+## 3.52.4 · Deshacer contadores, inspiración y límites por turno
+Marcas y contadores de personaje y objeto, inspiración, agotamiento, EM máxima permanente y consecuencias que ya no aparecen al deshacer.
