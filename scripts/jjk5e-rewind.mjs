@@ -32,6 +32,39 @@ export function hpAfterLoss(hp, loss) {
   const n = Math.max(0, hpNum(loss)), temp = Math.min(hpNum(hp?.temp), n);
   return { value: Math.max(0, hpNum(hp?.value) - (n - temp)), temp: hpNum(hp?.temp) - temp, tempmax: hpNum(hp?.tempmax) };
 }
+/**
+ * What one logged change does to other hit points. An entry is { before, after, amount, max, set, adds }: `amount` is the whole damage (or healing,
+ * below 0) even when 0 or the maximum cut it, `set` is a rest, `adds` says that its temporary hit points were given back and not granted. Pure.
+ */
+export function hpRedo(hp, entry, max = entry.max) {
+  const top = (x) => Math.max(0, hpNum(max) + hpNum(x.tempmax)), d = hpChange(entry.before, entry.after) ?? { value: 0, temp: 0, tempmax: 0 };
+  if (entry.set) return { ...entry.after };
+  if (entry.amount > 0) return hpAfterLoss(hp, entry.amount);
+  if (entry.amount < 0) return { ...hp, value: Math.max(hpNum(hp.value), Math.min(top(hp), hpNum(hp.value) - entry.amount)) };
+  const next = { tempmax: hpNum(hp.tempmax) + d.tempmax, value: 0, temp: 0 };
+  next.value = Math.max(0, d.value > 0 ? Math.max(hpNum(hp.value), Math.min(top(next), hpNum(hp.value) + d.value)) : hpNum(hp.value) + d.value);
+  // Temporary hit points do not add up: the larger amount stays.
+  next.temp = d.temp > 0 && !entry.adds ? Math.max(hpNum(hp.temp), hpNum(entry.after.temp)) : Math.max(0, hpNum(hp.temp) + d.temp);
+  return next;
+}
+/**
+ * The log without some entries, or with others in their place: every later change happens again on the new hit points.
+ * Returns { log, hp }: `hp` is what `now` becomes, with whatever nobody logged kept on top. Pure.
+ */
+export function hpReplay(log, now, drop, { put = [], max } = {}) {
+  // Changes that nobody logged, between two entries, stay where they were.
+  const gaps = new Map(log.map((e, i) => [e.id, i ? hpChange(log[i - 1].after, e.before) : null])), last = log.at(-1), list = [...log, ...put].sort((a, b) => a.at - b.at);
+  let hp = { ...log[0]?.before ?? now };
+  const out = [];
+  for (const e of list) {
+    if (gaps.get(e.id)) hp = hpRedo(hp, { before: { value: 0, temp: 0, tempmax: 0 }, after: gaps.get(e.id), adds: true, max: Infinity });
+    if (drop.has(e.id)) continue;
+    const before = hp;
+    hp = hpRedo(hp, e, max ?? e.max);
+    out.push({ ...e, before, after: hp });
+  }
+  return { log: out, hp: Object.fromEntries(REWIND_HP.map((k) => [k, k === "tempmax" ? hpNum(hp[k]) + hpNum(now[k]) - hpNum(last?.after?.[k] ?? now[k]) : Math.max(0, hpNum(hp[k]) + hpNum(now[k]) - hpNum(last?.after?.[k] ?? now[k]))])) };
+}
 /** The newest use that an item started, or null. Records are kept newest first. Pure. */
 export const useOfItem = (records, itemUuid) => records.find((r) => itemUuid && r.cards.some((c) => c.item === itemUuid)) ?? null;
 /** An activity that another one starts by itself (an attack of a bonus action) belongs to the same use. Pure. */
@@ -81,16 +114,45 @@ export function connectRewind(d) {
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
   const hpOf = (actor) => { const hp = actor?._source?.system?.attributes?.hp ?? actor?.system?.attributes?.hp; return hp ? { value: hpNum(hp.value), temp: hpNum(hp.temp), tempmax: hpNum(hp.tempmax) } : null; };
 
+  /** The effective maximum without the temporary one of the sheet, which each state of the hit points brings. */
+  const topOf = (actor) => { const hp = actor?.system?.attributes?.hp; return hpNum(hp?.effectiveMax ?? hpNum(hp?.max) + hpNum(hp?.tempmax)) - hpNum(hpOf(actor)?.tempmax); };
+
   /* ---- the records, on the active GM's client; a reload of the page keeps them ---- */
-  let records = null, undoing = 0, saving = null;
+  let records = null, log = {}, undoing = 0, saving = null;
   const list = () => {
-    if (!records) { try { records = JSON.parse(globalThis.sessionStorage?.getItem(STORE) ?? "[]").filter((r) => r?.id && r.rows && r.cards && game.messages?.get?.(r.id)); } catch { records = []; } }
+    if (!records) {
+      try {
+        const kept = JSON.parse(globalThis.sessionStorage?.getItem(STORE) ?? "[]"), rows = Array.isArray(kept) ? kept : kept.records ?? [];
+        // A use that was taken back before the page closed is not offered again.
+        records = rows.filter((r) => r?.id && r.rows && r.cards && game.messages?.get?.(r.id) && !flags(game.messages.get(r.id)).undone);
+        log = kept.log ?? {};
+      } catch { records = []; }
+    }
     return records;
   };
-  const keep = () => {
-    if (saving) return;
-    saving = setTimeout(() => { saving = null; try { globalThis.sessionStorage?.setItem(STORE, JSON.stringify(list())); } catch { /* full or blocked: they last until the page reloads */ } }, 1000);
-  };
+  const save = () => { try { globalThis.sessionStorage?.setItem(STORE, JSON.stringify({ records: list(), log })); } catch { /* full or blocked: they last until the page reloads */ } };
+  const keep = () => { if (!saving) saving = setTimeout(() => { saving = null; save(); }, 1000); };
+  /* Every change of hit points while there are uses to undo, whoever made it: undoing an early one makes the later ones happen again. */
+  const LOG_KEPT = 80;
+  function logHP(actor, entry) {
+    const oldest = Math.min(...list().map((r) => r.at)) - 5000, rows = (log[actor.uuid] ?? []).filter((e) => e.at >= oldest);
+    log[actor.uuid] = [...rows, { id: foundry.utils.randomID(), at: Date.now(), max: topOf(actor), ...entry }].slice(-LOG_KEPT);
+    for (const uuid of Object.keys(log)) if (!log[uuid].some((e) => e.at >= oldest)) delete log[uuid];
+    keep();
+  }
+  /** What a row of hit points gives back: { hp, drop, log }. Without its entries in the log, the plain difference. */
+  function hpWithout(record, key, max) {
+    const r = record.rows[key], target = get(r.uuid), now = hpOf(target), rows = log[r.uuid] ?? [], fit = (out) => ({ hp: { ...out.hp, value: Math.min(out.hp.value, Math.max(hpNum(now.value), (max ?? topOf(target)) + out.hp.tempmax)) }, log: out.log });
+    // A repeated roll swapped entries of another use: they change places again.
+    if (r.from?.out && r.from.put.every((id) => rows.some((e) => e.id === id))) return fit(hpReplay(rows, now, new Set(r.from.put), { put: r.from.out, max }));
+    const drop = new Set(rows.filter((e) => e.use === record.id && e.key === key).map((e) => e.id)), top = max ?? topOf(target);
+    // An entry that fell out of the log, or a repeated roll, leaves the difference as the only thing known.
+    const zero = { value: 0, temp: 0, tempmax: 0 }, known = drop.size && !r.from && alike(rows.filter((e) => drop.has(e.id)).map((e) => hpChange(e.before, e.after) ?? zero).reduce(hpSum, zero), hpSum(r.change, null));
+    if (!known) return { hp: hpUndone(now, r.change, top), log: null };
+    return fit(hpReplay(rows, now, drop, { max }));
+  }
+  /** Another effect of the same use had lowered the maximum: it comes back first. */
+  const lowersMax = (record, uuid) => Object.values(record.rows).some((x) => x.lowers && x.actor === uuid);
   const row = (record, key, data) => { record.rows[key] = { ...record.rows[key], ...data }; keep(); };
   /** Changes with a known item whose card is not in the chat yet: dnd5e begins concentration before it creates the card. */
   const EARLY = [];
@@ -118,6 +180,11 @@ export function connectRewind(d) {
     else {
       const name = String(activity?.name ?? "").startsWith(baseName(item) || "\u0000") ? activity.name : [baseName(item) || item?.name, activity?.name].filter(Boolean).join(" · ");
       records = [{ id: message.id, actor: use.actor, cards: [card], targets: use.targets ?? [], name, who: actor?.name ?? "", at: Date.now(), rows: {} }, ...list()].slice(0, REWIND_KEPT);
+    }
+    // A reaction answers the newest use of somebody else that aimed at its user: the GM may undo both.
+    if (!chained && String(activity?.activation?.type ?? "").startsWith("reaction")) {
+      const asked = list().find((r) => r.id !== message.id && r.actor !== use.actor && Date.now() - r.at < 90000 && involved(r, actor));
+      if (asked) records[0].answers = asked.id;
     }
     remember(chained ?? records[0], [use.actor, ...(use.targets ?? [])]);
     keep();
@@ -175,25 +242,38 @@ export function connectRewind(d) {
 
   /* ---- hit points: the client that changes them says from what and because of which card ---- */
   const CARDS = new Map();
-  onHook("dnd5e.preApplyDamage", (actor, _amount, updates, options) => {
+  onHook("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     const card = options?.originatingMessage?.id ?? options?.origin?.id;
-    if (card && actor?.uuid) CARDS.set(actor.uuid, { card, value: updates?.["system.attributes.hp.value"], at: Date.now() });
+    if (actor?.uuid) CARDS.set(actor.uuid, { card: card ?? null, amount: Number(amount), value: updates?.["system.attributes.hp.value"], at: Date.now() });
   }, { priority: 100, label: "undo" });
+  // Damage at 0 hit points changes nothing and Foundry sends nothing: it still counts if an earlier use is undone.
+  Hooks.on("dnd5e.applyDamage", quiet("undo", (actor) => {
+    const cause = CARDS.get(actor?.uuid);
+    if (!cause || !listening() || !list().length) return;
+    CARDS.delete(actor.uuid);
+    const now = hpOf(actor), record = recordOfCard(cause.card);
+    if (cause.amount && Date.now() - cause.at < 5000) logHP(actor, { before: now, after: now, amount: cause.amount, ...(record ? { use: record.id, key: `hp:${actor.uuid}` } : {}) });
+  }));
   Hooks.on("preUpdateActor", quiet("undo", (actor, changes, options) => {
     const hp = changes?.system?.attributes?.hp;
-    if (!hp || !options || options.jjkRewind || options.isRest) return;
+    if (!hp || !options || options.jjkRewind) return;
     const cause = CARDS.get(actor.uuid), mine = cause && Date.now() - cause.at < 5000 && (hp.value === undefined || cause.value === undefined || Number(hp.value) === Number(cause.value));
     if (cause) CARDS.delete(actor.uuid);
-    options.jjkHP = { ...options.jjkHP, [actor.uuid]: { before: hpOf(actor), card: mine ? cause.card : null } };
+    options.jjkHP = { ...options.jjkHP, [actor.uuid]: { before: hpOf(actor), card: mine ? cause.card : null, amount: mine ? cause.amount : null } };
   }));
   Hooks.on("updateActor", quiet("undo", (actor, _changes, options) => {
     const said = options?.jjkHP?.[actor.uuid];
-    if (!said || !listening()) return;
-    const change = hpChange(said.before, hpOf(actor)), named = recordOfCard(said.card), record = named ?? useNearby(list(), Date.now());
-    if (!change || !record) return;
+    if (!said || !listening() || !list().length) return;
+    const after = hpOf(actor), entry = { before: said.before, after, ...(options.isRest ? { set: true } : {}), ...(options.jjk5eReaction ? { adds: true } : {}) };
+    // The whole amount counts only when nothing else (a feature that leaves 1 hit point) decided the result.
+    if (!options.isRest && said.amount && alike(hpRedo(said.before, { ...entry, amount: said.amount, max: topOf(actor) }), after)) entry.amount = said.amount;
+    if (options.isRest) return logHP(actor, entry);
+    const change = hpChange(said.before, after), named = recordOfCard(said.card), record = named ?? useNearby(list(), Date.now());
+    if (!change || !record) { if (change || entry.amount) logHP(actor, entry); return; }
     // What its user loses at that very moment without a card is the price that the module took.
     // Losing maximum hit points because of an effect of this use lowers the current ones without a card.
     const drained = !named && Object.values(record.rows).some((x) => x.lowers && x.sure && x.actor === actor.uuid && Date.now() - x.at < REWIND_AT_ONCE_MS), sure = !!named || drained || (!said.card && atOnce(record, actor)), key = `${sure ? "hp" : "hp?"}:${actor.uuid}`;
+    logHP(actor, { ...entry, use: record.id, key });
     row(record, key, { kind: "hp", uuid: actor.uuid, on: actor.name, change: hpSum(record.rows[key]?.change, change), hits: [...(record.rows[key]?.hits ?? []), { at: Date.now(), change }].slice(-12), sure });
   }));
   // When each creature rolled, by this client's clock: what a use did because of a roll came after it.
@@ -313,16 +393,39 @@ export function connectRewind(d) {
     row(near, key, { kind: "ce", uuid: actor.uuid, on: actor.name, ids: [...(had?.ids ?? []), ...(paid?.id ? [paid.id] : [])], amount: Math.round((hpNum(had?.amount) + amount) * 1000) / 1000, name: had?.name ?? paid?.label ?? near.name, sure: sure || !!had?.sure });
   }));
 
+  // A rest filled it again: undoing what was spent, or given, before would count twice.
+  Hooks.on("updateItem", quiet("undo", (item, changes, options) => {
+    if (!options?.isRest || item?.parent?.documentName !== "Actor" || changes?.system?.uses?.spent === undefined || !listening()) return;
+    drop(`use:${item.uuid}`);
+    if (isPool(item)) drop(`ce:${item.parent.uuid}`);
+    for (const r of list()) if (r.actor === item.parent.uuid) r.rested = [...new Set([...(r.rested ?? []), item.uuid, ...(isPool(item) ? ["ce"] : [])])];
+    keep();
+  }));
+  // The undo of one change of energy (its button in the chat, the dashboard): that part is back already.
+  Hooks.on("jjk5e.ceUndone", quiet("undo", (actor, id, _jobs, amount) => {
+    if (undoing || !Number.isFinite(amount) || !isActiveGM()) return;
+    for (const r of list()) {
+      const key = `ce:${actor?.uuid}`, x = r.rows[key];
+      if (!x?.ids?.includes(id) || Date.now() - r.at <= REWIND_NEAR_MS) continue;   // so soon, the change of the pool was counted above
+      const left = Math.round((x.amount - amount) * 1000) / 1000;
+      if (left) row(r, key, { amount: left, ids: x.ids.filter((n) => n !== id) }); else drop(key);
+    }
+  }));
+
   /* ---- the window ---- */
   const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
   /** What a card consumed: the items whose uses it spent, and hit points paid as a cost. */
   const spentOn = (actor, deltas) => [...Object.keys(deltas.item ?? {}).map((id) => actor?.items?.get?.(id)?.name), ...(deltas.actor ?? []).map(({ keyPath, delta }) => (keyPath === "system.attributes.hp.value" ? t("Rewind.Paid", { n: signed(-delta) }) : `${keyPath.split(".").slice(-2).join(" ")} ${signed(-delta)}`))].filter(Boolean).join(", ");
+  /** What a card consumed, without the items that a rest has filled again since. */
+  const freshDeltas = (record, actor, deltas) => (deltas && record.rested?.length ? { ...deltas, item: Object.fromEntries(Object.entries(deltas.item ?? {}).filter(([id]) => !record.rested.includes(actor?.items?.get?.(id)?.uuid))) } : deltas);
+  /** The reactions that answered a use, newest first. */
+  const replies = (record) => list().filter((r) => r.answers === record.id);
   /** One line per change that can still be taken back: { key, sure, label, note }. */
   function lines(record) {
     const out = [], actor = get(record.actor), many = (deltas) => Object.keys(deltas?.item ?? {}).length + (deltas?.actor?.length ?? 0) + (deltas?.created?.length ?? 0) + (deltas?.deleted?.length ?? 0);
     for (const { id } of record.cards) {
-      const message = game.messages?.get?.(id), receipt = ceEntry(actor, flags(message).ceReceipt), deltas = message?.system?.deltas;
-      if (receipt?.cost > 0 && receipt.state === "committed") out.push({ key: `receipt:${id}`, sure: true, label: `+${receipt.cost} ${t("CE.Short")}`, note: record.who });
+      const message = game.messages?.get?.(id), receipt = ceEntry(actor, flags(message).ceReceipt), deltas = freshDeltas(record, actor, message?.system?.deltas);
+      if (receipt?.cost > 0 && receipt.state === "committed" && !record.rested?.includes("ce") && !record.back?.includes(`receipt:${id}`)) out.push({ key: `receipt:${id}`, sure: true, label: `+${receipt.cost} ${t("CE.Short")}`, note: record.who });
       if (many(deltas)) out.push({ key: `uses:${id}`, sure: true, label: t("Rewind.Uses"), note: spentOn(actor, deltas) });
     }
     for (const [key, r] of Object.entries(record.rows)) {
@@ -331,7 +434,7 @@ export function connectRewind(d) {
         if (!now) continue;
         // A lowered maximum of this same use comes back first.
         const lowered = Object.values(record.rows).some((x) => x.lowers && x.actor === r.uuid && get(x.uuid));
-        const back = hpUndone(now, r.change, lowered ? Infinity : target.system.attributes.hp.max), change = hpChange(now, back);
+        const back = hpWithout(record, key, lowered ? Infinity : undefined).hp, change = hpChange(now, back);
         if (change) out.push({ key, sure: r.sure, label: r.on, note: REWIND_HP.filter((k) => change[k]).map((k) => t(`Rewind.HP.${k}`, { n: signed(change[k]), from: now[k], to: back[k] })).join(" · ") });
       } else if (r.kind === "domain") {
         const state = getDomain(get(r.actor));
@@ -355,58 +458,98 @@ export function connectRewind(d) {
       else if (r.kind === "gone") out.push({ key, sure: r.sure, label: t("Rewind.Gone", { name: r.name }), note: r.on });
       else if (get(r.uuid)) out.push({ key, sure: r.sure, label: t(`Rewind.${{ fx: "Effect", token: "Summon", area: "Area" }[r.kind]}`, { name: r.name }), note: r.on ?? "" });
     }
+    for (const r of replies(record)) out.push({ key: `reply:${r.id}`, sure: false, label: t("Rewind.Reply", { name: r.name }), note: r.who });
     return out;
   }
-  /** Everything that names the use, with the action, the reaction and the limits of its operation (jjk5e-limit-wiring.mjs). */
+  const BUSY = new Set();
+  /**
+   * Everything that names the use, with the action, the reaction and the limits of its operation (jjk5e-limit-wiring.mjs). Each part leaves the
+   * record as soon as it is back, so nothing comes back twice: not with a second click or window, nor after an error or a reload in the middle.
+   * What could not be taken back stays in the record and the GM is told.
+   */
   async function apply(record, keys) {
-    const options = { jjkRewind: true, midiUndo: true }, actor = get(record.actor), did = lines(record).filter((l) => keys.includes(l.key));
-    const picked = keys.map((key) => [key, record.rows[key]]).filter(([, r]) => r), of = (...kinds) => picked.map(([, r]) => r).filter((r) => kinds.includes(r.kind));
-    const jobs = [];
+    if (BUSY.has(record.id) || !list().includes(record)) { ui.notifications.warn(t("Rewind.Busy")); return false; }
+    BUSY.add(record.id);
+    // The reactions that answered this use go first: they were built on it.
+    try {
+      const had = new Set(lines(record).map((l) => l.key)), asked = replies(record).filter((reply) => keys.includes(`reply:${reply.id}`));
+      for (const reply of asked) await apply(reply, lines(reply).filter((l) => l.sure).map((l) => l.key));
+      // What a reaction had taken from this use is its own again.
+      return await takeBack(record, asked.length ? [...keys, ...lines(record).filter((l) => l.sure && !had.has(l.key)).map((l) => l.key)] : keys);
+    } finally { BUSY.delete(record.id); }
+  }
+  async function takeBack(record, keys) {
+    const options = { jjkRewind: true, midiUndo: true }, actor = get(record.actor), all = lines(record), did = [], failed = [], jobs = [];
+    const said = (key) => { const l = all.find((x) => x.key === key); return l ? [l.label, l.note].filter(Boolean).join(": ") : null; };
+    // Another use may have been undone or changed since the window opened: only what is still there.
+    const picked = keys.filter((key) => said(key)).map((key) => [key, record.rows[key]]).filter(([, r]) => r);
+    /** `fn` says false when that part cannot go back. */
+    const step = async (key, fn) => {
+      try {
+        if (await fn(record.rows[key]) === false) { failed.push(said(key) ?? key); return; }
+        delete record.rows[key];
+        if (said(key)) did.push(said(key));
+      } catch (err) { failed.push(said(key) ?? key); reportError("undo", err); }
+      save();
+    };
+    const each = async (kinds, fn) => { for (const [key, r] of picked) if (kinds.includes(r.kind)) await step(key, fn); };
     undoing++;
     try {
       // The action, the reaction, the limits and the counters come back with the change of energy (jjk5e-limit-wiring.mjs).
-      for (const r of of("ce")) if (await spendCE(get(r.uuid), -r.amount, t("Tools.UndoLabel", { label: r.name }))) for (const id of r.ids) Hooks.callAll("jjk5e.ceUndone", get(r.uuid), id, jobs);
-      for (const r of of("use")) { const item = get(r.uuid); if (item) await item.update({ "system.uses.spent": Math.max(0, hpNum(item.system?.uses?.spent) - r.amount) }, options); }
+      await each(["ce"], async (r) => {
+        if (!get(r.uuid) || (r.amount && !await spendCE(get(r.uuid), -r.amount, t("Tools.UndoLabel", { label: r.name })))) return false;
+        for (const id of r.ids) Hooks.callAll("jjk5e.ceUndone", get(r.uuid), id, jobs);
+      });
+      await each(["use"], async (r) => { const item = get(r.uuid); if (item) await item.update({ "system.uses.spent": Math.max(0, hpNum(item.system?.uses?.spent) - r.amount) }, options); });
       for (const { id, item, activity } of record.cards) {
-        const message = game.messages?.get?.(id), entry = keys.includes(`receipt:${id}`) ? ceEntry(actor, flags(message).ceReceipt) : null, from = get(item)?.system?.activities?.get?.(activity);
-        if (entry?.cost > 0) await spendCE(actor, -entry.cost, t("Tools.UndoLabel", { label: record.name }));
+        const message = game.messages?.get?.(id), done = (record.back ??= []), entry = keys.includes(`receipt:${id}`) && !done.includes(`receipt:${id}`) ? ceEntry(actor, flags(message).ceReceipt) : null, from = get(item)?.system?.activities?.get?.(activity);
+        if (entry?.cost > 0) await step(`receipt:${id}`, async () => { if (!await spendCE(actor, -entry.cost, t("Tools.UndoLabel", { label: record.name }))) return false; done.push(`receipt:${id}`); });
         if (actor) Hooks.callAll("jjk5e.ceUndone", actor, `card:${id}`, jobs);
-        if (keys.includes(`uses:${id}`) && message?.system?.deltas && from?.refund) { await from.refund(message.system.deltas); await message.update({ "system.deltas": null }); }
+        if (keys.includes(`uses:${id}`) && message?.system?.deltas && !done.includes(`uses:${id}`)) await step(`uses:${id}`, async () => {
+          if (!from?.refund) return false;
+          await from.refund(freshDeltas(record, actor, message.system.deltas));
+          done.push(`uses:${id}`);
+          await message.update({ "system.deltas": null });
+        });
       }
-      for (const r of of("domain")) {
+      await each(["domain"], async (r) => {
         const caster = get(r.actor), state = getDomain(caster);
-        if (!state?.open || !domainOpen(caster) || (r.opening !== true && state.openingId !== r.opening)) continue;
+        if (!state?.open || !domainOpen(caster) || (r.opening !== true && state.openingId !== r.opening)) return false;
         // It never opened: closing it leaves no Technique Burnout, and nobody has beaten it.
         await takeBackOpening(caster, state.openingId);
-      }
-      for (const r of of("shut")) {
+      });
+      await each(["shut"], async (r) => {
         const caster = get(r.actor);
         // The burnout that its closing brought goes first: it would end the domain's own technique.
         if (!r.burnt) await kindEffect(caster, "burnout")?.delete(options);
-        if (!await reopenDomain(caster, r.state, r.data, r.peers)) continue;
+        if (!await reopenDomain(caster, r.state, r.data, r.peers)) return false;
         if (Object.keys(r.lent).length) await lendCE(caster, r.lent);
         const opener = r.opener && list().find((x) => x.id === r.opener.id);
         if (opener) opener.rows[`fx:${r.uuid}`] = r.opener.row;
-      }
-      for (const r of of("lent")) await endLentCE(get(r.uuid), r.held);
-      for (const r of of("spared")) if (flags(get(r.uuid)).burnoutSpared === r.opening) await get(r.uuid).unsetFlag(ID, "burnoutSpared");
-      for (const r of of("loss")) if (get(r.uuid)) await takeBackLoss(get(r.actor), r.change);
-      for (const r of of("token")) { const by = get(r.by), ended = by && await summons.dismiss(by, r.summon); if (!ended) await get(r.uuid)?.delete?.(options); }
-      for (const r of of("area", "fx")) await get(r.uuid)?.delete?.(options);
-      for (const r of of("hp")) {
-        const target = get(r.uuid), now = hpOf(target);
-        if (!now) continue;
-        const back = hpUndone(now, r.change, target.system.attributes.hp.max);
-        await target.update({ "system.attributes.hp.value": back.value, "system.attributes.hp.temp": back.temp, ...(r.change.tempmax ? { "system.attributes.hp.tempmax": back.tempmax } : {}) }, options);
+      });
+      await each(["lent"], async (r) => { await endLentCE(get(r.uuid), r.held); });
+      await each(["spared"], async (r) => { if (flags(get(r.uuid)).burnoutSpared === r.opening) await get(r.uuid).unsetFlag(ID, "burnoutSpared"); });
+      const lowered = new Set(picked.filter(([, r]) => r.lowers).map(([, r]) => r.actor));
+      await each(["loss"], async (r) => { if (get(r.uuid)) await takeBackLoss(get(r.actor), r.change); });
+      await each(["token"], async (r) => { const by = get(r.by), ended = by && await summons.dismiss(by, r.summon); if (!ended) await get(r.uuid)?.delete?.(options); });
+      await each(["area", "fx"], async (r) => { await get(r.uuid)?.delete?.(options); });
+      for (const [key, r] of picked) if (r.kind === "hp") await step(key, async () => {
+        const target = get(r.uuid);
+        if (!hpOf(target)) return false;
+        const back = hpWithout(record, key, lowered.has(r.uuid) ? topOf(target) : undefined), was = hpOf(target);
+        await target.update({ "system.attributes.hp.value": back.hp.value, "system.attributes.hp.temp": back.hp.temp, ...(r.change.tempmax ? { "system.attributes.hp.tempmax": back.hp.tempmax } : {}) }, options);
+        if (back.log) log[r.uuid] = back.log;
+        // Without the log of that change, the difference is written down for whatever is undone later.
+        else logHP(target, { before: was, after: hpOf(target), adds: true });
         // A repeated roll had taken it from another use: it is that use's again.
         const owed = r.from && list().find((x) => x.id === r.from.id);
         if (owed) owed.rows[r.from.key] = { kind: "hp", uuid: r.uuid, on: r.on, sure: true, ...owed.rows[r.from.key], change: hpSum(owed.rows[r.from.key]?.change, r.from.change), hits: [...(owed.rows[r.from.key]?.hits ?? []), { at: Date.now(), change: r.from.change }] };
-      }
+      });
       // Counters that the undo of the energy gave back already are not taken twice.
       await Promise.all(jobs);
-      for (const r of of("state")) {
+      await each(["state"], async (r) => {
         const holder = get(r.uuid);
-        if (!holder) continue;
+        if (!holder) return;
         const at = holder.system.attributes ?? {}, changes = {};
         if (r.inspired && !at.inspiration) changes["system.attributes.inspiration"] = true;
         if (r.tired) changes["system.attributes.exhaustion"] = Math.max(0, hpNum(at.exhaustion) - r.tired);
@@ -415,18 +558,25 @@ export function connectRewind(d) {
         const back = marksBack(r);
         for (const [k, value, held] of back) { if (held !== undefined) await holder.unsetFlag(ID, k); if (value !== undefined) await holder.setFlag(ID, k, value); }
         if (back.length && holder.documentName === "Actor") await syncPool(holder);
-      }
-      for (const r of of("gone")) {
+      });
+      await each(["gone"], async (r) => {
         await get(r.uuid)?.createEmbeddedDocuments?.("ActiveEffect", [r.data], { ...options, keepId: true });
         const owed = r.from && list().find((x) => x.id === r.from.id);
         if (owed) owed.rows[r.from.key] = r.from.row;
+      });
+      if (!failed.length) {
+        // Damage that later changes had already evened out shows no line, but the next undo must not count it.
+        for (const [key, r] of Object.entries(record.rows)) if (r.kind === "hp" && !said(key) && hpOf(get(r.uuid))) log[r.uuid] = hpWithout(record, key).log ?? log[r.uuid] ?? [];
+        records = list().filter((r) => r.id !== record.id);
+        for (const uuid of Object.keys(log)) log[uuid] = log[uuid].filter((e) => e.use !== record.id || hpChange(e.before, e.after));
       }
-      records = list().filter((r) => r.id !== record.id);
-      keep();
-      for (const { id } of record.cards) await game.messages?.get?.(id)?.update({ [`flags.${ID}.undone`]: true });
+      save();
+      if (!failed.length) for (const { id } of record.cards) await game.messages?.get?.(id)?.update({ [`flags.${ID}.undone`]: true });
     } finally { undoing--; }
-    await chat(actor, `<p><i class="fas fa-rotate-left" inert></i> <strong>${esc(t("Rewind.Done", { name: record.name }))}</strong></p><ul>${did.map((l) => `<li>${esc([l.label, l.note].filter(Boolean).join(": "))}</li>`).join("")}</ul>`);
-    return true;
+    const items = (rows) => `<ul>${rows.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+    if (did.length || !failed.length) await chat(actor, `<p><i class="fas fa-rotate-left" inert></i> <strong>${esc(t("Rewind.Done", { name: record.name }))}</strong></p>${items(did)}`);
+    if (failed.length) await chat(actor, `<p><i class="fas fa-triangle-exclamation" inert></i> <strong>${esc(t("Rewind.Failed", { name: record.name }))}</strong></p>${items(failed)}<p class="hint">${esc(t("Rewind.FailedHint"))}</p><button type="button" data-jjk5e-rewind="${esc(record.id)}"><i class="fas fa-rotate-left" inert></i> ${esc(t("Rewind.Review"))}</button>`, { whisper: [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id) });
+    return !failed.length;
   }
   /** GM: what the use changed, with what names it ticked. */
   async function open(id) {
@@ -472,11 +622,18 @@ export function connectRewind(d) {
       }
       const key = hpKey(record, uuid), had = record.rows[key], late = (had?.hits ?? []).filter((h) => h.at >= at);
       if (late.length) {
-        const was = hpOf(target), sum = late.map((h) => h.change).reduce(hpSum), back = hpUndone(was, sum, target.system.attributes.hp.max), after = hpAfterLoss(back, loss), change = hpChange(was, after), kept = hpChange(back, after), gone = hpChange(kept, sum);
+        const was = hpOf(target), sum = late.map((h) => h.change).reduce(hpSum), rows = log[uuid] ?? [], out0 = rows.filter((e) => e.use === record.id && e.key === key && e.at >= at);
+        // What other uses did afterwards happens again on the new result.
+        const put = loss > 0 && out0.length ? [{ id: foundry.utils.randomID(), at: out0[0].at, use: record.id, key, amount: loss, max: out0[0].max, before: was, after: was }] : [], again = out0.length >= late.length ? hpReplay(rows, was, new Set(out0.map((e) => e.id)), { put }) : null;
+        const back = hpUndone(was, sum, topOf(target)), after = again ? { ...again.hp, value: Math.min(again.hp.value, topOf(target) + again.hp.tempmax) } : hpAfterLoss(back, loss), change = hpChange(was, after);
+        const entry = again?.log.find((e) => e.id === put[0]?.id), kept = again ? entry && hpChange(entry.before, entry.after) : hpChange(back, after), gone = hpChange(kept, sum);
         if (change) {
           await target.update({ "system.attributes.hp.value": after.value, "system.attributes.hp.temp": after.temp }, options);
           record.rows[key] = { ...had, change: hpSum(had.change, hpChange(sum, kept)), hits: [...had.hits.filter((h) => h.at < at), ...(kept ? [{ at: Date.now(), change: kept }] : [])] };
-          if (mine) mine.rows[`hp:${uuid}`] = { kind: "hp", uuid, on: target.name, change: hpSum(mine.rows[`hp:${uuid}`]?.change, change), sure: true, from: { id: record.id, key, change: hpSum(mine.rows[`hp:${uuid}`]?.from?.change, gone) } };
+          if (again) log[uuid] = again.log;
+          const from = mine?.rows[`hp:${uuid}`]?.from, dropped = new Set(out0.map((e) => e.id));
+          if (mine) mine.rows[`hp:${uuid}`] = { kind: "hp", uuid, on: target.name, change: hpSum(mine.rows[`hp:${uuid}`]?.change, change), sure: true, from: { id: record.id, key, change: hpSum(from?.change, gone),
+            ...(again && (!from || from.out) ? { out: [...(from?.out ?? []), ...out0.filter((e) => !from?.put?.includes(e.id))], put: [...(from?.put ?? []).filter((id) => !dropped.has(id)), ...put.map((e) => e.id)] } : {}) } };
           out.hp = change.value + change.temp;
         }
       }

@@ -26,7 +26,7 @@ export function crossing(center, radius, from, to, jump = false) {
 }
 
 export function connectOpenings(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim, saveActivity, reactionSpent, spendReaction, claimBlossom } = d;
+  const { cards, MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim, saveActivity, reactionSpent, spendReaction, claimBlossom } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
@@ -57,12 +57,12 @@ export function connectOpenings(d) {
   TECH_ACTIONS.add("openingTaken");
   Hooks.on("renderChatMessageHTML", quiet("opening", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-opening]") ?? []) {
-      b.disabled = !!flags(message).taken;
+      b.disabled = !!flags(message).taken || cards.done(message, "opening");
       b.addEventListener("click", (event) => {
         event.preventDefault();
         if (b.disabled) return;
         b.disabled = true;
-        take(message).then((done) => { if (!done) b.disabled = false; }).catch((err) => { b.disabled = false; reportError("opening", err); });
+        cards.once(message, "opening", get(flags(message).opening?.actor), () => take(message)).then((done) => { if (!done) b.disabled = false; }).catch((err) => { b.disabled = false; reportError("opening", err); });
       });
     }
   }));

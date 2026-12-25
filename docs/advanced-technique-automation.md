@@ -102,14 +102,14 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Puppet Manipulation | 9 | 2 A 6 P 1 M | 4 A 5 P | Ultimate Mechamaru, Puppet Armor | 5 | 3 |
 | Ratio | 9 | 8 A 1 P | 9 A | Ratio | 0 | 6 |
 | Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 5 |
-| Retrograde | 9 | 4 A 5 P | 7 A 2 P | Reversion, Enhanced Reversion, Invert Causality | 2 | 8 |
+| Retrograde | 9 | 4 A 5 P | 7 A 2 P | Reversion, Enhanced Reversion, Invert Causality | 2 | 9 |
 | Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 6 |
 | Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 17 |
 | Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 9 |
 | Seance | 9 | 2 A 5 P 2 M | 5 A 4 P | Seance, Maximum: Black Seance, Cling to Life | 4 | 6 |
 | Shadow Killer | 10 | 1 A 9 P | 7 A 3 P | Shadow Strike, Dark Binding, Shadows of Mortality, Domain Expansion: Zero Hour, Merciful Shadow, Shadow Release | 3 | 6 |
-| Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 27 |
-| Sky Manipulation | 9 | 7 A 2 P | 9 A | Sky Shape, Sky Destruction | 0 | 5 |
+| Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 28 |
+| Sky Manipulation | 9 | 7 A 2 P | 9 A | Sky Shape, Sky Destruction | 0 | 6 |
 | Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 11 |
 | Star Dictator | 9 | 9 A | 9 A | — | 0 | 2 |
 | Star Rage | 9 | 8 A 1 P | 9 A | Virtual Mass Decrease | 0 | 6 |

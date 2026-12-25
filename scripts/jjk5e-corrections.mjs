@@ -20,7 +20,7 @@ export const failedLoss = (dealt, rolled) => (Number.isFinite(rolled) && Math.fl
 export const scaledLoss = (dealt, before, now) => (before > 0 ? Math.max(0, Math.floor((dealt * now) / before)) : dealt);
 
 export function connectCorrections(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind, midiActive, sceneActors, deciders, offer } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind, midiActive, sceneActors, deciders, offer, cards } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const gms = () => [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id);
@@ -123,12 +123,14 @@ export function connectCorrections(d) {
     return true;
   };
   TECH_ACTIONS.add("hurtAgain");
-  Hooks.on("renderChatMessageHTML", (_message, html) => {
-    for (const b of html?.querySelectorAll?.("[data-jjk5e-redamage]") ?? []) b.addEventListener("click", (event) => {
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-redamage]") ?? []) if (cards.done(message, "redamage")) b.disabled = true; else b.addEventListener("click", (event) => {
       event.preventDefault();
       if (b.disabled) return;
       b.disabled = true;
-      rollAgain({ ...b.dataset }).then((done) => { if (!done) b.disabled = false; }).catch((err) => { b.disabled = false; reportError("repeated damage", err); });
+      const actor = actorOf(get(b.dataset.jjk5eRedamage));
+      if (cards.undone(b.dataset.card)) { ui.notifications.warn(t("Card.Undone")); return; }
+      cards.once(message, "redamage", actor, () => rollAgain({ ...b.dataset })).then((done) => { if (!done) b.disabled = false; }).catch((err) => { b.disabled = false; reportError("repeated damage", err); });
     });
   });
 

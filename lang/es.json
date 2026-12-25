@@ -4235,7 +4235,29 @@
       "Yes": "sí",
       "No": "no"
     },
+    "Card": {
+      "Used": "Este botón ya se usó.",
+      "Undone": "El DJ deshizo el uso al que responde este botón."
+    },
+    "Leftover": {
+      "Zone": "El dominio que la abrió ya no está abierto.",
+      "noOwner": "Su dueño ya no existe.",
+      "wrongScene": "Pertenece a otra escena.",
+      "noRegion": "Falta su dibujo en el mapa.",
+      "destroyedActive": "Tiene 0 PG y sigue activa.",
+      "expiredActive": "Su duración ya terminó.",
+      "orphanRecord": "Está registrada, pero su token ya no está.",
+      "unrecorded": "Su token no está registrado.",
+      "orphanToken": "Quien la invocó ya no existe.",
+      "duplicateIdentity": "Dos tokens usan el mismo registro.",
+      "Effect": "Quien puso este efecto ya no existe.",
+      "Payment": "{n} pagos de EM sin cerrar. Se revisan en Energía del panel del DJ."
+    },
     "Rewind": {
+      "Busy": "Ese uso ya se está deshaciendo o ya se deshizo.",
+      "Failed": "No se pudo devolver todo: {name}",
+      "FailedHint": "Lo demás ya está como antes. Arregla esto en la ficha o vuelve a intentarlo.",
+      "Reply": "También la reacción {name}",
       "Menu": "Deshacer este uso",
       "Last": "Último uso, todo lo que hizo",
       "Title": "Deshacer: {name}",

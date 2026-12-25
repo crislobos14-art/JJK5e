@@ -1,4 +1,22 @@
 # Changelog
+## 3.54.0 - Combat stability: undoing in any order, buttons that work once and no leftovers
+
+**Undo**
+- Hit points come back as if the use had never happened: every later hit, heal and temporary hit point counts again on the new total. Before, a heal that reached the maximum or damage at 0 hit points gave a wrong number.
+- A use cannot be undone twice: not with two clicks, two windows, a reload in the middle, or after undoing its energy with its own button. That last case gave the energy back twice.
+- If one part cannot go back, the rest does, the GM reads what is missing and can try again.
+- The window offers the reactions that answered the use, to undo both together.
+- After a rest, what the rest already recovered is not given back again.
+
+**Chat buttons**
+- Damage reactions, attacks that a moment opens and repeated damage work once for each card, whoever clicks first, also after a reload.
+- A damage reaction no longer answers an attack that the GM took back.
+
+**Leftovers**
+- Deleting the caster of an open domain removes its zone.
+- When concentration ends, effects of that activity put by hand end too.
+- The Technique Inspector lists what is left in the scenes and repairs what is safe. It never deletes a token, an actor or an effect.
+
 ## 3.53.0 - Results that change after the roll, reactions on time and 30 more traits automated
 
 **New results replace old ones.** When a reroll changes an attack, a save or a damage roll, the module gives back what the first result did and offers the new one:

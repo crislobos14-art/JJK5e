@@ -504,6 +504,8 @@ Version 3.51 adds the audit of the 81 innate techniques and their reversals: dom
 Version 3.52 adds a button that undoes a whole use (energy, hit points, effects, summons and domain) and a lighter JJK card on the sheet.
 
 Version 3.53 adds corrected results after a reroll, reactions offered when their moment comes, and about 30 more automated traits.
+
+Version 3.54 adds undo that survives later damage, rests and reloads; chat buttons that work once; no zones or effects left behind.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

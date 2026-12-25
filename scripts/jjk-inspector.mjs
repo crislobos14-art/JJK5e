@@ -103,18 +103,32 @@ export function reportHTML(findings) {
     <tbody>${findings.map((f) => `<tr class="is-${f.severity}"><td>${esc(label[f.severity])}</td><td>${esc(f.actor)}</td><td>${esc(f.item)}</td><td>${esc(f.detail)}</td><td>${esc(f.fix)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+/** What a use left in the scenes and has no owner any more (jjk5e-leftovers.mjs). */
+export function leftoversHTML(rows) {
+  if (!rows.length) return "";
+  return `<h4>${esc(tr("Restos en las escenas", "Leftovers in the scenes"))}</h4><table class="jjk-insp"><thead><tr><th>${esc(tr("Qué", "What"))}</th><th>${esc(tr("Dónde", "Where"))}</th><th>${esc(tr("Problema", "Problem"))}</th><th>${esc(tr("Reparación", "Repair"))}</th></tr></thead>
+    <tbody>${rows.map((x) => `<tr class="is-warn"><td>${esc(x.name)}</td><td>${esc(x.where)}</td><td>${esc(x.detail)}</td><td>${esc(x.safe ? tr("Con el botón de abajo", "With the button below") : tr("A mano", "By hand"))}</td></tr>`).join("")}</tbody></table>`;
+}
+
 export async function openInspector() {
   if (!game.user?.isGM) return ui.notifications?.warn(tr("El Inspector es solo para el DJ.", "The Inspector is GM-only."));
+  const leftovers = game.modules.get(ID)?.api?.leftovers, scan = leftovers?.scan?.() ?? [], safe = scan.filter((x) => x.safe).length;
   const findings = inspectWorld({ actors: game.actors ?? [] }, await packIndex(game));
   const report = { module: ID, version: game.modules.get(ID)?.version, foundry: game.version, system: `${game.system?.id} ${game.system?.version}`,
-    date: new Date().toISOString(), findings };
+    date: new Date().toISOString(), findings, leftovers: scan };
   const result = await foundry.applications.api.DialogV2.wait({
     classes: ["jjk5e-ui", "jjk5e-dialog", "jjk5e-inspector"], window: { title: tr("Inspector de técnicas", "Technique Inspector"), resizable: true },
-    position: { width: 820 }, content: reportHTML(findings), rejectClose: false,
-    buttons: [{ action: "actor", label: tr("Inspeccionar un actor", "Inspect one actor"), icon: "fa-solid fa-user-gear" }, { action: "export", label: tr("Exportar informe", "Export report"), icon: "fa-solid fa-file-export" },
+    position: { width: 820 }, content: reportHTML(findings) + leftoversHTML(scan), rejectClose: false,
+    buttons: [...(safe ? [{ action: "repair", label: tr(`Reparar lo seguro (${safe})`, `Repair what is safe (${safe})`), icon: "fa-solid fa-screwdriver-wrench" }] : []), { action: "actor", label: tr("Inspeccionar un actor", "Inspect one actor"), icon: "fa-solid fa-user-gear" }, { action: "export", label: tr("Exportar informe", "Export report"), icon: "fa-solid fa-file-export" },
       { action: "close", label: tr("Cerrar", "Close"), icon: "fa-solid fa-xmark", default: true }]
   });
   if (result === "export") foundry.utils.saveDataToFile(JSON.stringify(report, null, 2), "application/json", `jjk5e-inspector-${report.date.slice(0, 10)}.json`);
+  if (result === "repair") {
+    const list = scan.filter((x) => x.safe).map((x) => `<li>${esc(x.name)} · ${esc(x.where)}: ${esc(x.detail)}</li>`).join("");
+    const sure = await foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { title: tr("Reparar restos", "Repair leftovers"), resizable: true }, rejectClose: false,
+      content: `<p>${esc(tr("No se borra ningún token, actor ni efecto.", "No token, actor or effect is deleted."))}</p><ul>${list}</ul>` });
+    if (sure) { const n = await leftovers.repair(); ui.notifications?.info(tr(`Reparado: ${n}`, `Repaired: ${n}`)); }
+  }
   if (result === "actor") await openActorInspector();
   return report;
 }

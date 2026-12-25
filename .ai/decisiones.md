@@ -836,3 +836,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Con Midi los efectos llegan después de `postUseActivity`. "Solo queda el último circuito" se resuelve en `createActiveEffect`.
 - Perfect Form (Stirring y Awakened) y Demigod's Figure quedan como parciales: el manual no dice qué limitación del canto se ignora, y la comida, el agua y el aire no se registran en la mesa virtual. Perfected Bond sigue manual: solo da un permiso.
 - Shoal es parcial porque el manual no da perfil a sus criaturas. No se inventa ninguno.
+
+## 3.54.0 · Combat stability: undoing in any order, buttons that work once and no leftovers
+- El deshacer guarda en `log` cada cambio de PG mientras haya usos que deshacer. `hpReplay` repite los cambios posteriores sobre el nuevo estado. Un cambio de PG hecho por el deshacer lleva `jjkRewind` y no entra en el registro.
+- `apply` devuelve cada parte por separado y la borra del registro en cuanto vuelve. Lo que falla se queda, y el DJ puede reintentarlo.
+- Un botón de chat que cambia PG, efectos o recursos pasa por `CARDS.once(message, clave, actor, fn)`. El DJ activo decide quién llega primero.
+- `jjk5e.ceUndone` recibe un cuarto dato, `amount`, cuando la EM se deshizo con su propio botón.
+- Se limpia sola la zona de un dominio cuyo lanzador se borró. Los tokens de invocaciones sin dueño solo se listan: borrarlos es decisión del DJ.
+- `tools/emulator/transactions.mjs` y `tools/emulator/undo.mjs` prueban el compendio entero. Ejecútalos al tocar costes, reacciones o el deshacer.

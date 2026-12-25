@@ -48,6 +48,8 @@ import { connectFinishers } from "./jjk5e-finishers.mjs";
 import { connectEncore } from "./jjk5e-encore.mjs";
 import { connectStanding } from "./jjk5e-standing.mjs";
 import { connectRewind } from "./jjk5e-rewind.mjs";
+import { connectLeftovers } from "./jjk5e-leftovers.mjs";
+import { connectCards } from "./jjk5e-cards.mjs";
 import { connectCorrections } from "./jjk5e-corrections.mjs";
 import { connectCircuits } from "./jjk5e-circuits.mjs";
 import { connectQuicken } from "./jjk5e-quicken.mjs";
@@ -8058,7 +8060,7 @@ Hooks.once("init", () => {
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
-    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
+    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
     techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState,
     careerSummary: (actor) => { const c = getCareer(actor); return { grade: c.grade, label: gradeLabel(c.grade), semi: !!c.semi }; }, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
@@ -13766,12 +13768,13 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     const r = i.flags[MODULE_ID].damageReaction;
     const cost = Number(i.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
     const loss = options?.jjk5eLoss ?? { hp: Math.floor(amount), temp: 0 };
-    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-round="${esc(round??"")}" data-cycle="${esc(reactionStamp252(actor)??"")}" data-item="${i.id}" data-hp="${Math.floor(loss.hp)}" data-temp="${Math.floor(loss.temp)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
+    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-round="${esc(round??"")}" data-cycle="${esc(reactionStamp252(actor)??"")}" data-item="${i.id}" data-from="${esc(options?.originatingMessage?.id ?? options?.origin?.id ?? "")}" data-hp="${Math.floor(loss.hp)}" data-temp="${Math.floor(loss.temp)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
   }).join("");
   docClass("ChatMessage").create?.({ whisper: owners, speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
     content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
     ?.catch?.((err) => reportError("damage reaction", err));
 });
+let CARDS = null, LEFTOVERS = null;
 const resolvingDamage238 = new Set();
 async function useDamageReaction(actorUuid, itemId, lost) {
   if (!actorUuid || resolvingDamage238.has(actorUuid)) return false;
@@ -13833,13 +13836,17 @@ async function settleDamage238(actorUuid,itemId,lost) {
   return true;
 }
 Hooks.on("renderChatMessageHTML", (message, html) => {
-  for (const b of html?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? []) b.addEventListener("click", (ev) => {
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? []) if (CARDS?.done(message, "damage")) b.disabled = true; else b.addEventListener("click", (ev) => {
     ev.preventDefault();
     if (b.disabled) return;
+    // The hit it answers was taken back: there is nothing to reduce.
+    if (CARDS?.undone(b.dataset.from)) { b.disabled = true; ui.notifications.warn(t("Card.Undone")); return; }
     const buttons=[...(b.parentElement?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? [b])].filter(x=>!x.disabled);
     for (const x of buttons) x.disabled=true;
     const restore=()=>{ for (const x of buttons) x.disabled=false; };
-    useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round, cycle:b.dataset.cycle })
+    const reacts = () => useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round, cycle:b.dataset.cycle });
+    // One reaction for each hit, whoever clicks: the player, the GM or both.
+    (CARDS && message?.id ? CARDS.once(message, "damage", { uuid: b.dataset.jjk5eDmgreact }, reacts) : reacts())
       .then(ok=>{ if (!ok) restore(); })
       .catch(err=>{ restore(); reportError("damage reaction",err); });
   });
@@ -16760,7 +16767,10 @@ CIRCUITS = connectCircuits({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   stepLimit: (actor, activity) => outputScalingLimit(actor, activity, actorOutput(actor)) });
 
 // 3.53: attacks that a moment opens (scripts/jjk5e-openings.mjs) and rolls that change after they were made (scripts/jjk5e-corrections.mjs).
-const OPENINGS = connectOpenings({ dodging: (actor) => ["dodge", "dodging"].some((s) => actor?.statuses?.has?.(s)) || [...(actor?.effects ?? [])].some((e) => liveWard(e) && /^(dodge|dodge action|esquivar)$/i.test(e.name)), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim: aimAt, saveActivity: savingActivity, claimBlossom: claimFallingBlossomOffense,
+LEFTOVERS = connectLeftovers({ MODULE_ID, t, reportError, isActiveGM, safeDelete, sweepDomainLeftovers, queueDomainWork, barrierIssues, repairBarriers, summons: SUMMONS, findPool,
+  sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
+CARDS = connectCards({ MODULE_ID, t, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS });
+const OPENINGS = connectOpenings({ cards: CARDS, dodging: (actor) => ["dodge", "dodging"].some((s) => actor?.statuses?.has?.(s)) || [...(actor?.effects ?? [])].some((e) => liveWard(e) && /^(dodge|dodge action|esquivar)$/i.test(e.name)), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim: aimAt, saveActivity: savingActivity, claimBlossom: claimFallingBlossomOffense,
   reactionSpent: (actor) => reactionSpent(actor), spendReaction: async (actor) => { recordReaction(actor); await globalThis.MidiQOL?.setReactionUsed?.(actor); } });
 // 3.53: actions that cost less, the free feature and the class die (scripts/jjk5e-quicken.mjs); tools, puppets, corpses and marks (scripts/jjk5e-crafts.mjs).
 QUICKEN = connectQuicken({ MODULE_ID, t, esc, chat, onHook, reportError, liveWard, activityCost, fullTurn: isFullTurn, quickened: (activity) => QUICKENED.add(activity), updateActivity: updateOutputActivity, queueCE, swing: OPENINGS.swing,
@@ -16768,7 +16778,7 @@ QUICKEN = connectQuicken({ MODULE_ID, t, esc, chat, onHook, reportError, liveWar
   slots: (actor) => { const state = actionTurn(actor); return { bonus: !state || !state.bonus || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus, reaction: !reactionSpent(actor) }; } });
 CRAFTS = connectCrafts({ poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: technicalLevel, originActor, originItem, actorToken, feetBetween: tokenFeet, summonTokens, summons: SUMMONS, activeEntries,
   offer: OPENINGS.offer, deciders, aim: aimAt, spendCE, barrierRequest, tokenCenter });
-CORRECTIONS = connectCorrections({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind: REWIND, midiActive, deciders, offer: OPENINGS.offer,
+CORRECTIONS = connectCorrections({ cards: CARDS, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind: REWIND, midiActive, deciders, offer: OPENINGS.offer,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
 
 // 3.51: the small print of the techniques (scripts/jjk5e-details.mjs).

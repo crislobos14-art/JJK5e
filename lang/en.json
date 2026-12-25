@@ -4235,7 +4235,29 @@
       "Yes": "yes",
       "No": "no"
     },
+    "Card": {
+      "Used": "This button was used already.",
+      "Undone": "The GM took back the use that this button answers."
+    },
+    "Leftover": {
+      "Zone": "The domain that opened it is no longer open.",
+      "noOwner": "Its owner does not exist any more.",
+      "wrongScene": "It belongs to another scene.",
+      "noRegion": "Its drawing is missing on the map.",
+      "destroyedActive": "It has 0 HP and is still active.",
+      "expiredActive": "Its duration is over.",
+      "orphanRecord": "It is recorded, but its token is gone.",
+      "unrecorded": "Its token is not recorded.",
+      "orphanToken": "Its summoner does not exist any more.",
+      "duplicateIdentity": "Two tokens use the same record.",
+      "Effect": "Whoever put this effect does not exist any more.",
+      "Payment": "{n} CE payments not closed. Review them in Energy, in the GM dashboard."
+    },
     "Rewind": {
+      "Busy": "That use is being undone already, or it was.",
+      "Failed": "Not everything could be taken back: {name}",
+      "FailedHint": "The rest is as it was. Fix this on the sheet or try again.",
+      "Reply": "Also the reaction {name}",
       "Menu": "Undo this use",
       "Last": "Last use, everything it did",
       "Title": "Undo: {name}",
