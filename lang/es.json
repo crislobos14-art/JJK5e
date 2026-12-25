@@ -4234,6 +4234,10 @@
       "Effect": "Termina {name}",
       "Domain": "Se cierra {name}, sin Technique Burnout",
       "Summon": "Se va {name}",
+      "Reopen": "{name} vuelve a abrirse, como estaba",
+      "Lent": "{n} de EM temporal",
+      "Spared": "El dominio vuelve a dejar Technique Burnout al cerrarse",
+      "Loss": "{n} PG máximos ({name})",
       "Area": "Se quita el área: {name}",
       "HP": {
         "value": "{n} PG ({from} a {to})",

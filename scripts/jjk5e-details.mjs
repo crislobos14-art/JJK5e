@@ -143,10 +143,11 @@ export function connectDetails(d) {
   });
 
   /* ---- temporary cursed energy: it raises the maximum, and what is spent comes out of it first ---- */
-  async function grantCE(actor, key, n) {
+  async function grantCE(actor, key, n, cause = null) {
     const pool = n > 0 && findPool(actor), held = flags(actor).ceTemp ?? {};
     if (!pool || held[key]) return false;
     await actor.setFlag(ID, "ceTemp", { ...held, [key]: { n, spent: Number(pool.system.uses?.spent) || 0 } });
+    if (key.startsWith("domain_")) Hooks.callAll("jjk5e.ceLent", actor, key, n, cause);
     await syncPool(actor);
     await chat(actor, `<p>${t("Detail.TempCE", { name: esc(actor.name), n })}</p>`);
     return true;
@@ -157,7 +158,23 @@ export function connectDetails(d) {
     const { [key]: _gone, ...rest } = held;
     await actor.unsetFlag(ID, "ceTemp");
     if (Object.keys(rest).length) await actor.setFlag(ID, "ceTemp", rest);
-    if (pool) await pool.update({ "system.uses.spent": spentAfterTemp(Number(pool.system.uses?.spent) || 0, row) });
+    if (pool) {
+      const spent = Number(pool.system.uses?.spent) || 0, left = spentAfterTemp(spent, row), lent = key.startsWith("domain_");
+      // The undo of a use that closed the domain lends it again, with what had been spent of it.
+      if (lent) Hooks.callAll("jjk5e.ceLentEnds", actor, key, { ...row, back: spent - left });
+      await pool.update({ "system.uses.spent": left }, lent ? { jjkRewind: true } : {});
+    }
+    await syncPool(actor);
+    return true;
+  }
+  /** For the undo of a use: energy that a domain lent, taken away or lent again. */
+  async function lendAgain(actor, rows) {
+    const pool = findPool(actor), held = flags(actor).ceTemp ?? {}, mine = Object.entries(rows).filter(([key]) => !held[key]);
+    if (!pool || !mine.length) return false;
+    await actor.setFlag(ID, "ceTemp", { ...held, ...Object.fromEntries(mine.map(([key, { n, spent }]) => [key, { n, spent }])) });
+    await syncPool(actor);
+    const back = mine.reduce((sum, [, row]) => sum + (Number(row.back) || 0), 0);
+    if (back) await pool.update({ "system.uses.spent": (Number(pool.system.uses?.spent) || 0) + back }, { jjkRewind: true });
     await syncPool(actor);
     return true;
   }
@@ -173,11 +190,11 @@ export function connectDetails(d) {
     if (!isActiveGM()) return;
     for (const actor of everyone()) for (const key of Object.keys(flags(actor).ceTemp ?? {})) if (key.startsWith("domain_") ? !openingOf(actor) : ![...actor.effects].some((e) => e.id === key)) await endCE(actor, key);
   });
-  GM_EXTRA.tempCE = async ({ actorUuid, n }) => { const actor = await fromUuid(actorUuid).catch(() => null), key = `domain_${stamp().replace(/\W/g, "_")}`; return actor && openingOf(actor) ? grantCE(actor, key, Math.floor(Number(n))) : false; };
+  GM_EXTRA.tempCE = async ({ actorUuid, n, itemUuid }) => { const actor = await fromUuid(actorUuid).catch(() => null), key = `domain_${stamp().replace(/\W/g, "_")}`; return actor && openingOf(actor) ? grantCE(actor, key, Math.floor(Number(n)), itemUuid ?? null) : false; };
   TECH_ACTIONS.add("tempCE");
   onHook("dnd5e.rollDamageV2", async (rolls, data) => {
     const activity = data?.subject, actor = actorOf(activity), part = flags(activity?.item).tempCEFromDamage?.[activity?.id];
-    if (part && actor?.isOwner) await viaTech("tempCE", { actorUuid: actor.uuid, n: Math.floor([rolls].flat().reduce((sum, r) => sum + (Number(r?.total) || 0), 0) * part) });
+    if (part && actor?.isOwner) await viaTech("tempCE", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, n: Math.floor([rolls].flat().reduce((sum, r) => sum + (Number(r?.total) || 0), 0) * part) });
   });
   onHook("updateActor", async (actor, changes) => {
     if (!isActiveGM() || !changes?.flags?.[ID] || !("domainState" in changes.flags[ID] || "-=domainState" in changes.flags[ID]) || openingOf(actor)) return;
@@ -248,10 +265,10 @@ export function connectDetails(d) {
   /* ---- the turn: auras, Decay, fading away and the way out of a trap ---- */
   async function fade(actor) {
     for (const effect of live(actor, (f) => f.fades && !f.fades.done)) {
-      const n = (Number(flags(effect).faded) || 0) + 1, speed = (k) => Number(actor.system?.attributes?.movement?.[k]) || 0, own = (k) => { const s = Number(actor._source?.system?.attributes?.movement?.[k] ?? speed(k)); return Number.isFinite(s) ? s - 5 * n : Infinity; };
+      const n = (Number(flags(effect).faded) || 0) + 1, speed = (k) => Number(actor.system?.attributes?.movement?.[k]) || 0;
       const mine = (c) => /^system\.attributes\.movement\.\w+$/.test(c.key), rows = changesOf(effect).filter((c) => !mine(c)), modes = n > 1 ? changesOf(effect).filter(mine).map((c) => c.key.split(".").at(-1)) : MODES.filter((k) => speed(k) > 0);
-      // What is left once the new 5 ft are taken away, by the sheet or by the count of this effect.
-      const left = Math.max(0, ...modes.map((k) => Math.min(speed(k) - 5, own(k))));
+      // The speed on the sheet already counts the feet taken on the turns before: only the new 5 are missing.
+      const left = Math.max(0, ...modes.map((k) => speed(k) - 5));
       await effect.update({ ...fxChanges([...rows, ...modes.map((k) => ({ key: `system.attributes.movement.${k}`, mode: 2, value: String(-5 * n), priority: 30 }))]), [`flags.${ID}.faded`]: n });
       if (left > 0) continue;
       const item = originItem(effect), data = item && copy(item, flags(effect).fades.effect);
@@ -333,5 +350,5 @@ export function connectDetails(d) {
     if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
   };
 
-  return { paid, efficient: (actor, item) => !!flags(item).devouredCopy && !!pushed(actor, "efficiency"), loseControl: (actor, item) => viaTech("loseControl", { actorUuid: actor.uuid, itemId: item.id }) };
+  return { paid, endCE, lendAgain, efficient: (actor, item) => !!flags(item).devouredCopy && !!pushed(actor, "efficiency"), loseControl: (actor, item) => viaTech("loseControl", { actorUuid: actor.uuid, itemId: item.id }) };
 }

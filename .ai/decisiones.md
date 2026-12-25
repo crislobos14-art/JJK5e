@@ -803,3 +803,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Todo `DialogV2` del módulo lleva la clase `jjk5e-ui` y `resizable: true`; lo comprueba `tests/adaptive-tables.test.mjs`.
 - Un efecto que el módulo crea sin `origin` puede guardar en `flags.jjk5e.cause` el uuid del objeto que lo causó. Solo lo lee el deshacer.
 - Límites conocidos del deshacer: no reabre un dominio que se cerró por su propio veredicto (Deadly Sentencing), no quita la EM temporal que da el dominio al empezar el turno (Disaster Verdure) y, si dos usos de Get Crushed suman en un mismo efecto, deshacer el segundo no baja la suma.
+
+## 3.52.2 · Undo now covers closed domains, lent energy and added losses
+- `reopenDomain` en `jjk5e-domain-lifecycle.mjs` repone un dominio con su estado y su efecto (mismo id). Repone primero `domainState`, para que el efecto no cuente como otra apertura ni ofrezca reacciones. Borra `lastDomainBurnout`, para que el siguiente cierre vuelva a dejar Technique Burnout.
+- Si el dominio estaba en un choque, el choque se decide de nuevo al reabrir.
+- Quien cierre un dominio como parte de un uso llama antes a `Hooks.callAll("jjk5e.domainEndsBy", actor, item)`. Así el deshacer lo marca; sin eso, lo ofrece sin marcar.
+- Las pérdidas de PG máximos que suman varios usos en un efecto (`crushTotal`, `soulDamage`, `soulLastingDamage`) se deshacen por cantidad y no borrando el efecto. Guardan en `cause` el objeto que las causó.
+- La EM que presta un dominio (`ceTemp`, claves `domain_`) avisa con `jjk5e.ceLent` y `jjk5e.ceLentEnds`.
+- Quedan resueltos los tres límites del deshacer anotados en la 3.52.1.
+- El emulador vuelve a preparar al actor cuando cambia uno de sus efectos, como Foundry. Eso destapó que Sfumato contaba dos veces la velocidad perdida. En dnd5e 6 la velocidad de origen está en `movement.speeds`: `_source…movement.walk` no existe.

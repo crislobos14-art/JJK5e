@@ -25,3 +25,14 @@ Comprobado sin Foundry: emulador, pruebas de Node y Chrome con las plantillas re
 | Historial de EM | Abre el monitor de combate y pulsa "Historial de EM". | La ventana tiene el estilo del módulo y cambia de tamaño. |
 | Get Crushed | Úsalo, aplica el daño y deshaz. | Vuelven los PG máximos y los actuales. |
 | Dos concentraciones | Usa dos veces seguidas una técnica con concentración. Deshaz la primera. | La concentración de la segunda sigue. |
+
+## 3.52.2
+
+| Qué | Pasos | Debe pasar |
+|---|---|---|
+| Juicio | Abre Deadly Sentencing y haz el juicio hasta que condene con Confiscation. Deshaz el juicio. | El dominio vuelve con sus PG de barrera, su zona y su marcador. Se va la confiscación y no hay Technique Burnout. |
+| Cierre posterior | Después de lo anterior, cierra el dominio a mano. | Deja Technique Burnout, como siempre. |
+| EM temporal | Abre el dominio de Disaster Verdure y usa "Initiative 20". Deshaz ese uso. | La EM máxima y la actual vuelven a lo de antes. |
+| Get Crushed dos veces | Úsalo dos veces sobre el mismo objetivo. Deshaz una. | Solo vuelven los PG máximos de ese uso. |
+| Daño al alma | Golpea dos veces con daño al alma. Deshaz un golpe. | El otro golpe sigue contando. |
+| Sfumato | Úsalo sobre alguien con 30 pies de velocidad y pasa sus turnos. | Pierde 5 pies por turno. Queda Restrained al llegar a 0, en el sexto. |

@@ -31,11 +31,19 @@ export const hpSum = (a, b) => Object.fromEntries(REWIND_HP.map((k) => [k, hpNum
 export const useOfItem = (records, itemUuid) => records.find((r) => itemUuid && r.cards.some((c) => c.item === itemUuid)) ?? null;
 /** An activity that another one starts by itself (an attack of a bonus action) belongs to the same use. Pure. */
 export const useChained = (records, actorUuid, at) => { const r = records[0]; return r?.actor === actorUuid && at - r.at <= REWIND_CHAIN_MS ? r : null; };
+/** Losses of maximum hit points that several uses add up in one effect: its flags. */
+const REWIND_LOSSES = ["crushTotal", "soulDamage", "soulLastingDamage"];
+const lossSum = (a, b) => Object.fromEntries(REWIND_LOSSES.map((k) => [k, hpNum(a?.[k]) + hpNum(b?.[k])]));
+/** What changed in those flags, or null. Pure. */
+export function lossChange(before, after) {
+  const out = Object.fromEntries(REWIND_LOSSES.map((k) => [k, hpNum(after?.[k]) - hpNum(before?.[k])]));
+  return REWIND_LOSSES.some((k) => out[k]) ? out : null;
+}
 /** The use that was going on at that moment, or null when too much time has passed. Pure. */
 export const useNearby = (records, at) => { const r = records[0]; return r && at - r.at <= REWIND_NEAR_MS ? r : null; };
 
 export function connectRewind(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, requestDomainAuthority, summons, ceEntry } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, requestDomainAuthority, summons, ceEntry, takeBackLoss, kindEffect, reopenDomain, lendCE, endLentCE } = d;
   const STORE = `${ID}.rewind`, flags = (doc) => doc?.flags?.[ID] ?? {}, quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
@@ -120,9 +128,23 @@ export function connectRewind(d) {
     return get((from ?? effect)?.flags?.dnd5e?.item?.uuid) ?? (from ? originItem(from) : null);
   };
   const DOWN = ["dead", "unconscious", "defeated", "incapacitated", "prone"];
+  /** What a use added to a loss that several uses share; the rest of that loss stays. */
+  const isLoss = (effect) => REWIND_LOSSES.some((k) => hpNum(flags(effect)[k]) > 0);
+  function lost(effect, before) {
+    const actor = effect.parent, change = lossChange(before, flags(effect)), named = useOfItem(list(), get(flags(effect).cause)?.uuid);
+    const record = named ?? useNearby(list(), Date.now()), key = `loss:${effect.uuid}`;
+    if (!change || !record || (!named && !involved(record, actor))) return;
+    row(record, key, { kind: "loss", uuid: effect.uuid, actor: actor.uuid, on: actor.name, name: effect.name.replace(/\s*\([^()]*\)$/, ""), change: lossSum(record.rows[key]?.change, change), at: Date.now(), lowers: true, sure: !!named || !!record.rows[key]?.sure });
+  }
+  Hooks.on("preUpdateActiveEffect", quiet("undo", (effect, _changes, options) => {
+    if (effect?.parent?.documentName !== "Actor" || !isLoss(effect) || !options || options.jjkRewind || options.isRest) return;
+    options.jjkLoss = { ...options.jjkLoss, [effect.uuid]: Object.fromEntries(REWIND_LOSSES.map((k) => [k, hpNum(flags(effect)[k])])) };
+  }));
+  Hooks.on("updateActiveEffect", quiet("undo", (effect, _changes, options) => { const before = options?.jjkLoss?.[effect?.uuid]; if (before && listening()) lost(effect, before); }));
   Hooks.on("createActiveEffect", quiet("undo", (effect) => {
     const actor = effect?.parent;
     if (!listening() || actor?.documentName !== "Actor") return;
+    if (isLoss(effect)) return lost(effect, null);
     const item = sourceItem(effect), known = useOfItem(list(), item?.uuid), named = known && !(list()[0] !== known && Date.now() - known.at > REWIND_NEAR_MS) ? known : null, near = named ?? useNearby(list(), Date.now());
     const data = { kind: "fx", uuid: effect.uuid, actor: actor.uuid, on: actor.name, name: effect.name, at: Date.now(), lowers: [...(effect.changes ?? []), ...(effect.system?.changes ?? [])].some((c) => /attributes\.hp\./.test(c?.key)) };
     if (item && (!known || Date.now() - known.at > 500)) early(item.uuid, `fx:${effect.uuid}`, { ...data, sure: true });
@@ -132,9 +154,36 @@ export function connectRewind(d) {
     const domain = flags(effect).domainOpen || flags(effect).kind === "domain" ? getDomain(actor)?.openingId ?? true : null;
     row(near, `fx:${effect.uuid}`, { ...data, sure: !!named || fell, ...(domain ? { kind: "domain", opening: domain } : {}) });
   }));
+  /* ---- a domain that a use closed: it opens again as it was ---- */
+  let ending = null;
+  Hooks.on("jjk5e.domainEndsBy", (actor, item) => { ending = { actor: actor?.uuid, item: item?.uuid, at: Date.now() }; });
+  function shut(actor, effect) {
+    const state = getDomain(actor), key = `shut:${effect.uuid}`, had = `fx:${effect.uuid}`, opener = list().find((r) => r.rows[had]);
+    const by = ending?.actor === actor.uuid && Date.now() - ending.at < 10000 ? ending.item : null, named = useOfItem(list(), by), near = named ?? useNearby(list(), Date.now());
+    ending = null;
+    // Opened and closed by the same use, it leaves nothing to give back.
+    if (!state?.open || state.openingId !== effect.uuid || !near || near === opener || (!named && !involved(near, actor))) return;
+    row(near, key, { kind: "shut", uuid: effect.uuid, actor: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), state: foundry.utils.deepClone(state), burnt: !!kindEffect(actor, "burnout"), lent: {}, opener: opener ? { id: opener.id, row: opener.rows[had] } : null, at: Date.now(), sure: !!named });
+  }
+  // The energy that the domain lent ends with it.
+  Hooks.on("jjk5e.ceLentEnds", quiet("undo", (actor, key, lent) => {
+    if (!listening()) return;
+    drop(`lent:${actor.uuid}:${key}`);
+    const mine = list().flatMap((r) => Object.values(r.rows)).find((x) => x.kind === "shut" && x.actor === actor.uuid && Date.now() - x.at < REWIND_NEAR_MS);
+    if (mine) { mine.lent = { ...mine.lent, [key]: lent }; keep(); }
+  }));
+  Hooks.on("jjk5e.ceLent", quiet("undo", (actor, key, n, cause) => {
+    const named = listening() ? useOfItem(list(), cause) : null;
+    if (named) row(named, `lent:${actor.uuid}:${key}`, { kind: "lent", uuid: actor.uuid, on: actor.name, held: key, n, sure: true });
+  }));
+  Hooks.on("jjk5e.burnoutSpared", quiet("undo", (actor, item, opening) => {
+    const named = listening() ? useOfItem(list(), item?.uuid) : null;
+    if (named) row(named, `spared:${actor.uuid}`, { kind: "spared", uuid: actor.uuid, on: actor.name, opening, sure: true });
+  }));
   Hooks.on("deleteActiveEffect", quiet("undo", (effect, options) => {
     const actor = effect?.parent;
     if (!listening() || actor?.documentName !== "Actor" || options?.isRest) return;
+    if (flags(effect).domainOpen || flags(effect).kind === "domain") shut(actor, effect);
     if (list().some((r) => r.rows[`fx:${effect.uuid}`])) return drop(`fx:${effect.uuid}`);
     const near = useNearby(list(), Date.now());
     if (!near || !involved(near, actor) || flags(effect).domainOpen || flags(effect).kind === "domain" || flags(effect).standing) return;
@@ -199,6 +248,16 @@ export function connectRewind(d) {
       } else if (r.kind === "domain") {
         const state = getDomain(get(r.actor));
         if (get(r.uuid) && state?.open) out.push({ key, sure: r.sure || record.cards.some((c) => c.item === state.domainItemUuid), label: t("Rewind.Domain", { name: r.name }), note: r.on });
+      } else if (r.kind === "shut") {
+        const caster = get(r.actor);
+        if (caster && !getDomain(caster)?.open && !get(r.uuid)) out.push({ key, sure: r.sure, label: t("Rewind.Reopen", { name: r.name }), note: r.on });
+      } else if (r.kind === "lent") {
+        if (flags(get(r.uuid)).ceTemp?.[r.held]) out.push({ key, sure: r.sure, label: t("Rewind.Lent", { n: signed(-r.n) }), note: r.on });
+      } else if (r.kind === "spared") {
+        if (getDomain(get(r.uuid))?.open && flags(get(r.uuid)).burnoutSpared === r.opening) out.push({ key, sure: r.sure, label: t("Rewind.Spared"), note: r.on });
+      } else if (r.kind === "loss") {
+        const n = r.change.crushTotal + r.change.soulDamage;
+        if (get(r.uuid) && (n || r.change.soulLastingDamage)) out.push({ key, sure: r.sure, label: t("Rewind.Loss", { n: signed(n), name: r.name }), note: r.on });
       } else if (r.kind === "use") {
         if (r.amount && get(r.uuid)) out.push({ key, sure: r.sure, label: t("Rewind.Uses"), note: `${r.name} ${signed(-r.amount)}` });
       } else if (r.kind === "ce") r.amount && out.push({ key, sure: r.sure, label: `${signed(r.amount)} ${t("CE.Short")}`, note: r.name });
@@ -229,6 +288,18 @@ export function connectRewind(d) {
         await caster.setFlag(ID, "lastDomainBurnout", state.openingId);
         await requestDomainAuthority("close", { actorUuid: caster.uuid, openingId: state.openingId });
       }
+      for (const r of of("shut")) {
+        const caster = get(r.actor);
+        // The burnout that its closing brought goes first: it would end the domain's own technique.
+        if (!r.burnt) await kindEffect(caster, "burnout")?.delete(options);
+        if (!await reopenDomain(caster, r.state, r.data)) continue;
+        if (Object.keys(r.lent).length) await lendCE(caster, r.lent);
+        const opener = r.opener && list().find((x) => x.id === r.opener.id);
+        if (opener) opener.rows[`fx:${r.uuid}`] = r.opener.row;
+      }
+      for (const r of of("lent")) await endLentCE(get(r.uuid), r.held);
+      for (const r of of("spared")) if (flags(get(r.uuid)).burnoutSpared === r.opening) await get(r.uuid).unsetFlag(ID, "burnoutSpared");
+      for (const r of of("loss")) if (get(r.uuid)) await takeBackLoss(get(r.actor), r.change);
       for (const r of of("token")) { const by = get(r.by), ended = by && await summons.dismiss(by, r.summon); if (!ended) await get(r.uuid)?.delete?.(options); }
       for (const r of of("area", "fx")) await get(r.uuid)?.delete?.(options);
       for (const r of of("hp")) {

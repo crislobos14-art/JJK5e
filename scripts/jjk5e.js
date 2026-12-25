@@ -6382,7 +6382,7 @@ function addHeaderButton(app, root) {
 /*  Soul Damage (V.6 Rules of Thumb)              */
 /* -------------------------------------------- */
 
-async function setSoulInjury(actor, total, lasting) {
+async function setSoulInjury(actor, total, lasting, cause = null) {
   if (!total) {
     const effect = soulEffect(actor);
     if (effect) await effect.delete();
@@ -6392,23 +6392,33 @@ async function setSoulInjury(actor, total, lasting) {
     name: `${t("Soul.Name")} (-${total})`, img: "icons/magic/death/projectile-skull-flaming-purple.webp",
     disabled: false, changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
     description: `<p>${t(lasting ? "Soul.DescriptionLasting" : "Soul.Description", { total })}</p>`,
-    flags: { jjk5e: { soulDamage: total, soulLastingDamage: lasting, lasting: lasting > 0 } }
+    flags: { jjk5e: { soulDamage: total, soulLastingDamage: lasting, lasting: lasting > 0, cause } }
   });
 }
 
-async function applySoulDamage(actor, amount, { untilRest = true, source = "" } = {}) {
+async function applySoulDamage(actor, amount, { untilRest = true, source = "", cause = null } = {}) {
   actor = requireActor(actor);
   const dmg = Math.floor(Number(amount));
   if (!actor?.isOwner || !Number.isFinite(dmg) || dmg <= 0) return 0;
   return queueCE(actor, async () => {
     const injury = soulInjury(actor);
     const total = injury.total + dmg;
-    await setSoulInjury(actor, total, injury.lasting + (untilRest ? 0 : dmg));
+    await setSoulInjury(actor, total, injury.lasting + (untilRest ? 0 : dmg), cause);
     const hp = actor.system?.attributes?.hp ?? {};
     const max = healthMax262(hp);
     if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
     await chat(actor, `<p><i class="fas fa-ghost"></i> ${t("Soul.Applied", { name: esc(actor.name), dmg, total, source: esc(source) })}</p>`);
     return total;
+  });
+}
+
+/** For the undo of a use: the maximum hit points that it took by soul damage or Get Crushed, and nothing else that was added since. */
+async function takeBackLoss(actor, { crushTotal = 0, soulDamage = 0, soulLastingDamage = 0 }) {
+  if (crushTotal) await setCrushLoss(actor, crushTotalOf(actor) - crushTotal);
+  if (!soulDamage && !soulLastingDamage) return;
+  await queueCE(actor, () => {
+    const injury = soulInjury(actor), total = Math.max(0, injury.total - soulDamage);
+    return setSoulInjury(actor, total, Math.min(total, Math.max(0, injury.lasting - soulLastingDamage)));
   });
 }
 
@@ -6895,7 +6905,7 @@ function captureSoulHit(actor, amount, updates, options) {
     // Midi and dnd5e can clone the updates before writing. The apply event retains the same options.
     let targets = pendingSoulHits.get(options);
     if (!targets) pendingSoulHits.set(options, targets = new Map());
-    targets.set(actor.uuid, { before, after, hit });
+    targets.set(actor.uuid, { before, after, hit, cause: item?.uuid ?? null });
   }
 }
 
@@ -6908,7 +6918,7 @@ async function resolveSoulHit(actor, amount, options) {
   const after = Math.max(pending.after, Number(actor.system?.attributes?.hp?.value));
   const loss = pending.before - after;
   if (pending.hit.output) await soulPunchOutput(actor, pending.hit.attacker, pending.hit.source);
-  if (loss > 0) await applySoulDamage(actor, loss, { untilRest: !pending.hit.lasting, source: pending.hit.source });
+  if (loss > 0) await applySoulDamage(actor, loss, { untilRest: !pending.hit.lasting, source: pending.hit.source, cause: pending.cause });
 }
 
 /* -------------------------------------------- */
@@ -13502,6 +13512,7 @@ const {
   domainOpened,
   domainClosed,
   closeDomainOf,
+  reopenDomain,
   applyBurnoutConsequences,
   clearBurnoutSummons,
   sweepDomainLeftovers
@@ -13933,13 +13944,15 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
 
 /* ---- Get Crushed: the damage is lost maximum HP (back on a long rest), again at the start of each of its turns ---- */
 const crushEffect = (actor) => actor?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.kind === "crushLoss");
+const crushTotalOf = (actor) => Number(crushEffect(actor)?.flags?.[MODULE_ID]?.crushTotal) || 0;
+const setCrushLoss = (actor, total, cause = null) => (!(total > 0) ? setKindEffect(actor, "crushLoss", null) : setKindEffect(actor, "crushLoss", { name: `${t("CursedSpeech.CrushName")} (-${total})`, img: "modules/jjk5e/icons/reduced.svg",
+    changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
+    description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total, cause } } }));
 async function applyCrushLoss(actor, amount, cause = null) {
   const n = Math.floor(Number(amount));
   if (!actor?.isOwner || !(n > 0)) return 0;
-  const total = (Number(crushEffect(actor)?.flags?.[MODULE_ID]?.crushTotal) || 0) + n;
-  await setKindEffect(actor, "crushLoss", { name: `${t("CursedSpeech.CrushName")} (-${total})`, img: "modules/jjk5e/icons/reduced.svg",
-    changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
-    description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total, ...(cause ? { cause } : {}) } } });
+  const total = crushTotalOf(actor) + n;
+  await setCrushLoss(actor, total, cause);
   const hp = actor.system?.attributes?.hp ?? {};
   const max = healthMax262(hp);
   if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
@@ -16682,7 +16695,8 @@ STANDING = connectStanding({ MODULE_ID, t, esc, chat, setting, onHook, reportErr
   summonerOf: (token) => token?.flags?.[MODULE_ID]?.summon?.summonerUuid ?? token?.flags?.[MODULE_ID]?.summonedBy ?? token?.flags?.[MODULE_ID]?.cloneOrigin ?? null });
 
 // 3.52: undo a whole use (scripts/jjk5e-rewind.mjs).
-REWIND = connectRewind({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, requestDomainAuthority, summons: SUMMONS,
+REWIND = connectRewind({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, requestDomainAuthority, summons: SUMMONS, takeBackLoss, kindEffect,
+  reopenDomain: (...args) => queueDomainWork(() => reopenDomain(...args)), lendCE: (...args) => DETAILS.lendAgain(...args), endLentCE: (...args) => DETAILS.endCE(...args),
   ceEntry: (actor, id) => (id ? ceLedger(findPool(actor)).find((entry) => entry?.id === id) ?? null : null) });
 
 // 3.51: the small print of the techniques (scripts/jjk5e-details.mjs).

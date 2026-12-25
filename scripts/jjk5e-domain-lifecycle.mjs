@@ -245,6 +245,27 @@ export function createDomainLifecycle({
     return true;
   }
 
+  /**
+   * Open again a domain that closed, as it was then: `state` and `data` are its recorded state and its effect. The recorded opening goes
+   * back first, so the new effect is not taken for another opening and no reaction is offered. A clash is decided again.
+   */
+  async function reopenDomain(actor, state, data) {
+    actor = liveActor(actor);
+    if (!isActiveGM() || !actor || !state?.openingId || !data?._id || getDomain(actor)?.open || actor.effects.some(isDomainEffect)) return false;
+    // Its next closing brings Technique Burnout again.
+    if (actor.getFlag(MODULE_ID, "lastDomainBurnout") === state.openingId) await actor.unsetFlag(MODULE_ID, "lastDomainBurnout");
+    await setDomain(actor, { ...state, open: true, zone: null, clash: null, reactionRootUuid: null, reactionRootOpening: null });
+    const [effect] = (await actor.createEmbeddedDocuments("ActiveEffect", [data], { keepId: true })) ?? [];
+    if (!effect) { await setDomain(actor, null); return false; }
+    if (state.sceneId && !state.noBarrier && setting("autoBarrierMarker")) await step("domain barrier marker", () => ensureBarrierMarker(actor));
+    await step("domain animation", () => animateDomainOpening(actor, getDomain(actor), state.tokenUuid ? fromUuidSync(state.tokenUuid) : null));
+    if (state.sceneId && Number.isFinite(state.x) && setting("domainZones")) await step("domain zone", () => GM_EXTRA.domainZone({ sceneId: state.sceneId,
+      name: `${t("Domain.Zone")}: ${actor.name}`, color: "#a77fe0", actorUuid: actor.uuid, openingId: state.openingId }));
+    await step("domain clash", () => detectClash(actor));
+    refreshDomainApps(actor);
+    return true;
+  }
+
   /* ---- Barrier damage, weak spot ---- */
 
   async function removeBarrierMarkers(actorUuid, openingId, scene) {
@@ -379,6 +400,7 @@ export function createDomainLifecycle({
     domainOpened,
     domainClosed,
     closeDomainOf,
+    reopenDomain,
     applyBurnoutConsequences,
     clearBurnoutSummons,
     sweepDomainLeftovers

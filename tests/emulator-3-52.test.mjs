@@ -1,7 +1,7 @@
 // 3.52: undo a whole use, in the emulator. Skipped without jsdom.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hpChange, hpUndone, hpSum, useOfItem, useNearby, useChained } from "../scripts/jjk5e-rewind.mjs";
+import { lossChange, hpChange, hpUndone, hpSum, useOfItem, useNearby, useChained } from "../scripts/jjk5e-rewind.mjs";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -114,6 +114,55 @@ test("The concentration of a second use belongs to it, not to the first one", { 
 
 test("Maximum hit points that a use took come back with the current ones", { skip }, () => {
   assert.deepEqual(undo(`const [a, e] = kit("Cursed Speech"), crush = act(a, "Power of Words", "Get Crushed"); await use(crush); await calm(20); const id = last(), hit = [hp(e) < 9000, api.rewind.lines(id).every(l => l.sure)]; await back(id); return [...hit, hp(e), names(e)];`), [true, true, 9000, []]);
+});
+
+test("Undoing one of two Get Crushed gives back only what that one took", { skip }, () => {
+  assert.equal(lossChange({ crushTotal: 5 }, { crushTotal: 5 }), null);
+  assert.deepEqual(lossChange(null, { soulDamage: 7, soulLastingDamage: 7 }), { crushTotal: 0, soulDamage: 7, soulLastingDamage: 7 });
+  for (const first of [true, false]) {
+    const out = undo(`const [a, e] = kit("Cursed Speech"), crush = act(a, "Power of Words", "Get Crushed"), total = () => Number([...e.effects].find(x => x.flags.jjk5e?.crushTotal)?.flags.jjk5e.crushTotal) || 0;
+      await use(crush); await calm(20); const one = last(), t1 = total(); later(30); await use(crush); await calm(20); const two = last(), t2 = total(), ticked = [one, two].map(id => api.rewind.lines(id).filter(l => /maximum HP/.test(l.label)).map(l => l.sure)); await back(${first ? "one" : "two"}); const kept = ${first ? "t2 - t1" : "t1"}; const r = [t2 > t1, ticked, total() === kept, hp(e) === 9000 - kept]; await back(${first ? "two" : "one"}); return [...r, total(), hp(e), names(e).filter(n => /Imploded/.test(n))];`);
+    assert.deepEqual(out, [true, [[true], [true]], true, true, 0, 9000, []]);
+  }
+});
+
+const COURT = `const [a, e] = kit("Deadly Sentencing"), court = a.items.find(i => i.flags?.jjk5e?.domainActivity), acts = [...court.system.activities.values()], trial = acts.find(x => /^Trial/.test(x.name)), getDomain = () => a.flags.jjk5e.domainState, open = () => !!getDomain()?.open && names(a).some(n => /Deadly/.test(n)), tired = () => names(a).filter(n => /Burnout/.test(n)).length + (Number(a.system.attributes.exhaustion) || 0);
+  const evidence = n => { w.dice.length = 0; w.dice.push(n, n, n, n, n, n); };\n`;
+test("Undoing the trial opens its domain again; closing it later still brings Technique Burnout", { skip }, () => {
+  const out = undo(COURT + `await expand(a); await calm(20); const was = { ...getDomain() }, opening = last(); later(30); let id = null, tries = 0;
+    while (open() && tries++ < 12) { await use(trial); await calm(20); id = last(); if (open()) later(30); }
+    const r = [open(), sure(id).some(k => k.startsWith("shut:"))]; await back(id); const now = getDomain();
+    r.push(open(), now?.openingId === was.openingId, now?.hp === was.hp, tired(), names(e), [...w.foundryExtra.scene.regions ?? []].filter(x => x.flags?.jjk5e?.domain === a.uuid).length <= 1);
+    later(60); await close(a); r.push(open(), tired() > 0); return r;`);
+  assert.deepEqual(out, [false, true, true, true, true, 0, [], true, false, true]);
+});
+
+test("A death sentence that is undone no longer spares the judge Technique Burnout", { skip }, () => {
+  const out = undo(COURT + `await expand(a); await calm(20); later(30); let tries = 0; while (!a.flags.jjk5e.burnoutSpared && open() && tries++ < 20) { evidence(20); await use(trial); await calm(20); later(30); }
+    const id = last(), r = [open(), !!a.flags.jjk5e.burnoutSpared, sure(id).some(k => k.startsWith("spared:"))]; await back(id); r.push(!!a.flags.jjk5e.burnoutSpared); w.dice.length = 0; await close(a); return [...r, tired() > 0];`);
+  assert.deepEqual(out, [true, true, true, false, true]);
+});
+
+test("Soul damage of two hits adds up; undoing one hit leaves the other", { skip }, () => {
+  const out = undo(`const [a, e] = kit("Idle Transfiguration", undefined, { level: 11 }), hit = [...a.items].filter(i => i.flags.jjk5e?.soulDamage).flatMap(i => [...i.system.activities.values()].filter(x => ["attack", "save", "damage"].includes(x.type) && (i.flags.jjk5e.soulDamage === true || i.flags.jjk5e.soulDamage.includes(x.id))))[0];
+    const soul = () => Number([...e.effects].find(x => x.flags.jjk5e?.soulDamage)?.flags.jjk5e.soulDamage) || 0, one = async () => { dice(19, 5, 5, 5, 5, 5, 5, 5, 5); await use(hit); await calm(20); return [last(), soul()]; };
+    const [x, s1] = await one(); later(30); const [y, s2] = await one(); await back(x); const r = [s1 > 0, s2 > s1, soul() === s2 - s1, hp(e) === 9000 - (s2 - s1)]; await back(y); return [...r, soul(), hp(e)];`);
+  assert.deepEqual(out, [true, true, true, true, 0, 9000]);
+});
+
+test("The opening of a domain that came back can still be undone", { skip }, () => {
+  const out = undo(COURT + `const energy = ceOf(a).value; await expand(a); await calm(20); const opening = uses()[0].id; later(30); let id = null, tries = 0;
+    while (open() && tries++ < 12) { await use(trial); await calm(20); id = last(); if (open()) later(30); }
+    await back(id); const r = [open()]; await back(opening); return [...r, open(), tired(), energy - ceOf(a).value];`);
+  assert.deepEqual(out, [true, false, 0, 0]);
+});
+
+test("Temporary energy that a domain lent goes back, also when its domain closed and opens again", { skip }, () => {
+  const LENT = `const [a, e] = kit("Disaster Verdure"), field = await expand(a); await calm(20); later(30); const was = { ...ceOf(a) }; await pulse(a, "Initiative 20"); const id = last(), got = { ...ceOf(a) }, lent = () => Object.values(a.flags.jjk5e.ceTemp ?? {}).map(x => x.n);`;
+  assert.deepEqual(undo(LENT + `const r = [got.max > was.max, api.rewind.lines(id).filter(l => /temporary cursed energy/.test(l.label)).map(l => l.sure)]; await back(id); return [...r, ceOf(a).max === was.max, ceOf(a).value === was.value, lent()];`), [true, [true], true, true, []]);
+  // Another use, and the domain closes at that moment: the GM ticks it.
+  assert.deepEqual(undo(LENT + `const n = lent(); later(30); await use(act(a, "Forests of Disaster", "")); await calm(20); const use2 = last(), held = { ...ceOf(a) }; await close(a); const shutKey = api.rewind.lines(use2).find(l => l.key.startsWith("shut:")), r = [n.length, lent().length, shutKey?.sure, names(a).some(x => /Burnout/.test(x)), ceOf(a).max === was.max];
+    await api.rewind.apply(use2, [shutKey.key]); await calm(20); return [...r, JSON.stringify(lent()) === JSON.stringify(n), ceOf(a).value === held.value, ceOf(a).max === held.max, names(a).filter(x => /Burnout/.test(x)), Number(a.system.attributes.exhaustion) || 0, !!a.flags.jjk5e.domainState?.open];`), [1, 0, false, true, true, true, true, true, [], 0, true]);
 });
 
 test("The window ticks what names the use; a player asks the GM", { skip }, () => {

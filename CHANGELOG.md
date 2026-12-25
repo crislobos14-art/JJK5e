@@ -1,4 +1,16 @@
 # Changelog
+## 3.52.2 - Undo now covers closed domains, lent energy and added losses
+
+**Undo a whole use**
+- **Domains that a use closed** open again as they were: barrier, refinement, time left and barrier marker, without the Technique Burnout that the closing brought. The trial of **Deadly Sentencing** comes ticked. When a domain only closed at the same moment, the GM decides.
+- Undoing a death sentence no longer leaves the judge spared from Technique Burnout.
+- **Temporary cursed energy** lent by a domain, such as Disaster Verdure's, goes back. It is lent again if the domain opens again.
+- **Get Crushed** and **soul damage** add up in one effect. Undoing one use takes back only what that use added.
+- Undoing the first of several uses no longer removes what the later ones took.
+
+**Techniques**
+- **Sfumato** takes 5 ft each turn, as the manual says. It counted the feet already lost twice, so the target was Restrained too soon: on its fourth turn instead of its sixth with 30 ft.
+
 ## 3.52.1 - Tables that fit every window, and a more exact undo
 
 **Tables and windows**
