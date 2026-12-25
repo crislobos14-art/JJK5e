@@ -19,6 +19,8 @@ Playwright con Chrome sobre un HTML de prueba con las hojas reales: lista y tarj
 
 El arnés de pruebas se empaqueta para el navegador y los scripts reales del módulo dibujan en el DOM de Chrome con las hojas reales. Sin estilos del núcleo de Foundry ni de dnd5e: la geometría revisada es la del módulo.
 
+`node tools/ui-qa/resize.mjs [--view=compact] [--only=openPanel] [--system=dnd5e.css]` abre cada ventana y la cambia de tamaño diez veces sin cerrarla, de 1500×900 a 300×300 y de vuelta. Comprueba que nada quede fuera de alcance, que los botones sigan dentro y que la tabla recupere su forma. `--view` fuerza una de las cinco vistas de tabla.
+
 | Superficie | Casos |
 |---|---|
 | Ficha nativa de PJ y PNJ con Sealed Ink | 4 pestañas × 420, 560, 800 y 1180 px |

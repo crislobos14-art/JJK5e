@@ -15,3 +15,13 @@ Comprobado sin Foundry: emulador, pruebas de Node y Chrome con las plantillas re
 | Ficha | Abre un PJ a 800 y a 600 píxeles de ancho. | La tarjeta JJK es corta y se ven los favoritos. |
 | Personaje sin clase | Abre un PJ nuevo. | "Personaje y nivel" está desplegado, con Crear personaje destacado. |
 | Módulo entero | Recarga y abre panel, HUD de dominio, votos, mesa del DJ y gestores. | Ningún error en la consola (F12). |
+
+## 3.52.1
+
+| Qué | Pasos | Debe pasar |
+|---|---|---|
+| Vista compacta | En los ajustes, elige la vista de tablas "Compacta". Abre el panel JJK y estrecha la ventana al mínimo. | La tabla se desplaza dentro de su marco. Nada sale de la ventana. |
+| Vista automática | Vuelve a "Automática". Estrecha y ensancha un diario con tablas. | Pasa a tarjetas y vuelve a ser tabla. |
+| Historial de EM | Abre el monitor de combate y pulsa "Historial de EM". | La ventana tiene el estilo del módulo y cambia de tamaño. |
+| Get Crushed | Úsalo, aplica el daño y deshaz. | Vuelven los PG máximos y los actuales. |
+| Dos concentraciones | Usa dos veces seguidas una técnica con concentración. Deshaz la primera. | La concentración de la segunda sigue. |

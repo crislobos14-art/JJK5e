@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { mainSource } from "./harness/source.mjs";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
@@ -111,4 +111,25 @@ test("Table observer skips unrelated changes and releases replaced roots",()=>{
  attach(app,b);assert.equal(observers[0].done,true);
  frames.shift()();assert.equal(a.paints,1);
  observers[1].cb([change]);frames.shift()();assert.equal(b.paints,2);
+});
+
+test("Comfortable and compact tables scroll in their own box when the window is narrow (3.52.1)", () => {
+  assert.match(css, /@container \(max-width: 640px\) \{\s*:where\(\[data-jjk-tables=comfortable\], \[data-jjk-tables=compact\]\) \.jjk-table-wrap \{ overflow-x: auto;/);
+});
+
+test("Every dialog of the module can be resized and carries its style", () => {
+  const scripts = new URL("../scripts/", import.meta.url), bad = [];
+  let seen = 0;
+  for (const file of readdirSync(scripts).filter((f) => /\.m?js$/.test(f))) {
+    const text = readFileSync(new URL(file, scripts), "utf8");
+    for (const m of text.matchAll(/DialogV2\)?\??\.?\s*(?:wait|prompt|confirm|input)?\(\{/g)) {
+      let end = m.index + m[0].length;
+      for (let depth = 1; depth && end < text.length; end++) depth += (text[end] === "{") - (text[end] === "}");
+      const call = text.slice(m.index, end);
+      seen++;
+      if (!/jjk5e-ui/.test(call) || !/resizable/.test(call)) bad.push(`${file}:${text.slice(0, m.index).split("\n").length}`);
+    }
+  }
+  assert.ok(seen > 60, `${seen} dialogs found`);
+  assert.deepEqual(bad, []);
 });

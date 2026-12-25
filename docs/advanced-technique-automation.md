@@ -58,7 +58,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Cursed Cannon | 10 | 6 A 4 P | 8 A 2 P | Cursed Shield, Parfait Singulier | 2 | 8 |
 | Cursed Circuitry | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 3 |
 | Cursed Corpse Creation | 9 | 3 A 3 P 3 M | 5 A 2 P 2 M | Maximum: Prized Creation, Mutate Specialist | 4 | 3 |
-| Cursed Speech | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 13 |
+| Cursed Speech | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 14 |
 | Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 13 |
 | Cursed Transmutation | 9 | 6 A 2 P 1 M | 6 A 3 P | Amplified Transmute | 3 | 7 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
@@ -120,7 +120,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Ten Shadows | 10 | 9 P 1 M | 4 A 6 P | Divine Dogs, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Maximum: Embodiment | 6 | 29 |
 | Tool Manipulation | 12 | 10 A 1 P 1 M | 10 A 1 P 1 M | — | 2 | 8 |
 | Triple Core | 10 | 10 A | 9 A 1 P | — | 1 | 2 |
-| Vairocana | 10 | 8 A 2 P | 9 A 1 P | Tides of Harmony | 1 | 8 |
+| Vairocana | 10 | 8 A 2 P | 9 A 1 P | Tides of Harmony | 1 | 9 |
 | Vengeful Spirit Manipulation | 9 | 2 A 7 P | 8 A 1 P | Partial Manifestation, Vengeful Spirit Manifestation, Mimicry, Stronger Bond, Partial Manifestation Versatility, Technique Storage | 1 | 15 |
 | Voracity | 9 | 3 A 5 P 1 M | 5 A 3 P 1 M | Digestion, Gourmand | 4 | 7 |
 
