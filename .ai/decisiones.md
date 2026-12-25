@@ -844,3 +844,13 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `jjk5e.ceUndone` recibe un cuarto dato, `amount`, cuando la EM se deshizo con su propio botón.
 - Se limpia sola la zona de un dominio cuyo lanzador se borró. Los tokens de invocaciones sin dueño solo se listan: borrarlos es decisión del DJ.
 - `tools/emulator/transactions.mjs` y `tools/emulator/undo.mjs` prueban el compendio entero. Ejecútalos al tocar costes, reacciones o el deshacer.
+
+## 3.55.0 · Innate techniques: places on the map, areas that stay, Ten Shadows and Limitless complete
+- `PLACES.pick(token, { feet, test })` es la única forma de elegir un lugar en el mapa. En pruebas se sustituye con `api.places.hands.pick`.
+- Una actividad que mueve a alguien declara `flags.jjk5e.goes`; una zona que hace daño, `zones`; una oferta al empezar el turno, `turnAsk`; una que sigue a otra, `afterUse` o `thenOffer`.
+- Las zonas las resuelve solo el DJ activo. Una criatura sufre cada zona una vez por turno, salvo las de camino (`path`), que cuentan casillas.
+- El arma que rompe Dark Vortex no se borra: queda renombrada, desequipada y con `flags.jjk5e.broken`. El DJ puede arreglarla.
+- Soul Swap y Possession no copian hojas. Cambian las puntuaciones con un efecto y los permisos de la hoja, y los devuelven al borrarse el efecto.
+- Los conjuros que enseña una dote usan `method: "technique"`: sin espacios y con `ceCosts` igual a su nivel.
+- Clasificación: `assisted` cuando el módulo hace todas las cuentas y solo queda una decisión de la mesa; `partial` cuando queda una operación mecánica.
+- Las criaturas de un perfil se buscan con `summonDoc`: por su UUID y, si no existe en el mundo, por su nombre en los compendios.

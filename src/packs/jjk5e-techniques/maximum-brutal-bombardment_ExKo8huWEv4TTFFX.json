@@ -234,9 +234,9 @@
    "technique": "Missile Fist",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "The wave counts one attack per action, two from 5th level. Extra CE, up to your CE modifier, adds 3d8 each. The bludgeoning damage only hurts whoever fails. Then use the splash: it deals the necrotic dice of your last wave. The GM applies the maximum damage to objects and structures.",
-   "automation": "partial",
-   "rev": "df5e1b9cf1",
+   "automationNotes": "The wave counts one attack per action, two from 5th level. Extra CE, up to your CE modifier, adds 3d8 each. The bludgeoning damage only hurts whoever fails. Then use the splash: it deals the necrotic dice of your last wave. The chat says the maximum damage, for objects and structures.",
+   "automation": "automated",
+   "rev": "11cf64df25",
    "failOnly": {
     "hEA4OYlwEM5hHr1X": {
      "types": [
@@ -247,6 +247,9 @@
    "waveSplash": {
     "from": "hEA4OYlwEM5hHr1X",
     "to": "S2O4IOTQtshbOEC8"
+   },
+   "objects": {
+    "hEA4OYlwEM5hHr1X": "max"
    }
   }
  },

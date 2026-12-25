@@ -118,12 +118,28 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "9f27e4db12",
-   "automation": "partial",
-   "automationNotes": "The +20 ft of speed turns on while your storm is active. If you drop to 0 hit points in it, the module asks whether you reform at 1 hit point, once per long rest. Move your token yourself, for this and for the teleport of the bonus action.",
+   "rev": "ce8e33633a",
+   "automation": "automated",
+   "automationNotes": "The +20 ft of speed turns on while your storm is active. The bonus action asks on the map for another point of the storm and takes you there. If you drop to 0 hit points in it, the module asks whether you reform at 1 hit point, once per long rest, and then where.",
    "standing": {
     "activity": "SquallReformAct1",
     "effect": "Storm Creation (caster)"
+   },
+   "goes": {
+    "8yGUxl9UxrO5mMJ0": {
+     "inside": "area",
+     "of": [
+      "r4vulKLiD0Z95JXC",
+      "h5IE1UtNwUcdaIdN"
+     ]
+    },
+    "SquallReformAct1": {
+     "inside": "area",
+     "of": [
+      "r4vulKLiD0Z95JXC",
+      "h5IE1UtNwUcdaIdN"
+     ]
+    }
    }
   }
  },

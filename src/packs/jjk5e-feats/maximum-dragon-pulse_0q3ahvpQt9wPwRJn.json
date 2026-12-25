@@ -171,11 +171,14 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "677cf4e8b0",
-   "automation": "partial",
-   "automationNotes": "The damage, the save and its conditions are automatic. With Midi-QOL you gain 5 temporary hit points for each creature that fails; without it, use the second activity. Damage to objects is resolved at the table.",
+   "rev": "ebb719433f",
+   "automation": "automated",
+   "automationNotes": "The damage, the save and its conditions are automatic. With Midi-QOL you gain 5 temporary hit points for each creature that fails; without it, use the second activity. The chat says the maximum damage, for objects and structures.",
    "tempPerFail": {
     "xzilpwLBafTSWovb": 5
+   },
+   "objects": {
+    "xzilpwLBafTSWovb": "max"
    }
   }
  },

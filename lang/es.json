@@ -98,7 +98,10 @@
     },
     "Zone": {
       "Name": "The Zone",
-      "Description": "The Zone (1 minuto): ventaja en ataques, +1 al rango de crítico y de Black Flash por nivel, recuperas el Technique Burnout y la reserva de RCT, y bajas 1 nivel de Reduced Output."
+      "Description": "The Zone (1 minuto): ventaja en ataques, +1 al rango de crítico y de Black Flash por nivel, recuperas el Technique Burnout y la reserva de RCT, y bajas 1 nivel de Reduced Output.",
+      "ObjectsMax": "{name}: los objetos y las estructuras sufren el máximo, {n} de daño.",
+      "ObjectsDouble": "{name}: los objetos y las estructuras sufren el doble, {n} de daño.",
+      "Crossed": "En el mapa la línea atraviesa {creatures} criaturas y {walls} muros. Suma otros objetos o estructuras."
     },
     "Domain": {
       "OutsideTitle": "Resolver el golpe de expansión",
@@ -3284,7 +3287,8 @@
       "Mutations": "Mutaciones",
       "OtherAbility": "Elige dos puntuaciones distintas.",
       "MoreMutations": "Faltan {n} mutaciones por elegir.",
-      "PrizedReady": "{name} pasa a ser tu favorito. No puede haber otro."
+      "PrizedReady": "{name} pasa a ser tu favorito. No puede haber otro.",
+      "KeepSpells": "¿Mantener los mismos conjuros: {names}?"
     },
     "Luck": {
       "Total": "{kind}: {old} + {die} = <strong>{total}</strong>.",
@@ -3681,7 +3685,8 @@
       "NotBlindable": "{name} no puede quedar cegado y es inmune a Dazzling Glare.",
       "NoPanel": "No tienes ningún panel de luz en esta escena.",
       "PanelOpen": "El panel de luz deja de ser sólido: se puede atravesar.",
-      "PanelSolid": "El panel de luz vuelve a ser sólido."
+      "PanelSolid": "El panel de luz vuelve a ser sólido.",
+      "BlueFar": "Ese Azul está fuera del alcance de tu Rojo."
     },
     "Extra": {
       "EyeDamage": "Daño a tus ojos, antes de reducirlo a la mitad",
@@ -4377,6 +4382,106 @@
         "w": "oeste",
         "nw": "noroeste"
       }
+    },
+    "Place": {
+      "Choose": "Elige adónde va {name}, hasta {feet} pies. Escape cancela.",
+      "ChooseInside": "Elige adónde va {name}. Escape cancela.",
+      "Teleport": "Elige adónde teletransportar a {name}, hasta {feet} pies. Escape cancela sin gastar EM.",
+      "Outside": "Ese lugar está fuera del mapa.",
+      "TooFar": "Eso está a más de {feet} pies.",
+      "NotThere": "Ese lugar no sirve.",
+      "Taken": "Ya hay otra criatura ahí.",
+      "Needs": "Usa antes {name}.",
+      "NotInside": "No estás dentro de esa zona.",
+      "NoVow": "Un círculo preparado necesita un voto vinculante activo.",
+      "Travel": "Teletransportar",
+      "Which": "¿Qué círculo?",
+      "Circle": "Círculo {n}",
+      "Prepared": "{name} queda preparado en {scene}. Círculos: {n} de {max}, uno por cada voto vinculante."
+    },
+    "Arcana": {
+      "NoBrowser": "El explorador de compendios de dnd5e no está disponible.",
+      "Pick": "Elige {n} conjuros de nivel 1 a {max}.",
+      "Learned": "aprendidos {names}.",
+      "PuppetPick": "{name}: elige un conjuro de nivel {level} de la lista de mago, sin curación.",
+      "Keep": "{item}: {name} puede mantenerlo ahora.",
+      "Wall": "En el mapa no hay ningún muro a {feet} pies de {name}. ¿Hay un muro o una estructura sólida?",
+      "Nullified": "El daño de {name} queda en 0: el ataque o efecto no hace nada{effects}.",
+      "Breaks": "{name}, de {who}, no es una herramienta maldita de Grado 1 o superior: el vórtice la destruye.",
+      "Break": "Destruir el arma",
+      "Broken": "{name} (destruida)",
+      "IsBroken": "{name} no se puede usar."
+    },
+    "Realm": {
+      "Title": "Diez Sombras: {name}",
+      "Roster": "Shikigami",
+      "Shikigami": "Shikigami",
+      "State.untamed": "Sin domar",
+      "State.tamed": "Domado",
+      "State.lost": "Muerto",
+      "Recalled": "Retirado hasta un descanso largo",
+      "Trials": "Rituales en curso",
+      "CallOff": "Cancelar el ritual de {name}",
+      "TrialNote": "{hp} PG en {scene}. A 50 pies: {who}.",
+      "Nobody": "nadie más",
+      "Totalities": "Totalidades y Quimeras",
+      "Unmake": "Quitar {name}",
+      "UnmakeNote": "Quita su invocación de la hoja. Marca arriba el estado de los shikigami que la formaron.",
+      "Inside": "Criaturas en la sombra",
+      "Save": "Guardar cambios",
+      "Changes": "{n} cambios por guardar.",
+      "NoChanges": "Aún no hay cambios.",
+      "OnlyGM": "Solo el DJ puede corregir la lista.",
+      "NoDeathSave": "{name} no hace salvaciones de muerte mientras alguien más del ritual siga consciente.",
+      "Berserk": "{name} está fuera de control: ataca a la criatura más cercana, {who}, a {feet} pies.",
+      "BerserkTie": "{name} está fuera de control: ataca a la criatura más cercana. A la misma distancia, {feet} pies: {who}. Elige una.",
+      "TrapDomain": "{name} está dentro de tu dominio: falla la prueba.",
+      "Trapped": "{name} está dentro de la sombra y pesa {lb} lb. Aguanta la respiración {n} min.",
+      "TrappedNoWeight": "{name} está dentro de la sombra. Aguanta la respiración {n} min. Su hoja no dice cuánto pesa: el DJ puede ponerlo en la ventana de la lista.",
+      "Cargo": "{name} (en tu sombra)",
+      "CargoText": "Una criatura atrapada con Shadow Manipulation. Cuenta para tu capacidad de carga.",
+      "Freed": "{name} sale de la sombra, derribada.",
+      "NoAir": "{name} se queda sin aire dentro de la sombra y empieza a asfixiarse.",
+      "Second": "Segunda alteración (Chimerafication)",
+      "NoSecond": "Ninguna",
+      "Place": "Colocar los {n} shikigami alterados"
+    },
+    "Odd": {
+      "NoSummon": "Este personaje no tiene ninguna invocación que esto pueda mejorar.",
+      "Which": "Shikigami",
+      "Points": "{n} puntos de característica",
+      "Over": "Sobran {n} puntos.",
+      "Cap": "{names}: por encima de {max}.",
+      "Left": "Quedan {n} puntos.",
+      "Shared": "{name} recibe {list} cada vez que aparece.",
+      "Size": "Tamaño del vehículo",
+      "Then": "Ahora puedes usar {name}.",
+      "CongaMove": "Conga Line: elige adónde se mueve {name}, hasta 30 pies. Escape la deja donde está.",
+      "CongaAttack": "Conga Line: {name} realiza la acción de Atacar.",
+      "MindOf": "Mente de {name}",
+      "Swapped": "{a} y {b} intercambian sus cuerpos durante 1 hora. Cada uno maneja la hoja del otro.",
+      "PossessedBy": "Poseído por {name}",
+      "Possessed": "{who} toma el control de {name}. Paga 1 EM al empezar cada uno de tus turnos para seguir.",
+      "Returned": "{name} vuelve a su propio cuerpo.",
+      "TwoTargets": "Marca a dos criaturas voluntarias a 5 pies.",
+      "OneTarget": "Marca a otra criatura.",
+      "Willing": "{name} no está apresada, incapacitada ni inconsciente. ¿Es voluntaria?"
+    },
+    "Mind": {
+      "Aura": "{name} termina su turno a 60 pies de {who}. Si puede verle, gana 5% de Corrupción Mental.",
+      "Hit": "{name} recibió un golpe cuerpo a cuerpo: Madness Enhancement puede añadir Corrupción Mental.",
+      "Kind.technique": "Técnica innata",
+      "Kind.energy": "Energía maldita",
+      "Kind.race": "Raza",
+      "Kind.other": "Otros rasgos",
+      "NoBody": "Marca un cadáver: una criatura a 0 puntos de golpe.",
+      "Take": "Entrar en el cuerpo",
+      "TakeText": "Elige qué viene con el cuerpo de {name}. Su Fuerza, Destreza, Constitución, competencias e idiomas vienen solos.",
+      "NoPast": "No has llevado ningún cuerpo con rasgos que conservar.",
+      "Kept": "{n} de {max} rasgos.",
+      "Missing": "{name} ya no está en ese cuerpo ni en los compendios.",
+      "Body": "Cuerpo de {name}",
+      "Worn": "Ahora llevas el cuerpo de {name}, con {n} de sus rasgos. Deja de lado los rasgos raciales de tu cuerpo anterior."
     }
   }
 }

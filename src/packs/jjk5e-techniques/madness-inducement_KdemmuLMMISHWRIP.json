@@ -372,9 +372,9 @@
    "technique": "Faceless God",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "partial",
-   "automationNotes": "Activate the one-minute timer on yourself. The GM and players adjudicate sight and exemptions. Use the aura's +5% follow-up for eligible targets. Roll Paranoia from the affected creature's JJK panel. From the source's sheet, target that creature with the Wisdom save for recovery. At 25% rooted corruption, completing a long rest offers a Wisdom save to let normal recovery reach 0%. Use the source's recorded CE DC or have the GM set it for older effects.",
-   "rev": "0c2b081108",
+   "automation": "assisted",
+   "automationNotes": "Before you activate it, target the creatures that are immune. For one minute, when somebody ends its turn within 60 ft with a clear line to you, a card offers its 5% of corruption: skip it if it cannot see you. At the start of its turn, whoever has 25% or more rolls Paranoia by itself. From the source's sheet, target that creature with the Wisdom save for recovery. At 25% rooted corruption, completing a long rest offers a Wisdom save to let normal recovery reach 0%.",
+   "rev": "7ad1ab88a5",
    "facelessActivities": {
     "madness": "bNsokXCoOhCb9NUg",
     "aura": "J2PhiePWYSQxYhfD"

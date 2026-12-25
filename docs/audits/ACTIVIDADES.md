@@ -8,32 +8,32 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 
 | Técnica | Hechizos | Actividades | V | S | M | C | Sin | ? | Invocar | CD / salvación | Efectos visuales | Revisión |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| Antigravity System | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | vortex | 0c90ae9c7baa |
+| Antigravity System | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | vortex | 6b0a6c678741 |
 | Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | 1b5b84ba9986 |
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | 711787eb3abb |
-| Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 8d8dc7b45e25 |
+| Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 87320bd3c12b |
 | Blazing Courage | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | rise | 32a6ca16c062 |
 | Blood Manipulation | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | drops | 4174170154da |
-| Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
-| Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | d3e54e0a4943 |
-| Centipede Shroud | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 2 | 3 | crack | 7be0e57dac58 |
+| Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | da0870ac3489 |
+| Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | 4606dbff4bb0 |
+| Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | dcd7e0e08a34 |
 | Clone | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | frames | 3d40a51a0ec8 |
-| Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | ae53f7547a88 |
+| Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | 72cf98fc52b5 |
 | Construction | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | crack | 63aa18d8c3b2 |
-| Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | d848e04403a7 |
-| Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | d2d679f67f1a |
+| Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 742a8b31f23b |
+| Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 28d628cd7a4c |
 | Cursed Circuitry | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | arcs | 214d102a0a89 |
 | Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | a3e39d00a53e |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 2b14153eecab |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
 | Cursed Transmutation | 5 | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 | 7 | sigil | 72b063addde6 |
 | Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | f460fe267b98 |
-| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 97c65344f3de |
+| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 5964dbbd7157 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 0b90e546a7a5 |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 36f2105af032 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 3fd1eaeee1d3 |
 | Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | cf57ccc256ff |
-| Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | 12ee623a0cf2 |
+| Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | 7ba2008a2e4c |
 | Disaster Vermin | 4 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 2 | 0 | drops | f8b5338b20e2 |
 | Divergent Fist | 3 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | burst | 76af0df716d8 |
 | Dragon Vein | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | crack | 6bab716d4622 |
@@ -42,8 +42,8 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 2 | 7 | petals | 87d90871d700 |
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 89540680df22 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 076974d2c49f |
-| Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | c91965cdb6ef |
-| Fate | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | sigil | a0399d3ee28a |
+| Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | 3ae1995e4372 |
+| Fate | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | sigil | 589b6835901e |
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 014be631f668 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | ce8cb919d064 |
 | Hair Manipulation | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | bc23c59533a9 |
@@ -53,26 +53,26 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 44049d11ab37 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 5f0de3996e19 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | daa5b6e69961 |
-| Limitless | 5 | 16 | 0 | 1 | 0 | 1 | 0 | 15 | 0 | 6 | vortex | 22cba5d993c0 |
+| Limitless | 5 | 17 | 0 | 1 | 0 | 1 | 0 | 16 | 0 | 6 | vortex | 0e6f9732c8f1 |
 | Love Rendezvous | 3 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | stars | 396880b9b0ff |
 | Miracle | 3 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | stars | b8fae2bf4125 |
-| Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 72b92d3b2f9d |
+| Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 4797dc9a85d3 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 2 | 1 | drops | c1a98f838bde |
-| Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | 4352e2233d0f |
+| Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | c0233f1c25ee |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 5542a03836de |
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | ec07eebc21e5 |
 | Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | d7ee52080557 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | d446212d4970 |
 | Prayer Song | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | ring | db4e2f26062f |
 | Projection Sorcery | 3 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 1 | frames | 27844b620747 |
-| Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 4 | 0 | frames | 19fc17889717 |
+| Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 4 | 0 | frames | b3dd81420d1f |
 | Ratio | 3 | 3 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 1 | slash | ed24809e1dd5 |
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 5c0572e250c8 |
 | Retrograde | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 1 | vortex | 48f2d191510c |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | c0d36112258c |
 | Rot | 6 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 3 | drops | e9e186c69a38 |
 | Schrift X | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 0 | slash | d2941c19d665 |
-| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 7a8abafa7465 |
+| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | bb986c1aad96 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 21afab118bb1 |
 | Shrine | 5 | 9 | 1 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | slash | baf3cf4f7b38 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 7f03c25f61df |
@@ -83,9 +83,9 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Straw Doll Technique | 5 | 14 | 0 | 1 | 8 | 0 | 0 | 5 | 0 | 3 | burst | 400de08cc77c |
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | 29631f46806e |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
-| Ten Shadows | 6 | 28 | 0 | 1 | 0 | 0 | 0 | 27 | 14 | 0 | smoke | 435d1dd06e2c |
+| Ten Shadows | 6 | 28 | 0 | 1 | 0 | 0 | 0 | 27 | 14 | 0 | smoke | f46fed3b4695 |
 | Tool Manipulation | 6 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 1696438ebe11 |
-| Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | 0be27289dedf |
+| Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | e486b49648ff |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 579897fcc7dd |
-| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | ae7a519a4a5b |
-| Voracity | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | vortex | bd6dbbc58d24 |
+| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 183036a8a007 |
+| Voracity | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | vortex | 7ea495701bb9 |

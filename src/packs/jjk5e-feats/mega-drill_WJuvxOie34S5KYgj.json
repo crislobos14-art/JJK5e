@@ -110,7 +110,7 @@
    "forTechniques": [
     "Hair Manipulation"
    ],
-   "rev": "398f00eee1",
+   "rev": "b25ac84785",
    "dmgScale": {
     "UE65tqQSh7vdAcpJ": [
      [
@@ -127,8 +127,14 @@
      ]
     ]
    },
-   "automationNotes": "80-ft line, DEX save for half; damage 6d10/8d10/10d10 by level. Maximum damage to objects and ignoring half and three-quarters cover are applied by the GM.",
-   "automation": "partial"
+   "automationNotes": "80-ft line, DEX save for half; damage 6d10/8d10/10d10 by level. Half and three-quarters cover give nothing against its save. The chat says the maximum damage, for objects and structures.",
+   "automation": "automated",
+   "objects": {
+    "UE65tqQSh7vdAcpJ": "max"
+   },
+   "ignoresCover": [
+    "UE65tqQSh7vdAcpJ"
+   ]
   }
  },
  "folder": "vK6vTr2zkjipQvME",

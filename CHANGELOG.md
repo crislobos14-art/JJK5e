@@ -1,4 +1,33 @@
 # Changelog
+## 3.55.0 - Innate techniques: places on the map, areas that stay, Ten Shadows and Limitless complete
+
+**On the map**
+- Teleportation asks for the destination with a click. A ring shows how far your CE goes, the cost follows the distance and Escape spends nothing. It takes a willing ally that you do not own, works on any grid and keeps your prepared circles, one for each binding vow.
+- The same picker serves Shadow Skulker, Squall, Flying Nimbus and Conga Line.
+- Areas that hurt whoever enters them, starts its turn in them or walks through them do it by themselves: Hellscape, Heavenly Star of Darkness, Transmute Aether and People Spikes.
+- After a roll that hurts objects more, the chat says how much objects and structures take.
+
+**Ten Shadows**
+- Trial: a berserk shikigami names its nearest creature each turn. With more people in the ritual you make no death saves until all of them fall.
+- Shadow Manipulation: the trap reads darkness, veils and your domain. The creature counts for your carrying capacity, runs out of air and comes out prone beside you.
+- Well's Unknown Abyss: one button makes, places and registers the altered shikigami. Chimerafication adds a second alteration.
+- The technique table has a GM window that corrects the roster, calls off rituals and removes a Totality.
+- Shikigami that were never imported into the world now appear in Totality, Abyss, Embodiment and the puppets.
+
+**Limitless, Dark and Light, Vengeful Spirit**
+- Offensive Infinity looks for the wall, ends beyond 10 ft and offers to keep crushing after Maximum Output.
+- Lapse Blue deals its maximum on a failure by 5 without Midi-QOL too. Delayed Purple checks the reach of the Red.
+- Light Speed counts creatures and walls on its line. Dark Vortex offers to maintain it, cancels an attack that it absorbs whole and breaks weapons under Grade 1 once the GM agrees.
+- True Mutual Love can cast copies that last, not only instantaneous ones.
+
+**Other techniques and feats**
+- Graverobber wears a corpse and Skill Theft keeps features of past bodies. Possession and Soul Swap change who plays each sheet and give it back.
+- Spells that a feat teaches are chosen in the compendium browser and cost their level in CE. Puppets with magic get theirs.
+- Points for a summon: Earthquake, Shikigami Specialist and Shikigami Master.
+- Faceless God offers its aura, Paranoia and Madness Enhancement at their moment.
+- Heat Extinguishment, Contractual Control, Megaphone, Double Time, Conga Line, Gravity Field and Amber Release finish on their own.
+- `docs/pendientes-mesa.md` lists what every other feature leaves to the table, and why.
+
 ## 3.54.0 - Combat stability: undoing in any order, buttons that work once and no leftovers
 
 **Undo**

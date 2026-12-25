@@ -98,7 +98,10 @@
     },
     "Zone": {
       "Name": "The Zone",
-      "Description": "The Zone (1 minute): advantage on attack rolls, +1 critical range and +1 Black Flash range per stack, recover Technique Burnout and RCT pool, lower Reduced Output by 1."
+      "Description": "The Zone (1 minute): advantage on attack rolls, +1 critical range and +1 Black Flash range per stack, recover Technique Burnout and RCT pool, lower Reduced Output by 1.",
+      "ObjectsMax": "{name}: objects and structures take the maximum, {n} damage.",
+      "ObjectsDouble": "{name}: objects and structures take double, {n} damage.",
+      "Crossed": "On the map the line goes through {creatures} creatures and {walls} walls. Add other objects or structures."
     },
     "Domain": {
       "OutsideTitle": "Resolve expansion blast",
@@ -3284,7 +3287,8 @@
       "Mutations": "Mutations",
       "OtherAbility": "Choose two different scores.",
       "MoreMutations": "{n} mutations left to choose.",
-      "PrizedReady": "{name} becomes your favourite. There can be no other."
+      "PrizedReady": "{name} becomes your favourite. There can be no other.",
+      "KeepSpells": "Keep the same spells: {names}?"
     },
     "Luck": {
       "Total": "{kind}: {old} + {die} = <strong>{total}</strong>.",
@@ -3681,7 +3685,8 @@
       "NotBlindable": "{name} cannot be blinded and is immune to Dazzling Glare.",
       "NoPanel": "You have no panel of light on this scene.",
       "PanelOpen": "The panel of light is no longer solid: creatures can go through it.",
-      "PanelSolid": "The panel of light is solid again."
+      "PanelSolid": "The panel of light is solid again.",
+      "BlueFar": "That Blue is out of range of your Red."
     },
     "Extra": {
       "EyeDamage": "Damage to your eyes, before halving it",
@@ -4377,6 +4382,106 @@
         "w": "west",
         "nw": "northwest"
       }
+    },
+    "Place": {
+      "Choose": "Choose where {name} goes, up to {feet} ft away. Escape cancels.",
+      "ChooseInside": "Choose where {name} goes. Escape cancels.",
+      "Teleport": "Choose where to teleport {name}, up to {feet} ft away. Escape cancels without spending CE.",
+      "Outside": "That place is off the map.",
+      "TooFar": "That is farther than {feet} ft.",
+      "NotThere": "That place does not work.",
+      "Taken": "Another creature is already there.",
+      "Needs": "Use {name} first.",
+      "NotInside": "You are not inside that area.",
+      "NoVow": "A prepared circle needs an active binding vow.",
+      "Travel": "Teleport",
+      "Which": "Which circle?",
+      "Circle": "Circle {n}",
+      "Prepared": "{name} is ready in {scene}. Circles: {n} of {max}, one for each binding vow."
+    },
+    "Arcana": {
+      "NoBrowser": "The compendium browser of dnd5e is not available.",
+      "Pick": "Choose {n} spells of 1st to {max}th level.",
+      "Learned": "learned {names}.",
+      "PuppetPick": "{name}: choose one spell of level {level} from the wizard list, without healing.",
+      "Keep": "{item}: {name} can keep it going now.",
+      "Wall": "No wall on the map within {feet} ft of {name}. Is there a wall or a solid structure?",
+      "Nullified": "The damage of {name} is reduced to 0: the attack or effect does nothing{effects}.",
+      "Breaks": "{name}, of {who}, is not a Grade 1 cursed tool or higher: the vortex destroys it.",
+      "Break": "Destroy the weapon",
+      "Broken": "{name} (destroyed)",
+      "IsBroken": "{name} cannot be used."
+    },
+    "Realm": {
+      "Title": "Ten Shadows: {name}",
+      "Roster": "Shikigami",
+      "Shikigami": "Shikigami",
+      "State.untamed": "Untamed",
+      "State.tamed": "Tamed",
+      "State.lost": "Dead",
+      "Recalled": "Recalled until a long rest",
+      "Trials": "Rituals under way",
+      "CallOff": "Call off the ritual of {name}",
+      "TrialNote": "{hp} HP in {scene}. Within 50 ft: {who}.",
+      "Nobody": "nobody else",
+      "Totalities": "Totalities and Chimeras",
+      "Unmake": "Remove {name}",
+      "UnmakeNote": "Takes its summon off the sheet. Set above the state of the shikigami that made it.",
+      "Inside": "Creatures in the shadow",
+      "Save": "Save changes",
+      "Changes": "{n} changes to save.",
+      "NoChanges": "Nothing changed yet.",
+      "OnlyGM": "Only the GM can correct the roster.",
+      "NoDeathSave": "{name} makes no death saves while somebody else in the ritual is conscious.",
+      "Berserk": "{name} is berserk: it attacks the nearest creature, {who}, {feet} ft away.",
+      "BerserkTie": "{name} is berserk: it attacks the nearest creature. At the same distance, {feet} ft: {who}. Choose one.",
+      "TrapDomain": "{name} is inside your domain: it fails the check.",
+      "Trapped": "{name} is inside the shadow and weighs {lb} lb. It holds its breath for {n} min.",
+      "TrappedNoWeight": "{name} is inside the shadow. It holds its breath for {n} min. Its sheet has no weight: the GM can write it in the roster window.",
+      "Cargo": "{name} (in your shadow)",
+      "CargoText": "A creature trapped with Shadow Manipulation. It counts for your carrying capacity.",
+      "Freed": "{name} comes out of the shadow, prone.",
+      "NoAir": "{name} has no air left inside the shadow and starts to suffocate.",
+      "Second": "Second alteration (Chimerafication)",
+      "NoSecond": "None",
+      "Place": "Place the {n} altered shikigami"
+    },
+    "Odd": {
+      "NoSummon": "This character has no summon that this feature can improve.",
+      "Which": "Shikigami",
+      "Points": "{n} ability points",
+      "Over": "{n} points too many.",
+      "Cap": "{names}: over {max}.",
+      "Left": "{n} points left.",
+      "Shared": "{name} gets {list} each time it appears.",
+      "Size": "Size of the vehicle",
+      "Then": "Now you can use {name}.",
+      "CongaMove": "Conga Line: choose where {name} moves, up to 30 ft. Escape leaves it where it is.",
+      "CongaAttack": "Conga Line: {name} takes the Attack action.",
+      "MindOf": "Mind of {name}",
+      "Swapped": "{a} and {b} exchange bodies for 1 hour. Each one plays the other sheet.",
+      "PossessedBy": "Possessed by {name}",
+      "Possessed": "{who} takes control of {name}. Pay 1 CE at the start of each of your turns to stay.",
+      "Returned": "{name} goes back to their own body.",
+      "TwoTargets": "Target two willing creatures within 5 ft.",
+      "OneTarget": "Target one other creature.",
+      "Willing": "{name} is not restrained, incapacitated or unconscious. Is it willing?"
+    },
+    "Mind": {
+      "Aura": "{name} ends its turn within 60 ft of {who}. If it can see them, it gains 5% Mental Corruption.",
+      "Hit": "{name} was hit in melee: Madness Enhancement can add Mental Corruption.",
+      "Kind.technique": "Innate technique",
+      "Kind.energy": "Cursed energy",
+      "Kind.race": "Race",
+      "Kind.other": "Other features",
+      "NoBody": "Target a corpse: a creature at 0 hit points.",
+      "Take": "Move into the body",
+      "TakeText": "Choose what comes with the body of {name}. Its Strength, Dexterity, Constitution, proficiencies and languages come by themselves.",
+      "NoPast": "You have not worn a body with features to keep.",
+      "Kept": "{n} of {max} features.",
+      "Missing": "{name} is not on that body any more, nor in the compendia.",
+      "Body": "Body of {name}",
+      "Worn": "Now you wear the body of {name}, with {n} of its features. Lay aside the racial features of your old body."
     }
   }
 }

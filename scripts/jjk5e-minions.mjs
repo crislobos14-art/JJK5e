@@ -88,7 +88,7 @@ export function connectMinions(d) {
 
   /* ---- puppets: points and traits are chosen before the CE is paid ---- */
   before("puppet", (activity) => flags(activity.item).puppetBuild?.[activity.id], async (actor, activity, allowed) => {
-    const profile = [...(activity.profiles ?? [])][0], source = profile && await fromUuid(profile.uuid).catch(() => null), known = puppetTraits(source?.items), cemod = Math.max(0, ceMod(actor)), last = actor.getFlag(ID, "puppetLast")?.[activity.id];
+    const profile = [...(activity.profiles ?? [])][0], source = profile && await d.summonDoc(profile), known = puppetTraits(source?.items), cemod = Math.max(0, ceMod(actor)), last = actor.getFlag(ID, "puppetLast")?.[activity.id];
     if (!known.length) return { plain: true };
     const start = last && Object.values(last.points ?? {}).reduce((n, x) => n + x, 0) === cemod ? last.points : { str: cemod, dex: 0, con: 0 };
     const label = (key) => CONFIG.DND5E?.abilities?.[key]?.label ?? key, plain = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim(), text = (name) => { const all = plain([...(source?.items ?? [])].find((i) => i.name === name)?.system?.description?.value); return all.length > 130 ? `${all.slice(0, 127).trimEnd()}…` : all; };
@@ -100,6 +100,13 @@ export function connectMinions(d) {
     if (!out) return null;
     const why = puppetReady(out, { cemod, allowed, known });
     if (why) { warn(why === "points" ? "Minion.PointsWrong" : "Minion.TraitsWrong", { n: cemod }); return null; }
+    // Minor Magic: one cantrip and one spell of 1st level. Major Magic: one of 2nd and one of 3rd too.
+    const levels = out.traits.some((x) => x.startsWith("Major Magic")) ? [0, 1, 2, 3] : out.traits.some((x) => x.startsWith("Minor Magic")) ? [0, 1] : [];
+    if (levels.length) {
+      const kept = last?.spells?.length === levels.length ? (await Promise.all(last.spells.map((uuid) => fromUuid(uuid).catch(() => null)))).filter(Boolean) : [];
+      if (kept.length === levels.length && await d.confirm(activity.item.name, `<p>${t("Minion.KeepSpells", { names: esc(kept.map((x) => x.name).join(", ")) })}</p>`)) out.spells = last.spells;
+      else { out.spells = []; for (const level of levels) { const [spell] = await d.pickSpells({ n: 1, min: level, max: level, hint: t("Arcana.PuppetPick", { name: activity.item.name, level }) }) ?? []; if (spell) out.spells.push(spell.uuid); } }
+    }
     await actor.setFlag(ID, "puppetLast", { ...(actor.getFlag(ID, "puppetLast") ?? {}), [activity.id]: out });
     return out;
   });
@@ -121,6 +128,9 @@ export function connectMinions(d) {
     if (gone.length) await puppet.deleteEmbeddedDocuments("Item", gone);
     const hp = puppetHP({ level: characterLevel(actor), die: has("Mech") ? 12 : Number(flags(puppet).puppetDie) || 4, con: scores.con });
     await puppet.update({ ...Object.fromEntries(Object.entries(scores).map(([key, n]) => [`system.abilities.${key}.value`, n])), "system.attributes.hp.max": hp, "system.attributes.hp.value": hp, [`flags.${ID}.puppetBuilt`]: true });
+    // «Can only use each spell once before they must take a long rest»; Major Magic «casts the three spells at 3rd level».
+    const spells = (await Promise.all((plan.spells ?? []).map((uuid) => fromUuid(uuid).catch(() => null)))).filter(Boolean);
+    if (spells.length) await puppet.createEmbeddedDocuments("Item", spells.map((x) => d.spellFor(x.toObject(), { uses: 1, castAt: has("Major Magic") ? 3 : null, from: "puppet" })));
     const size = has("Mech") ? "grg" : has("Colossus") ? "lg" : null;
     if (size) await token.update({ width: SQUARES[size], height: SQUARES[size] });
     await chat(actor, `<p>${t("Minion.Built", { name: esc(token.name), traits: esc([...chosen].map((x) => x.replace(TIER, "").trim()).join(", ") || "—"), hp })}</p>`);

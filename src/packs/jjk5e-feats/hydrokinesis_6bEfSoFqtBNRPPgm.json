@@ -187,6 +187,41 @@
      "triggeredActivityConfigure": false,
      "triggeredActivityConditionText": ""
     }
+   },
+   "HydroSpellLearn1": {
+    "_id": "HydroSpellLearn1",
+    "type": "utility",
+    "name": "Two water spells of 4th level or lower",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -210,7 +245,13 @@
     "Disaster Tides"
    ],
    "automation": "automated",
-   "rev": "5cabb342f5"
+   "rev": "d364c82833",
+   "learnSpells": {
+    "activity": "HydroSpellLearn1",
+    "n": 2,
+    "max": 4
+   },
+   "automationNotes": "Choose one benefit each time you take it. Piercing Water attacks and, on a hit, asks for the Constitution save. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they are about water."
   }
  },
  "effects": [

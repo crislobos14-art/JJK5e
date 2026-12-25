@@ -14,8 +14,8 @@ import { ownDomainSource, canUseDomainActivity } from "./jjk5e-domain-desk.mjs";
 import { getDomain, canDirectDomain, insideDomain, requestDomainAuthority } from "./jjk5e-domain-field.mjs";
 import { qol } from "./jjk5e-updates.mjs";
 
-let ABILITIES, ICONS, SUMMONS, actionGate, actionTurn, activityEnergyProfile, actorTechniques, actorToken, castFeet, cePending, chat, closeDomainOf, combatInteractionState, confirmDialog, createCurse, doSpendCE, docClass, esc, findPool, fxData, isActiveGM, jjkPack, jjkRollData, kindEffect, normName, optOn, optTarget, packDocByName, pickFeat, poolValue, privateTo, queueCE, reactionTurnKey, recordTurnActivity, reportError, requireActor, safeDelete, setKindEffect, setting, t, tokenDistance, ui, viaTech;
-export function linkShadowsTrials(d) { ({ ABILITIES, ICONS, SUMMONS, actionGate, actionTurn, activityEnergyProfile, actorTechniques, actorToken, castFeet, cePending, chat, closeDomainOf, combatInteractionState, confirmDialog, createCurse, doSpendCE, docClass, esc, findPool, fxData, isActiveGM, jjkPack, jjkRollData, kindEffect, normName, optOn, optTarget, packDocByName, pickFeat, poolValue, privateTo, queueCE, reactionTurnKey, recordTurnActivity, reportError, requireActor, safeDelete, setKindEffect, setting, t, tokenDistance, ui, viaTech } = d); }
+let ABILITIES, ICONS, SUMMONS, actionGate, actionTurn, activityEnergyProfile, actorTechniques, actorToken, castFeet, cePending, chat, closeDomainOf, combatInteractionState, confirmDialog, createCurse, doSpendCE, docClass, esc, findPool, fxData, isActiveGM, jjkPack, jjkRollData, kindEffect, normName, optOn, optTarget, packDocByName, pickFeat, poolValue, privateTo, queueCE, reactionTurnKey, recordTurnActivity, reportError, requireActor, safeDelete, setKindEffect, setting, summonDoc, t, tokenDistance, ui, viaTech;
+export function linkShadowsTrials(d) { ({ ABILITIES, ICONS, SUMMONS, actionGate, actionTurn, activityEnergyProfile, actorTechniques, actorToken, castFeet, cePending, chat, closeDomainOf, combatInteractionState, confirmDialog, createCurse, doSpendCE, docClass, esc, findPool, fxData, isActiveGM, jjkPack, jjkRollData, kindEffect, normName, optOn, optTarget, packDocByName, pickFeat, poolValue, privateTo, queueCE, reactionTurnKey, recordTurnActivity, reportError, requireActor, safeDelete, setKindEffect, setting, summonDoc, t, tokenDistance, ui, viaTech } = d); }
 
 const FIND_GRADES = [[50, "4", "Grade 4"], [75, "3", "Grade 3"], [90, "2", "Semi-Grade 2"], [99, "2", "Grade 2"], [100, "1", "Semi-Grade 1"]];
 export async function findCursedSpirit(actor) {
@@ -392,7 +392,7 @@ export async function shikigamiFusionProfiles(actor) {
       const key = flags.tenShadowsTrial?.paid?.[id] ??
         ({ "Mourning Tiger": "Mourn Tiger", Mahoraga: "Divine General Mahoraga" })[source.name] ?? source.name;
       for (const profile of activity.profiles ?? []) {
-        const doc = await fromUuid(profile.uuid).catch(() => null);
+        const doc = await summonDoc(profile);
         if (doc?.documentName !== "Actor" || doc.type !== "npc") continue;
         const system = doc.system;
         const names = [key, source.name, profile.name, baseName(doc)].filter(Boolean).map(name => name.toLowerCase());
@@ -412,7 +412,7 @@ export async function shikigamiFusionProfiles(actor) {
   return profiles;
 }
 
-async function chooseShikigamiFusion(title, bases, donors, proficiency = null, most = 1) {
+async function chooseShikigamiFusion(title, bases, donors, proficiency = null, most = 1, second = false) {
   // The two have to be different: the first proposal already is, and without such a pair there is nothing to choose.
   const differ = (base, donor) => base.id !== donor.id && (!base.key || base.key !== donor.key);
   const first = bases.find(base => donors.some(donor => differ(base, donor)));
@@ -425,23 +425,23 @@ async function chooseShikigamiFusion(title, bases, donors, proficiency = null, m
     `<label>${t("Shikigami.FusionCount")} <input type="number" name="count" min="1" max="${proficiency}" value="1" step="1" required></label>
       <label><input name="shrink" type="checkbox"> ${t("Shikigami.FusionShrink")}</label>`;
   const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases, first)}</select></label>
-    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${quantity}${most > 1 ? `<fieldset><legend>${t("Shadow.More", { n: most })}</legend>${donors.map(entry => `<label class="jjk-check"><input type="checkbox" name="more" value="${esc(entry.id)}"> ${esc(entry.name)}</label>`).join("")}</fieldset>` : ""}`;
+    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${second ? `<label>${t("Realm.Second")} <select name="second"><option value="">${t("Realm.NoSecond")}</option>${options(donors)}</select></label>` : ""}${quantity}${most > 1 ? `<fieldset><legend>${t("Shadow.More", { n: most })}</legend>${donors.map(entry => `<label class="jjk-check"><input type="checkbox" name="more" value="${esc(entry.id)}"> ${esc(entry.name)}</label>`).join("")}</fieldset>` : ""}`;
   const pick = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title }, content: form, rejectClose: false,
     ok: { callback: (_event, button) => {
       const fields = button.form.elements;
-      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked,
+      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked, ...(second ? { second: fields.second.value } : {}),
         ...(most > 1 ? { more: [...button.form.querySelectorAll('input[name="more"]:checked')].map(box => box.value) } : {}) };
     } }
   });
   if (!pick) return null;
-  return { ...pick, base: bases.find(entry => entry.id === pick.base), donor: donors.find(entry => entry.id === pick.donor) };
+  return { ...pick, base: bases.find(entry => entry.id === pick.base), donor: donors.find(entry => entry.id === pick.donor), extra: donors.find(entry => entry.id === pick.second) ?? null };
 }
 
 function abyssSummary(plan) {
   return t("Shikigami.AbyssSummary", { name: esc(plan.name), count: plan.count, hp: plan.hp, cost: plan.cost,
     size: esc(CONFIG.DND5E?.actorSizes?.[plan.size]?.label ?? plan.size),
-    alteration: t(`Shikigami.Alteration.${plan.alteration}`) });
+    alteration: [plan.alteration, plan.second].filter(Boolean).map(key => t(`Shikigami.Alteration.${key}`)).join(" + ") });
 }
 
 export function abyssAvailable(actor, limited = [], ownRegistration = null) {
@@ -536,14 +536,14 @@ export async function promptAbyssFusion(actor, activity, usage, message) {
     const available = abyssAvailable(actor);
     if (!available) { ui.notifications.warn(t("Shikigami.AbyssCapacity")); return false; }
     const living = (await shikigamiFusionProfiles(actor)).filter(entry => entry.living);
-    const picked = await chooseShikigamiFusion(activity.item.name, living, living.filter(entry => entry.alteration), available);
+    const picked = await chooseShikigamiFusion(activity.item.name, living, living.filter(entry => entry.alteration), available, 1, hasFeatureNamed(actor, "Chimerafication"));
     if (!picked) return false;
-    const profiles = [picked.base, picked.donor].filter(Boolean);
+    const profiles = [picked.base, picked.donor, picked.extra].filter(Boolean);
     const sources = profiles.map(entry => entry.key);
     const limited = profiles.filter(entry => entry.cr >= 4).map(entry => entry.key);
     const plan = abyssPlan(picked.base, picked.donor, { ...picked, proficiency: abyssAvailable(actor, limited) });
     if (!plan) { ui.notifications.warn(t("Shikigami.AbyssInvalid")); return false; }
-    pending.plan = { ...plan, sources, limited, name: picked.base.name, baseId: picked.base.id, donorId: picked.donor.id, shrink: picked.shrink ?? false };
+    pending.plan = { ...plan, sources, limited, name: picked.base.name, baseId: picked.base.id, donorId: picked.donor.id, ...(picked.extra ? { extraId: picked.extra.id } : {}), shrink: picked.shrink ?? false };
     if (!await confirmDialog(activity.item.name, `<p>${abyssSummary(pending.plan)}</p>`)) return false;
     const config = { ...usage, scaling: plan.cost * 2, jjk5eAbyssId: pending.id };
     return await activity.use(config, { configure: false }, message ?? {});
@@ -552,11 +552,12 @@ export async function promptAbyssFusion(actor, activity, usage, message) {
 
 export async function postAbyssPlan(actor, activity, plan) {
   await chat(actor, `<div class="jjk5e-card"><p>${abyssSummary(plan)}</p><p>${t("Shikigami.AbyssPlacement")}</p>
+    <button type="button" data-jjk5e-abyss-place>${t("Realm.Place", { n: plan.count })}</button>
     <button type="button" data-jjk5e-abyss-draft>${t("Shikigami.AbyssDraft")}</button>
     <button type="button" data-jjk5e-abyss-register>${t("Shikigami.AbyssRegister")}</button></div>`, {
     flags: { jjk5e: { abyssRegistration: { actorUuid: actor.uuid, itemId: activity.item.id, count: plan.count,
       sources: plan.sources, limited: plan.limited, baseId: plan.baseId, donorId: plan.donorId, shrink: plan.shrink,
-      cost: plan.cost, hp: plan.hp, size: plan.size, alteration: plan.alteration } } }
+      cost: plan.cost, hp: plan.hp, size: plan.size, alteration: plan.alteration, ...(plan.extraId ? { extraId: plan.extraId, second: plan.second } : {}) } } }
   });
 }
 
@@ -577,32 +578,34 @@ export async function createAbyssDraft(message) {
     const profiles = await shikigamiFusionProfiles(caster);
     const base = profiles.find(entry => entry.id === request.baseId);
     const donor = profiles.find(entry => entry.id === request.donorId);
-    const rules = abyssPlan(base, donor, { count: request.count, shrink: request.shrink, proficiency: caster.system?.attributes?.prof });
-    if (!rules || ["cost", "hp", "size", "alteration"].some(key => rules[key] !== request[key])) {
+    const extra = request.extraId ? profiles.find(entry => entry.id === request.extraId) ?? {} : null;
+    const rules = abyssPlan(base, donor, { extra, count: request.count, shrink: request.shrink, proficiency: caster.system?.attributes?.prof });
+    if (!rules || ["cost", "hp", "size", "alteration", "second"].some(key => rules[key] !== request[key])) {
       ui.notifications.warn(t("Shikigami.AbyssDraftChanged"));
       return false;
     }
     const source = await fromUuid(base.uuid).catch(() => null);
     const donorActor = await fromUuid(donor.uuid).catch(() => null);
-    if (!source || !donorActor) return false;
-    const featureName = ABYSS_DONOR_FEATURES[rules.alteration];
-    const feature = featureName && donorActor.items?.find(owned => featureName.test(baseName(owned)));
-    if (featureName && !feature) { ui.notifications.warn(t("Shikigami.AbyssDraftChanged")); return false; }
-    const name = t("Shikigami.AbyssDraftName", { name: base.name, donor: donor.name });
+    const extraActor = extra ? await fromUuid(extra.uuid).catch(() => null) : null;
+    if (!source || !donorActor || (extra && !extraActor)) return false;
+    const gifts = [[rules.alteration, donorActor], [rules.second, extraActor]].filter(([key]) => ABYSS_DONOR_FEATURES[key])
+      .map(([key, from]) => ({ test: ABYSS_DONOR_FEATURES[key], feature: from.items?.find(owned => ABYSS_DONOR_FEATURES[key].test(baseName(owned))) }));
+    if (gifts.some(gift => !gift.feature)) { ui.notifications.warn(t("Shikigami.AbyssDraftChanged")); return false; }
+    const name = t("Shikigami.AbyssDraftName", { name: base.name, donor: [donor, extra].filter(Boolean).map(entry => entry.name).join(" + ") });
     const data = await personalShikigamiData(caster, source, null, name);
     data.system.attributes.hp = { ...data.system.attributes.hp, max: rules.hp, value: rules.hp, temp: 0 };
     data.system.traits.size = rules.size;
     const prototype = data.prototypeToken ??= { name };
     prototype.actorLink = false;
     if (request.shrink) prototype.width = prototype.height = SHIKIGAMI_TOKEN_SIZES[rules.size];
-    if (rules.alteration === "Flight") {
+    if ([rules.alteration, rules.second].includes("Flight")) {
       const movement = data.system.attributes.movement ??= { units: "ft" };
       const fly = movement.units === "m" ? 18.288 : 60;
       // dnd5e 6 keeps speeds under movement.speeds; dnd5e 5.3 keeps them on movement itself.
       if (movement.speeds && typeof movement.speeds === "object") movement.speeds.fly = Math.max(Number(movement.speeds.fly) || 0, fly);
       else movement.fly = Math.max(Number(movement.fly) || 0, fly);
     }
-    if (feature && !data.items?.some(owned => featureName.test(baseName(owned)))) {
+    for (const { test, feature } of gifts) if (!data.items?.some(owned => test.test(baseName(owned)))) {
       const { _id, ...copied } = feature.toObject();
       (data.items ??= []).push(copied);
     }

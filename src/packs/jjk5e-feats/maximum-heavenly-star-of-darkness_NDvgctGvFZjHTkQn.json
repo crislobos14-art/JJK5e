@@ -23,8 +23,8 @@
   "activities": {
    "uqlF7RijoPwUgNkT": {
     "_id": "uqlF7RijoPwUgNkT",
-    "type": "damage",
-    "name": "Action (10 CE): 4d6 necrotic",
+    "type": "utility",
+    "name": "Heavenly Star of Darkness (10 CE): the dark sun",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,7 +38,9 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "300",
+     "units": "ft",
+     "override": true
     },
     "target": {
      "template": {
@@ -56,9 +58,81 @@
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
+     "override": true
+    }
+   },
+   "Uqb7QWLmSrAeykw4": {
+    "_id": "Uqb7QWLmSrAeykw4",
+    "type": "utility",
+    "name": "Keep the dark sun one more minute (1 CE)",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "At the end of the minute",
+     "override": true
     },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
+    }
+   },
+   "DarkSunDamage001": {
+    "_id": "DarkSunDamage001",
+    "type": "damage",
+    "name": "Dark sun: enter it or start your turn in it (4d6)",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "300",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
     "damage": {
+     "critical": {
+      "allow": false
+     },
      "parts": [
       {
        "number": 4,
@@ -72,40 +146,12 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "mode": "",
+        "number": null,
+        "formula": ""
        }
       }
      ]
-    }
-   },
-   "Uqb7QWLmSrAeykw4": {
-    "_id": "Uqb7QWLmSrAeykw4",
-    "type": "utility",
-    "name": "Action (1 CE): Heavenly Star of Darkness",
-    "sort": 100000,
-    "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "range": {
-     "value": "600",
-     "units": "ft"
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1"
-     }
-    },
-    "duration": {
-     "units": "inst"
     }
    }
   },
@@ -130,12 +176,63 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "34d65676ba",
+   "rev": "3874900430",
    "automation": "partial",
-   "automationNotes": "The damage and the saves are automatic. Place the area and decide who touches it at the table."
+   "automationNotes": "Place the 30-ft sphere: whoever enters it or starts its turn in it at its height, 300 ft up, takes the damage by itself while the sun lasts. Another CE at the end adds one minute. The darkness of 600 ft, who sees through it and the changes to Shadow Strike inside it are up to the table: the darkness needs a light source placed by the GM.",
+   "selfEffects": {
+    "uqlF7RijoPwUgNkT": [
+     "DarkSunStandsFx1"
+    ]
+   },
+   "extendEffect": {
+    "Uqb7QWLmSrAeykw4": {
+     "names": [
+      "Dark sun"
+     ],
+     "seconds": 60,
+     "add": true
+    }
+   },
+   "zones": {
+    "uqlF7RijoPwUgNkT": {
+     "when": [
+      "enter",
+      "start"
+     ],
+     "roll": "DarkSunDamage001",
+     "while": "Dark sun",
+     "high": [
+      270,
+      330
+     ]
+    }
+   }
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",
  "sort": 300,
- "_key": "!items!NDvgctGvFZjHTkQn"
+ "_key": "!items!NDvgctGvFZjHTkQn",
+ "effects": [
+  {
+   "_id": "DarkSunStandsFx1",
+   "name": "Dark sun",
+   "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "endsIncapacitated": true
+    }
+   },
+   "_key": "!items.effects!NDvgctGvFZjHTkQn.DarkSunStandsFx1"
+  }
+ ]
 }

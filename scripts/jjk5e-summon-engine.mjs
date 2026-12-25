@@ -121,21 +121,25 @@ const TOTALITY_ABILITIES = ["str", "dex", "con", "wis", "cha"];
 const MOVEMENT_TYPES = ["walk", "burrow", "climb", "fly", "swim"];
 
 /** V.6 p. 248: price and limits for the temporary alteration. */
-export function abyssPlan(base, donor, { count, shrink = false, proficiency } = {}) {
+/** `extra`: the second alteration that Chimerafication allows. */
+export function abyssPlan(base, donor, { count, shrink = false, proficiency, extra = null } = {}) {
   if (!base || !donor || base.id === donor.id || (base.key && base.key === donor.key) ||
       !base.living || !donor.living || !donor.alteration) return null;
   if (![base.cr, donor.cr, base.ce, base.hp].every(Number.isFinite) ||
       Math.min(base.cr, donor.cr, base.ce) < 0 || base.hp <= 0) return null;
   if (typeof shrink!=="boolean" || !Number.isSafeInteger(proficiency) || proficiency<1 ||
       !Number.isSafeInteger(donor.bonusHP ?? 0) || (donor.bonusHP ?? 0)<0) return null;
+  if (extra && (!extra.living || !extra.alteration || extra.alteration === donor.alteration || [base, donor].some(x => x.id === extra.id || (x.key && x.key === extra.key)) ||
+      !(Number(extra.cr) >= 0) || !Number.isSafeInteger(extra.bonusHP ?? 0) || (extra.bonusHP ?? 0) < 0)) return null;
   const size = SHIKIGAMI_SIZES.indexOf(base.size);
-  const cap = Math.min(proficiency, base.cr >= 4 || donor.cr >= 4 ? 2 : proficiency);
+  const cap = Math.min(proficiency, base.cr >= 4 || donor.cr >= 4 || Number(extra?.cr) >= 4 ? 2 : proficiency);
   if (size < 0 || (shrink && size === 0) || !Number.isSafeInteger(count) || count < 1 ||
       !Number.isSafeInteger(cap) || count > cap) return null;
   const unitCE = Math.max(0, base.ce / 2 - Number(shrink));
-  if (Math.floor(base.hp/2)+(donor.bonusHP??0)<1 || !Number.isFinite(unitCE*count)) return null;
-  return { count, cap, unitCE, cost: unitCE * count, hp: Math.floor(base.hp / 2) + (donor.bonusHP ?? 0),
-    size: SHIKIGAMI_SIZES[size - Number(shrink)], alteration: donor.alteration };
+  const bonus = (donor.bonusHP ?? 0) + (extra?.bonusHP ?? 0);
+  if (Math.floor(base.hp/2)+bonus<1 || !Number.isFinite(unitCE*count)) return null;
+  return { count, cap, unitCE, cost: unitCE * count, hp: Math.floor(base.hp / 2) + bonus,
+    size: SHIKIGAMI_SIZES[size - Number(shrink)], alteration: donor.alteration, ...(extra ? { second: extra.alteration } : {}) };
 }
 
 /** V.6 p. 246: values shared by a newly calculated Totality. */

@@ -261,13 +261,37 @@
    "ceSteps": {
     "7fVfPBag8w7h4hda": 3
    },
-   "automationNotes": "Vehicle damage uses the size dice of Recreation (adjust the dice). Everything used disappears afterwards.",
-   "automation": "partial",
-   "rev": "9af11ab2a1",
+   "automationNotes": "The vehicle charge asks the size of the vehicle and rolls its dice of Recreation. What you use disappears afterwards.",
+   "automation": "automated",
+   "rev": "06f763fbf2",
    "receipts": [
     "9N70spOoRTEVVi7O",
     "r345egQt42krWnAD"
-   ]
+   ],
+   "diceBySize": {
+    "9N70spOoRTEVVi7O": [
+     [
+      "sm",
+      "2d6"
+     ],
+     [
+      "med",
+      "4d6"
+     ],
+     [
+      "lg",
+      "6d6"
+     ],
+     [
+      "huge",
+      "8d6"
+     ],
+     [
+      "grg",
+      "10d6"
+     ]
+    ]
+   }
   }
  },
  "effects": [

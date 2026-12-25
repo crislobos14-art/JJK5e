@@ -37,13 +37,13 @@ export function connectOpenings(d) {
   /* ---- the card that offers it, for whoever decides for that creature ---- */
   /** `against` is an actor or a token uuid; `swing`: { n, melee, wielded, advantage, critical, type } makes weapon attacks after the activity. */
   async function offer(actor, activity, { against, text, swing = null, blossom = null }) {
-    if (!activity && !blossom) return null;
-    return chat(actor, `<p>${text}</p><button type="button" data-jjk5e-opening><i class="fas fa-bolt" inert></i> ${esc(blossom ? t("Opening.Counter") : activity.item.name)}</button>`,
+    if (!activity && !blossom && !swing) return null;
+    return chat(actor, `<p>${text}</p><button type="button" data-jjk5e-opening><i class="fas fa-bolt" inert></i> ${esc(blossom ? t("Opening.Counter") : activity?.item.name ?? t("Opening.Attack"))}</button>`,
       { whisper: [...new Set([...[...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id), ...deciders(actor)])], flags: { [ID]: { opening: { actor: actor.uuid, activity: activity?.uuid ?? null, against, swing, blossom } } } });
   }
   const tokenFor = (uuid) => { const doc = get(uuid); return doc?.documentName === "Token" ? doc : doc ? docOf(actorToken(doc)) : null; };
   async function take(message) {
-    const o = flags(message).opening, actor = get(o?.actor), activity = get(o?.activity), token = tokenFor(o?.against);
+    const o = flags(message).opening, actor = get(o?.actor), activity = get(o?.activity), token = o?.against ? tokenFor(o.against) : docOf([...(game.user?.targets ?? [])][0]);
     if (!actor?.isOwner || flags(message).taken) return false;
     if (!token) return refuse("Opening.Gone");
     await aim([token.id]);

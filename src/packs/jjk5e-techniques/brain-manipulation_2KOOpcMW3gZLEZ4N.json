@@ -113,9 +113,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "b9214ad5f5",
-   "automationNotes": "Automated: the save before each innate technique feature (failure: its CE is spent with no effect) and the end-of-turn save. Touching the head is a melee reach of 5 ft (GM)."
+   "automation": "automated",
+   "rev": "fff405fd91",
+   "automationNotes": "The Constitution save deals 8d8 psychic on a failure and disrupts the creature for 1 minute: before each innate technique feature it saves again, and a failure spends its CE with no effect. It repeats the save at the end of its turns. The range is a touch, 5 ft."
   }
  },
  "folder": "sHDJB680OC5pd1by",

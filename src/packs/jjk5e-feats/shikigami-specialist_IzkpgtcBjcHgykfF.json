@@ -24,7 +24,7 @@
    "zGvMLQ7kf2bxQ60b": {
     "_id": "zGvMLQ7kf2bxQ60b",
     "type": "utility",
-    "name": "Special: Shikigami Specialist",
+    "name": "Shikigami Specialist: share its ability points",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -53,10 +53,15 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "ec914eb439",
-   "automation": "manual",
-   "automationNotes": "Choose the shikigami and spend its ability points on its sheet; commanding as a free action is resolved at the table.",
-   "ruleHeader": true
+   "rev": "1918ee72d5",
+   "automation": "automated",
+   "automationNotes": "Choose the shikigami and share twice your proficiency bonus among its scores, up to 20: it has them each time it appears. Use it again after a long rest to change shikigami. Commanding them is a free action, once per shikigami and turn.",
+   "ruleHeader": true,
+   "statPoints": {
+    "activity": "zGvMLQ7kf2bxQ60b",
+    "budget": "2 * @prof",
+    "max": 20
+   }
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

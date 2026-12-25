@@ -176,14 +176,12 @@ function mutualLoveChoices(actor) {
     const activities = item.system?.activities;
     for (const activity of activities?.contents ?? Object.values(activities ?? {})) {
       if (!activity.id || activity.canUse === false || activity.isRider ||
-          !["attack", "save", "damage"].includes(activity.type) || typeof activity.use !== "function" ||
+          !["attack", "save", "damage", "utility"].includes(activity.type) || typeof activity.use !== "function" ||
           !["action", "bonus"].includes(activity.activation?.type) || isFullTurn(activity) || attackReplacement(activity)) continue;
-      const duration = activity.duration?.override ? activity.duration : item.system.duration;
-      if (duration?.units && duration.units !== "inst") continue;
       const affects = activity.target?.affects?.type ?? item.system.target?.affects?.type;
-      if (["self", "ally", "object", "space"].includes(affects)) continue;
+      if (["self", "ally", "object", "space", "willing"].includes(affects)) continue;
       // Activities that only ask for a check may have a separate adjudication or follow-up.
-      if (activity.type === "save" && !activity.damage?.parts?.length && !activity.effects?.length && !activity.effects?.size) continue;
+      if (["save", "utility"].includes(activity.type) && !activity.damage?.parts?.length && !activity.effects?.length && !activity.effects?.size) continue;
       choices.push({ item, activity });
     }
   }

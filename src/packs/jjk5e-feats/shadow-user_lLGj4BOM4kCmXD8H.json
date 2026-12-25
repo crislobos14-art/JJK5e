@@ -201,6 +201,76 @@
      }
     ],
     "useConditionText": "false"
+   },
+   "ShadowSkulkExit1": {
+    "_id": "ShadowSkulkExit1",
+    "type": "utility",
+    "name": "Shadow Skulker: come out of a shadow within 10 ft",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "ShadowUserSpell1": {
+    "_id": "ShadowUserSpell1",
+    "type": "utility",
+    "name": "Two shadow spells of 4th level or lower",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -226,11 +296,31 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "37edc35046",
-   "automation": "partial",
-   "automationNotes": "Use the option you chose. Shadow Skulker gives full cover until the start of your next turn; pay 1 CE then to stay. Shadow Ridge is used before the attack is rolled: a failed save leaves the attacker prone and with disadvantage on that attack. The table decides where you come out and whether the shadow is lit. Add the two spells to your sheet if you chose them.",
+   "rev": "91ee1a6bba",
+   "automation": "assisted",
+   "automationNotes": "Use the option you chose. Shadow Skulker gives full cover; at the start of your turn a card offers to stay for 1 CE, and coming out moves your token up to 10 ft and ends the cover. Shadow Ridge is used before the attack is rolled: a failed save leaves the attacker prone and with disadvantage on that attack. The two spells are chosen in the compendium browser and cost their level in CE. The table decides whether a spell is about shadows and whether light forces you out.",
    "saveHarder": {
     "FnR02810yOmG8buU": true
+   },
+   "goes": {
+    "ShadowSkulkExit1": {
+     "feet": 10,
+     "needs": "Shadow Skulker: full cover"
+    }
+   },
+   "endsOnMove": {
+    "ShadowSkulkExit1": "Shadow Skulker: full cover"
+   },
+   "turnAsk": [
+    {
+     "activity": "ciXDfDhKit2nz2JO",
+     "while": "Shadow Skulker: full cover"
+    }
+   ],
+   "learnSpells": {
+    "activity": "ShadowUserSpell1",
+    "n": 2,
+    "max": 4
    }
   }
  },

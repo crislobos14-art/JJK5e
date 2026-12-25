@@ -103,9 +103,9 @@
    "technique": "Seance",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Seance gives your level more temporary hit points, two features of the technique of the dead instead of one, and you keep your own technique. The rule against mixing features of two techniques at the same time is yours to keep.",
-   "automation": "partial",
-   "rev": "9f35b2617c"
+   "automationNotes": "Seance gives your level more temporary hit points, two features of the technique of the dead instead of one, and you keep your own technique. The table keeps the rule against using features of two techniques at the same time.",
+   "automation": "assisted",
+   "rev": "579436f1d3"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

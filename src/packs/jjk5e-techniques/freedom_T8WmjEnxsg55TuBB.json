@@ -81,9 +81,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "8d631a2727",
-   "automationNotes": "While it lasts you cannot use cursed energy, the guaranteed hit of domains does not affect you, nothing gives you disadvantage on attack rolls, ability checks or saving throws, and no Fate can bind you. The table decides other penalties and effects that target by cursed energy."
+   "automation": "assisted",
+   "rev": "cc0c96fb45",
+   "automationNotes": "While it lasts you cannot use cursed energy, the guaranteed hit of domains does not affect you, nothing gives you disadvantage on attack rolls, ability checks or saving throws, and no Fate can bind you. The table decides which other effects target you by your cursed energy."
   }
  },
  "folder": "sHDJB680OC5pd1by",

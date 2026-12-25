@@ -251,10 +251,10 @@
     }
    },
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "3212a8bf98",
+   "automation": "automated",
+   "rev": "fc89f9a154",
    "totalityPlan": "kxGtVQWQQgj5VEpo",
-   "automationNotes": "Choose a surviving non-Totality and a recorded fallen shikigami; Rabbit Escape and Mahoraga are not eligible. The module works out scores, hit points, speeds, Armor Class, Challenge Rating and cost, joins skills, saves, resistances and features, and adds the dice that the higher modifiers give. The GM creates the sheet, checks it and confirms the one-hour ritual: the Totality is then added to your sheet as a summon. Damage written as a custom formula, or a feature with two possible abilities, is adjusted by the GM."
+   "automationNotes": "Choose a surviving non-Totality and a recorded fallen shikigami; Rabbit Escape and Mahoraga are not eligible. The module works out scores, hit points, speeds, Armor Class, Challenge Rating and cost, joins skills, saves, resistances and features, and adds the dice that the higher modifiers give. The GM creates the sheet and confirms the one-hour ritual: the Totality is then added to the summoner with its own CE cost."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

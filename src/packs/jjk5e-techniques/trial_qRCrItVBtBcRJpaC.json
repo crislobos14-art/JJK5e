@@ -902,8 +902,8 @@
     }
    },
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "c574e72fbd",
+   "automation": "automated",
+   "rev": "c35003e79b",
    "tenShadowsTrial": {
     "ritual": "GIb9Yt3s4aeTqp4K",
     "paid": {
@@ -929,7 +929,7 @@
      "oiuFSKVwu1YsOEav": "Divine General Mahoraga"
     }
    },
-   "automationNotes": "Use the free ritual to place a hostile untamed shikigami. When it falls, the GM gets a card with who hurt it and who was within 50 ft, and marks it as tamed with a button; the module never tames it alone. A tamed shikigami can be summoned with its paid activity. The GM can also change the roster for existing campaigns. The table keeps the rule of the death saves with several participants."
+   "automationNotes": "Use the free ritual to place a hostile untamed shikigami. At the start of its turns the GM reads which creature is the nearest, because it is berserk. With more people in the ritual you make no death saves until all of them are unconscious. When it falls, the GM gets a card with who hurt it and who was within 50 ft, and marks it as tamed with a button. A tamed shikigami can be summoned with its paid activity. The technique table has a GM window that corrects the roster and calls off a ritual."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

@@ -1185,6 +1185,7 @@ export async function act(actor, dataset = {}) {
     return true;
   });
   if (dataset.op === "window") return !!openTrackerWindow(actor, def.id);
+  if (dataset.op === "manage") { const done = await game.modules.get(ID)?.api?.tenShadows?.manage?.(actor); refreshWindows(actor); return !!done; }
   if (dataset.op === "use") {
     const activity = findActivity(actor, dataset.arg);
     return useFromTable(actor, activity);
@@ -1266,7 +1267,9 @@ export async function onTurnStart(actor) {
     const spell = def.whileEffect ? [...(actor.effects ?? [])].filter((e) => e.flags?.[ID]?.[def.whileEffect]) : [];
     if (st.active && spell.length && !spell.some((e) => liveWard(e))) { updates[`flags.${ID}.${FLAG}.${def.id}`] = applyOp(actor, def, "zero"); continue; }
     if (def.auto?.turnStartWhileOn && st.active) {
-      const next = applyOp(actor, def, "add", def.auto.turnStartWhileOn);
+      // Double Time: «you treat every turn as if two turns passed».
+      const twice = def.id === "beat" && [...(actor.effects ?? [])].some((e) => e.flags?.[ID]?.doubleTime && liveWard(e)) ? 2 : 1;
+      const next = applyOp(actor, def, "add", def.auto.turnStartWhileOn * twice);
       if (def.endAtMax && next.value >= st.max) { Object.assign(next, { active: false, value: 0 }); ended.push(def); }
       updates[`flags.${ID}.${FLAG}.${def.id}`] = next;
     }

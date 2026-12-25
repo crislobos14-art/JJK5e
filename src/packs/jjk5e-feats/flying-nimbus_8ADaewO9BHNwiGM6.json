@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "NimbusFreeMove01": {
+    "_id": "NimbusFreeMove01",
+    "type": "utility",
+    "name": "Free 10-ft move after Storms of Disaster",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
@@ -37,9 +74,21 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "4d8cd9f1e8",
-   "automationNotes": "The flying speed and the hover turn on while Storm Creation is active. The free 10-ft move after Storms of Disaster is yours to take.",
-   "automation": "partial"
+   "rev": "e46e4fe7cc",
+   "automationNotes": "The flying speed and the hover turn on while Storm Creation is active. After you use Storms of Disaster in the air, a card offers the free 10-ft move: choose where on the map. It provokes no opportunity attacks.",
+   "automation": "automated",
+   "goes": {
+    "NimbusFreeMove01": {
+     "feet": 10
+    }
+   },
+   "afterUse": {
+    "of": [
+     "ikVHbTkz7MEdGtag"
+    ],
+    "activity": "NimbusFreeMove01",
+    "flying": true
+   }
   }
  },
  "folder": "D27pyU4vw2lSmHn4",

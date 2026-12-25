@@ -7,8 +7,8 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 | Fase | Estado |
 |---|---|
 | 3.54.0 Estabilidad y transacciones | hecha: 2204 pruebas, 0 fallan |
-| 3.55.0 Técnicas innatas | en curso |
-| 3.56.0 Dotes | pendiente |
+| 3.55.0 Técnicas innatas | hecha: 2224 pruebas, 0 fallan |
+| 3.56.0 Dotes | en curso |
 | 3.57.0 Reacciones | pendiente |
 
 ## Hallazgos de la 3.54.0
@@ -18,3 +18,11 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 - Borrar al lanzador dejaba la zona de su dominio en la escena.
 - Barrido de costes con el emulador: 4 usos distintos de cada actividad con coste (justo, uno menos, doble y cancelado). Técnicas, dotes y rasgos de clase, con y sin Midi: ningún cobro doble, ninguna reserva negativa.
 - Barrido del deshacer: 824 usos de las 81 técnicas. Los que no vuelven exactos ya eran conocidos (registro histórico de invocaciones, Trial).
+
+## Hallazgos de la 3.55.0
+- Totality, Abyss, Embodiment y las marionetas buscaban al shikigami solo por el UUID del mundo. Sin importar los actores no aparecía ninguno. Ahora `summonDoc` cae al compendio por nombre.
+- `toObject()` de un actor no llevaba sus objetos en el emulador, y las hojas alteradas salían vacías solo ahí. Corregido en `tools/emulator/foundry-extra.mjs`.
+- El emulador no lanzaba `preCreateRegion`. Corregido en el mismo archivo.
+- Ningún shikigami del compendio tiene fórmulas de daño a medida: el cálculo de dados de Totality los cubre todos.
+- Técnicas: 505 rasgos, 475 automatizados, 16 parciales, 13 asistidos, 1 manual. La razón de cada uno está en `docs/pendientes-mesa.md`.
+- Los 16 parciales siguen así por fichas que el manual no da (Ryu, Ember Insects, lobo de Sgraffito), textos ambiguos (Gavel, Extreme Opposites) o datos que el mapa no tiene (techos, luz, objetos mágicos).

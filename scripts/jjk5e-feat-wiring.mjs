@@ -8,7 +8,7 @@
  *   limbFail       { maximum, within }                failed saves roll the limb table (only at Maximum Output, only that near); `any`: the head and the torso too, `times`: so many rolls)
  *   tempPerFail    5                                  temporary hit points for each creature that fails
  *   spendsUse      "Great Luck"                       it also spends a use of that feature, and needs one
- *   extendEffect   { names, seconds, rounds }         it changes how long a named effect of the user lasts
+ *   extendEffect   { names, seconds, rounds, add? }   it changes how long a named effect of the user lasts
  *   weaponStrike   { straight: "+5" }                the attack is made with the equipped melee weapon; `straight`: damage after 10 ft in a line
  *   quarry         { crit, die }                      its target is the user's quarry for a minute: critical range and weapon dice against it only
  *   healsHitDice   true                               the healing adds the target's hit dice, once per creature until it rests
@@ -100,7 +100,8 @@ export function connectFeats(d) {
   onHook("dnd5e.postUseActivity", async (activity) => {
     const rule = flagOf(activity, "selfSaves"), actor = actorOf(activity);
     if (!rule || !actor?.isOwner) return;
-    const count = await promptField(activity.item.name, `<p>${t("Feat.PassedAsk")}</p><input type="number" name="n" min="0" max="50" step="1" value="${targets().length}">`, "n", true);
+    const seen = d.crossed?.(activity) ?? null;
+    const count = await promptField(activity.item.name, `<p>${t("Feat.PassedAsk")}</p>${seen ? `<p>${t("Zone.Crossed", { creatures: seen.creatures, walls: seen.walls })}</p>` : ""}<input type="number" name="n" min="0" max="50" step="1" value="${seen ? Math.min(50, seen.creatures + seen.walls) : targets().length}">`, "n", true);
     if (!Number.isInteger(count) || count <= 0) return;
     const save = actor.system?.abilities?.[rule.ability]?.save, mod = Number(save?.value ?? save) || 0, dc = Number(jjkRollData(actor).cedc) || 0;
     const rolls = []; for (let i = 0; i < Math.min(50, count); i++) rolls.push(await new Roll(`1d20 + ${mod}`).evaluate());
@@ -161,7 +162,9 @@ export function connectFeats(d) {
     if (!rule || !actor?.isOwner) return;
     const data = { ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }, roll = rule.rounds ? await new Roll(safeFormula(rule.rounds, data), data).evaluate() : null;
     const seconds = roll ? roll.total * 6 : rule.seconds;
-    for (const effect of mine(actor, rule.names)) await effect.update({ duration: { ...(Number(game.release?.generation) >= 14 ? { value: seconds, units: "seconds" } : { seconds }) } });
+    // `add`: one more stretch after what it already lasts.
+    const had = (effect) => (rule.add ? Number(effect.duration?.seconds ?? (effect.duration?.units === "seconds" ? effect.duration.value : 0)) || 60 : 0);
+    for (const effect of mine(actor, rule.names)) await effect.update({ duration: { ...(Number(game.release?.generation) >= 14 ? { value: had(effect) + seconds, units: "seconds" } : { seconds: had(effect) + seconds }) } });
     await chat(actor, `<p><strong>${esc(activity.item.name)}</strong>: ${t("Feat.Extended", { name: esc(rule.names[0]), n: roll ? roll.total : seconds / 60, unit: t(roll ? "Feat.Rounds" : "Feat.Minutes") })}</p>`, roll ? { rolls: [roll] } : {});
   });
 
@@ -350,5 +353,5 @@ export function connectFeats(d) {
 
   for (const hook of ["jjk5e.summoned", "jjk5e.summonEnded"]) Hooks.on(hook, (summoner) => { queue(summoner); });
 
-  return { syncPassives, offerStep, heldWeapon };
+  return { syncPassives, offerStep, heldWeapon, atMaximum };
 }

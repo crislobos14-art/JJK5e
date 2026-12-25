@@ -70,6 +70,12 @@ import { connectOutcomes } from "./jjk5e-outcomes.mjs";
 import { connectSeance } from "./jjk5e-seance.mjs";
 import { connectDamageRules } from "./jjk5e-damage-rules.mjs";
 import { connectSpaceLight } from "./jjk5e-space-light.mjs";
+import { connectPlaces } from "./jjk5e-places.mjs";
+import { connectZones } from "./jjk5e-zones.mjs";
+import { connectArcana, spellForEnergy } from "./jjk5e-arcana.mjs";
+import { connectOddities } from "./jjk5e-oddities.mjs";
+import { connectMinds } from "./jjk5e-minds.mjs";
+import { connectShadowRealm } from "./jjk5e-shadow-realm.mjs";
 import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
 import { connectVengeful } from "./jjk5e-vengeful.mjs";
 import { connectShadows } from "./jjk5e-shadows.mjs";
@@ -95,7 +101,7 @@ import { connectFate } from "./jjk5e-fate.mjs";
 import { connectAdvanced } from "./jjk5e-advanced.mjs";
 import { connectExtras } from "./jjk5e-extras.mjs";
 import { connectBloodBags, hundredDollars } from "./jjk5e-blood-bags.mjs";
-import { linkCreator, pointCost, pointBuy, featDocsCache, jjkFeatDocs, featOrigins301, featOwned301, featSelectionContext, featGroupsHTML, injectASIFeats, domainAttackImbued, addWithAdvancement, refreshCreator, createCharacterWizard, personalShikigamiData, customizeShikigami } from "./jjk5e-creator.mjs";
+import { linkCreator, pointCost, pointBuy, featDocsCache, jjkFeatDocs, featOrigins301, featOwned301, featSelectionContext, featGroupsHTML, injectASIFeats, domainAttackImbued, addWithAdvancement, refreshCreator, createCharacterWizard, personalShikigamiData, customizeShikigami, summonProfiles } from "./jjk5e-creator.mjs";
 import { linkTableTools, levelToTarget, reviewActor, ceUndoRecord, recordCEUndo, latestCEUndo, undoCandidate275, ceUndoAvailable, undoLastCE, lastBT274, undoLastBreakthrough, groupRest, GM_TABLE, dashText274, dashSession274, dashRecord274, openGMTable, createSorcererBuild, rollMultiattack, openReference } from "./jjk5e-table-tools.mjs";
 import { linkUpdates, itemSource, localizeAutomationSource, outdatedItems, itemAutomationStatus, undoAutomation, updateAutomation, autoUpdateAutomation, updateAllAutomation, qol, openGMStart } from "./jjk5e-updates.mjs";
 import { linkAnimations, ANIM, animOn, itemTheme, aaHandles, tokenOf, animateDomainOpening, animateHit, animateAttack, ownFXOnly, animateActivity, endDomainAnimation, animateBlackFlash } from "./jjk5e-animations.mjs";
@@ -1907,7 +1913,8 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   const flags = activity?.item?.flags?.jjk5e;
   if (state?.gardenAction && (state.gardenAction === activationType ||
       (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
-  if (flags?.technique && (techniqueIncapacitated(actor) || burnoutBlocks(actor, activity.item) || hasKind(actor, "domainAmplification"))) return false;
+  // Possession is paid by the mind, while its own body lies unconscious.
+  if (flags?.technique && ((techniqueIncapacitated(actor) && flags.possess?.keep !== activity.id) || burnoutBlocks(actor, activity.item) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
   if (!reversalFollowUpAllowed(actor, activity) || !lapseBlueMoveAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
@@ -1999,7 +2006,7 @@ function upkeepRefusal(actor,activity) {
 function techniqueRefusal(actor, activity) {
   const f=activity.item?.flags?.jjk5e;
   if (!actor || !f?.technique) return null;
-  if (techniqueIncapacitated(actor)) return "incapacitated";
+  if (techniqueIncapacitated(actor) && !(activity?.id && activity.item?.flags?.[MODULE_ID]?.possess?.keep === activity.id)) return "incapacitated";
   if (electricEnergySpent(actor,activity) || LIMITS?.spent(actor,activity)) return "turnLimit";
   if (f.domainActivity === activity.id ? inBurnout(actor) : burnoutBlocks(actor, activity.item)) return "burnout";
   if (hasKind(actor,"domainAmplification")) return "amplification";
@@ -5322,6 +5329,14 @@ async function findSummonSource(name) {
   return null;
 }
 
+/** The creature of a summon profile: the actor it names, or the one of the same name in the world or the compendia. */
+async function summonDoc(profile) {
+  const doc = profile?.uuid ? await fromUuid(profile.uuid).catch(() => null) : null;
+  if (doc?.documentName === "Actor" || !profile?.name) return doc;
+  const found = await findSummonSource(String(profile.name)).catch(() => null);
+  return found?.actor ?? (found?.pack ? await found.pack.getDocument(found.id).catch(() => null) : null);
+}
+
 /** Apply the V.6 manifestation stats to an independent token, using the summoner's current proficiency. */
 function scaleVengefulSpirit(delta, spirit, summoner) {
   const proficiency = Number(summoner?.system?.attributes?.prof);
@@ -8060,7 +8075,7 @@ Hooks.once("init", () => {
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
-    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
+    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, get tenShadows() { return REALM; }, get places() { return PLACES; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
     techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState,
     careerSummary: (actor) => { const c = getCareer(actor); return { grade: c.grade, label: gradeLabel(c.grade), semi: !!c.semi }; }, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
@@ -13774,7 +13789,8 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
     ?.catch?.((err) => reportError("damage reaction", err));
 });
-let CARDS = null, LEFTOVERS = null;
+let CARDS = null, LEFTOVERS = null, PLACES = null, ZONES = null, FEATS = null, ARCANA = null, REALM = null;
+const placesEngine = () => PLACES;
 const resolvingDamage238 = new Set();
 async function useDamageReaction(actorUuid, itemId, lost) {
   if (!actorUuid || resolvingDamage238.has(actorUuid)) return false;
@@ -13819,6 +13835,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   if (Object.keys(upd).length) await actor.update(upd, { jjk5eReaction: true });
   if (asked.after) await asked.after(back);
   await CRAFTS?.cube(actor, item, whole);
+  await ARCANA?.absorbed(actor, item, { whole, back, from: lost.from });
   if (stamp && stamp===reactionStamp252(actor)) {
     recordReaction(actor,secondReaction);
     if (midiActive()) await Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err=>reportError("reaction sync",err));
@@ -13844,7 +13861,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     const buttons=[...(b.parentElement?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? [b])].filter(x=>!x.disabled);
     for (const x of buttons) x.disabled=true;
     const restore=()=>{ for (const x of buttons) x.disabled=false; };
-    const reacts = () => useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round, cycle:b.dataset.cycle });
+    const reacts = () => useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round, cycle:b.dataset.cycle, from: b.dataset.from });
     // One reaction for each hit, whoever clicks: the player, the GM or both.
     (CARDS && message?.id ? CARDS.once(message, "damage", { uuid: b.dataset.jjk5eDmgreact }, reacts) : reacts())
       .then(ok=>{ if (!ok) restore(); })
@@ -16685,7 +16702,7 @@ SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActi
   hasAura: (token) => (token?.flags?.tokenmagic?.filters ?? []).some((f) => String(f?.tmFilters?.tmFilterId ?? "").startsWith("jjk5e-")), syncAuras: syncTokenAuras });
 
 // 3.47: puppets, clones, cursed corpses and summons that take time to come back (scripts/jjk5e-minions.mjs).
-MINIONS = connectMinions({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel, actorToken, tokenCenter, hasFeatureNamed, liveWard, summons: SUMMONS, activeEntries, summonRules, isCombatClone, spendCE,
+MINIONS = connectMinions({ summonDoc, confirm: confirmDialog, pickSpells: (options) => ARCANA.pickSpells(options), spellFor: spellForEnergy, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel, actorToken, tokenCenter, hasFeatureNamed, liveWard, summons: SUMMONS, activeEntries, summonRules, isCombatClone, spendCE,
   feetBetween: tokenFeet, SWAP: FOUR_IS_A_PARTY_SWAP, chosenClone, creatorOf: (actor) => combatCloneCreator(actor), poolOf: (actor) => findPool(actor),
   poolRoom: (actor) => { const pool = findPool(actor); return pool ? Math.max(0, poolMax(pool) - poolValue(pool)) : 0; }, freeSpot: (token) => clonePositions(token.parent, token, 1)[0] ?? null,
   roomForClone: (actor) => canCreateClone(actor, 1), makeClone: (actor, scene, source) => createCombatClone(actor, 1, { scene, source, body: false, energy: { cost: 0, label: "Meant to be Expendable" } }) });
@@ -16781,6 +16798,25 @@ CRAFTS = connectCrafts({ poolValueOf: (actor) => { const pool = findPool(actor);
 CORRECTIONS = connectCorrections({ cards: CARDS, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind: REWIND, midiActive, deciders, offer: OPENINGS.offer,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
 
+// 3.55: places chosen on the map (scripts/jjk5e-places.mjs) and areas that stay (scripts/jjk5e-zones.mjs).
+PLACES = connectPlaces({ MODULE_ID, t, esc, chat, vows: (actor) => getVows(actor).filter((v) => v.active && !v.broken).length, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, insideDomain, levelOf: technicalLevel,
+  energy: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
+ZONES = connectZones({ areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
+  rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), maximumOutput: (activity) => !!FEATS?.atMaximum(activity) });
+
+// 3.55: spells, offers at the start of a turn, walls and weapons (scripts/jjk5e-arcana.mjs); Ten Shadows, second part (scripts/jjk5e-shadow-realm.mjs).
+ARCANA = connectArcana({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, actorToken, tokenCenter, ftToPx, offer: OPENINGS.offer, concentrating: concentrating237, atMaximum: (activity) => !!activity && !!FEATS?.atMaximum(activity), confirm: confirmDialog, saveActivity: savingActivity });
+REALM = connectShadowRealm({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, actorToken, feetBetween: tokenFeet, tokenCenter, squareFeet, ftToPx, getDomain, domainOpen, insideDomain, aim: aimAt, docClass, fxData, summons: SUMMONS, activeEntries, originItem, draftOf: createAbyssDraft, registerTokens: registerAbyssTokens });
+
+// 3.55: small engines that several techniques and feats share (scripts/jjk5e-oddities.mjs).
+connectOddities({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, feetBetween: tokenFeet, updateActivity: updateOutputActivity, summonProfiles, summonDoc, places: placesEngine, offer: OPENINGS.offer, damageSource: damageSourceOf, confirm: confirmDialog, isCursedWord: (activity) => !!game.modules.get(MODULE_ID)?.api?.trackers?.isCursedWord?.(activity),
+  rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), attacksOf: (actor) => 1 + extraAttacks(actor) });
+
+// 3.55: Mental Corruption at each turn and the bodies that a brain wears (scripts/jjk5e-minds.mjs).
+connectMinds({ MODULE_ID, t, esc, chat, onHook, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, actorToken, feetBetween: tokenFeet, tokenCenter, offer: OPENINGS.offer, levelOf: technicalLevel, madness: (actor) => !!activeMadnessInducement(actor),
+  corruptionOf: (actor) => ({ total: corruptionTotalOf(actor), recoveryDC: actor?.getFlag?.(MODULE_ID, "mentalCorruption")?.recoveryDC }), paranoia: rollCorruptionParanoia, direction: rollCorruptionDirection,
+  packFeature: async (name) => { for (const pack of ["jjk5e-techniques", "jjk5e-feats"]) { const doc = await packDocByName(pack, name); if (doc) return doc; } return null; } });
+
 // 3.51: the small print of the techniques (scripts/jjk5e-details.mjs).
 DETAILS = connectDetails({ damageSource: damageSourceOf, fullTurn: (activity) => JJK_FULL_TURN_IDS.has(activity.id), strain: (actor, n) => EXTRAS.strainEyes(actor, n), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf: effChanges, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: technicalLevel, hasFeatureNamed,
   actorToken, feetBetween: tokenFeet, originActor, originItem, docClass, jjkRollData, updateActivity: updateOutputActivity, findPool, syncPool: applyScaling, loseMaximum: (actor, n, source) => applySoulDamage(actor, n, { source }),
@@ -16793,7 +16829,7 @@ FINISHERS = connectFinishers({ MODULE_ID, t, esc, chat, onHook, reportError, isA
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });
 // 3.33 to 3.35: teleports after a hit, saves of the user, shared uses, weapon attacks of feats (scripts/jjk5e-feat-wiring.mjs).
-connectFeats({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
+FEATS = connectFeats({ crossed: (activity) => ZONES?.crossed(activity) ?? null, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
   characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula, originActor, originItem, hasCentipede: (actor) => hasCursedCentipede(actor), isSpirit: (actor) => isCursedSpiritData(actor) });
 
 // 3.29: pushes, pulls, rerolls and difficult terrain (scripts/jjk5e-table-wiring.mjs).
@@ -16815,9 +16851,9 @@ linkDomainField({ GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDom
 linkDomainDesk({ ICONS, activityCost, actorOutput, actorToken, attackReplacement, chat, closeDomainOf, confirmDialog, docClass, domainOpen, esc, findPool, fxData, hasKind, inBurnout, isActiveGM, isFullTurn, kindEffect, midiActive, outputRounds, poolMax, poolValue, privateTo, promptNumber, queueCE, queueDomainWork, renderSoon, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui });
 linkManagers({ activityEnergyProfile, actorToken, addBreakthrough, ceAuthorityEnabled, cePending, chat, confirmDialog, docClass, eligibleFeats, engineActors, esc, findPool, hasCompleteRCT, isActiveGM, isHeavenlyOnly, jjkRollData, optOn, outputDistance, outputRounds, privateTo, promptNumber, queueCE, rctAdvantage, rctMoment, rctReadout, rctSourceLabel, reportError, requireActor, safeDelete, setting, spendCE, t, ui, unlockRCT, zoneEffect });
 linkTransfigured({ GM_EXTRA, SPIRIT_ABSORB, SPIRIT_ABSORB_ACTION, announceTransfiguration, chat, cloneSourceToken, confirmDialog, docClass, esc, isActiveGM, isCloneCreation, privateTo, renderSoon, reportError, requireActor, setting, showTransfigOffer, spendCE, t, ui, viaTech });
-linkShadowsTrials({ ABILITIES, ICONS, SUMMONS, actionGate, actionTurn, activityEnergyProfile, actorTechniques, actorToken, castFeet, cePending, chat, closeDomainOf, combatInteractionState, confirmDialog, createCurse, doSpendCE, docClass, esc, findPool, fxData, isActiveGM, jjkPack, jjkRollData, kindEffect, normName, optOn, optTarget, packDocByName, pickFeat, poolValue, privateTo, queueCE, reactionTurnKey, recordTurnActivity, reportError, requireActor, safeDelete, setKindEffect, setting, t, tokenDistance, ui, viaTech });
+linkShadowsTrials({ ABILITIES, ICONS, SUMMONS, actionGate, actionTurn, activityEnergyProfile, actorTechniques, actorToken, castFeet, cePending, chat, closeDomainOf, combatInteractionState, confirmDialog, createCurse, doSpendCE, docClass, esc, findPool, fxData, isActiveGM, jjkPack, jjkRollData, kindEffect, normName, optOn, optTarget, packDocByName, pickFeat, poolValue, privateTo, queueCE, reactionTurnKey, recordTurnActivity, reportError, requireActor, safeDelete, setKindEffect, setting, summonDoc, t, tokenDistance, ui, viaTech });
 linkClashOffer({ detectClash, docClass, domainOpen, esc, findPool, inBurnout, isActiveGM, nowMs, poolValue, reactionSpent, reportError, requireActor, t, totalActivityCECost, ui });
 linkContentTables({ FIT_SCOPE, captureMidiUsage, ceUsageKey, setting });
 linkCorruption({ actorToken, castFeet, chat, docClass, effectSteps, esc, fxData, isActiveGM, jjkRollData, madnessInWorld, originItem, privateTo, promptNumber, reportError, safeDelete, t, tokenDistance, ui, updateOutputActivity });
 linkSpirits({ SUMMONS, actorToken, chat, cloneSourceToken, concentrating237, confirmDialog, docClass, effectOriginUuid, esc, findPool, isActiveGM, jjkRollData, kindEffect, maximumModeFor, poolValue, queueCE, renderSoon, reportError, requireActor, reversalRequirements, safeDelete, setKindEffect, setting, spendCE, t, tokenWithinFeet, ui, viaTech });
-linkRulings({ actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech });
+linkRulings({ actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, placesEngine, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech });

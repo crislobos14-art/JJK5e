@@ -235,3 +235,6 @@ Tandas 1 y 2 de la revisión de los rasgos parciales y manuales. Quedan las tand
 
 ## 3.54.0 · Estabilidad y transacciones
 Primera de las cuatro versiones pedidas. Sigue la 3.55.0 con las técnicas innatas.
+
+## 3.55.0 · Técnicas innatas
+Segunda de las cuatro versiones pedidas. Sigue la 3.56.0 con las dotes.

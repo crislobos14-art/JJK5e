@@ -66,9 +66,10 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "e720e2cb03",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. The additional movement, actions or turns are resolved at the table."
+   "rev": "2eaa53784d",
+   "automation": "automated",
+   "automationNotes": "For you and each clone on the map: choose a place up to 30 ft away and the token moves there, and a card gives its Attack action against your target.",
+   "conga": "c5u2yeQ5NMlLCZS7"
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

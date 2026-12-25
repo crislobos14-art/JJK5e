@@ -23,8 +23,8 @@
   "activities": {
    "YfvTDAvlmnAmYiQd": {
     "_id": "YfvTDAvlmnAmYiQd",
-    "type": "damage",
-    "name": "Action (10 CE): 20d4 necrotic",
+    "type": "utility",
+    "name": "Transmute Aether (10 CE): a 5-ft cube for 1 minute",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,11 +38,13 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
     "target": {
      "template": {
-      "type": "sphere",
+      "type": "cube",
       "size": "5",
       "units": "ft",
       "count": "1",
@@ -51,31 +53,13 @@
      "affects": {
       "type": "creature",
       "choice": false
-     }
+     },
+     "override": true
     },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
-    },
-    "damage": {
-     "parts": [
-      {
-       "number": 20,
-       "denomination": 4,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
     }
    },
    "VDxsevdc9gN9npym": {
@@ -192,6 +176,63 @@
       }
      ]
     }
+   },
+   "AetherTouchDmg01": {
+    "_id": "AetherTouchDmg01",
+    "type": "damage",
+    "name": "Touch the Aether: 20d4 necrotic, once per turn",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "parts": [
+      {
+       "number": 20,
+       "denomination": 4,
+       "bonus": "",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
    }
   },
   "prerequisites": {
@@ -214,9 +255,20 @@
    "forTechniques": [
     "Cursed Transmutation"
    ],
-   "rev": "dd572cd72e",
+   "rev": "64ced092ec",
    "automation": "partial",
-   "automationNotes": "The damage and the saves are automatic. Place the area and decide who touches it at the table."
+   "automationNotes": "Place the cube: for 1 minute, whoever goes into it or starts its turn in it takes 20d4 necrotic by itself, once per turn, without resistances or immunity; never you. Moving it with your action is a Dexterity save: drag the area. For a melee hit against it, use the damage. The split cubes (10d4), its 100 hit points and the jump between two cubes are up to the table.",
+   "zones": {
+    "YfvTDAvlmnAmYiQd": {
+     "when": [
+      "enter",
+      "start"
+     ],
+     "roll": "AetherTouchDmg01",
+     "minutes": 1,
+     "ignores": true
+    }
+   }
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

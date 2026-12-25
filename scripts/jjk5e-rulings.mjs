@@ -14,8 +14,8 @@ import { originActor, facelessActivity } from "./jjk5e-corruption.mjs";
 import { getDomain } from "./jjk5e-domain-field.mjs";
 import { hasManifestedSpirit } from "./jjk5e-spirits.mjs";
 
-let actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech;
-export function linkRulings(d) { ({ actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech } = d); }
+let actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, placesEngine, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech;
+export function linkRulings(d) { ({ actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, placesEngine, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech } = d); }
 
 // V.6 · Cursed Speech, Prayer Song, Ratio, Star Rage and Straw Doll.
 /** Marcado and Blood Burst, once per turn: the turn is kept on the actor, so the undo of the use and a reload of the page find it. */
@@ -454,15 +454,18 @@ function travelRangeV6(actor,act,usage) {
   if (!source?.center || !source.document?.parent?.id) return true;
   return targets.every(t=>t===source || !t.center || !t.document?.parent?.id || tokenWithinFeet(source,t,travel?5:60));
 }
-function travelOffsetV6(scene,docs,x,y,feet) {
-  const size=scene.grid?.size, bounds=scene.dimensions?.sceneRect;
-  if (!size || !bounds || !docs.length || docs.some(d=>!d?.id) || new Set(docs.map(d=>d.id)).size!==docs.length || !(feet>0) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !(x||y)) return null;
+function travelOffsetV6(scene,docs,x,y,feet,px=false) {
+  // `px`: a place chosen on the map, on any grid; otherwise whole squares.
+  const size=px?1:scene.grid?.size, bounds=scene.dimensions?.sceneRect;
+  if (!size || !bounds || !docs.length || docs.some(d=>!d?.id) || new Set(docs.map(d=>d.id)).size!==docs.length || !(feet>0) || !(px?Number.isFinite:Number.isSafeInteger)(x) || !(px?Number.isFinite:Number.isSafeInteger)(y) || !(x||y)) return null;
+  const holds=(px,py)=>typeof bounds.contains==="function"?bounds.contains(px,py):px>=bounds.x&&px<bounds.x+bounds.width&&py>=bounds.y&&py<bounds.y+bounds.height;
   const distance=globalThis.canvas?.grid?.measurePath?.([{x:docs[0].x,y:docs[0].y},{x:docs[0].x+x*size,y:docs[0].y+y*size}])?.distance;
   const factor=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?0.3048:1;
   if (!(distance>0 && distance<=feet*factor+0.00001)) return null;
   const moves=docs.map(d=>({_id:d.id,x:d.x+x*size,y:d.y+y*size}));
-  return moves.every((m,i)=>docs[i].isOwner && docs[i].parent===scene && bounds.contains(m.x,m.y) &&
-    bounds.contains(m.x+docs[i].width*size-0.01,m.y+docs[i].height*size-0.01))?moves:null;
+  // On the map the GM moves whoever is not yours: a willing ally.
+  return moves.every((m,i)=>(px || docs[i].isOwner) && docs[i].parent===scene && holds(m.x,m.y) &&
+    holds(m.x+docs[i].width*scene.grid.size-0.01,m.y+docs[i].height*scene.grid.size-0.01))?moves:null;
 }
 function travelDocs237(actor,act) {
   const source=actor.token?.object ?? actorToken(actor);
@@ -479,7 +482,7 @@ export function validTravel237(actor,act,usage,checkBudget=true) {
   return !!scene && scene.id===plan.scene && docs.length===plan.start.length && docs.every((d,i)=>d?.id && d.id===plan.start[i]?.id &&
     (plan.start[i].z===undefined || d.elevation===plan.start[i].z) &&
     d?.x===plan.start[i].x && d?.y===plan.start[i].y) && !!travelOffsetV6(scene,docs,plan.dx,plan.dy,
-      checkBudget?10*(1+Number(usage.scaling??0)):Infinity);
+      checkBudget?10*(1+Number(usage.scaling??0)):Infinity,plan.px);
 }
 async function prepareTravel237(actor,act,usage) {
   if (SIX_PENDING.has(actor)) return;
@@ -488,8 +491,19 @@ async function prepareTravel237(actor,act,usage) {
   const docs=travelDocs237(actor,act);
   const scene=globalThis.canvas?.scene;
   const manual=()=>act.use({...usage,jjkTravel237:{manual:true}},{configure:true},{});
-  if (scene?.grid?.type!==1 || !docs.length || docs.some(d=>!d?.isOwner || d.parent!==scene)) return manual();
+  const places=placesEngine();
+  if ((scene?.grid?.type!==1 && !places?.ready()) || !docs.length || docs.some(d=>(!d?.isOwner && !places?.ready()) || d.parent!==scene)) return manual();
   const start=docs.map(d=>({id:d.id,x:d.x,y:d.y,z:d.elevation}));
+  if (places?.ready()) {
+    // As far as the energy left pays for: 10 feet for each step.
+    const step=act.id==="QdXYPPF95EqhZQSF"?2:1, feet=10*Math.max(1,Math.floor(places.energy(actor)/step));
+    const to=await places.pick(docs[0],{feet,title:act.item.name,label:t("Place.Teleport",{name:docs.map(d=>d.name).join(", "),feet})});
+    if (!to) return;
+    const next={...usage,jjkTravel237:{scene:scene.id,start,dx:to.x-start[0].x,dy:to.y-start[0].y,px:true}};
+    if (!validTravel237(actor,act,next,false)) return ui.notifications.warn(t("Place.Taken"));
+    next.scaling=Math.max(0,Math.ceil(places.feetTo(docs[0],to.centre)/10-0.000001)-1);
+    return await act.use(next,{configure:false},{});
+  }
   const pick=await foundry.applications.api.DialogV2.prompt({
     classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title:"Teleportation" },rejectClose:false,
     content:"<p>"+docs.map(d=>esc(d.name)).join(", ")+"</p><p>"+(esFive()?"Con consentimiento y destino libre, indica casillas. Derecha y abajo son positivas. Usa 0,0 para movimiento manual. Cerrar cancela sin gasto.":"Confirm consent and a clear destination. Enter squares, positive right/down. Use 0,0 for manual movement. Close to cancel without spending CE.")+'</p><label>X <input type="number" name="dx" value="0"></label><label>Y <input type="number" name="dy" value="0"></label>',
@@ -510,7 +524,8 @@ async function moveLimitlessV6(actor,act,usage) {
   if (!plan || plan.manual) return;
   if (!validTravel237(actor,act,usage)) return ui.notifications.warn(esFive()?"Las fichas cambiaron. Resuelve el movimiento con el DJ.":"Tokens changed. Resolve movement with the GM.");
   const scene=canvas.scene;
-  const moves=travelOffsetV6(scene,travelDocs237(actor,act),plan.dx,plan.dy,10*(1+Number(usage.scaling??0)));
+  const moves=travelOffsetV6(scene,travelDocs237(actor,act),plan.dx,plan.dy,10*(1+Number(usage.scaling??0)),plan.px);
+  if (plan.px && moves.some(m=>!scene.tokens.get(m._id)?.isOwner)) return void await viaTech("travelTokens",{actorUuid:actor.uuid,activityUuid:act.uuid,sceneId:scene.id,moves,feet:10*(1+Number(usage.scaling??0))});
   await scene.updateEmbeddedDocuments("Token",moves,{animate:false,teleport:true});
 }
 const clawWrites277=new WeakMap(), clawUses277=new WeakSet();

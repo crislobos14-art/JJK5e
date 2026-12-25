@@ -67,6 +67,41 @@
       "number": 1
      }
     }
+   },
+   "MasterPoints0001": {
+    "_id": "MasterPoints0001",
+    "type": "utility",
+    "name": "Share the ability points of a shikigami",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -79,9 +114,14 @@
    "prereq": {
     "level": 20
    },
-   "rev": "a714cc2bfe",
-   "automation": "partial",
-   "automationNotes": "The temporary hit points are automatic. Spend the ability points on the shikigami's sheet."
+   "rev": "620aab6c79",
+   "automation": "automated",
+   "automationNotes": "The temporary hit points are automatic. Share points equal to your level among the scores of one shikigami, even above 20: it has them each time it appears.",
+   "statPoints": {
+    "activity": "MasterPoints0001",
+    "budget": "@details.level",
+    "max": null
+   }
   }
  },
  "folder": "BuykVM3mAwDd71E2",

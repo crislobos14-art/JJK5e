@@ -302,14 +302,14 @@
    "technique": "Limitless",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "c4b157fbb7",
+   "automation": "automated",
+   "rev": "f9c4871593",
    "ceModCaps": {
     "080Ss5xCYIYFDac7": 1,
     "hmDEOeOosWC6PZ1p": 1,
     "CrushMaintain001": 1
    },
-   "automationNotes": "Both attacks spend at most your CE modifier before discounts. Repel deals 2d8 per CE and pushes 10 ft; at Maximum Output, creatures within 5 ft save with disadvantage (with Midi-QOL). Crush deals 3d8 per CE, pushes up to 10 ft, or 5 ft on a success, and restrains on a failure. At Maximum Output, keep crushing at the start of your turn: it repeats the save. The table checks that there is a wall within 10 ft of the target and that you are no more than 10 ft from it.",
+   "automationNotes": "Both attacks spend at most your CE modifier before discounts. Repel deals 2d8 per CE and pushes 10 ft; at Maximum Output, creatures within 5 ft save with disadvantage (with Midi-QOL). Crush deals 3d8 per CE, pushes up to 10 ft, or 5 ft on a success, and restrains on a failure. The module looks for a wall within 10 ft of the target and asks when the map has none. It ends if you are more than 10 ft from the target. After Maximum Output, a card at the start of your turn offers to keep crushing.",
    "forcedMove": {
     "080Ss5xCYIYFDac7": {
      "feet": 10
@@ -327,6 +327,19 @@
     "080Ss5xCYIYFDac7": {
      "within": 5
     }
+   },
+   "needsWall": {
+    "hmDEOeOosWC6PZ1p": 10
+   },
+   "turnAsk": [
+    {
+     "activity": "CrushMaintain001",
+     "while": "Restrained (Offensive Infinity)",
+     "maxed": "hmDEOeOosWC6PZ1p"
+    }
+   ],
+   "leash": {
+    "Restrained (Offensive Infinity)": 10
    }
   }
  },

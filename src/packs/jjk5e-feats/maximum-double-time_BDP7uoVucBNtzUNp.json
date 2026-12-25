@@ -40,10 +40,16 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -66,12 +72,40 @@
    "forTechniques": [
     "Prayer Song"
    ],
-   "rev": "3be79ee311",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. The additional movement, actions or turns are resolved at the table."
+   "rev": "5ed4d9b2d0",
+   "automation": "automated",
+   "automationNotes": "While your Prayer lasts, its beat goes up by 2 at the start of each of your turns, and with it the effect of the turn. It ends with the song.",
+   "selfEffects": {
+    "bxh1XZth9g8WlIOL": [
+     "DoubleTimeFx0001"
+    ]
+   }
   }
  },
  "folder": "gzL8Vv0WJ18xaevn",
  "sort": 300,
- "_key": "!items!BDP7uoVucBNtzUNp"
+ "_key": "!items!BDP7uoVucBNtzUNp",
+ "effects": [
+  {
+   "_id": "DoubleTimeFx0001",
+   "name": "Double Time",
+   "img": "modules/jjk5e/icons/techniques/prayer-song.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "doubleTime": true
+    }
+   },
+   "_key": "!items.effects!BDP7uoVucBNtzUNp.DoubleTimeFx0001"
+  }
+ ]
 }

@@ -276,13 +276,19 @@
    "technique": "Ten Shadows",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "b1bed7a7c6",
-   "automationNotes": "Putting an object in costs nothing; taking one out costs 1 CE and asks which. What is inside stays on your sheet, counts for your carrying capacity and cannot be used until you take it out. For the trap, the target rolls Acrobatics against your DC: use the darkness option on it first if it applies, or the domain option to skip the roll. The trapped creature repeats a Strength or Dexterity save at the end of its turns. The table keeps the weight of a trapped creature, its breath and where it reappears.",
+   "automation": "automated",
+   "rev": "88f1820362",
+   "automationNotes": "Putting an object in costs nothing; taking one out costs 1 CE and asks which. What is inside stays on your sheet, counts for your carrying capacity and cannot be used until you take it out. For the trap, the target rolls Acrobatics against your DC: with disadvantage in complete darkness or inside a veil, and without a roll inside your domain. The trapped creature counts for your carrying capacity, holds its breath for its Constitution modifier in minutes, repeats a Strength or Dexterity save at the end of its turns and comes out prone within 5 ft of you. The option for darkness is there for what the map does not show.",
    "shadowTrapDomain": "nF2O7kg7R8KzG5xw",
    "shadowStore": {
     "48qkc8s1CPwBVvK0": "withdraw",
     "ShadowStoreItem1": "deposit"
+   },
+   "shadowTrap": {
+    "check": "mHQIg1Nb1IHki6pW",
+    "domain": "nF2O7kg7R8KzG5xw",
+    "dark": "PuKBPcCWXBtLyQwQ",
+    "effect": "ox7U9rokaQeYgWdN"
    }
   }
  },

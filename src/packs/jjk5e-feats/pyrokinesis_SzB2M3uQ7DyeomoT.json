@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "PyroSpellsLearn1": {
+    "_id": "PyroSpellsLearn1",
+    "type": "utility",
+    "name": "Two fire spells of 4th level or lower",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
@@ -37,12 +74,17 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "55d92462d8",
-   "automation": "partial",
-   "automationNotes": "Fire damage of your techniques repeats its 1s once. Enable the effect if you chose the resistance. If you chose spells, add them to the sheet.",
+   "rev": "e8e9f9c27f",
+   "automation": "assisted",
+   "automationNotes": "Choose one benefit each time you take it. Resistance: enable the effect; the 1s on fire damage of your techniques are rerolled once. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they deal fire damage.",
    "rerollLow": {
     "max": 1,
     "only": "fire"
+   },
+   "learnSpells": {
+    "activity": "PyroSpellsLearn1",
+    "n": 2,
+    "max": 4
    }
   }
  },

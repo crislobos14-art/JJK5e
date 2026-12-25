@@ -101,9 +101,10 @@
    "technique": "Body Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "The activity charges 1 CE during a long rest. Apply the body swap on the sheet with the GM: the body's ability scores except Intelligence, Wisdom and Charisma, its racial features and its cursed energy features. Others can notice with a DC 30 Insight check.",
-   "automation": "partial",
-   "rev": "4e06e50f0e"
+   "automationNotes": "During a long rest, target the corpse and choose which of its innate technique, cursed energy and racial features come with it. Its Strength, Dexterity, Constitution, proficiencies and languages replace yours while the effect lasts; your mental scores and class features stay. Moving into another body, or deleting the effect, takes all of that away. Others notice with a DC 30 Insight check, with advantage if they knew the owner.",
+   "automation": "automated",
+   "rev": "7cc34b9dde",
+   "bodyTake": "P9IpMoskuDAa5VWI"
   }
  },
  "folder": "suKJQVV38yYdZJCL",

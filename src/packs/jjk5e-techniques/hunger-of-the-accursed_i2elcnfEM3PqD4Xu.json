@@ -120,8 +120,8 @@
    "technique": "Voracity",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "b6fb928f3b",
+   "automation": "assisted",
+   "rev": "10ec9b1e58",
    "costWithItem": {
     "nCXaUY7ZzL3xGLo4": {
      "items": [
@@ -136,7 +136,7 @@
      "cost": 2
     }
    },
-   "automationNotes": "Target the dead creature and choose what to steal from its sheet: it is added to yours for 1 hour (24 hours from 6th) and removed at the end. Limits by CE modifier are checked. Body changes and creature type are described at the table; an ability missing from the sheet can be taken by hand."
+   "automationNotes": "Target the dead creature and choose what to steal from its sheet: it is added to yours for 1 hour (24 hours from 6th) and removed at the end. Limits by CE modifier are checked. The table describes the changes of your body and your creature type; an ability missing from the sheet can be taken by hand."
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

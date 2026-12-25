@@ -1107,6 +1107,9 @@ export const ACTIVITY_ES = Object.freeze({
   "Transmute willing creatures: Harden (2 CE)": "Transmutar a criaturas voluntarias: Harden (2 EM)",
   "Transmute willing creatures: Slick (2 CE)": "Transmutar a criaturas voluntarias: Slick (2 EM)",
   "Transmute willing creatures: Shell (1 CE per 5 temp HP)": "Transmutar a criaturas voluntarias: Shell (1 EM por 5 PG temporales)",
+  "Prepare a circle here (binding vow)": "Preparar un círculo aquí (voto vinculante)",
+  "Share the stat points of your centipede": "Repartir los puntos de característica de tu ciempiés",
+  "Choose the features you keep from past bodies": "Elegir los rasgos que conservas de cuerpos anteriores",
 });
 /** Spanish label of an activity name, or the name itself. */
 export const activityNameEs = (name) => [ACTIVITY_ES, OTHER_ACTIVITY_ES].find((list) => Object.hasOwn(list, String(name ?? "")))?.[name] ?? name;

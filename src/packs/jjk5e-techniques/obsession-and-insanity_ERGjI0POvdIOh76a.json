@@ -66,9 +66,9 @@
   "jjk5e": {
    "technique": "Faceless God",
    "level": 6,
-   "automationNotes": "At 50% corruption, concentration ends and activities that require it are blocked. At 90%, use the affected creature's JJK panel to roll its Wisdom save and, on a failure, a direction. The GM adjudicates the movement.",
-   "automation": "partial",
-   "rev": "3ec67641f6"
+   "automationNotes": "At 50% corruption, concentration ends and activities that require it are blocked. At the start of its turn, whoever has 25% or more rolls Paranoia, with a smaller die for each step, and from 90% makes the Wisdom save and, on a failure, rolls a direction. The manual does not say how far it moves: the GM decides.",
+   "automation": "assisted",
+   "rev": "9f93d06300"
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

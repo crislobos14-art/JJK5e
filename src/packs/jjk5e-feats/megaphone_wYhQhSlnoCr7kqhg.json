@@ -81,9 +81,9 @@
    "forTechniques": [
     "Cursed Speech"
    ],
-   "rev": "123f05f726",
-   "automation": "partial",
-   "automationNotes": "For 1 minute your cursed words wear out the megaphone, with twice your CE score in hit points, and not your vocal cords. At 0 it disappears. Place the 60-foot cone on the map yourself."
+   "rev": "41cdf2e9fc",
+   "automation": "automated",
+   "automationNotes": "For 1 minute your cursed words ask for a 60-ft cone and wear out the megaphone, with twice your CE score in hit points, and not your vocal cords. At 0 it disappears."
   }
  },
  "folder": "d9an5RUaI1VEAGca",
