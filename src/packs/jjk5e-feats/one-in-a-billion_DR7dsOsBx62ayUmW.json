@@ -34,7 +34,7 @@
    "vBXGeu47k2YfldAn": {
     "_id": "vBXGeu47k2YfldAn",
     "type": "utility",
-    "name": "Use: One In A Billion",
+    "name": "Your next feature is free and at its maximum (long rest)",
     "activation": {
      "type": "special",
      "condition": ""
@@ -50,6 +50,12 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    },
    "BillionMaximum01": {
@@ -117,16 +123,17 @@
     "level": 15,
     "breakthroughs": 1
    },
-   "rev": "13869f70ba",
-   "automation": "partial",
-   "automationNotes": "The damage of your features repeats its 1s and 2s once. The maximum damage has its own activity: your next damage roll takes the highest value of each die. For the free feature, use it at its highest CE and undo the expense from the JJK panel.",
+   "rev": "e7c7549a94",
+   "automation": "automated",
+   "automationNotes": "The damage of your features repeats its 1s and 2s once. The maximum damage has its own activity: your next damage roll takes the highest value of each die. The free feature too: the next one that costs CE costs 0 and counts as if you had spent its maximum.",
    "rerollLow": {
     "max": 2,
     "only": "feature"
    },
    "maximizeNext": [
     "BillionMaximum01"
-   ]
+   ],
+   "freeFeature": "vBXGeu47k2YfldAn"
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

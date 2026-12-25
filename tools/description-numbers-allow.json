@@ -302,5 +302,17 @@
  "Y4dv3CGqUaPgeAZk.MandalaExplosive.save.con": {
   "where": "Domain Expansion: Mandala of Dependant Origination | Initiative 20: domain-wide Explosive",
   "reason": "La salvación viene de Areal Transmute, que el dominio usa en toda su área; revisado contra el manual el 2026-12-24."
+ },
+ "Y4dv3CGqUaPgeAZk.MandalaHarden001.ce": {
+  "where": "Domain Expansion: Mandala of Dependant Origination | Transmute willing creatures: Harden (2 CE)",
+  "reason": "El coste viene de Chemical Formulae, que el dominio deja usar en criaturas voluntarias; revisado contra el manual el 2026-12-25."
+ },
+ "Y4dv3CGqUaPgeAZk.MandalaSlick0001.ce": {
+  "where": "Domain Expansion: Mandala of Dependant Origination | Transmute willing creatures: Slick (2 CE)",
+  "reason": "El coste viene de Chemical Formulae, que el dominio deja usar en criaturas voluntarias; revisado contra el manual el 2026-12-25."
+ },
+ "Y4dv3CGqUaPgeAZk.MandalaShell0001.ce": {
+  "where": "Domain Expansion: Mandala of Dependant Origination | Transmute willing creatures: Shell (1 CE per 5 temp HP)",
+  "reason": "El coste viene de Chemical Formulae, que el dominio deja usar en criaturas voluntarias; revisado contra el manual el 2026-12-25."
  }
 }

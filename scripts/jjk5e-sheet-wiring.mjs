@@ -4,11 +4,11 @@
  */
 import { MODULE_ID, ceMod, characterLevel, effChanges, hasFeatureNamed, liveWard } from "./jjk5e-base.mjs";
 import { onHook } from "./jjk5e-hook-bus.mjs";
-import { collisionDice, connectedSwarms, devourRefusal, devourableAbilities, fateRounds, ignitedDice, ignitionRanOut, imbuedToolChanges, mergedSwarm } from "./jjk5e-technique-rules.mjs";
+import { baseForm, collisionDice, connectedSwarms, devourRefusal, devourableAbilities, fateRounds, ignitedDice, ignitionRanOut, imbuedToolChanges, mergedSwarm } from "./jjk5e-technique-rules.mjs";
 
 export function connectSheetRules(d) {
   const {
-    ui, t, esc, isActiveGM, promptField, reportError, chat, fxData, setTechniqueDuration, updateOutputActivity, applyScaling, tokenDistance, originItem, originActor, pickWeapon
+    ui, t, esc, isActiveGM, promptField, reportError, chat, fxData, setTechniqueDuration, updateOutputActivity, applyScaling, tokenDistance, originItem, originActor, pickWeapon, missingPrereqs
   } = d;
 
   /* ---- 3.28: techniques that asked to edit a sheet (scripts/jjk5e-technique-rules.mjs) ---- */
@@ -71,7 +71,7 @@ export function connectSheetRules(d) {
   /* Voracity: choose what to take from the corpse before paying. */
   const DEVOUR_PENDING = new Set();
   const devoured = (actor) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && e.flags?.[MODULE_ID]?.devoured).map((e) => ({ id: e.id, ...e.flags[MODULE_ID].devoured }));
-  const DEVOUR_GROUPS = ["feature", "attack", "movement", "sense", "resistance", "immunity", "condition", "statistic"];
+  const DEVOUR_GROUPS = ["technique", "feature", "attack", "movement", "sense", "resistance", "immunity", "condition", "statistic"];
   function devourLabel(key, kind) {
     const D = CONFIG.DND5E ?? {};
     if (kind === "movement") return t(`Tech.Move.${key}`);
@@ -102,9 +102,13 @@ export function connectSheetRules(d) {
         donor = selectedActors().filter((a) => a !== actor);
         if (donor.length !== 1 || Number(donor[0].system?.attributes?.hp?.value) > 0) { ui.notifications.warn(t("Tech.DevourTarget")); return null; }
         [donor] = donor;
+        // Necrophage: «if the creature’s CR equals your level».
+        const cr = Number(donor.system?.details?.cr);
+        if (item.flags?.[MODULE_ID]?.devours === activity.id && Number.isFinite(cr) && cr !== characterLevel(actor)) { ui.notifications.warn(t("Tech.NecrophageCR", { cr, level: characterLevel(actor) })); return null; }
         sourceUuid = donor.uuid; source = donor.name;
         const taken = new Set(devoured(actor).filter((d) => d.source === sourceUuid).map((d) => d.key));
-        options = devourableAbilities(donor, devourLabel).filter((o) => !taken.has(o.key));
+        const eats = hasFeatureNamed(actor, "Cannibalism") && (donor.system?.details?.type?.value ?? "humanoid") === "humanoid";
+        options = devourableAbilities(donor, devourLabel, eats ? (x) => (Number(x.flags?.[MODULE_ID]?.level) || 1) <= characterLevel(actor) && !missingPrereqs(actor, x).length : null).filter((o) => !taken.has(o.key));
         const why = devourRefusal(devoured(actor).map((d) => ({ source: d.source })), sourceUuid, { cemod: ceMod(actor), level: characterLevel(actor) });
         if (why) { ui.notifications.warn(t(`Tech.DevourLimit.${why}`)); return null; }
       }
@@ -115,7 +119,7 @@ export function connectSheetRules(d) {
       const option = options.find((o) => o.key === picked);
       if (picked !== "manual" && !option) return null;
       const choice = option ? { key: option.key, group: option.group, name: option.name, changes: option.changes ?? null, memory: option.memory ?? null,
-        from: past ? option.from : source, source: past ? option.source : sourceUuid, data: past ? option.data ?? null : option.item ? donor.items.get(option.item)?.toObject() ?? null : null } : { manual: true, from: source, source: sourceUuid };
+        from: past ? option.from : source, source: past ? option.source : sourceUuid, data: past ? option.data ?? null : option.item ? (option.group === "technique" ? baseForm : (x) => x)(donor.items.get(option.item)?.toObject() ?? null) : null } : { manual: true, from: source, source: sourceUuid };
       // Gourmand: half the hit points of the creature it came from.
       choice.hp = past ? option?.hp ?? null : Number(donor?.system?.attributes?.hp?.max) || null;
       return await activity.use({ ...usage, jjkDevour: choice }, { configure: false }, message ?? {});
@@ -150,8 +154,9 @@ export function connectSheetRules(d) {
   const FATE_EXTRA = new Map();
   onHook("dnd5e.preUseActivity", (activity, usage, _dialog, message) => {
     const actor = activity?.actor ?? activity?.item?.actor, technique = activity?.item?.flags?.[MODULE_ID]?.technique;
-    if (!actor || !technique) return;
-    if ([DEVOUR, DEVOUR_MORE, REGURGITATE].includes(activity.id) && !usage?.jjkDevour) {
+    const corpse = !!activity?.id && activity.item?.flags?.[MODULE_ID]?.devours === activity.id;
+    if (!actor || (!technique && !corpse)) return;
+    if ((corpse || [DEVOUR, DEVOUR_MORE, REGURGITATE].includes(activity.id)) && !usage?.jjkDevour) {
       if (actor.isOwner) chooseDevoured(actor, originalActivity(activity), { ...usage }, message).catch((err) => reportError("voracity", err));
       return false;
     }
@@ -165,7 +170,7 @@ export function connectSheetRules(d) {
   });
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
     const item = activity?.item, actor = activity?.actor ?? item?.actor, steps = 1 + (Number(usage?.scaling) || 0);
-    if (!item?.flags?.[MODULE_ID]?.technique || !actor?.isOwner) return;
+    if (!(item?.flags?.[MODULE_ID]?.technique || item?.flags?.[MODULE_ID]?.devours) || !actor?.isOwner) return;
     if (activity.id === TOOL_IMBUE) await imbueTool(actor, item, steps);
     else if (activity.id === SEANCE_START && !usage?.jjkSeance) await askSeanceDC(actor, item);
     else if (activity.id === SWARM_MERGE) await mergeSwarms(actor);

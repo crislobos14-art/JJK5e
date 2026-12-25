@@ -174,9 +174,9 @@
     "Yu9mgJ1mdFKudMBa": 1,
     "chqpgCFu0whYbncy": 1
    },
-   "automationNotes": "Target the creature that crosses your Simple Domain: the module allows one draw per creature and round. Make the weapon attack, and on a hit spend CE on more damage (the die of the weapon you attacked with) or on AC and saves.",
-   "automation": "partial",
-   "rev": "f64cc47409",
+   "automationNotes": "When an enemy crosses the edge of your Simple Domain by itself, a card offers the draw and makes the weapon attack: one per creature and round. On a hit, spend CE on more damage (the die of the weapon you attacked with) or on AC and saves.",
+   "automation": "automated",
+   "rev": "14ab18aab6",
    "needsEffect": {
     "names": [
      "Simple Domain"
@@ -187,7 +187,11 @@
    },
    "weaponDie": [
     "Yu9mgJ1mdFKudMBa"
-   ]
+   ],
+   "crossing": {
+    "activity": "LibkVXhrWQuBNhX9",
+    "way": "both"
+   }
   }
  },
  "folder": "afNhLz8cb88QgbyD",

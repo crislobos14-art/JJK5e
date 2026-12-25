@@ -38,14 +38,58 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "hour",
      "concentration": false
     }
+   },
+   "TsukumogamiActs1": {
+    "_id": "TsukumogamiActs1",
+    "type": "utility",
+    "name": "Your Tsukumogami attacks (once per turn)",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -68,9 +112,18 @@
    "forTechniques": [
     "Tool Manipulation"
    ],
-   "rev": "12d33b6261",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "ef397b5d45",
+   "automation": "automated",
+   "automationNotes": "Choose the cursed tool: it is awake for 1 hour, one at a time. On your turn it makes one weapon attack of its own while you hold it; Dash, Disengage, Hide and Use an Object need no roll. Wind Scythe and the damage reduction of the tool guard roll three more dice while it is awake: use them with that tool.",
+   "sentience": {
+    "wake": "FOEfL5V75e4Wv1xM",
+    "act": "TsukumogamiActs1"
+   },
+   "extraDice": {
+    "FFSv2ilzd3aMzoWD": 3,
+    "WindScytheFloat1": 3,
+    "XfNxQcO26sDUAC0J": 3
+   }
   }
  },
  "folder": "U8kbD3GeDP98vXc5",

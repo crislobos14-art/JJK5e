@@ -35,9 +35,10 @@
      ]
     ]
    },
-   "rev": "1e3e33f614",
-   "automationNotes": "Carry capacity +3 × level is applied. Objects stored in the body (up to half your carry capacity) are tracked by hand.",
-   "automation": "partial"
+   "rev": "89c8ad20e2",
+   "automationNotes": "Carry capacity +3 × level is applied. The feature adds a container to your sheet, «Inside the body», whose limit is half your carry capacity and follows your Strength.",
+   "automation": "automated",
+   "bodyStore": true
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

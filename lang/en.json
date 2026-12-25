@@ -3123,7 +3123,24 @@
       "NeedsHurt": "Only while you are below your hit point maximum."
     },
     "Circuit": {
-      "OpenBurn": "Open Circuit: {name} takes {dmg} necrotic damage for the cursed energy used."
+      "OpenBurn": "Open Circuit: {name} takes {dmg} necrotic damage for the cursed energy used.",
+      "Counts": "{name}: {n} CE count as {as}.",
+      "None": "{name} has no Circuit of yours.",
+      "Hot": "Your technique is overheated: no Circuit for 1 minute.",
+      "TooMany": "A target can have {n} circuits at most.",
+      "Cap": "You already have your maximum of circuits: {n}.",
+      "NoTool": "You have no weapon, armor or tool to carry the circuit.",
+      "Apply": "Apply the circuit",
+      "Tool": "On which item?",
+      "Enhance": "Enhancement",
+      "Damage": "+{n} necrotic damage on a hit",
+      "AC": "+{n} to AC",
+      "Cost": "Its features cost {n} CE less",
+      "PickOne": "Choose an enhancement.",
+      "Picks": "Included: {n}",
+      "Extra": "{n} CE more for Layered Grid",
+      "Layer": "Layered circuits: +{n}",
+      "Overheated": "Overheated"
     },
     "Corpse": {
       "NoCore": "Target one cursed corpse with a cursed energy pool (its core) to imbue it.",
@@ -3682,7 +3699,10 @@
       "Refined": "{name} deals your CE modifier more in dice inside your domain.",
       "Noticed": "Cursed energy check of {name} (DC {dc})",
       "NotDistracted": "{name} keeps its guard up: no reaction spent.",
-      "Festered": "{name} becomes the Festering Life Sword until your next long rest."
+      "Festered": "{name} becomes the Festering Life Sword until your next long rest.",
+      "LuckAsk": "Your domain answers another one: pay 20 CE or roll 2d20.",
+      "LuckPay": "Pay 20 CE",
+      "LuckRoll": "Roll 2d20"
     },
     "Adv": {
       "ZeroMass": "You need more than 10 mass decreases active.",
@@ -4042,7 +4062,8 @@
         "resistance": "Resistances",
         "immunity": "Immunities",
         "condition": "Condition immunities",
-        "statistic": "Armor Class and abilities"
+        "statistic": "Armor Class and abilities",
+        "technique": "Innate techniques"
       },
       "Move": {
         "walk": "Walk",
@@ -4051,7 +4072,8 @@
         "climb": "Climb",
         "burrow": "Burrow"
       },
-      "IgnitionAfter": "The ignition ran its full minute: technique extinguished for 1 minute, no cursed energy regained until the end of its next turn and maximum reduced until a long rest."
+      "IgnitionAfter": "The ignition ran its full minute: technique extinguished for 1 minute, no cursed energy regained until the end of its next turn and maximum reduced until a long rest.",
+      "NecrophageCR": "Necrophage needs a creature whose CR ({cr}) equals your level ({level})."
     },
     "Board": {
       "Pushed": "{name} is pushed {n} ft.",
@@ -4246,6 +4268,92 @@
         "value": "{n} HP ({from} to {to})",
         "temp": "{n} temporary HP ({from} to {to})",
         "tempmax": "{n} maximum HP ({from} to {to})"
+      }
+    },
+    "Settle": {
+      "Back": "{name} recovers {n} hit points.",
+      "Without": "{name} loses {effects}.",
+      "With": "{name} suffers {effects}.",
+      "Takes": "{name} takes {n} damage.",
+      "Damage": "{name}: {old} damage becomes {n}.",
+      "Nothing": "Nothing of the first result had been applied.",
+      "RollDamage": "{name} now hits {targets}.",
+      "RollCritical": "{name} is a critical hit against {targets}.",
+      "Roll": "Roll the damage",
+      "MissedRanged": "The shot of {name} misses. You can send it back."
+    },
+    "Opening": {
+      "Title": "Free weapon attack",
+      "Attack": "Attack",
+      "Which": "Which weapon?",
+      "Free": "{n} against {name}, without spending an action",
+      "NoWeapon": "You have no weapon equipped.",
+      "NoMelee": "You have no melee weapon equipped.",
+      "NotDodging": "Take the Dodge action first.",
+      "Gone": "That moment has passed.",
+      "Enters": "{name} enters your Simple Domain: {item}.",
+      "Leaves": "{name} leaves your Simple Domain: {item}.",
+      "Counter": "Strike back (reaction)",
+      "Blossom": "{name} attacks you: Falling Blossom Emotion strikes first, with advantage and as a critical hit.",
+      "NoDomain": "Open your Simple Domain first.",
+      "NotNow": "Not now",
+      "Reached": "Your Simple Domain now covers",
+      "TwoFree": "{n} free weapon attacks. Uses left: {left}",
+      "DollSaves": "{name} shares the saving throw and succeeds.",
+      "DollFails": "{name} shares the saving throw and fails.",
+      "NoUnarmed": "You have no unarmed strike on your sheet."
+    },
+    "Quicken": {
+      "Billion": "One In A Billion: the next feature that costs cursed energy is free and counts as its maximum."
+    },
+    "Craft": {
+      "NoCorpse": "You have no cursed corpse on the scene, or you lack Corpse Tactics.",
+      "Order": "Give the orders",
+      "PickTactic": "Choose at least one tactic.",
+      "UpTo": "Up to {n} tactics.",
+      "Arm": "Arm it",
+      "Part": "Body part",
+      "More": "Damage",
+      "Place": "{n} CE. It goes off at the end of your next turn",
+      "Armed": "Armed body part",
+      "NoCombat": "There is no combat: roll the detonation by hand when it is due.",
+      "Boom": "The body part goes off. Within {feet} ft: {names}.",
+      "BoomEmpty": "The body part goes off with nobody within {feet} ft.",
+      "NoMark": "You have marked nobody.",
+      "OutOfRange": "{name} is not within {feet} ft on this scene.",
+      "Tracks": "Cursed Tracking: {name}",
+      "HiddenMark": "{name} carries a hidden mark and does not know it. Investigation DC {dc} to notice it, or if somebody points it out.",
+      "Found": "{name} is {feet} ft away, to the {way}.",
+      "NoTools": "You have no tools on your sheet.",
+      "Imbue": "Imbue",
+      "WhichTools": "Which tools?",
+      "ToolHint": "+1 for each CE, up to your CE modifier",
+      "ImbuedTools": "Imbued tools: {name} +{n}",
+      "Wake": "Wake it up",
+      "WhichTool": "Which tool wakes up?",
+      "OneTsukumogami": "One at a time, for 1 hour",
+      "Asleep": "No tool of yours is awake.",
+      "Awake": "Tsukumogami: {name}",
+      "Body": "Inside the body",
+      "BodyText": "What you keep in your body cannot be taken against your will unless you die.",
+      "Head": "Sacrifice kills {name}: a Head of Orochi is yours without cost. Heads: {n} of 8.",
+      "Heads": "You have {n} of the eight Heads.",
+      "NoHead": "You have no Head of Orochi summoned.",
+      "Parts": {
+        "tiny": "Tiny: tooth, finger, hair",
+        "small": "Small: ear, nose",
+        "medium": "Medium: hand, foot",
+        "large": "Large: arm, leg"
+      },
+      "Way": {
+        "n": "north",
+        "ne": "northeast",
+        "e": "east",
+        "se": "southeast",
+        "s": "south",
+        "sw": "southwest",
+        "w": "west",
+        "nw": "northwest"
       }
     }
   }

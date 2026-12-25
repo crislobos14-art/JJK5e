@@ -214,8 +214,8 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "automation": "partial",
-   "rev": "19773146c7",
+   "automation": "automated",
+   "rev": "0e2545692a",
    "summons": {
     "2VWUpsb1r3TIwJ5X": {
      "name": "Head of Orochi",
@@ -232,7 +232,12 @@
      "unique": true
     }
    },
-   "automationNotes": "The first Head appears for free when Sacrifice kills a humanoid: use the summon and recover the 3 CE. Each Head replaces one of your Fangs. Yamata no Orochi keeps its own proficiency bonus and is berserk: you command it with a DC 20 Cursed Energy check."
+   "automationNotes": "When Sacrifice kills a humanoid, a card offers the Head of Orochi without cost and the module counts it. The bonus action unsummons one. Each Head replaces one of your Fangs. With eight Heads you can incarnate Yamata no Orochi, which keeps its own proficiency bonus and is berserk: you command it with a DC 20 Cursed Energy check.",
+   "orochiHeads": {
+    "head": "2VWUpsb1r3TIwJ5X",
+    "incarnate": "zAd6coUHBFjED9x5",
+    "release": "5aoV1hPsSMn0KUGt"
+   }
   }
  },
  "folder": "ScNBVqds1jNrXfTg",

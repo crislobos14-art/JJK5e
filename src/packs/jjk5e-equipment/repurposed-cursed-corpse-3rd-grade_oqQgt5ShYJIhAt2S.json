@@ -308,7 +308,7 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "91536858dc",
+   "rev": "9da21c989c",
    "summons": {
     "B3k8v50ji0sBYO5c": {
      "name": "Giant Fly",
@@ -327,8 +327,8 @@
      "count": 1
     }
    },
-   "automation": "partial",
-   "automationNotes": "Use the figurine you have: the creature comes from the monster compendium of D&D 5e, as a construct, and leaves when its time ends. The dog rests 7 days and the others 2. The table gives the dog its Intelligence of 8, its Common and its blindsight of 60 ft.",
+   "automation": "automated",
+   "automationNotes": "Use the figurine you have: the creature comes from the monster compendium of D&D 5e, as a construct, and leaves when its time ends. The dog rests 7 days and the others 2. The dog has Intelligence 8, Common and blindsight 60 ft. Animal Messenger on the raven and the telepathy of the owl need no roll.",
    "restsFor": {
     "B3k8v50ji0sBYO5c": {
      "seconds": 172800
@@ -341,6 +341,17 @@
     },
     "8FJxwArQsMNtXMnH": {
      "seconds": 172800
+    }
+   },
+   "summonTraits": {
+    "Sj9fhPfa9M8qqUJC": {
+     "set": {
+      "system.abilities.int.value": 8,
+      "system.attributes.senses.ranges.blindsight": 60
+     },
+     "languages": [
+      "common"
+     ]
     }
    }
   }

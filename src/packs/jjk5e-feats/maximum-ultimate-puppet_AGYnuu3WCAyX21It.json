@@ -23,6 +23,112 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "UltimatePuppet01": {
+    "_id": "UltimatePuppet01",
+    "type": "summon",
+    "name": "Summon Ultimate Puppet (20 CE)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "@details.level * (@summon.flags.jjk5e.puppetDie / 2 + 1 + @summon.abilities.con.mod) - 1",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "9kCxPsRshNC87G2z",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Wooden Puppet",
+      "types": [],
+      "uuid": "Actor.SAgGWJARBH2Kvk5B"
+     },
+     {
+      "_id": "yBBo99PZkeX4Ty5c",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Stone Puppet",
+      "types": [],
+      "uuid": "Actor.hHrMG8LLPTMGfxE6"
+     },
+     {
+      "_id": "LcrjhpcyZcFvkjst",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Iron Puppet",
+      "types": [],
+      "uuid": "Actor.DjUa6BNVrfgfyeBf"
+     },
+     {
+      "_id": "8768DPQQvTH6W8gT",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Modern Metal Puppet",
+      "types": [],
+      "uuid": "Actor.dC4c5ohophg9kFt5"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
+   }
   }
  },
  "flags": {
@@ -37,9 +143,26 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "dfc0d0b9f6",
-   "automationNotes": "Build a puppet of your Ultimate Puppet with double traits for double resources, time and CE.",
-   "automation": "manual"
+   "rev": "9f19ecd2b7",
+   "automationNotes": "The puppet has twice the traits of the Absolute Puppet, four of each tier, for twice the CE. The module asks for the points and the traits and builds its sheet. The double materials and time to make it, and the spells of Minor Magic or Major Magic, are for the table.",
+   "automation": "partial",
+   "ceCosts": {
+    "UltimatePuppet01": 20
+   },
+   "summons": {
+    "UltimatePuppet01": {
+     "name": "Wooden Puppet",
+     "count": 1
+    }
+   },
+   "puppetBuild": {
+    "UltimatePuppet01": {
+     "minor": 4,
+     "lesser": 4,
+     "advanced": 4,
+     "absolute": 4
+    }
+   }
   }
  },
  "folder": "tHLyqviVXptUEOWk",

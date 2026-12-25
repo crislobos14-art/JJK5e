@@ -120,9 +120,9 @@
      ]
     ]
    },
-   "rev": "306490370c",
-   "automation": "partial",
-   "automationNotes": "Defensive guaranteed-hit protection and offensive readiness are automated; GM adjudicates the actual reaction attack."
+   "rev": "343ceaa1d8",
+   "automation": "automated",
+   "automationNotes": "Against guaranteed hits the protection is automatic. With the offensive form ready, whoever attacks you brings a card: your reaction makes a melee weapon attack with advantage that hits as a necrotic critical, and the form ends. Resolve it before the attack that called it."
   }
  },
  "folder": "w6CtJKH5qYx1fgN4",

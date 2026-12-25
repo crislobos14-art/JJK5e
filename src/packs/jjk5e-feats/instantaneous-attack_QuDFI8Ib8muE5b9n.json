@@ -91,13 +91,18 @@
    "forTechniques": [
     "New Shadow Style"
    ],
-   "rev": "c58227e63f",
-   "automationNotes": "The activity checks that your Simple Domain is active and that you have not used it this round. Then make the attack with your weapon.",
-   "automation": "partial",
+   "rev": "d2c2abd906",
+   "automationNotes": "When an enemy enters your Simple Domain by itself, a card offers the melee attack, once per round.",
+   "automation": "automated",
    "needsEffect": {
     "names": [
      "Simple Domain"
     ]
+   },
+   "crossing": {
+    "activity": "6FkuNP5b8qvrCMpF",
+    "way": "enter",
+    "melee": true
    }
   }
  },

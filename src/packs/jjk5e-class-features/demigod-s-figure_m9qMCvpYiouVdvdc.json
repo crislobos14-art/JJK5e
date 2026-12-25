@@ -23,9 +23,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "04c9341799",
-   "automationNotes": "Exhaustion thresholds are doubled: track by hand.",
-   "automation": "manual"
+   "rev": "c19f8bf8ef",
+   "automationNotes": "The penalties of exhaustion count half your levels, rounded down. Holding your breath, food, water and the souls of objects are for the table.",
+   "automation": "partial",
+   "halfExhaustion": true
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

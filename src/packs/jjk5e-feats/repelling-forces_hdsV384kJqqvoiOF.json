@@ -23,8 +23,8 @@
   "activities": {
    "4OrVIBcE4ixwcXL0": {
     "_id": "4OrVIBcE4ixwcXL0",
-    "type": "damage",
-    "name": "Bonus Action (1+ CE): bludgeoning damage",
+    "type": "utility",
+    "name": "Bonus Action (1 to 3 CE): repel marked creatures",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -42,30 +42,18 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "damage": {
-     "parts": [
-      {
-       "number": 2,
-       "denomination": 8,
-       "bonus": "",
-       "types": [
-        "bludgeoning"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "mode": "whole",
-        "number": 2
-       }
-      }
-     ]
-    }
+    "effects": []
    }
   },
   "prerequisites": {
@@ -91,9 +79,19 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "b1e5678847",
-   "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "rev": "8b4fcd631c",
+   "automation": "automated",
+   "automationNotes": "Target the marked creatures: all of them move 10 ft for each CE away from the one with the most cursed energy, which stays. If a wall or a creature stops one, the GM's card applies 2d8 bludgeoning.",
+   "forcedMove": {
+    "4OrVIBcE4ixwcXL0": {
+     "feet": 10,
+     "perStep": 10,
+     "onUse": true,
+     "origin": "strongest",
+     "bodies": true,
+     "impact": "2d8"
+    }
+   }
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

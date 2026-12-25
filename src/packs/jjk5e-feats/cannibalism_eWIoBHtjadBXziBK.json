@@ -37,9 +37,9 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "398491a33f",
-   "automationNotes": "Hunger of the Accursed can take features from dead humanoids (no Domain Expansions).",
-   "automation": "manual"
+   "rev": "b9076d254d",
+   "automationNotes": "Hunger of the Accursed also shows the innate techniques of a dead humanoid, never its domains, if you have the level and the prerequisites. What you take works only in its base form: no extra CE, except the 2 of Digestion's Output. How your appearance changes is for the table.",
+   "automation": "automated"
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

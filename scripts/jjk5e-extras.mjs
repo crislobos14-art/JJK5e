@@ -15,6 +15,7 @@
  *   weaponDamage { [activityId]: { mode: "slash" | "add" | "only", type?, kind?: "melee" | "ranged" | "slashing", effect?: name } }
  *   hitDieCE     [activityId]        spends a hit die of the sheet and gives back the CE modifier
  */
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 export const FASTER = Object.freeze({ action: "bonus", bonus: "reaction", reaction: "special" });
 /** Hours that have passed whole, and the seconds that wait for the next one. Pure. */
 export function wholeHours(waiting, seconds) {
@@ -345,8 +346,13 @@ export function connectExtras(d) {
     if (!original || LUCKY.has(actor.uuid)) return false;
     LUCKY.set(actor.uuid, null);
     (async () => {
-      const cost = await new Roll("2d20").evaluate(), have = d.poolOf(actor);
-      await cost.toMessage?.({ speaker: ChatMessage.getSpeaker?.({ actor }), flavor: t("Extra.LuckCost") });
+      // «If you expand your domain as a reaction to another Domain Expansion, you can choose to spend 20 CE or to roll 2d20.»
+      const fixed = d.answersDomain(actor, activity) ? await askInk({ title: activity.item.name, width: 420, action: t("Common.OK"), cancel: t("Common.Cancel"),
+        content: inkGroup(t("Extra.LuckAsk"), [["20", t("Extra.LuckPay")], ["roll", t("Extra.LuckRoll")]].map(([value, label], i) => inkCard({ type: "radio", name: "cost", value, label, checked: !i })).join("")),
+        read: (form) => [...form.querySelectorAll('input[name="cost"]')].find((x) => x.checked)?.value ?? null }) : "roll";
+      if (!fixed) return void LUCKY.delete(actor.uuid);
+      const cost = await new Roll(fixed === "20" ? "20" : "2d20").evaluate(), have = d.poolOf(actor);
+      if (fixed !== "20") await cost.toMessage?.({ speaker: ChatMessage.getSpeaker?.({ actor }), flavor: t("Extra.LuckCost") });
       LUCKY.delete(actor.uuid);
       if (have < Math.max(20, cost.total)) return ui.notifications.warn(t("Extra.LuckShort", { n: cost.total, have }));
       const { workflow: _old, ...rest } = usage ?? {};

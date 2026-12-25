@@ -827,3 +827,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - El deshacer borra efectos con `{ jjkRewind: true }`. Un gancho de `deleteActiveEffect` que cree una consecuencia (letargo, vuelta como espíritu maldito) debe salir si lo recibe.
 - "Una vez por turno" se guarda en el actor y no en un `WeakMap`: así lo ven el deshacer y una recarga de la página.
 - `Hooks.callAll("jjk5e.ceUndone", actor, id, jobs)`: quien necesite esperar pasa una lista y recibe en ella el trabajo.
+
+## 3.53.0 · Results that change after the roll, reactions on time and 30 more traits automated
+- Un resultado nuevo pasa por `settle` (`jjk5e-corrections.mjs`): devuelve lo aplicado con las filas del deshacer y ofrece lo nuevo con una tarjeta. Las repeticiones no corrigen PG por su cuenta.
+- Una reacción que sube la CA y debe contar contra el ataque que responde declara `turnsMiss` en el objeto. No hace falta código.
+- Las tarjetas de oportunidad (`jjk5e-openings.mjs`) solo salen por movimiento propio: el movimiento forzado lleva `jjk5eForcedMove` y no abre ninguna.
+- El control de uso (`use gate`) sigue siendo el primer gancho de `dnd5e.preUseActivity`. Llama a `QUICKEN.ease` al final, después de sus rechazos y antes de cobrar el turno.
+- Con Midi los efectos llegan después de `postUseActivity`. "Solo queda el último circuito" se resuelve en `createActiveEffect`.
+- Perfect Form (Stirring y Awakened) y Demigod's Figure quedan como parciales: el manual no dice qué limitación del canto se ignora, y la comida, el agua y el aire no se registran en la mesa virtual. Perfected Bond sigue manual: solo da un permiso.
+- Shoal es parcial porque el manual no da perfil a sus criaturas. No se inventa ninguno.

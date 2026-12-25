@@ -33,10 +33,10 @@ test("3.14 · Teleportation describe el movimiento automático en cuadrícula cu
 });
 
 test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
-  for (const name of ["Boogie", "Dark Cube", "Cursed Doll Transformation"])
+  for (const name of ["Boogie", "Dark Cube"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
-  // 3.44 completed the first four and 3.46 Uzumaki; tests/emulator-3-44 and -3-46 use each one.
-  for (const name of ["Curse Infused Spirits", "Domain Expansion: Womb Profusion", "Projection", "Acceleration", "Maximum: Uzumaki"])
+  // 3.44 completed the first four, 3.46 Uzumaki and 3.53 Cursed Doll Transformation; tests/emulator-3-44, -3-46 and -3-53 use each one.
+  for (const name of ["Curse Infused Spirits", "Domain Expansion: Womb Profusion", "Projection", "Acceleration", "Maximum: Uzumaki", "Cursed Doll Transformation"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "automated", name);
 });
 
@@ -84,7 +84,7 @@ test("Blind Luck básico reduce Xd4 + competencia; la reacción usa d6 y el dobl
 test("3.15 · Pain Breaker y Caesura explican lo que queda a la mesa", () => {
   for (const name of ["Pain Breaker", "Caesura"]) {
     const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
-    assert.equal(flags.automation, name === "Caesura" ? "partial" : "automated", name);   // 3.45: Pain Breaker ends the condition and stabilizes
+    assert.equal(flags.automation, "automated", name);   // 3.45: Pain Breaker ends the condition and stabilizes; 3.53: Caesura corrects the result
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
   }
 });
@@ -92,7 +92,7 @@ test("3.15 · Pain Breaker y Caesura explican lo que queda a la mesa", () => {
 test("3.15 · Reversion y Enhanced Reversion explican la nueva tirada en la mesa", () => {
   for (const name of ["Reversion", "Enhanced Reversion"]) {
     const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
-    assert.equal(flags.automation, "partial", name);
+    assert.equal(flags.automation, "automated", name);   // 3.53: the new roll takes back what the first one did
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
   }
 });

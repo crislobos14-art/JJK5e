@@ -79,7 +79,7 @@ export function connectContests(d) {
     const act = rule.shove ? (waysOf(rule).includes(choice) ? choice : waysOf(rule)[0]) : "hold", body = doer(actor, rule, token), best = (who, keys) => Math.max(...keys.map((key) => bonusOf(who, key))), limbs = (who) => d.limbsOf?.(who) ?? { arms: 0, legs: 0 };
     // Additional Limbs: +2 for each arm to grapple, +2 for each leg against being knocked down or moved.
     const grip = act === "hold" && !rule.from ? 2 * limbs(actor).arms : 0, stand = act === "hold" ? 0 : 2 * limbs(target).legs;
-    const mine = await new Roll(`${rule.advantage ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0) + grip}`).evaluate(), theirs = await new Roll(`1d20 + ${best(target, rule.theirs) + stand}`).evaluate();
+    const mine = await new Roll(`${rule.advantage || (act === "hold" && !rule.from && !rule.known && d.gripsTwice?.(actor)) ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0) + grip}`).evaluate(), theirs = await new Roll(`${act === "hold" && !rule.known && d.gripsTwice?.(target) ? "2d20kh" : "1d20"} + ${best(target, rule.theirs) + stand}`).evaluate();
     // A tie leaves things as they were.
     const won = mine.total > theirs.total;
     const result = won ? t(rule.known ? "Contest.Fooled" : `Contest.Won.${act}`, { name: token.name }) : t("Contest.Lost", { name: token.name });

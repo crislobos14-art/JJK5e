@@ -168,6 +168,51 @@
       "onSave": false
      }
     ]
+   },
+   "SkyShapeAlly0001": {
+    "_id": "SkyShapeAlly0001",
+    "type": "utility",
+    "name": "Sky Shape while dodging (1 CE): +4 AC to an ally",
+    "sort": 100000,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "xDo5SrgeVZE4A1mh",
+      "onSave": false
+     }
+    ],
+    "useConditionText": "false"
    }
   },
   "uses": {
@@ -206,17 +251,31 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "65BKEHCfUk8GGVuH": 1
+    "65BKEHCfUk8GGVuH": 1,
+    "SkyShapeAlly0001": 1
    },
    "technique": "Sky Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "After the +4 AC makes a ranged attack miss, target the attacker and use the redirect: it rolls the damage of that attack. Its other effects, the stuck limb and protecting an ally within 5 ft while you dodge are resolved at the table.",
-   "automation": "partial",
-   "rev": "4fe539bc21",
+   "automationNotes": "The +4 AC counts against the attack you answer: if it misses now, its damage goes back. A ranged attack offers the redirect, which rolls the damage of that attack. A melee weapon attack leaves that limb stuck until its next turn. While you dodge, the second activity protects an ally within 5 ft.",
+   "automation": "automated",
+   "rev": "23a009e392",
    "redirects": {
     "jPkDtAI1rYiDEXZ1": "ranged"
-   }
+   },
+   "turnsMiss": {
+    "65BKEHCfUk8GGVuH": {
+     "melee": "BG9Lgay0HGCoIQJO",
+     "ranged": "jPkDtAI1rYiDEXZ1"
+    },
+    "SkyShapeAlly0001": {
+     "melee": "BG9Lgay0HGCoIQJO",
+     "ranged": "jPkDtAI1rYiDEXZ1"
+    }
+   },
+   "whileDodging": [
+    "SkyShapeAlly0001"
+   ]
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

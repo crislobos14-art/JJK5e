@@ -76,14 +76,15 @@
    "forTechniques": [
     "Black Box"
    ],
-   "rev": "73fbdc0254",
-   "automation": "partial",
-   "automationNotes": "Saves against being trapped in your Dark Cube have disadvantage. When you are hit, the damage card offers the reaction and gives back the whole damage; then create the cube around you with Dark Cube and subtract that damage from its hit points.",
+   "rev": "4dd731a425",
+   "automation": "automated",
+   "automationNotes": "Saves against being trapped in your Dark Cube have disadvantage. When you are hit, the damage card offers the reaction: it gives back the whole damage and creates the cube around you, which loses that many hit points. While you dodge, the same cube covers another creature within 5 ft.",
    "damageReaction": {
     "activity": "4iTk2NZ3xOhqro3O",
     "formula": "all",
     "label": "Dark Cube takes the hit"
-   }
+   },
+   "cubeReaction": true
   }
  },
  "folder": "hYJ9CtCLF0NIbhhU",

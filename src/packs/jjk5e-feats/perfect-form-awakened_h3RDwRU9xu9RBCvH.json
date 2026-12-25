@@ -96,9 +96,18 @@
    "prereq": {
     "level": 14
    },
-   "rev": "df11e59f6f",
+   "rev": "4916363bd8",
    "automation": "partial",
-   "automationNotes": "The unarmed strike rises to 2d8 + STR and the HP and ability bonuses are automated. Lower a technique's action cost, the two extra attacks, grapple advantage and chanting limits by hand."
+   "automationNotes": "Techniques cost one step less, also from reaction to nothing. If the cheaper step is already spent, they keep their cost. The Attack action has two more attacks, and you roll twice to grapple or to resist it. The unarmed strike rises to 2d8 + STR; HP and abilities are automated. Ignoring the limitations of chanting is for the table.",
+   "techniqueSteps": [
+    "full",
+    "action",
+    "bonus",
+    "reaction"
+   ],
+   "extraMelee": 2,
+   "bodySize": 1,
+   "grappleAdvantage": true
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

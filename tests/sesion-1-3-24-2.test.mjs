@@ -53,7 +53,7 @@ test("3.24.2 · Perfect Form: golpe desarmado con FUE en sus tres etapas", async
     assert.equal(atk.attack.type.classification, "unarmed", tier);
     assert.equal(atk.damage.parts[0].bonus, "@mod", tier);
     dice[tier] = `${atk.damage.parts[0].number}d${atk.damage.parts[0].denomination}`;
-    assert.equal(d.flags.jjk5e.automation, "partial", tier);
+    assert.equal(d.flags.jjk5e.automation, tier === "Dormant" ? "automated" : "partial", tier);   // 3.53: Dormant is complete; the others leave the limits of Chanting to the table
   }
   assert.deepEqual(dice, { Dormant: "1d8", Stirring: "1d12", Awakened: "2d8" });
 });

@@ -18,10 +18,10 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 439 | 0 | 64 | 0 | 2 | 0 | 81 | 87 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 288 | 0 | 81 | 2 | 26 | 0 | 0 | 73 % automatizado, 93 % con ayuda |
-| Rasgos de clase | 142 | 109 | 0 | 11 | 0 | 3 | 0 | 19 | 89 % automatizado, 98 % con ayuda |
-| Equipo | 150 | 72 | 35 | 11 | 0 | 5 | 0 | 27 | 87 % automatizado, 96 % con ayuda |
+| Técnicas innatas | 586 | 449 | 0 | 54 | 0 | 2 | 0 | 81 | 89 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 311 | 0 | 63 | 2 | 21 | 0 | 0 | 78 % automatizado, 95 % con ayuda |
+| Rasgos de clase | 142 | 111 | 0 | 10 | 0 | 2 | 0 | 19 | 90 % automatizado, 98 % con ayuda |
+| Equipo | 150 | 73 | 35 | 10 | 0 | 5 | 0 | 27 | 88 % automatizado, 96 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
@@ -49,7 +49,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Cursed Corpse Creation | 5 | 10 | 4 | 1 | 0 | 0 | 0 | 1 | 0 |
 | Cursed Speech | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Spirit Manipulation | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Cursed Transmutation | 6 | 21 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
+| Cursed Transmutation | 6 | 24 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Dark and Light | 8 | 19 | 6 | 2 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -78,32 +78,32 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Laplace’s Demon | 7 | 15 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Limitless | 6 | 18 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Love Rendezvous | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Miracle | 7 | 11 | 6 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Miracle | 7 | 11 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Moon Dregs | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mythical Beast Amber | 6 | 20 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
+| New Shadow Style | 5 | 8 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Pain Killer | 7 | 9 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Paralyzing Gaze | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Prayer Song | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Prayer Song | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Projection Sorcery | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Puppet Manipulation | 6 | 10 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
-| Ratio | 6 | 6 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Ratio | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Regalia | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Retrograde | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Retrograde | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Rot | 7 | 22 | 7 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Seance | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Shrine | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Sky Manipulation | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Sky Manipulation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Solo Forbidden Zone | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Dictator | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Rage | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Starlight Symphony | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Straw Doll Technique | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Straw Doll Technique | 6 | 16 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Technique Extermination | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ten Shadows | 7 | 33 | 3 | 4 | 0 | 0 | 1 | 0 | 1 |
@@ -128,7 +128,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Contractual Recreation**: Contractual Control (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial).
-- **Cursed Transmutation**: Cursed Immutation (parcial), Domain Expansion: Mandala of Dependant Origination (parcial).
+- **Cursed Transmutation**: Cursed Immutation (parcial).
 - **Dark and Light**: Dark Vortex (Reversal) (parcial), Maximum: Light Speed (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
@@ -139,18 +139,11 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
 - **Limitless**: Lapse Blue (parcial), Offensive Infinity (parcial), Teleportation (parcial).
 - **Love Rendezvous**: Love Rendezvous (parcial).
-- **Miracle**: Domain Expansion: Luck of the Draw (parcial).
 - **Missile Fist**: Maximum: Brutal Bombardment (parcial).
 - **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Mythical Beast Amber Release (parcial).
-- **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
-- **Prayer Song**: Caesura (parcial).
 - **Puppet Manipulation**: Absolute Puppet (parcial), Advanced Puppet (parcial), Lesser Puppet (parcial).
-- **Ratio**: Ratio (parcial).
-- **Retrograde**: Enhanced Reversion (parcial), Reversion (parcial).
 - **Seance**: Blessing of the Grateful Dead (parcial), Possession (parcial).
 - **Shadow Killer**: Void Steps (parcial).
-- **Sky Manipulation**: Sky Shape (parcial).
-- **Straw Doll Technique**: Cursed Doll Transformation (parcial).
 - **Ten Shadows**: Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
 - **Triple Core**: Domain Expansion: Rule of Three (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial).

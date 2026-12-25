@@ -27,6 +27,11 @@ export function hpUndone(now, change, max) {
 }
 /** Several changes of one creature by the same use are one line. Pure. */
 export const hpSum = (a, b) => Object.fromEntries(REWIND_HP.map((k) => [k, hpNum(a?.[k]) + hpNum(b?.[k])]));
+/** Hit points after losing `loss` from those of `hp`: temporary ones go first. Pure. */
+export function hpAfterLoss(hp, loss) {
+  const n = Math.max(0, hpNum(loss)), temp = Math.min(hpNum(hp?.temp), n);
+  return { value: Math.max(0, hpNum(hp?.value) - (n - temp)), temp: hpNum(hp?.temp) - temp, tempmax: hpNum(hp?.tempmax) };
+}
 /** The newest use that an item started, or null. Records are kept newest first. Pure. */
 export const useOfItem = (records, itemUuid) => records.find((r) => itemUuid && r.cards.some((c) => c.item === itemUuid)) ?? null;
 /** An activity that another one starts by itself (an attack of a bonus action) belongs to the same use. Pure. */
@@ -46,7 +51,7 @@ export function lossChange(before, after) {
 const REWIND_LEAVES = new Set(["domainState", "domainReactionWindow", "domainReactionClaim", "lastDomainBurnout", "burnoutSpared", "burnoutExhaustion", "burnoutRO", "burnoutRecoveries", "domainSuperiority",
   "refinement", "refinementLog", "refinementTrainingDay", "sessionStats", "ceTemp", "ceNow", "ceLedger", "ceHistory", "ceUndo", "lastCESpendTime", "operations", "turnState", "useLimits", "extraReactions", "receipts", "expansionReceipt",
   "lastRolls", "lastScaling", "lastHitDamage", "lastSlash", "lastShot", "gmQueue", "overTimeDone", "pulseDone", "summonRegistry", "fx", "offered", "vows", "vowState", "career", "workHistory", "money", "calendarNotes", "inspectorBackups",
-  "paidTurn", "upkeepTurn", "justUsed", "reactionCycle252", "pendingBlackFlash", "centipedeHP", "rewind", "autoDownedRider"]);
+  "paidTurn", "upkeepTurn", "justUsed", "pushes", "reactionCycle252", "pendingBlackFlash", "centipedeHP", "rewind", "autoDownedRider"]);
 const plain = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const alike = (a, b) => a === b || (a ?? null) === (b ?? null) || (typeof a === "object" && typeof b === "object" && !!a && !!b && Array.isArray(a) === Array.isArray(b) &&
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => alike(a[k], b[k])));
@@ -189,8 +194,14 @@ export function connectRewind(d) {
     // What its user loses at that very moment without a card is the price that the module took.
     // Losing maximum hit points because of an effect of this use lowers the current ones without a card.
     const drained = !named && Object.values(record.rows).some((x) => x.lowers && x.sure && x.actor === actor.uuid && Date.now() - x.at < REWIND_AT_ONCE_MS), sure = !!named || drained || (!said.card && atOnce(record, actor)), key = `${sure ? "hp" : "hp?"}:${actor.uuid}`;
-    row(record, key, { kind: "hp", uuid: actor.uuid, on: actor.name, change: hpSum(record.rows[key]?.change, change), sure });
+    row(record, key, { kind: "hp", uuid: actor.uuid, on: actor.name, change: hpSum(record.rows[key]?.change, change), hits: [...(record.rows[key]?.hits ?? []), { at: Date.now(), change }].slice(-12), sure });
   }));
+  // When each creature rolled, by this client's clock: what a use did because of a roll came after it.
+  const ROLLED = new Map();
+  Hooks.on("updateActor", (actor, changes, options) => {
+    if (options?.jjkRewind || !game.user?.isGM) return;
+    for (const type of Object.keys(changes?.flags?.[ID]?.lastRolls ?? {})) ROLLED.set(`${actor.uuid}:${type}`, Date.now());
+  });
 
   /* ---- effects ---- */
   /** The item an effect came from; an effect that depends on concentration came from the item that asked for it. */
@@ -387,6 +398,9 @@ export function connectRewind(d) {
         if (!now) continue;
         const back = hpUndone(now, r.change, target.system.attributes.hp.max);
         await target.update({ "system.attributes.hp.value": back.value, "system.attributes.hp.temp": back.temp, ...(r.change.tempmax ? { "system.attributes.hp.tempmax": back.tempmax } : {}) }, options);
+        // A repeated roll had taken it from another use: it is that use's again.
+        const owed = r.from && list().find((x) => x.id === r.from.id);
+        if (owed) owed.rows[r.from.key] = { kind: "hp", uuid: r.uuid, on: r.on, sure: true, ...owed.rows[r.from.key], change: hpSum(owed.rows[r.from.key]?.change, r.from.change), hits: [...(owed.rows[r.from.key]?.hits ?? []), { at: Date.now(), change: r.from.change }] };
       }
       // Counters that the undo of the energy gave back already are not taken twice.
       await Promise.all(jobs);
@@ -402,7 +416,11 @@ export function connectRewind(d) {
         for (const [k, value, held] of back) { if (held !== undefined) await holder.unsetFlag(ID, k); if (value !== undefined) await holder.setFlag(ID, k, value); }
         if (back.length && holder.documentName === "Actor") await syncPool(holder);
       }
-      for (const r of of("gone")) await get(r.uuid)?.createEmbeddedDocuments?.("ActiveEffect", [r.data], { ...options, keepId: true });
+      for (const r of of("gone")) {
+        await get(r.uuid)?.createEmbeddedDocuments?.("ActiveEffect", [r.data], { ...options, keepId: true });
+        const owed = r.from && list().find((x) => x.id === r.from.id);
+        if (owed) owed.rows[r.from.key] = r.from.row;
+      }
       records = list().filter((r) => r.id !== record.id);
       keep();
       for (const { id } of record.cards) await game.messages?.get?.(id)?.update({ [`flags.${ID}.undone`]: true });
@@ -420,6 +438,51 @@ export function connectRewind(d) {
       check: rows.length ? (form) => { const n = form.querySelectorAll('input[name="undo"]:checked').length; return { text: n ? t("Rewind.Count", { n }) : t("Rewind.Pick"), blocked: !n }; } : null,
       read: (form) => [...form.querySelectorAll('input[name="undo"]:checked')].map((i) => i.value) });
     return keys && recordOf(id) ? apply(record, keys) : false;
+  }
+
+  /* ---- a roll that is repeated: what its first result did goes back, and whoever repeated it can undo that ---- */
+  const hpKey = (record, uuid) => ["hp", "hp?"].map((k) => `${k}:${uuid}`).find((key) => record.rows[key]);
+  const rolledAt = (uuid, type, at) => ROLLED.get(`${uuid}:${type}`) ?? at;
+  /** The use a roll belongs to: the attack or the damage of that activity, or the newest save that aimed at whoever rolled. */
+  function useOfRoll(roll, uuid) {
+    const at = rolledAt(uuid, roll.type, roll.at), before = list().filter((r) => r.at <= at + 500);
+    if (roll.type !== "save") return before.find((r) => r.actor === uuid && r.cards.some((c) => c.activity === roll.activity)) ?? null;
+    return before.find((r) => at - r.at < 180000 && involved(r, get(uuid)) && r.cards.some((c) => get(c.item)?.system?.activities?.get?.(c.activity)?.type === "save")) ?? null;
+  }
+  /** What a use took from a creature after that roll. */
+  const dealtTo = (record, uuid, at) => (record.rows[hpKey(record, uuid)]?.hits ?? []).filter((h) => h.at >= at).reduce((n, h) => n - h.change.value - h.change.temp, 0);
+  const hurtBy = (record, at) => [...new Set(Object.values(record.rows).filter((r) => r.kind === "hp" && dealtTo(record, r.uuid, at) > 0).map((r) => r.uuid))];
+  /**
+   * What a use did to a creature after that roll goes back; then the creature loses `loss`. `keep(name)` says which effects stay.
+   * `by` is the item that repeated the roll: undoing its use puts everything back. Returns { hp, effects: [names] }.
+   */
+  async function settle(record, uuid, at, { loss = 0, keep: stays = () => false, by = null } = {}) {
+    const options = { jjkRewind: true, midiUndo: true }, target = get(uuid), found = by && useOfItem(list(), by), mine = found && found !== record ? found : null, out = { hp: 0, effects: [] };
+    if (!target) return out;
+    undoing++;
+    try {
+      for (const [key, r] of Object.entries(record.rows)) {
+        const effect = r.kind === "fx" && r.sure && r.actor === uuid && r.at >= at && !stays(r.name) ? get(r.uuid) : null;
+        if (!effect) continue;
+        const data = effect.toObject();
+        await effect.delete(options);
+        delete record.rows[key];
+        if (mine) mine.rows[`gone:${r.uuid}`] = { kind: "gone", uuid, on: r.on, name: r.name, data, sure: true, from: { id: record.id, key, row: r } };
+        out.effects.push(r.name);
+      }
+      const key = hpKey(record, uuid), had = record.rows[key], late = (had?.hits ?? []).filter((h) => h.at >= at);
+      if (late.length) {
+        const was = hpOf(target), sum = late.map((h) => h.change).reduce(hpSum), back = hpUndone(was, sum, target.system.attributes.hp.max), after = hpAfterLoss(back, loss), change = hpChange(was, after), kept = hpChange(back, after), gone = hpChange(kept, sum);
+        if (change) {
+          await target.update({ "system.attributes.hp.value": after.value, "system.attributes.hp.temp": after.temp }, options);
+          record.rows[key] = { ...had, change: hpSum(had.change, hpChange(sum, kept)), hits: [...had.hits.filter((h) => h.at < at), ...(kept ? [{ at: Date.now(), change: kept }] : [])] };
+          if (mine) mine.rows[`hp:${uuid}`] = { kind: "hp", uuid, on: target.name, change: hpSum(mine.rows[`hp:${uuid}`]?.change, change), sure: true, from: { id: record.id, key, change: hpSum(mine.rows[`hp:${uuid}`]?.from?.change, gone) } };
+          out.hp = change.value + change.temp;
+        }
+      }
+    } finally { undoing--; }
+    keep();
+    return out;
   }
 
   /* ---- who may ask, and from where ---- */
@@ -459,5 +522,5 @@ export function connectRewind(d) {
   }));
   /** The newest use of an actor that can be undone, for its undo menu. */
   const lastOf = (actor) => { const r = isActiveGM() ? list().find((x) => x.actor === actor?.uuid) : null; return r ? { id: r.id, name: r.name } : null; };
-  return { ask, lastOf, lines: (id) => { const r = recordOf(id); return r ? lines(r) : null; }, apply: (id, keys) => { const r = recordOf(id); return r ? apply(r, keys) : false; } };
+  return { useOfRoll, rolledAt, dealtTo, hurtBy, settle, cards: (record) => record.cards, ask, lastOf, lines: (id) => { const r = recordOf(id); return r ? lines(r) : null; }, apply: (id, keys) => { const r = recordOf(id); return r ? apply(r, keys) : false; } };
 }

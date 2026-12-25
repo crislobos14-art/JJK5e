@@ -24,23 +24,35 @@
    "mnYVVOtslwxcsv1e": {
     "_id": "mnYVVOtslwxcsv1e",
     "type": "utility",
-    "name": "Action (1 CE): Layered Grid",
+    "name": "One more circuit on the same creature (1 CE each)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
-     }
+      "allowed": true,
+      "max": "@prof - 1"
+     },
+     "spellSlot": false
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -66,9 +78,13 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "c1efce4414",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "054e75c523",
+   "automation": "automated",
+   "automationNotes": "Your maximum number of circuits is doubled. Target a creature that has your Circuit, or nobody for yourself: each additional circuit adds 1 to its Output, up to your proficiency bonus of circuits. On an item, the window of the Circuit lets you mark more enhancements at 1 CE each.",
+   "circuitLayer": "mnYVVOtslwxcsv1e",
+   "ceSteps": {
+    "mnYVVOtslwxcsv1e": 1
+   }
   }
  },
  "folder": "G6JMovZa1ygvOgXz",

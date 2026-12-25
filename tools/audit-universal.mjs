@@ -39,6 +39,8 @@ for (const [name, text] of Object.entries(code)) checkFiles(name, text);
 /* documents, pages and results */
 const ids = new Set();
 for (const [pack, data] of Object.entries(packs)) for (const doc of data.documents ?? []) { ids.add(`${pack}.${doc._id}`); for (const sub of [...doc.pages ?? [], ...doc.results ?? [], ...doc.items ?? []]) ids.add(`${pack}.${doc._id}.${sub._id}`); }
+/** Every activity of the compendiums: extraDice (Maximum: Tsukumogami) names activities of the tools' own items. */
+const activities = new Set(Object.values(packs).flatMap((data) => data.documents ?? []).flatMap((doc) => Object.keys(doc.system?.activities ?? {})));
 const walk = (value, visit, at = "") => { if (typeof value === "string") visit(value, at); else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, visit, `${at}.${k}`); };
 const api = new Set([...all.matchAll(/\bapi\.(\w+)\s*(?:\?\?)?=/g)].map((m) => m[1]));
 for (const m of all.matchAll(/(?:^|[\s{,])([A-Za-z_$][\w$]*)\s*(?=[:,}])/gm)) api.add(m[1]);
@@ -61,7 +63,7 @@ for (const [pack, data] of Object.entries(packs)) {
     // Maps of the module flags keyed by an activity id.
     const own = new Set([...Object.keys(doc.system?.activities ?? {}), ...(doc.effects ?? []).map((e) => e._id)]);
     for (const [flag, value] of Object.entries(doc.flags?.jjk5e ?? {})) if (value && typeof value === "object" && !Array.isArray(value) && own.size)
-      for (const key of Object.keys(value)) if (/^[A-Za-z0-9]{16}$/.test(key) && /\d|[A-Z].*[a-z].*[A-Z]/.test(key)) { counts.flagIds++; if (!own.has(key) && !ids.has(`${pack}.${key}`)) fail(where, `flags.jjk5e.${flag} names ${key}, which the item does not have`); }
+      for (const key of Object.keys(value)) if (/^[A-Za-z0-9]{16}$/.test(key) && /\d|[A-Z].*[a-z].*[A-Z]/.test(key)) { counts.flagIds++; if (!own.has(key) && !ids.has(`${pack}.${key}`) && !(flag === "extraDice" && activities.has(key))) fail(where, `flags.jjk5e.${flag} names ${key}, which the item does not have`); }
   }
 }
 

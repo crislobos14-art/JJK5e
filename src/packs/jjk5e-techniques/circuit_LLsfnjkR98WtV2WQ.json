@@ -134,12 +134,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "4GCHDW1dx0L0a1Ju",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -187,7 +182,32 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b7caa812f7"
+   "rev": "3bc7415dbe",
+   "circuitItem": {
+    "DlaqK6vPGGgwBpGh": {
+     "picks": 1,
+     "seconds": 60,
+     "damage": [
+      [
+       1,
+       "2d4"
+      ]
+     ],
+     "ac": [
+      [
+       1,
+       2
+      ]
+     ],
+     "cost": [
+      [
+       1,
+       1
+      ]
+     ]
+    }
+   },
+   "automationNotes": "While the Circuit lasts, features cost 1 less, each CE counts as two in the damage and healing dice that depend on it, and you can add up to half your proficiency bonus more. On an item, choose the tool and its enhancement. The module stops at your maximum number of circuits."
   }
  },
  "folder": "hm057iS0RUqvPJaN",
@@ -234,39 +254,6 @@
     }
    },
    "_key": "!items.effects!LLsfnjkR98WtV2WQ.xq7zlaKf09BKY6VW"
-  },
-  {
-   "_id": "4GCHDW1dx0L0a1Ju",
-   "name": "Circuit: enhanced item",
-   "img": "modules/jjk5e/icons/techniques/cursed-circuitry.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Enhancement chosen: +2d4 necrotic on hits with the item (alternatives: +2 AC, or the tool costs 1 CE less — swap the change if you pick those).</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ 2d4[necrotic]",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.rwak.damage",
-     "mode": 2,
-     "value": "+ 2d4[necrotic]",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": 10
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Cursed Circuitry"
-    }
-   },
-   "_key": "!items.effects!LLsfnjkR98WtV2WQ.4GCHDW1dx0L0a1Ju"
   }
  ]
 }

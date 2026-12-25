@@ -38,9 +38,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -66,9 +75,10 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "d1badde023",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "6277eeca74",
+   "automation": "automated",
+   "automationNotes": "Target the corpse, whose CR must equal your level, and choose what to steal as with Hunger of the Accursed. It can have been dead for as many days as your CE modifier, twice at 11th level and three times at 18th: the table keeps the days.",
+   "devours": "cHsNwLZJedsxz2O3"
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

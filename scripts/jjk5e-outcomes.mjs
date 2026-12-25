@@ -193,6 +193,7 @@ export function connectOutcomes(d) {
     const total = swappedTotal(roll, held.die), whisper = [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id);
     await actor.unsetFlag(ID, "storedDie");
     await chat(actor, `<p>${t("Outcome.Swapped", { name: esc(held.name), kind: t(`Board.Kind.${roll.type}`), old: roll.total, die: held.die, total })}</p>`);
+    if (await d.settle(activity.item, { ...roll, actor: held.target }, { total, natural: held.die })) return;
     const lines = d.outcomes({ ...roll, name: held.name }, total, held.die).map((o) => t(`Board.Outcome.${roll.type}.${o.ok ? "yes" : "no"}`, { name: esc(o.name) }));
     if (lines.length && whisper.length) await chat(actor, `<p>${lines.join(" ")}</p>`, { whisper });
   });

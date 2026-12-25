@@ -150,7 +150,7 @@
    "ceCosts": {
     "sUe5ynj33eA6bhwN": 1
    },
-   "rev": "03feba978a",
+   "rev": "9110067b16",
    "prereq": {
     "features": [
      [
@@ -167,6 +167,9 @@
     "OAalhcbCD5UTCA78": {
      "feet": 10
     }
+   },
+   "turnsMiss": {
+    "sUe5ynj33eA6bhwN": {}
    }
   }
  },
@@ -281,7 +284,8 @@
    "flags": {
     "jjk5e": {
      "condition": "poisoned",
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.ULjEpRFCVdLyYnbC"
@@ -303,7 +307,8 @@
    "flags": {
     "jjk5e": {
      "condition": "frightened",
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.3Lw1d5geM92Yd60T"
@@ -325,7 +330,8 @@
    ],
    "flags": {
     "jjk5e": {
-     "durationCEModRounds": true
+     "durationCEModRounds": true,
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.y3qL9F8nMTt5ozgi"
@@ -373,7 +379,8 @@
    "flags": {
     "jjk5e": {
      "durationCEModRounds": true,
-     "rider": {}
+     "rider": {},
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.70rt2v4YjpgbwPaP"
@@ -400,7 +407,8 @@
    "flags": {
     "jjk5e": {
      "durationCEModRounds": true,
-     "rider": {}
+     "rider": {},
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.1XT1GIDbeH8xGdzY"
@@ -424,7 +432,8 @@
      "durationCEModRounds": true,
      "rider": {
       "fire": 2
-     }
+     },
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.kta7XeVAYnvrrFyE"
@@ -447,7 +456,8 @@
      "technique": null,
      "durationCEModRounds": true,
      "rider": {},
-     "noReaction": true
+     "noReaction": true,
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.NnQzkCyeJnYZ3Ggh"
@@ -503,7 +513,8 @@
      "durationCEModRounds": true,
      "rider": {
       "ignores": "bludgeoning"
-     }
+     },
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.L4YuTworCJBEFwZV"
@@ -527,7 +538,8 @@
      "durationCEModRounds": true,
      "rider": {
       "ignores": "piercing"
-     }
+     },
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.zEwcHbtZSQnJExnS"
@@ -551,7 +563,8 @@
      "durationCEModRounds": true,
      "rider": {
       "ignores": "slashing"
-     }
+     },
+     "traitPenalty": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.wReJyKUEjFWsuiCx"

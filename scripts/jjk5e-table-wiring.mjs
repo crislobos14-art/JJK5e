@@ -5,7 +5,7 @@
 import { forcedFeet, forcedPath, forcedOrder, sameHeight, bodyPoints, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "./jjk5e-table-rules.mjs";
 
 export function connectTableRules(d) {
-  const { MODULE_ID: ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass } = d;
+  const { MODULE_ID: ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass, settle } = d;
   const docOf = (token) => token?.document ?? token;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
   const flagsOf = (activity) => activity?.item?.flags?.[ID] ?? {};
@@ -23,15 +23,19 @@ export function connectTableRules(d) {
   const impactContent = (rows) => rows.map((r) => `<p>${r.moved ? t(r.pull ? "Board.Pulled" : "Board.Pushed", { name: esc(r.name), n: r.moved }) : t("Board.NotMoved", { name: esc(r.name) })}${r.hit ? ` ${t("Board.Crash", { n: r.left })}` : ""}</p>${
     r.hit && (r.formula || r.prone) ? `<button type="button" data-jjk5e-crash="${esc(r.uuid)}"><i class="fas fa-explosion"></i> ${t("Board.CrashApply", { what: esc([r.formula, r.prone ? t("Board.Prone") : ""].filter(Boolean).join(" + ")) })}</button>` : ""}`).join("");
 
+  /** A push that only an effect of its user gives; a use that spends the effect says so on the actor. */
+  const needed = (actor, spec) => [...(actor?.effects ?? [])].some((e) => liveWard(e) && e.flags?.[ID]?.[spec.needs]) || Date.now() - (Number(actor?.flags?.[ID]?.pushes?.[spec.needs]) || 0) < 60000;
   GM_EXTRA.forcedMove = async ({ actorUuid, activityUuid, results = [], steps = 1, pull = null, center = null, centerSize = 0, key = null }) => {
     if (!isActiveGM() || !setting("forcedMovement")) return false;
     const activity = await fromUuid(activityUuid).catch(() => null), actor = actorOf(activity), spec = specOf(activity);
-    if (!spec || actor?.uuid !== actorUuid || (key && !once(key))) return false;
+    if (!spec || actor?.uuid !== actorUuid || (spec.needs && !needed(actor, spec)) || (key && !once(key))) return false;
     const source = docOf(actorToken(actor)), scene = source?.parent;
     if (!scene) return false;
     const size = Number(scene.grid?.size) || 100, foot = Number(squareFeet(scene)) || 5, level = characterLevel(actor), gridless = Number(scene.grid?.type) === 0;
-    const towards = spec.choose ? pull === true : !!spec.pull, area = spec.origin === "template" ? center : null;
-    if (spec.origin === "template" && !area) return false;
+    // Repelling Forces: everybody goes away from the one among them with the most cursed energy, who stays.
+    const strongest = spec.origin === "strongest" ? (await Promise.all(results.slice(0, 50).map((x) => fromUuid(x.uuid).catch(() => null)))).map(docOf).filter((tk) => tk?.actor).sort((a, b) => d.energyOf(b.actor) - d.energyOf(a.actor))[0] ?? null : null;
+    const towards = spec.choose ? pull === true : !!spec.pull, area = spec.origin === "template" ? center : strongest ? tokenCenter(strongest) : null;
+    if (["template", "strongest"].includes(spec.origin) && !area) return false;
     const at = area ?? tokenCenter(source), rows = [], updates = [], seen = new Set();
     const rect = scene.dimensions?.sceneRect, unit = (c) => ({ x: c.x / size, y: c.y / size });
     const type = Number(scene.grid?.type) || 0, hex = type >= 2, deck = Number(scene.grid?.distance) || 5;
@@ -43,7 +47,7 @@ export function connectTableRules(d) {
       const found = docOf(await fromUuid(uuid).catch(() => null));
       // Multilevel Tokens draws copies of a token on other floors and only lets the original move.
       const token = scene.tokens.get(found?.flags?.["multilevel-tokens"]?.stoken) ?? found;
-      if (!token || token.parent !== scene || token.id === source.id || seen.has(token.id)) continue;
+      if (!token || token.parent !== scene || token.id === (strongest ?? source).id || seen.has(token.id)) continue;
       seen.add(token.id);
       const c = tokenCenter(token);
       moving.push({ token, failed, distance: Math.hypot(c.x - at.x, c.y - at.y) });
@@ -54,7 +58,7 @@ export function connectTableRules(d) {
       const feet = forcedFeet(spec, { failed: failed !== false, steps: Math.min(30, Math.max(1, Number(steps) || 1)), level, distance: tokenDistance(source.object ?? source, token.object ?? token) });
       if (!(feet > 0)) continue;
       const mine = body(token), others = [...scene.tokens].filter((o) => o.id !== token.id && !o.hidden && sameHeight(mine, body(o)));
-      const path = forcedPath({ from: unit(from), origin: unit(at), squares: feet / foot, size: Math.max(w, h), originSize: area ? Number(centerSize) || 0 : Number(source.width) || 1, pull: towards, gridless: gridless || hex, ...(hex ? { snap: snapTo(w, h) } : {}),
+      const path = forcedPath({ from: unit(from), origin: unit(at), squares: feet / foot, size: Math.max(w, h), bodies: !!spec.bodies, originSize: area ? Number(centerSize) || 0 : Number(source.width) || 1, pull: towards, gridless: gridless || hex, ...(hex ? { snap: snapTo(w, h) } : {}),
         blocked: (a, b) => {
           const to = { x: b.x * size, y: b.y * size };
           if (rect && (to.x - w * size / 2 < rect.x - 1 || to.y - h * size / 2 < rect.y - 1 || to.x + w * size / 2 > rect.x + rect.width + 1 || to.y + h * size / 2 > rect.y + rect.height + 1)) return true;
@@ -147,7 +151,7 @@ export function connectTableRules(d) {
 
   /* ---- rerolls: each creature keeps its last rolls while someone in the world can repeat them ---- */
   const REROLL = { pZKg6UrTUuDaEMX6: "self", V1XYlDRPVyUKryna: "other", lzbo6ZrJFbpS0kof: "self", GyzMO0Gq5npdBKci: "any" }, ENHANCED = "lzbo6ZrJFbpS0kof", WITH_ADVANTAGE = "ueJph2JGyPKrbpjB";
-  const canReroll = (actor) => !!actor?.items?.some?.((i) => (["Reversion", "Caesura", "Miraculous Outcome"].includes(baseName(i)) && i.flags?.[ID]?.technique) || i.flags?.[ID]?.omniscient);
+  const canReroll = (actor) => !!actor?.items?.some?.((i) => (["Reversion", "Caesura", "Miraculous Outcome", "Ratio"].includes(baseName(i)) && i.flags?.[ID]?.technique) || i.flags?.[ID]?.omniscient || i.flags?.[ID]?.turnsMiss);
   const sceneActors = () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean));
   const roundKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
   function remember(actor, type, rolls, extra = {}) {
@@ -160,7 +164,8 @@ export function connectTableRules(d) {
   const quiet = (fn) => (...args) => { try { fn(...args); } catch (err) { reportError("last roll", err); } };
   Hooks.on("dnd5e.rollAttackV2", quiet((rolls, data) => {
     const activity = data?.subject, actor = actorOf(activity);
-    if (actor) remember(actor, "attack", rolls, { item: activity.item?.name ?? "", targets: [...(game.user?.targets ?? [])].filter((tk) => tk.actor).map((tk) => ({ actor: tk.actor.uuid, name: tk.name, ac: Number(tk.actor.system?.attributes?.ac?.value) })) });
+    const [roll] = [rolls].flat();
+    if (actor) remember(actor, "attack", rolls, { item: activity.item?.name ?? "", activity: activity.id, uuid: activity.uuid, threshold: Number(roll?.options?.criticalSuccess) || 20, crit: !!roll?.isCritical, kind: activity.attack?.type?.value || "melee", weapon: activity.attack?.type?.classification !== "spell", targets: [...(game.user?.targets ?? [])].filter((tk) => tk.actor).map((tk) => ({ actor: tk.actor.uuid, name: tk.name, ac: Number(tk.actor.system?.attributes?.ac?.value) })) });
   }));
   Hooks.on("dnd5e.rollSavingThrow", quiet((rolls, data) => {
     const dc = Number([rolls].flat()[0]?.options?.target);
@@ -168,7 +173,7 @@ export function connectTableRules(d) {
   }));
   Hooks.on("dnd5e.rollDamageV2", quiet((rolls, data) => {
     const activity = data?.subject, actor = actorOf(activity);
-    if (actor && activity.type !== "heal") remember(actor, "damage", rolls, { item: activity.item?.name ?? "" });
+    if (actor && activity.type !== "heal") remember(actor, "damage", rolls, { item: activity.item?.name ?? "", activity: activity.id, uuid: activity.uuid, each: [rolls].flat().filter(Boolean).map((r) => ({ value: Number(r.total) || 0, type: r.options?.type ?? null })) });
   }));
   const live = (actor, flag) => [...(actor?.effects ?? [])].some((e) => liveWard(e) && e.flags?.[ID]?.[flag]);
   function candidates(actor, mode) {
@@ -197,7 +202,8 @@ export function connectTableRules(d) {
     const total = made.reduce((n, r) => n + (Number(r.total) || 0), 0), natural = made[0].dice?.find?.((x) => x.faces === 20)?.total ?? null;
     const lines = rerollOutcome(roll, total, natural).map((o) => t(`Board.Outcome.${roll.type}.${o.ok ? "yes" : "no"}`, { name: esc(o.name) }));
     await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Board.Rerolled", { name: esc(roll.name), kind: t(`Board.Kind.${roll.type}`), old: roll.total, total })}${bonus ? ` (+${bonus})` : ""}</p>`, { rolls: made });
-    // Armor Class and DC stay with the GM.
+    // Armor Class and DC stay with the GM, whose client takes back what the first result did (jjk5e-corrections.mjs).
+    if (await settle(item, roll, { total, natural })) return;
     const whisper = [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id);
     if (whisper.length) await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${lines.join(" ") || t("Board.UseNew")}</p><p>${t("Board.Correct")}</p>`, { whisper });
   }

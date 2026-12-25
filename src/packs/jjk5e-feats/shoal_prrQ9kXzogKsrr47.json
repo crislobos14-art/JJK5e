@@ -23,6 +23,44 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "ShoalDeathSwarm1": {
+    "_id": "ShoalDeathSwarm1",
+    "type": "utility",
+    "name": "Death Swarm outside the domain (X CE by shikigami)",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "12"
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "120",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
@@ -37,9 +75,15 @@
    "forTechniques": [
     "Disaster Tides"
    ],
-   "rev": "c71c377ba6",
-   "automationNotes": "Death Swarm outside the domain, without the sure hit: up to CE modifier shikigami (×2 at 6th, ×3 at 11th, ×4 at 18th).",
-   "automation": "manual"
+   "rev": "77146d855d",
+   "automationNotes": "Death Swarm outside the domain: pay the cost of the shikigami (eel 1, piranhas 2, serpent 4, killer whale 6, sperm whale 12). They have no sure hit. At once: your CE modifier, twice at 6th level, three times at 11th and four at 18th. The manual gives them no stat block: the GM places the creatures.",
+   "automation": "partial",
+   "ceCosts": {
+    "ShoalDeathSwarm1": 1
+   },
+   "ceSteps": {
+    "ShoalDeathSwarm1": 1
+   }
   }
  },
  "folder": "QUxVHS82lupOHPQu",

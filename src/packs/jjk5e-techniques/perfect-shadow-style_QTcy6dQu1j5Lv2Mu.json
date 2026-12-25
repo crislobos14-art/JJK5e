@@ -139,13 +139,20 @@
    "technique": "New Shadow Style",
    "level": 18,
    "spellFrom": "feat",
-   "automationNotes": "Automated: Simple Domain costs no CE. It moves with you and New Shadow Style ranges up to 60 ft (GM).",
-   "automation": "partial",
-   "rev": "a49dfe6e98",
+   "automationNotes": "Simple Domain costs no CE and moves with you. The bonus action takes it to 60 ft until the end of your turn and offers the two free weapon attacks against one creature that it reaches.",
+   "automation": "automated",
+   "rev": "fb1d104cc7",
    "freeItems": [
     "Simple Domain",
     "New Shadow Style: Simple Domain"
-   ]
+   ],
+   "movingDomain": true,
+   "longReach": {
+    "activity": "GvyKyWKjmfVvOBOC",
+    "attacks": "g4bjIYU6viGAJdoj",
+    "feet": 60,
+    "n": 2
+   }
   }
  },
  "folder": "afNhLz8cb88QgbyD",

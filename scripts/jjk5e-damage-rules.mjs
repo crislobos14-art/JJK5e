@@ -173,6 +173,7 @@ export function connectDamageRules(d) {
     const total = roll.total + die, best = total >= 20 && hasFeatureNamed(actor, "Fated for Fortune"), last = LAST.get(actor);
     if (best && roll.type === "attack" && last) CRIT.set(actor, last);
     await chat(actor, `<p>${t(best ? "Luck.Critical" : "Luck.Total", { kind: t(`Board.Kind.${roll.type}`), old: roll.total, die, total })}</p>`);
+    if (await d.settle(activity.item, { ...roll, actor: actor.uuid }, { total, natural: best ? 20 : roll.natural })) return;
     const lines = d.outcomes(roll, total, best ? 20 : roll.natural).map((o) => t(`Board.Outcome.${roll.type}.${o.ok ? "yes" : "no"}`, { name: esc(o.name) })), whisper = [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id);
     if (lines.length && whisper.length) await chat(actor, `<p>${lines.join(" ")}</p>`, { whisper });
   });
