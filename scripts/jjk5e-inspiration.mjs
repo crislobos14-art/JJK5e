@@ -86,14 +86,14 @@ export function createInspiration({
     }
     return sweep();
   }
-  async function finish(e) {
+  async function finish(e, options) {
     watched.delete(e);
     const actor=e.parent;
     if (!actor || !relevant(e) || !authority(actor) || ending.has(e.uuid)) return;
     ending.add(e.uuid);
     try {
       const info=data(e);
-      if (kind(e)==="professionalMindset" && !fatigued(actor) && !(info?.until<=time()-6 && !game.combat?.started)) {
+      if (kind(e)==="professionalMindset" && !options?.jjkRewind && !fatigued(actor) && !(info?.until<=time()-6 && !game.combat?.started)) {
         const window=recoveryWindow(game.combat,actor,time());
         if (!window.combat && info?.until<time()) window.until=info.until+6;
         await setKindEffect(actor,"professionalRest",{name:t("Table.Lethargy"),img:e.img,origin:e.origin,

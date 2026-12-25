@@ -39,11 +39,38 @@ export function lossChange(before, after) {
   const out = Object.fromEntries(REWIND_LOSSES.map((k) => [k, hpNum(after?.[k]) - hpNum(before?.[k])]));
   return REWIND_LOSSES.some((k) => out[k]) ? out : null;
 }
+/**
+ * Marks and counters of the module on an actor that a use does not own: figures of the table, the turn and the limits (their own undo),
+ * domains, refinement and lent energy (above), and notes of what was rolled last.
+ */
+const REWIND_LEAVES = new Set(["domainState", "domainReactionWindow", "domainReactionClaim", "lastDomainBurnout", "burnoutSpared", "burnoutExhaustion", "burnoutRO", "burnoutRecoveries", "domainSuperiority",
+  "refinement", "refinementLog", "refinementTrainingDay", "sessionStats", "ceTemp", "ceNow", "ceLedger", "ceHistory", "ceUndo", "lastCESpendTime", "operations", "turnState", "useLimits", "extraReactions", "receipts", "expansionReceipt",
+  "lastRolls", "lastScaling", "lastHitDamage", "lastSlash", "lastShot", "gmQueue", "overTimeDone", "pulseDone", "summonRegistry", "fx", "offered", "vows", "vowState", "career", "workHistory", "money", "calendarNotes", "inspectorBackups",
+  "paidTurn", "upkeepTurn", "justUsed", "reactionCycle252", "pendingBlackFlash", "centipedeHP", "rewind", "autoDownedRider"]);
+const plain = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const alike = (a, b) => a === b || (a ?? null) === (b ?? null) || (typeof a === "object" && typeof b === "object" && !!a && !!b && Array.isArray(a) === Array.isArray(b) &&
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => alike(a[k], b[k])));
+/**
+ * `now` without what changed from `before` to `after`: what nobody touched since goes back, a number that moved on keeps the difference,
+ * and what became something else stays. Undefined means that there was nothing; `start` is what a counter shows before it is first written. Pure.
+ */
+export function takenBack(before, after, now, start) {
+  if (alike(before, after) || alike(now, before)) return now;
+  if (alike(now, after)) return before;
+  if (plain(now) && plain(after) && (before === undefined || before === null || plain(before))) {
+    const out = {};
+    for (const k of new Set([...Object.keys(now), ...Object.keys(before ?? {})])) { const v = takenBack(before?.[k], after[k], now[k], start?.[k]); if (v !== undefined) out[k] = v; }
+    return Object.keys(out).length || before ? out : undefined;
+  }
+  const from = before ?? start;
+  if (Number.isFinite(now) && Number.isFinite(after) && Number.isFinite(from)) return Math.max(0, now - (after - from));
+  return now;
+}
 /** The use that was going on at that moment, or null when too much time has passed. Pure. */
 export const useNearby = (records, at) => { const r = records[0]; return r && at - r.at <= REWIND_NEAR_MS ? r : null; };
 
 export function connectRewind(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, summons, ceEntry, takeBackLoss, kindEffect, reopenDomain, takeBackOpening, clashPeers, lendCE, endLentCE } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, summons, ceEntry, takeBackLoss, kindEffect, reopenDomain, takeBackOpening, clashPeers, syncPool, lendCE, endLentCE } = d;
   const STORE = `${ID}.rewind`, flags = (doc) => doc?.flags?.[ID] ?? {}, quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
@@ -87,6 +114,7 @@ export function connectRewind(d) {
       const name = String(activity?.name ?? "").startsWith(baseName(item) || "\u0000") ? activity.name : [baseName(item) || item?.name, activity?.name].filter(Boolean).join(" · ");
       records = [{ id: message.id, actor: use.actor, cards: [card], targets: use.targets ?? [], name, who: actor?.name ?? "", at: Date.now(), rows: {} }, ...list()].slice(0, REWIND_KEPT);
     }
+    remember(chained ?? records[0], [use.actor, ...(use.targets ?? [])]);
     keep();
     for (const x of EARLY.splice(0)) if (x.item === use.item && Date.now() - x.at < 10000 && !(x.data.kind === "fx" && !get(x.data.uuid))) {
       // Until its card arrived, the same item used before, or whatever was going on, had taken it.
@@ -94,6 +122,51 @@ export function connectRewind(d) {
       row(chained ?? records[0], x.key, x.data);
     }
   }));
+
+  /* ---- marks and counters, inspiration and exhaustion: the GM looks at them when the card appears, and again when they change ---- */
+  const WAS = new Map(), looked = (actor) => ({ flags: foundry.utils.deepClone(flags(actor)), inspiration: actor?.system?.attributes?.inspiration, exhaustion: hpNum(actor?.system?.attributes?.exhaustion), start: counters(actor) });
+  /** What each counter of its techniques shows, written or not. */
+  function counters(actor) { const api = game.modules.get(ID)?.api?.trackers; try { return Object.fromEntries((api?.trackersFor?.(actor) ?? []).map((x) => [x.id, { value: api.readState(actor, x)?.value }])); } catch { return {}; } }
+  function remember(record, uuids) {
+    const was = WAS.get(record.id) ?? {};
+    for (const uuid of uuids) if (!was[uuid]) { const actor = get(uuid); if (actor) was[uuid] = looked(actor); }
+    WAS.set(record.id, was);
+    for (const id of WAS.keys()) if (!list().some((r) => r.id === id)) WAS.delete(id);
+  }
+  Hooks.on("updateActor", quiet("undo", (actor, changes, options) => {
+    if (options?.jjkRewind || options?.isRest || !listening()) return;
+    const at = changes?.system?.attributes ?? {}, keys = [...new Set(Object.keys(changes?.flags?.[ID] ?? {}).map((k) => k.replace(/^[-=]=/, "")))].filter((k) => !REWIND_LEAVES.has(k));
+    if (!keys.length && at.inspiration === undefined && at.exhaustion === undefined) return;
+    const record = list().find((r) => Date.now() - r.at <= REWIND_NEAR_MS && WAS.get(r.id)?.[actor.uuid]), was = record && WAS.get(record.id)[actor.uuid];
+    if (!was) return;
+    // Marks written in the moment of the use are its own; what changes later is listed apart, like hit points.
+    const now = looked(actor), sure = Date.now() - record.at <= REWIND_AT_ONCE_MS, key = `${sure ? "state" : "state?"}:${actor.uuid}`, had = record.rows[key] ?? {}, copy = (x) => (x === undefined ? null : x);
+    const marks = { ...had.marks };
+    for (const k of keys) { const before = marks[k] ? marks[k].before : copy(was.flags[k]), after = copy(now.flags[k]); if (alike(before, after)) delete marks[k]; else marks[k] = { before, after, ...(k === "techTrackers" ? { start: marks[k]?.start ?? was.start } : {}) }; }
+    // The exhaustion of Technique Burnout goes away with it.
+    const tired = (had.tired ?? 0) + (at.exhaustion !== undefined && !now.flags.burnoutExhaustion ? now.exhaustion - was.exhaustion : 0);
+    const inspired = at.inspiration === undefined ? had.inspired ?? false : !now.inspiration && (!!was.inspiration || !!had.inspired);
+    row(record, key, { kind: "state", uuid: actor.uuid, on: actor.name, marks, inspired, tired, sure });
+    WAS.get(record.id)[actor.uuid] = now;
+  }));
+  // Marks on an item (a figurine that rests, a sealed spirit): whoever writes them says what was there.
+  const LEFT_ON_ITEM = new Set(["rev", "lastScaling", "ceCosts", "automation"]);
+  Hooks.on("preUpdateItem", quiet("undo", (item, changes, options) => {
+    if (item?.parent?.documentName !== "Actor" || !options || options.jjkRewind || options.isRest || isPool(item)) return;
+    const keys = Object.keys(changes?.flags?.[ID] ?? {}).map((k) => k.replace(/^[-=]=/, "")).filter((k) => !LEFT_ON_ITEM.has(k));
+    if (keys.length) options.jjkMarks = { ...options.jjkMarks, [item.uuid]: Object.fromEntries(keys.map((k) => [k, foundry.utils.deepClone(flags(item)[k]) ?? null])) };
+  }));
+  Hooks.on("updateItem", quiet("undo", (item, _changes, options) => {
+    const said = options?.jjkMarks?.[item?.uuid], actor = item?.parent;
+    if (!said || !listening()) return;
+    const record = list().find((r) => r.actor === actor.uuid && Date.now() - r.at <= REWIND_NEAR_MS);
+    if (!record) return;
+    const sure = Date.now() - record.at <= REWIND_AT_ONCE_MS, key = `${sure ? "state" : "state?"}:${item.uuid}`, marks = { ...record.rows[key]?.marks };
+    for (const [k, was] of Object.entries(said)) { const before = marks[k] ? marks[k].before : was, after = foundry.utils.deepClone(flags(item)[k]) ?? null; if (alike(before, after)) delete marks[k]; else marks[k] = { before, after }; }
+    row(record, key, { kind: "state", uuid: item.uuid, on: item.name, marks, sure });
+  }));
+  /** The marks that would change if a row of them is taken back: [[key, value or undefined]]. */
+  const marksBack = (r) => { const now = flags(get(r.uuid)), of = (x) => (x === null ? undefined : x); return Object.entries(r.marks ?? {}).map(([k, m]) => [k, takenBack(of(m.before), of(m.after), now[k], m.start), now[k]]).filter(([, back, held]) => !alike(back, held)); };
 
   /* ---- hit points: the client that changes them says from what and because of which card ---- */
   const CARDS = new Map();
@@ -113,8 +186,9 @@ export function connectRewind(d) {
     if (!said || !listening()) return;
     const change = hpChange(said.before, hpOf(actor)), named = recordOfCard(said.card), record = named ?? useNearby(list(), Date.now());
     if (!change || !record) return;
+    // What its user loses at that very moment without a card is the price that the module took.
     // Losing maximum hit points because of an effect of this use lowers the current ones without a card.
-    const drained = !named && Object.values(record.rows).some((x) => x.lowers && x.sure && x.actor === actor.uuid && Date.now() - x.at < REWIND_AT_ONCE_MS), sure = !!named || drained, key = `${sure ? "hp" : "hp?"}:${actor.uuid}`;
+    const drained = !named && Object.values(record.rows).some((x) => x.lowers && x.sure && x.actor === actor.uuid && Date.now() - x.at < REWIND_AT_ONCE_MS), sure = !!named || drained || (!said.card && atOnce(record, actor)), key = `${sure ? "hp" : "hp?"}:${actor.uuid}`;
     row(record, key, { kind: "hp", uuid: actor.uuid, on: actor.name, change: hpSum(record.rows[key]?.change, change), sure });
   }));
 
@@ -261,6 +335,9 @@ export function connectRewind(d) {
       } else if (r.kind === "loss") {
         const n = r.change.crushTotal + r.change.soulDamage;
         if (get(r.uuid) && (n || r.change.soulLastingDamage)) out.push({ key, sure: r.sure, label: t("Rewind.Loss", { n: signed(n), name: r.name }), note: r.on });
+      } else if (r.kind === "state") {
+        const holder = get(r.uuid), what = holder && [marksBack(r).length && t("Rewind.Marks"), r.inspired && !holder.system.attributes?.inspiration && t("Rewind.Inspiration"), r.tired && t("Rewind.Exhaustion", { n: signed(-r.tired) })].filter(Boolean);
+        if (what?.length) out.push({ key, sure: r.sure, label: what.join(" · "), note: r.on });
       } else if (r.kind === "use") {
         if (r.amount && get(r.uuid)) out.push({ key, sure: r.sure, label: t("Rewind.Uses"), note: `${r.name} ${signed(-r.amount)}` });
       } else if (r.kind === "ce") r.amount && out.push({ key, sure: r.sure, label: `${signed(r.amount)} ${t("CE.Short")}`, note: r.name });
@@ -273,15 +350,16 @@ export function connectRewind(d) {
   async function apply(record, keys) {
     const options = { jjkRewind: true, midiUndo: true }, actor = get(record.actor), did = lines(record).filter((l) => keys.includes(l.key));
     const picked = keys.map((key) => [key, record.rows[key]]).filter(([, r]) => r), of = (...kinds) => picked.map(([, r]) => r).filter((r) => kinds.includes(r.kind));
+    const jobs = [];
     undoing++;
     try {
       // The action, the reaction, the limits and the counters come back with the change of energy (jjk5e-limit-wiring.mjs).
-      for (const r of of("ce")) if (await spendCE(get(r.uuid), -r.amount, t("Tools.UndoLabel", { label: r.name }))) for (const id of r.ids) Hooks.callAll("jjk5e.ceUndone", get(r.uuid), id);
+      for (const r of of("ce")) if (await spendCE(get(r.uuid), -r.amount, t("Tools.UndoLabel", { label: r.name }))) for (const id of r.ids) Hooks.callAll("jjk5e.ceUndone", get(r.uuid), id, jobs);
       for (const r of of("use")) { const item = get(r.uuid); if (item) await item.update({ "system.uses.spent": Math.max(0, hpNum(item.system?.uses?.spent) - r.amount) }, options); }
       for (const { id, item, activity } of record.cards) {
         const message = game.messages?.get?.(id), entry = keys.includes(`receipt:${id}`) ? ceEntry(actor, flags(message).ceReceipt) : null, from = get(item)?.system?.activities?.get?.(activity);
         if (entry?.cost > 0) await spendCE(actor, -entry.cost, t("Tools.UndoLabel", { label: record.name }));
-        if (actor) Hooks.callAll("jjk5e.ceUndone", actor, `card:${id}`);
+        if (actor) Hooks.callAll("jjk5e.ceUndone", actor, `card:${id}`, jobs);
         if (keys.includes(`uses:${id}`) && message?.system?.deltas && from?.refund) { await from.refund(message.system.deltas); await message.update({ "system.deltas": null }); }
       }
       for (const r of of("domain")) {
@@ -309,6 +387,20 @@ export function connectRewind(d) {
         if (!now) continue;
         const back = hpUndone(now, r.change, target.system.attributes.hp.max);
         await target.update({ "system.attributes.hp.value": back.value, "system.attributes.hp.temp": back.temp, ...(r.change.tempmax ? { "system.attributes.hp.tempmax": back.tempmax } : {}) }, options);
+      }
+      // Counters that the undo of the energy gave back already are not taken twice.
+      await Promise.all(jobs);
+      for (const r of of("state")) {
+        const holder = get(r.uuid);
+        if (!holder) continue;
+        const at = holder.system.attributes ?? {}, changes = {};
+        if (r.inspired && !at.inspiration) changes["system.attributes.inspiration"] = true;
+        if (r.tired) changes["system.attributes.exhaustion"] = Math.max(0, hpNum(at.exhaustion) - r.tired);
+        if (Object.keys(changes).length) await holder.update(changes, options);
+        // Setting a flag joins objects: what has to go is taken off first.
+        const back = marksBack(r);
+        for (const [k, value, held] of back) { if (held !== undefined) await holder.unsetFlag(ID, k); if (value !== undefined) await holder.setFlag(ID, k, value); }
+        if (back.length && holder.documentName === "Actor") await syncPool(holder);
       }
       for (const r of of("gone")) await get(r.uuid)?.createEmbeddedDocuments?.("ActiveEffect", [r.data], { ...options, keepId: true });
       records = list().filter((r) => r.id !== record.id);

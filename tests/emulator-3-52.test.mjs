@@ -1,7 +1,7 @@
 // 3.52: undo a whole use, in the emulator. Skipped without jsdom.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lossChange, hpChange, hpUndone, hpSum, useOfItem, useNearby, useChained } from "../scripts/jjk5e-rewind.mjs";
+import { takenBack, lossChange, hpChange, hpUndone, hpSum, useOfItem, useNearby, useChained } from "../scripts/jjk5e-rewind.mjs";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -186,6 +186,35 @@ test("Temporary energy that a domain lent goes back, also when its domain closed
   // Another use, and the domain closes at that moment: the GM ticks it.
   assert.deepEqual(undo(LENT + `const n = lent(); later(30); await use(act(a, "Forests of Disaster", "")); await calm(20); const use2 = last(), held = { ...ceOf(a) }; await close(a); const shutKey = api.rewind.lines(use2).find(l => l.key.startsWith("shut:")), r = [n.length, lent().length, shutKey?.sure, names(a).some(x => /Burnout/.test(x)), ceOf(a).max === was.max];
     await api.rewind.apply(use2, [shutKey.key]); await calm(20); return [...r, JSON.stringify(lent()) === JSON.stringify(n), ceOf(a).value === held.value, ceOf(a).max === held.max, names(a).filter(x => /Burnout/.test(x)), Number(a.system.attributes.exhaustion) || 0, !!a.flags.jjk5e.domainState?.open];`), [1, 0, false, true, true, true, true, true, [], 0, true]);
+});
+
+test("What is taken back of a counter: nothing twice, and nothing that came later", () => {
+  assert.deepEqual(takenBack({ a: { value: 2 } }, { a: { value: 5 }, b: { value: 1 } }, { a: { value: 5 }, b: { value: 1 } }), { a: { value: 2 } });
+  assert.deepEqual(takenBack({ a: 2 }, { a: 5 }, { a: 7, c: 1 }), { a: 4, c: 1 }, "two more were added later");
+  assert.deepEqual(takenBack({ a: 2 }, { a: 5 }, { a: 2 }), { a: 2 }, "it went back already");
+  assert.equal(takenBack(undefined, true, true), undefined); assert.equal(takenBack("fire", "ice", "acid"), "acid"); assert.deepEqual(takenBack(["str"], ["dex"], ["dex"]), ["str"]);
+  assert.equal(takenBack(undefined, { value: 1 }, { value: 1 }), undefined); assert.equal(takenBack(0, 4, 1), 0, "never under 0");
+  assert.equal(takenBack(undefined, 23, 22, 24), 23, "a counter that starts full"); assert.equal(takenBack(undefined, 23, 22), 22, "nobody knows where it started");
+});
+
+test("Inspiration, counters, permanent energy and exhaustion go back; an extra turn that never was leaves no lethargy", { skip }, () => {
+  const other = (pack, name) => `docs("${pack}").find(d => d.name === "${name}")`;
+  assert.deepEqual(undo(`const [a] = kit("Shrine", [${other("backgrounds", "Professional")}]); await a.update({ "system.attributes.inspiration": true }); await use(act(a, "Professional", "Use")); await calm(20); const r = [a.system.attributes.inspiration, names(a).length]; await back(); return [...r, a.system.attributes.inspiration, names(a)];`), [false, 1, true, []]);
+  assert.deepEqual(undo(`const [a] = kit("Straw Doll Technique"), nails = () => a.flags.jjk5e.techTrackers?.nails?.value ?? null; await use(act(a, "Nail Projectile", "Nail Projectile")); await calm(20); const id = last(), one = nails(); later(30); await use(act(a, "Nail Projectile", "Nail Projectile")); await calm(20); const two = nails(); await back(id); return [one - two, nails() - two];`), [1, 1]);
+  assert.deepEqual(undo(`const [a] = kit("Shrine", [${other("equipment", "Eternal Peach")}]), was = ceOf(a).max; await use(act(a, "Eternal Peach", "Eat the peach: 9")); await calm(20); const r = [ceOf(a).max - was]; await back(); return [...r, ceOf(a).max - was];`), [5, 0]);
+  for (const name of ["Quick Pose", "Prime Time"]) assert.deepEqual(undo(`const [a] = kit("Shrine", [${other("feats", name)}]); await use([...a.items.find(i => i.name === "${name}").system.activities.values()][0]); await calm(20); const r = [names(a).length]; await back(); return [...r, names(a)];`), [1, []], name);
+  assert.deepEqual(undo(`const [a] = kit("Cursed Spirit Manipulation"); await use(act(a, "Cursed Spirit Absorption", "Failed to eat it")); await calm(20); const r = [Number(a.system.attributes.exhaustion)]; await back(); return [...r, Number(a.system.attributes.exhaustion) || 0];`), [2, 0]);
+});
+
+test("What was undone in a turn can be used again in that turn, and an item that rested is ready", { skip }, () => {
+  const twice = (technique, item, name, extra = "[]") => undo(`const [a, e] = kit("${technique}", ${extra}, { level: 18 }); await w.startCombat(a, e); const it = act(a, "${item}", "${name}"), go2 = async () => { w.foundryExtra.target(e); return !!(await use(it)); }; const r = [await go2()]; await calm(20); const id = last(); r.push(await go2()); await calm(10); await back(id); r.push(await go2()); return r;`);
+  assert.deepEqual(twice("Prayer Song", "Marcado", "Marcado"), [true, false, true]); assert.deepEqual(twice("Blood Manipulation", "Blood Techniques", "Blood Burst"), [true, false, true]);
+  assert.deepEqual(twice("Shrine", "Repurposed Cursed Corpse (3rd Grade)", "Onyx Dog", `[docs("equipment").find(d => d.name === "Repurposed Cursed Corpse (3rd Grade)")]`), [true, false, true]);
+});
+
+test("Honorable Death that is undone never happened", { skip }, () => {
+  assert.deepEqual(undo(`const [a] = kit("Shrine", [docs("equipment").find(d => d.name === "Cursed Tanto")]), asked = []; for (const k of ["confirm", "wait", "prompt"]) { const D = w.context.foundry.applications.api.DialogV2, old = D[k]; D[k] = o => { asked.push(o.window?.title); return old.call(D, o); }; }
+    await a.update({ "system.attributes.hp.value": 30 }); await use(act(a, "Cursed Tanto", "Honorable"), { jjkSure: true }); await calm(20); const r = [hp(a), names(a)]; await back(); return [...r, hp(a), names(a), asked];`), [0, ["Honorable Death", "Dead"], 30, [], []]);
 });
 
 test("The window ticks what names the use; a player asks the GM", { skip }, () => {

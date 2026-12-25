@@ -123,7 +123,8 @@ export function connectLimits(d) {
     for (const row of op.trackers) if (await trackers?.restore?.(actor, row.id, (value) => trackerUndo(value, row))) back.push(t("Undo.Counter"));
     if (back.length) ui.notifications.info(t("Undo.Returned", { what: [...new Set(back)].join(", ") }));
   }
-  Hooks.on("jjk5e.ceUndone", (actor, ceId) => { undo(actor, ceId).catch((err) => reportError("undo", err)); });
+  /** `jobs` collects the work, for whoever has to wait for it. */
+  Hooks.on("jjk5e.ceUndone", (actor, ceId, jobs) => { const job = undo(actor, ceId).catch((err) => reportError("undo", err)); jobs?.push?.(job); });
 
   /* ---- reactions for one feature only: they go first, so the ordinary reaction stays free ---- */
   const extraUsed = (actor) => { const row = actor.getFlag?.(ID, "extraReactions"), at = now(actor)?.round; return row?.at === at ? { at, ...row.used } : { at }; };

@@ -820,3 +820,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `tools/emulator/kits.mjs` prueba en un combate propio lo que el orden normal no alcanza (`SCENES` y `STATES`). Una técnica nueva que pida un estado concreto se añade a `STATES`. `WHY=1` muestra cada intento.
 - El emulador pone una criatura sencilla en lugar de las de `dnd5e.monsters`, y `Hooks.once` y `Hooks.off` funcionan como en Foundry.
 - La prueba de Chrome espera 60 s y arranca Chrome otra vez solo si se agota ese tiempo. Lo que comprueba no cambia.
+
+## 3.52.4 · Undo gives back counters, inspiration and once-per-turn abilities
+- El deshacer compara `flags.jjk5e` del usuario y de sus objetivos entre la tarjeta y cada cambio, y lo devuelve con `takenBack` (tres versiones: antes, después y ahora). Una marca que no deba volver se añade a `REWIND_LEAVES` en `jjk5e-rewind.mjs`.
+- Lo que un objeto guarda en `flags.jjk5e` vuelve igual. `LEFT_ON_ITEM` tiene las excepciones.
+- El deshacer borra efectos con `{ jjkRewind: true }`. Un gancho de `deleteActiveEffect` que cree una consecuencia (letargo, vuelta como espíritu maldito) debe salir si lo recibe.
+- "Una vez por turno" se guarda en el actor y no en un `WeakMap`: así lo ven el deshacer y una recarga de la página.
+- `Hooks.callAll("jjk5e.ceUndone", actor, id, jobs)`: quien necesite esperar pasa una lista y recibe en ella el trabajo.

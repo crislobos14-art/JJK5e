@@ -18,12 +18,14 @@ let actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, co
 export function linkRulings(d) { ({ actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech } = d); }
 
 // V.6 · Cursed Speech, Prayer Song, Ratio, Star Rage and Straw Doll.
-export const marcadoV6 = new WeakMap();
+/** Marcado and Blood Burst, once per turn: the turn is kept on the actor, so the undo of the use and a reload of the page find it. */
+export const spendTurnV6 = (actor, key) => { const turn = reactionTurnKey(); return turn && actor?.isOwner ? actor.setFlag(MODULE_ID, key, turn).catch((err) => reportError("once per turn", err)) : null; };
+const turnSpentV6 = (actor, key) => !!reactionTurnKey() && actor?.getFlag?.(MODULE_ID, key) === reactionTurnKey();
 export const lastAttackV6 = new WeakMap();
 export const ratioV6 = new WeakMap();
 export const esFive = () => game.i18n?.lang?.startsWith("es");
 export function markedV6(actor) {
-  return !!reactionTurnKey() && marcadoV6.get(actor) === reactionTurnKey();
+  return turnSpentV6(actor, "marcadoTurn");
 }
 export function beatV6(actor) {
   if (!actor?.items?.some?.(i=>i.flags?.jjk5e?.technique==="Prayer Song")) return 0;
@@ -260,7 +262,6 @@ export async function offerMassImpactV6(w) {
 
 // V.6 · Adjudicate choices before starting the native workflow. Never edit a shared item.
 const BLOOD_FORMS_V6=["pyzvctFBrnf7glUx","F4wHJtXWhPY2U4aV","LQwCsS5mLRIqnXs9","fGNq4PZAPtSUfT4N","PmibjlGyLJHcNUUJ","mTfa2oqNcRd1A2Rq","r1ByqvEfwSQ6F5Cy"];
-const BURST_TURN_V6=new WeakMap();
 const PUNCH_V6=new Set(["uenzuFk571nNCSdD","dQsFfS6W23fbzcW6","ypqx5PwpYrPd3e2Z"]);
 const GAVEL_V6={opYdHRz0jtOq1m0z:"1d6",ucdauH38da5JjYYJ:"2d8",WIxxgdPXb65MOYzR:"1d12"};
 const SIX_PENDING=new WeakSet();
@@ -307,7 +308,7 @@ export function sixGateV6(actor,act,usage) {
   if (actor && !pachinkoAllowed(actor,act)) return false;
   if (actor && !travelRangeV6(actor,act,usage)) return false;
   if (!actor || !act?.item?.flags?.jjk5e?.technique) return true;
-  if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey() && BURST_TURN_V6.get(actor)===reactionTurnKey()) return false;
+  if (act.id==="PmibjlGyLJHcNUUJ" && turnSpentV6(actor,"bloodBurstTurn")) return false;
   if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id)) return false;
   if (act.item.flags.jjk5e.stepsRequire?.[act.id]==="Convergence") {
     const steps=Number(usage?.scaling??0),limit=v6Scaling(actor,act);
@@ -544,7 +545,7 @@ export async function commitSixV6(actor,act,usage) {
       "Blasting Off · "+[60,90,120,200][tier]+" ft";
     await chat(actor,"<p>"+esc(text)+"</p>");
   }
-  if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey()) BURST_TURN_V6.set(actor,reactionTurnKey());
+  if (act.id==="PmibjlGyLJHcNUUJ") spendTurnV6(actor,"bloodBurstTurn");
   if (act.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon) {
     if (actor.items?.get?.(usage.jjkSix.weapon)?.type!=="weapon" || !Number.isInteger(Number(usage.scaling??0)) || Number(usage.scaling??0)<0 || Number(usage.scaling??0)>3) return;
     await actor.setFlag(MODULE_ID,"liquidV6",{weapon:usage.jjkSix.weapon,steps:1+Number(usage.scaling??0),

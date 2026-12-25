@@ -265,9 +265,9 @@ export function connectMastery(d) {
   onHook("deleteActiveEffect", (effect) => (/^Ley Line( —|$)/.test(effect?.name ?? "") && effect.parent?.documentName === "Actor" ? syncLey(docOf(actorToken(effect.parent))?.parent) : null));
 
   /* ---- stopped time ends: speed 0 and no actions ---- */
-  onHook("deleteActiveEffect", async (effect) => {
+  onHook("deleteActiveEffect", async (effect, options) => {
     const actor = effect?.parent, id = flags(effect).afterTime;
-    if (!id || !isActiveGM() || actor?.documentName !== "Actor") return;
+    if (!id || options?.jjkRewind || !isActiveGM() || actor?.documentName !== "Actor") return;
     const item = await fromUuid(effect.origin).catch(() => null), data = item?.actor?.uuid === actor.uuid ? effectOf(item, id) : null;
     if (data && !live(actor, (_f, e) => e.name === data.name).length) await actor.createEmbeddedDocuments("ActiveEffect", [data]);
   });

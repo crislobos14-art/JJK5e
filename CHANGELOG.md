@@ -1,4 +1,19 @@
 # Changelog
+## 3.52.4 - Undo gives back counters, inspiration and once-per-turn abilities
+
+**Undo a whole use** now also gives back:
+- **Counters and marks**: nails, charges, blood bags, volcanoes, the chosen element, a marked quarry and the like. What was added later stays.
+- **Inspiration** spent on a mindset.
+- **Exhaustion** that the use caused, except the one of Technique Burnout, which goes with it.
+- **Eternal Peach**: the permanent maximum cursed energy.
+- **Items that rest** after their use, such as Repurposed Cursed Corpse.
+- **Marcado** and **Blood Burst**, which stayed blocked for the rest of the turn.
+
+**Fixed**
+- Undoing **Quick Pose**, **Prime Time** or **Professional** left their lethargy behind.
+- Undoing **Honorable Death** brought the character back with half its hit points and offered the return as a cursed spirit. Now it is as if it had not happened.
+- **Marcado** and **Blood Burst** could be used again in the same turn after reloading the page.
+
 ## 3.52.3 - Undoing a domain leaves nothing behind
 
 **Undo a whole use**
