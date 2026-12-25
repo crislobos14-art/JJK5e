@@ -1103,6 +1103,10 @@ export const ACTIVITY_ES = Object.freeze({
   "Send the centipede out as a token (free once per long rest)": "Enviar el ciempiés como ficha (gratis una vez por descanso largo)",
   "Foresight 2 s: you have advantage on saves against it (1 CE)": "Foresight 2 s: tienes ventaja en salvaciones contra ella (1 EM)",
   "Foresight 2 s: you have advantage on saves against it (1 CE, reaction)": "Foresight 2 s: tienes ventaja en salvaciones contra ella (1 EM, reacción)",
+  "Sky Shape while dodging (1 CE): +4 AC to an ally": "Sky Shape al esquivar (1 EM): +4 CA a un aliado",
+  "Transmute willing creatures: Harden (2 CE)": "Transmutar a criaturas voluntarias: Harden (2 EM)",
+  "Transmute willing creatures: Slick (2 CE)": "Transmutar a criaturas voluntarias: Slick (2 EM)",
+  "Transmute willing creatures: Shell (1 CE per 5 temp HP)": "Transmutar a criaturas voluntarias: Shell (1 EM por 5 PG temporales)",
 });
 /** Spanish label of an activity name, or the name itself. */
 export const activityNameEs = (name) => [ACTIVITY_ES, OTHER_ACTIVITY_ES].find((list) => Object.hasOwn(list, String(name ?? "")))?.[name] ?? name;

@@ -502,6 +502,8 @@ Version 3.50 adds cursed tools and items that act by themselves, the collisions 
 Version 3.51 adds the audit of the 81 innate techniques and their reversals: domains that act while they are open, auras, temporary cursed energy and the dice of the manual.
 
 Version 3.52 adds a button that undoes a whole use (energy, hit points, effects, summons and domain) and a lighter JJK card on the sheet.
+
+Version 3.53 adds corrected results after a reroll, reactions offered when their moment comes, and about 30 more automated traits.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

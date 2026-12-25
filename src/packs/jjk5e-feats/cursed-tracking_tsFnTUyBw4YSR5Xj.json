@@ -24,12 +24,13 @@
    "lMwA3yguXJ5mNKjO": {
     "_id": "lMwA3yguXJ5mNKjO",
     "type": "utility",
-    "name": "Action (5 CE): Cursed Tracking",
+    "name": "Keep the mark one more day (5 CE)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -40,7 +41,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -48,7 +54,7 @@
    "0CqqZSVeJWHC5n5W": {
     "_id": "0CqqZSVeJWHC5n5W",
     "type": "utility",
-    "name": "Extra (3 CE): Cursed Tracking",
+    "name": "Mark whoever your technique curses (3 CE)",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -60,7 +66,54 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
     }
+   },
+   "CursedTrackFind1": {
+    "_id": "CursedTrackFind1",
+    "type": "utility",
+    "name": "Where is the marked creature?",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -84,9 +137,16 @@
    "forTechniques": [
     "Illusive Mirage"
    ],
-   "rev": "788dfdc001",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. The mark and the check to notice it are resolved at the table."
+   "rev": "abc47c67da",
+   "automation": "automated",
+   "automationNotes": "Target the creature when you curse it: the mark lasts 24 hours and only the GM is told, with the DC to notice it. The third activity gives distance and direction on the map within 300 ft + 100 ft × proficiency bonus. Out of that range it cannot be found or extended.",
+   "tracking": {
+    "marks": [
+     "0CqqZSVeJWHC5n5W"
+    ],
+    "keep": "lMwA3yguXJ5mNKjO",
+    "find": "CursedTrackFind1"
+   }
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",

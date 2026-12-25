@@ -306,7 +306,11 @@ export async function endMovedSimpleDomain(token,changes){
   const effect=actor?.effects?.find(e=>e.flags?.jjk5e?.kind==="simpleDomainBarrier"&&e.flags.jjk5e.originTokenUuid===token.uuid);
   if(!effect) return;
   const f=effect.flags.jjk5e,c=tokenCenter(token);
-  if(c.x!==f.x||c.y!==f.y||tokenLevelId(token)!==(f.levelId??null)||Number(token.elevation??0)!==Number(f.elevation??0)) await safeDelete(effect);
+  if(c.x!==f.x||c.y!==f.y||tokenLevelId(token)!==(f.levelId??null)||Number(token.elevation??0)!==Number(f.elevation??0)) {
+    // Perfect Shadow Style: «You can freely move and maintain Simple Domain».
+    if([...(actor.items??[])].some(i=>i.flags?.jjk5e?.movingDomain===true)) await effect.update({"flags.jjk5e.x":c.x,"flags.jjk5e.y":c.y,"flags.jjk5e.levelId":tokenLevelId(token),"flags.jjk5e.elevation":Number(token.elevation??0)});
+    else await safeDelete(effect);
+  }
 }
 export async function claimFallingBlossomOffense(actor){
   if(!isActiveGM())return false;

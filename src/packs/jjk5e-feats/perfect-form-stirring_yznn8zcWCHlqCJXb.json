@@ -24,7 +24,7 @@
    "N2DCsbsy6rqenjPE": {
     "_id": "N2DCsbsy6rqenjPE",
     "type": "utility",
-    "name": "Bonus Action: Perfect Form (Stirring)",
+    "name": "Bonus action: grapple after an unarmed strike",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,9 +38,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -120,9 +129,29 @@
    "prereq": {
     "level": 6
    },
-   "rev": "749dc7eba3",
+   "rev": "605460f75e",
    "automation": "partial",
-   "automationNotes": "The unarmed strike rises to 1d12 + STR and the HP and ability bonuses are automated. Lower a technique's action cost, the extra attack, the grapple as a bonus action and the larger size by hand."
+   "automationNotes": "Techniques cost one step less, also from bonus action to reaction. If the cheaper step is already spent, they keep their cost. The Attack action has one more attack and the bonus action rolls the grapple. The unarmed strike rises to 1d12 + STR; HP and abilities are automated. Which limitation of chanting you ignore is for the table.",
+   "techniqueSteps": [
+    "full",
+    "action",
+    "bonus"
+   ],
+   "extraMelee": 1,
+   "bodySize": 1,
+   "contest": {
+    "N2DCsbsy6rqenjPE": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "PerfectGrapple01",
+     "reach": 5
+    }
+   }
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -181,6 +210,28 @@
    "description": "",
    "flags": {},
    "_key": "!items.effects!yznn8zcWCHlqCJXb.l4O4dOcqLWf6ey4x"
+  },
+  {
+   "_id": "PerfectGrapple01",
+   "name": "Grappled (Perfect Form)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "condition": "grappled"
+    }
+   },
+   "_key": "!items.effects!yznn8zcWCHlqCJXb.PerfectGrapple01"
   }
  ],
  "sort": 500,

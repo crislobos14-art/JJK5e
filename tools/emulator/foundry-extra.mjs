@@ -200,7 +200,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     get texture() { return { src: this.actor?.img ?? "" }; }
     getFlag(s, k) { return this.flags?.[s]?.[k]; }
     async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; }
-    async update(changes = {}) { Object.assign(this, ctx.foundry.utils.expandObject(changes)); env.Hooks.callAll("updateToken", this, changes, {}, game.user.id); return this; }
+    async update(changes = {}, options = {}) { Object.assign(this, ctx.foundry.utils.expandObject(changes)); env.Hooks.callAll("updateToken", this, changes, options, game.user.id); return this; }
     async delete() { scene.tokens.delete(this.id); env.Hooks.callAll("deleteToken", this, {}, game.user.id); return this; }
     toObject() { const o = { ...this }; delete o.object; delete o.baseActor; return structuredClone(o); }
   }

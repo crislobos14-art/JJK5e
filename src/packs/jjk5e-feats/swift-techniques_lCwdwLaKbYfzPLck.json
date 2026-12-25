@@ -24,7 +24,7 @@
    "9r9Gu8ca9eKKN6xk": {
     "_id": "9r9Gu8ca9eKKN6xk",
     "type": "utility",
-    "name": "Special: Swift Techniques",
+    "name": "Your next technique is a free action (once per round)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -40,10 +40,21 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "SwiftFreeNext001",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -56,12 +67,43 @@
    "prereq": {
     "level": 20
    },
-   "rev": "0e5a8ab3e5",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "4309b1c51b",
+   "automation": "automated",
+   "automationNotes": "Techniques that cost an action use your bonus action while you have it. Once per round, use the activity: your next technique costs nothing of the turn.",
+   "swift": {
+    "free": "9r9Gu8ca9eKKN6xk"
+   }
   }
  },
  "folder": "BuykVM3mAwDd71E2",
  "sort": 700,
- "_key": "!items!lCwdwLaKbYfzPLck"
+ "_key": "!items!lCwdwLaKbYfzPLck",
+ "effects": [
+  {
+   "_id": "SwiftFreeNext001",
+   "name": "Swift Techniques: your next technique is a free action",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "swiftFree": true
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!lCwdwLaKbYfzPLck.SwiftFreeNext001"
+  }
+ ]
 }

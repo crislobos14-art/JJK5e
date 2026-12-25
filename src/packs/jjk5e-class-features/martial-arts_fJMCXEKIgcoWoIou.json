@@ -38,9 +38,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -49,9 +58,14 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "96bc4a4220",
+   "rev": "3ef13d7655",
    "automation": "automated",
-   "automationNotes": "The bonus action only marks its use: make the attack with your unarmed strike or weapon."
+   "automationNotes": "The class die replaces the damage die of your class weapons when it is better. With a target, the bonus action makes the unarmed strike.",
+   "classDie": {
+    "class": "shikigami-user",
+    "weapons": "light"
+   },
+   "bonusStrike": "KGAPKHkAuAjP2CGW"
   }
  },
  "folder": "69XiiJo14iwd80Zo",

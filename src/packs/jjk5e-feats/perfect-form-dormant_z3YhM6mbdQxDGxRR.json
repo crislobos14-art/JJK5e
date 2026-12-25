@@ -96,9 +96,15 @@
    "prereq": {
     "level": 1
    },
-   "rev": "67368d20ea",
-   "automation": "partial",
-   "automationNotes": "The natural-weapon unarmed strike (1d8 + STR) and the HP and Perception bonuses are automated. Lower a technique's action cost, the extra attack and the larger size by hand."
+   "rev": "0bca94fbde",
+   "automation": "automated",
+   "automationNotes": "Techniques cost one step less: full turn, action, bonus action. If the cheaper step is already spent, they keep their cost. The Attack action has one more attack, your size grows by one with your token, and the unarmed strike (1d8 + STR), the HP and Perception are automated.",
+   "techniqueSteps": [
+    "full",
+    "action"
+   ],
+   "extraMelee": 1,
+   "bodySize": 1
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

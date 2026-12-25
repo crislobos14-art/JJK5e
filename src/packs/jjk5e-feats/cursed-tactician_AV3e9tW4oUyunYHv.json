@@ -28,12 +28,12 @@
    "yFj7gT5JLgFjWP6N": {
     "_id": "yFj7gT5JLgFjWP6N",
     "type": "utility",
-    "name": "Cursed Tactician: +1 Corpse Tactics option per CE",
+    "name": "More Corpse Tactics options (1 CE each)",
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "bonus",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -56,9 +56,7 @@
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
@@ -78,15 +76,16 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "automationNotes": "Spend up to proficiency CE (panel) for extra Corpse Tactics options.",
-   "automation": "partial",
-   "rev": "53069ad250",
+   "automationNotes": "Use it with Corpse Tactics: choose the tactics of each cursed corpse, up to your proficiency bonus, at 1 CE each. The same tactic cannot go twice to the same corpse.",
+   "automation": "automated",
+   "rev": "2254260893",
    "ceCosts": {
     "yFj7gT5JLgFjWP6N": 1
    },
    "ceSteps": {
     "yFj7gT5JLgFjWP6N": 1
-   }
+   },
+   "tactician": "yFj7gT5JLgFjWP6N"
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

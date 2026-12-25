@@ -3123,7 +3123,24 @@
       "NeedsHurt": "Solo mientras tengas menos PG que tu máximo."
     },
     "Circuit": {
-      "OpenBurn": "Circuito abierto: {name} recibe {dmg} de daño necrótico por la energía maldita usada."
+      "OpenBurn": "Circuito abierto: {name} recibe {dmg} de daño necrótico por la energía maldita usada.",
+      "Counts": "{name}: {n} EM cuentan como {as}.",
+      "None": "{name} no tiene ningún Circuit tuyo.",
+      "Hot": "Tu técnica está sobrecalentada: sin Circuit durante 1 minuto.",
+      "TooMany": "Un objetivo puede tener {n} circuitos como máximo.",
+      "Cap": "Ya tienes tu máximo de circuitos: {n}.",
+      "NoTool": "No tienes arma, armadura ni herramienta que lleve el circuito.",
+      "Apply": "Aplicar el circuito",
+      "Tool": "¿En qué objeto?",
+      "Enhance": "Mejora",
+      "Damage": "+{n} de daño necrótico al acertar",
+      "AC": "+{n} a la CA",
+      "Cost": "Sus rasgos cuestan {n} EM menos",
+      "PickOne": "Elige una mejora.",
+      "Picks": "Incluidas: {n}",
+      "Extra": "{n} EM más por Layered Grid",
+      "Layer": "Circuitos superpuestos: +{n}",
+      "Overheated": "Sobrecalentado"
     },
     "Corpse": {
       "NoCore": "Selecciona como objetivo un cadáver maldito con reserva de energía maldita (su núcleo) para imbuirlo.",
@@ -3682,7 +3699,10 @@
       "Refined": "{name} hace tantos dados más como tu modificador de EM dentro de tu dominio.",
       "Noticed": "Prueba de energía maldita de {name} (CD {dc})",
       "NotDistracted": "{name} mantiene la guardia: no gastas la reacción.",
-      "Festered": "{name} se convierte en la Festering Life Sword hasta tu próximo descanso largo."
+      "Festered": "{name} se convierte en la Festering Life Sword hasta tu próximo descanso largo.",
+      "LuckAsk": "Tu dominio responde a otro: paga 20 EM o tira 2d20.",
+      "LuckPay": "Pagar 20 EM",
+      "LuckRoll": "Tirar 2d20"
     },
     "Adv": {
       "ZeroMass": "Necesitas más de 10 reducciones de masa activas.",
@@ -4042,7 +4062,8 @@
         "resistance": "Resistencias",
         "immunity": "Inmunidades",
         "condition": "Inmunidad a estados",
-        "statistic": "Clase de Armadura y características"
+        "statistic": "Clase de Armadura y características",
+        "technique": "Técnicas innatas"
       },
       "Move": {
         "walk": "Caminar",
@@ -4051,7 +4072,8 @@
         "climb": "Trepar",
         "burrow": "Excavar"
       },
-      "IgnitionAfter": "La ignición duró el minuto completo: técnica extinguida durante 1 minuto, sin recuperar energía maldita hasta el final de su próximo turno y máximo reducido hasta un descanso largo."
+      "IgnitionAfter": "La ignición duró el minuto completo: técnica extinguida durante 1 minuto, sin recuperar energía maldita hasta el final de su próximo turno y máximo reducido hasta un descanso largo.",
+      "NecrophageCR": "Necrophage necesita una criatura cuyo VD ({cr}) sea igual a tu nivel ({level})."
     },
     "Board": {
       "Pushed": "{name} se aleja {n} pies.",
@@ -4246,6 +4268,92 @@
         "value": "{n} PG ({from} a {to})",
         "temp": "{n} PG temporales ({from} a {to})",
         "tempmax": "{n} PG máximos ({from} a {to})"
+      }
+    },
+    "Settle": {
+      "Back": "{name} recupera {n} puntos de golpe.",
+      "Without": "{name} pierde {effects}.",
+      "With": "{name} sufre {effects}.",
+      "Takes": "{name} sufre {n} de daño.",
+      "Damage": "{name}: {old} de daño pasa a {n}.",
+      "Nothing": "No se había aplicado nada del primer resultado.",
+      "RollDamage": "{name} ahora impacta a {targets}.",
+      "RollCritical": "{name} es un crítico contra {targets}.",
+      "Roll": "Tirar el daño",
+      "MissedRanged": "El disparo de {name} falla. Puedes devolverlo."
+    },
+    "Opening": {
+      "Title": "Ataque con arma gratis",
+      "Attack": "Atacar",
+      "Which": "¿Con qué arma?",
+      "Free": "{n} contra {name}, sin gastar acción",
+      "NoWeapon": "No tienes ningún arma equipada.",
+      "NoMelee": "No tienes ningún arma cuerpo a cuerpo equipada.",
+      "NotDodging": "Haz antes la acción de esquivar.",
+      "Gone": "Ese momento ya pasó.",
+      "Enters": "{name} entra en tu Simple Domain: {item}.",
+      "Leaves": "{name} sale de tu Simple Domain: {item}.",
+      "Counter": "Contraatacar (reacción)",
+      "Blossom": "{name} te ataca: Falling Blossom Emotion golpea antes, con ventaja y como crítico.",
+      "NoDomain": "Abre antes tu Simple Domain.",
+      "NotNow": "Ahora no",
+      "Reached": "Tu Simple Domain ahora cubre a",
+      "TwoFree": "{n} ataques con arma gratis. Usos restantes: {left}",
+      "DollSaves": "{name} comparte la salvación y la supera.",
+      "DollFails": "{name} comparte la salvación y falla.",
+      "NoUnarmed": "No tienes un golpe sin armas en tu ficha."
+    },
+    "Quicken": {
+      "Billion": "One In A Billion: el siguiente rasgo que cueste energía maldita es gratis y cuenta como su máximo."
+    },
+    "Craft": {
+      "NoCorpse": "No tienes ningún cadáver maldito en la escena, o te falta Corpse Tactics.",
+      "Order": "Dar las órdenes",
+      "PickTactic": "Elige al menos una táctica.",
+      "UpTo": "Hasta {n} tácticas.",
+      "Arm": "Armarla",
+      "Part": "Parte del cuerpo",
+      "More": "Daño",
+      "Place": "{n} EM. Explota al final de tu siguiente turno",
+      "Armed": "Parte del cuerpo armada",
+      "NoCombat": "No hay combate: tira la detonación a mano cuando toque.",
+      "Boom": "La parte del cuerpo explota. A {feet} pies: {names}.",
+      "BoomEmpty": "La parte del cuerpo explota sin nadie a {feet} pies.",
+      "NoMark": "No has marcado a nadie.",
+      "OutOfRange": "{name} no está a {feet} pies en esta escena.",
+      "Tracks": "Cursed Tracking: {name}",
+      "HiddenMark": "{name} lleva una marca oculta y no lo sabe. Investigación CD {dc} para notarla, o si alguien se la señala.",
+      "Found": "{name} está a {feet} pies, hacia el {way}.",
+      "NoTools": "No tienes herramientas en tu ficha.",
+      "Imbue": "Imbuir",
+      "WhichTools": "¿Qué herramientas?",
+      "ToolHint": "+1 por cada EM, hasta tu modificador de EM",
+      "ImbuedTools": "Herramientas imbuidas: {name} +{n}",
+      "Wake": "Despertarla",
+      "WhichTool": "¿Qué herramienta despierta?",
+      "OneTsukumogami": "Una a la vez, durante 1 hora",
+      "Asleep": "Ninguna herramienta tuya está despierta.",
+      "Awake": "Tsukumogami: {name}",
+      "Body": "Dentro del cuerpo",
+      "BodyText": "Lo que guardas en tu cuerpo no se te puede quitar contra tu voluntad salvo que mueras.",
+      "Head": "Sacrifice mata a {name}: una Head of Orochi es tuya sin coste. Cabezas: {n} de 8.",
+      "Heads": "Tienes {n} de las ocho cabezas.",
+      "NoHead": "No tienes ninguna Head of Orochi invocada.",
+      "Parts": {
+        "tiny": "Diminuta: diente, dedo, pelo",
+        "small": "Pequeña: oreja, nariz",
+        "medium": "Mediana: mano, pie",
+        "large": "Grande: brazo, pierna"
+      },
+      "Way": {
+        "n": "norte",
+        "ne": "noreste",
+        "e": "este",
+        "se": "sureste",
+        "s": "sur",
+        "sw": "suroeste",
+        "w": "oeste",
+        "nw": "noroeste"
       }
     }
   }

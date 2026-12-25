@@ -113,10 +113,13 @@
    "ceCosts": {
     "4QRGT4GbewQF1Xwt": 1
    },
-   "rev": "36f994a021",
+   "rev": "a254476ba3",
    "automation": "automated",
    "automationNotes": "Use \"Choose your trait\" once: it turns on Rough, Smooth or Elemental, and asks for the element. Rough adds its bonuses to raw cursed energy. Smooth gives AC, speed and a reaction. Elemental deals the damage of raw cursed energy in your element and adds your proficiency bonus.",
-   "traitPick": "ChooseCETrait001"
+   "traitPick": "ChooseCETrait001",
+   "turnsMiss": {
+    "4QRGT4GbewQF1Xwt": {}
+   }
   }
  },
  "effects": [

@@ -137,9 +137,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "63daf506cd",
-   "automationNotes": "Target the creature when you use it: while Living Straw Doll lasts (1 minute), it takes a quarter of the damage you take (rounded up), ignoring resistances and immunities. The shared saving throws stay with the GM."
+   "automation": "automated",
+   "rev": "99f88df945",
+   "automationNotes": "Target the creature when you use it: while Living Straw Doll lasts (1 minute), it takes a quarter of the damage you take (rounded up), ignoring resistances and immunities, and makes the same saving throws as you: whoever fails suffers their effects. It ends if either of you falls to 0 hit points."
   }
  },
  "folder": "sHDJB680OC5pd1by",

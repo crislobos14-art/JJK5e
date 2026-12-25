@@ -92,14 +92,14 @@
    "technique": "Prayer Song",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "7835012d9f",
+   "automation": "automated",
+   "rev": "faf8818383",
    "needsEffect": {
     "names": [
      "Prayer"
     ]
    },
-   "automationNotes": "The activity spends your reaction while you are dancing (Prayer active) and repeats the last attack roll, damage roll or saving throw of the creature you choose. If the first result was already applied, undo it on its card."
+   "automationNotes": "The activity spends your reaction while you are dancing (Prayer active) and repeats the last attack roll, damage roll or saving throw of the creature you choose. What the first result had already done goes back, and the new one is applied or offered."
   }
  },
  "folder": "LeKt9DxatfKKBe3c",

@@ -183,6 +183,49 @@
      "onSave": "none",
      "parts": []
     }
+   },
+   "GroundWallsAct01": {
+    "_id": "GroundWallsAct01",
+    "type": "utility",
+    "name": "Action (3 CE): earthen walls, three-quarters cover",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "ally",
+      "count": "",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "GroundCoverFx001",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -195,7 +238,8 @@
    "ceCosts": {
     "OCwqJpynM10CcBJ4": 3,
     "dfJg9L3uvQhZzFqU": 3,
-    "P8aVzzktjXVBDXHc": 3
+    "P8aVzzktjXVBDXHc": 3,
+    "GroundWallsAct01": 3
    },
    "prereq": {
     "features": [
@@ -207,9 +251,9 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "39a0fc2577",
-   "automation": "partial",
-   "automationNotes": "Knocking prone, difficult terrain (you ignore it) and the wave of earth, which pushes or pulls 20 ft, are automatic. Place the earthen walls that give cover on the map.",
+   "rev": "9db2323f12",
+   "automation": "automated",
+   "automationNotes": "Each option is its own activity: knocking prone, difficult terrain (you ignore it), the wave of earth, which pushes or pulls 20 ft, and the earthen walls. The walls give +5 to AC and Dexterity saves to whoever you target until the end of your next turn.",
    "forcedMove": {
     "P8aVzzktjXVBDXHc": {
      "feet": 20,
@@ -264,6 +308,44 @@
     }
    },
    "_key": "!items.effects!0pqEBG470Cp7xbPa.kg3uVnKpBNHLTizi"
+  },
+  {
+   "_id": "GroundCoverFx001",
+   "name": "Three-quarters cover (Ground Control)",
+   "img": "modules/jjk5e/icons/techniques/dragon-vein.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+5",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.dex.bonuses.save",
+     "mode": 2,
+     "value": "+5",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 2
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEndSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!0pqEBG470Cp7xbPa.GroundCoverFx001"
   }
  ],
  "folder": "kdDPAkw4B2QyEnB0",

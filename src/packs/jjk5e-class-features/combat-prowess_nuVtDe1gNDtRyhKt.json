@@ -24,7 +24,7 @@
    "9BP2JVAQ2MUKakWA": {
     "_id": "9BP2JVAQ2MUKakWA",
     "type": "utility",
-    "name": "Bonus Action: Combat Prowess",
+    "name": "Bonus action: one unarmed strike",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,22 +38,112 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
+   },
+   "ProwessGrapple01": {
+    "_id": "ProwessGrapple01",
+    "type": "utility",
+    "name": "Bonus action: grapple",
+    "sort": 100000,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "186c7a017e",
-   "automation": "partial",
-   "automationNotes": "The bonus action marks your bonus action as used. Use the class die from the class table for unarmed strikes and class weapons."
+   "rev": "8fbe907351",
+   "automation": "automated",
+   "automationNotes": "The class die replaces the damage die of your melee weapons without two hands when it is better, never in an attack with Dexterity. With a target, the bonus action makes the unarmed strike or rolls the grapple.",
+   "classDie": {
+    "class": "warrior",
+    "weapons": "melee",
+    "finesse": false
+   },
+   "bonusStrike": "9BP2JVAQ2MUKakWA",
+   "contest": {
+    "ProwessGrapple01": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "ProwessGrappled1",
+     "reach": 5
+    }
+   }
   }
  },
  "folder": "7ecbupybBLUFyYzw",
- "_key": "!items!nuVtDe1gNDtRyhKt"
+ "_key": "!items!nuVtDe1gNDtRyhKt",
+ "effects": [
+  {
+   "_id": "ProwessGrappled1",
+   "name": "Grappled (Combat Prowess)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "condition": "grappled"
+    }
+   },
+   "_key": "!items.effects!nuVtDe1gNDtRyhKt.ProwessGrappled1"
+  }
+ ]
 }

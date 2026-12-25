@@ -77,9 +77,10 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "7463370b20",
-   "automationNotes": "The 2d12 necrotic damage and the damage reduction (half your current CE, minimum 2 + CE modifier) are automatic. Counting 1 CE as 5 CE is applied by hand. When the minute ends the Circuit ends and you cannot use or apply a Circuit for 1 minute.",
-   "automation": "partial"
+   "rev": "49d2713299",
+   "automationNotes": "It needs a Circuit on you. The 2d12 necrotic damage and the damage reduction (half your current CE, minimum 2 + CE modifier) are automatic, and each CE counts as five in the dice that depend on it, up to the limit of the feature. When the minute ends the Circuit ends and nobody can put another on you for 1 minute.",
+   "automation": "automated",
+   "overclock": "tTTm2iAuX9YUSAyG"
   }
  },
  "folder": "G6JMovZa1ygvOgXz",
@@ -120,7 +121,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "countsAs": 5
     }
    },
    "_key": "!items.effects!R6GIKl5g5dus2u9L.pNcYcd77ulCBSPYk"

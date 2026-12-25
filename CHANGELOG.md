@@ -1,4 +1,35 @@
 # Changelog
+## 3.53.0 - Results that change after the roll, reactions on time and 30 more traits automated
+
+**New results replace old ones.** When a reroll changes an attack, a save or a damage roll, the module gives back what the first result did and offers the new one:
+- **Reversion**, **Enhanced Reversion**, **Caesura**, **Miraculous Outcome** and **Omniscient Reader's Viewpoint**.
+- **Ratio** on a 3 or 7 takes back the damage and offers the critical one.
+- Reactions that raise AC count against the attack they answer: **Sky Shape**, **Digestion**, **Cursed Energy Trait** and its Mastery, **Defensive Duelist**, **Blood Crystallization**, **Gradient** and **Air Brush**.
+
+**Reactions on time.** A card appears when the moment comes:
+- **Instantaneous Attack** and **Evening Moon Sword Drawing** when an enemy crosses the edge of your Simple Domain by itself.
+- **Falling Blossom Emotion** when someone attacks you with the offensive form ready.
+- **Instant Manifestation** on the damage card, with its Dark Cube.
+
+**Techniques**
+- **Cursed Doll Transformation** shares your saving throws and ends when either of you falls to 0 HP.
+- **Perfect Shadow Style** moves its domain with you and reaches 60 ft for one turn.
+- **Circuit**, **High Performance Circuit**, **Layered Grid** and **Overclock**: more damage and healing for each CE, more output, a limit of circuits, circuits on items and overheating.
+- **Mandala of Dependant Origination** has Harden, Slick and Shell for willing creatures. **Luck of the Draw** lets you choose between 20 CE and the roll when you answer a domain.
+
+**Feats and class features**
+- Cheaper steps of the turn: **Perfect Form** and **Swift Techniques**. Free and at its maximum: **One In A Billion**. Once per turn: **Highest Output Alive**.
+- **Bites the Dust** goes off by itself at the end of your next turn. **Repelling Forces** and **Destructive Release** move tokens.
+- **Cursed Tactician**, **Cursed Tracking**, **Tools of the Craft**, **Tsukumogami**, **Ground Control**, **Incarnation**, **Cannibalism**, **Necrophage** and **Cursed Inventory**.
+- **Ultimate Puppet** (materials and spells stay at the table) and **Shoal** (the GM places the creatures).
+- **Combat Prowess**, **Martial Arts** and **Quick Strikes** use the class die when it is better and roll the grapple or the bonus strike.
+- **Demigod's Figure** counts half the levels of exhaustion for the penalties.
+- **Ultimate Cursed Energy Trait**: the Elemental penalties last until a long rest.
+- The mastiff of **Repurposed Cursed Corpse** gets its Intelligence, blindsight and language.
+
+**Fixed**
+- A second **Circuit** on the same creature stayed beside the first one with Midi-QOL.
+
 ## 3.52.4 - Undo gives back counters, inspiration and once-per-turn abilities
 
 **Undo a whole use** now also gives back:

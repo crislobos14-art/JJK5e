@@ -128,9 +128,9 @@
    "forTechniques": [
     "Fa Jin"
    ],
-   "rev": "d4171c0364",
-   "automation": "partial",
-   "automationNotes": "Your next Fist of Explosive Power rolls three dice for each Jin charge, and its save DC is 3 higher, which is the same as −3 to the saves. Move whoever fails 10 ft back; if it hits something, roll the crash."
+   "rev": "8f86186e07",
+   "automation": "automated",
+   "automationNotes": "Your next Fist of Explosive Power rolls three dice for each Jin charge, and its save DC is 3 higher, which is the same as −3 to the saves. Whoever fails is launched back 10 ft; if a wall or a creature stops it, the GM's card applies 1d6 bludgeoning."
   }
  },
  "folder": "qac6h84zrmqbsWnq",

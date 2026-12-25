@@ -8,12 +8,14 @@
  *   perStep   feet added by each extra step of cursed energy
  *   success   distance after a successful save: a number of feet, or "half"
  *   pull      towards the origin instead of away from it
- *   origin    "template" moves around the centre of the placed area; the user's token otherwise
+ *   origin    "template" moves around the centre of the placed area; "strongest" around the target with the most cursed energy; the user's token otherwise
  *   toEnd     length of a line: the creature is pushed to its end, wherever it was
  *   choose    the user decides between push and pull
  *   onHit     an attack that moves whoever it hits, with no save; onUse: whoever is targeted, with neither
  *   impact    dice when something solid stops the movement: "fall" (1d6 per 10 ft left) or a formula. `prone` adds the condition
  *   impactLevels  { 10: "2d4" } replaces `impact` from that level
+ *   bodies    another creature stops the movement like a wall
+ *   needs     only while its user has an effect with that flag
  *   stepsFrom id of the activity whose cursed energy sets the distance } }
  */
 const byLevel = (base, levels, level) => Object.entries(levels ?? {}).sort((a, b) => a[0] - b[0]).reduce((v, [min, next]) => (level >= Number(min) ? next : v), base);
@@ -32,7 +34,7 @@ export function forcedFeet(spec, { failed = true, steps = 1, level = 1, distance
  * snap(point) puts a point of a hexagonal grid on its nearest centre; without it, `gridless` moves in a straight line.
  * It stops at the last free space before the obstacle. { x, y, moved, left, hit }: squares travelled, squares left, obstacle.
  */
-export function forcedPath({ from, origin, squares, size = 1, originSize = 1, pull = false, gridless = false, blocked = () => false, occupied = () => false, snap = (point) => point }) {
+export function forcedPath({ from, origin, squares, size = 1, originSize = 1, pull = false, gridless = false, bodies = false, blocked = () => false, occupied = () => false, snap = (point) => point }) {
   const total = Math.floor(Number(squares) + 1e-6);
   let dx = (from.x - origin.x) * (pull ? -1 : 1), dy = (from.y - origin.y) * (pull ? -1 : 1);
   const none = { x: from.x, y: from.y, moved: 0, left: Math.max(0, total), hit: false };
@@ -48,7 +50,7 @@ export function forcedPath({ from, origin, squares, size = 1, originSize = 1, pu
     const far = pull && i > reach ? reach : i;
     const off = gridless ? (v) => v : (v) => Math.round(v);
     const next = snap({ x: from.x + off(dx * far), y: from.y + off(dy * far) });
-    if (blocked(at, next)) return { ...last, left: total - (i - 1), hit: true };
+    if (blocked(at, next) || (bodies && occupied(next))) return { ...last, left: total - (i - 1), hit: true };
     at = next;
     if (!occupied(next)) last = { ...next, moved: i, left: total - i, hit: false };
   }

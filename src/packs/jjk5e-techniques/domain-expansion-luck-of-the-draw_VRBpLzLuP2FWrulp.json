@@ -240,9 +240,9 @@
    "domain": true,
    "domainActivity": "mzyA3bqRWQ2H0szs",
    "spellFrom": "feat",
-   "automationNotes": "On expanding, the module rolls the cost, 2d20 CE, and the duration, 1d4 minutes. You need 20 CE at hand even if the roll is lower; the difference is given back. Inside the domain there is no limit of Miracles. Spend one on yourself or on another creature to make its next attack hit for sure; for a technique with a saving throw, the table applies the guaranteed hit.",
-   "automation": "partial",
-   "rev": "a80bc7a128",
+   "automationNotes": "On expanding, the module rolls the cost, 2d20 CE, and the duration, 1d4 minutes; answering another domain, you choose between 20 CE and the roll. You need 20 CE at hand even if the roll is lower; the difference is given back. Inside the domain there is no limit of Miracles. Spend one on yourself or on another creature: its next attack cannot miss, or nobody can save against its next technique.",
+   "automation": "automated",
+   "rev": "39e0a6d031",
    "trackerUse": {
     "Z16NUYTa6ppHtuqL": {
      "tracker": "miracles",
@@ -289,7 +289,8 @@
       "kinds": [
        "attack"
       ]
-     }
+     },
+     "sureSave": true
     }
    },
    "_key": "!items.effects!VRBpLzLuP2FWrulp.dXYf9sm2AB6Jz3nz"

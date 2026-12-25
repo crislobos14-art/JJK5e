@@ -229,3 +229,6 @@ Apertura deshecha sin restos en la escena, choques que siguen al reabrir y las 1
 
 ## 3.52.4 · Deshacer contadores, inspiración y límites por turno
 Marcas y contadores de personaje y objeto, inspiración, agotamiento, EM máxima permanente y consecuencias que ya no aparecen al deshacer.
+
+## 3.53.0 · Resultados que cambian, reacciones a tiempo y rasgos rápidos
+Tandas 1 y 2 de la revisión de los rasgos parciales y manuales. Quedan las tandas 3 (elegir y repartir), 4 (zonas de daño), 5 (versiones menores) y 6 (cambios de cuerpo).

@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "ToolsOfTheCraft1": {
+    "_id": "ToolsOfTheCraft1",
+    "type": "utility",
+    "name": "Imbue a set of tools (1 CE per hour, up to CE mod)",
+    "sort": 100000,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
@@ -37,9 +74,16 @@
    "forTechniques": [
     "Tool Manipulation"
    ],
-   "rev": "064eb55dd7",
-   "automationNotes": "Imbued tools use your CE modifier for checks, +1 per CE spent (up to your CE modifier).",
-   "automation": "manual"
+   "rev": "b873af7f10",
+   "automationNotes": "Choose the tools when you imbue them, 1 hour for each CE as with Guided Control. Their checks use your CE modifier when it is higher and add +1 for each CE spent, up to your CE modifier.",
+   "automation": "automated",
+   "ceCosts": {
+    "ToolsOfTheCraft1": 1
+   },
+   "ceSteps": {
+    "ToolsOfTheCraft1": 1
+   },
+   "craftTools": "ToolsOfTheCraft1"
   }
  },
  "folder": "U8kbD3GeDP98vXc5",

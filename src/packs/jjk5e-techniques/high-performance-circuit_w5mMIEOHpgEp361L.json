@@ -91,12 +91,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "VFwZ3i4JxzJaYNrR",
-      "onSave": false
-     }
-    ]
+    "effects": []
    },
    "8gcSBl1R5Dnp91P7": {
     "_id": "8gcSBl1R5Dnp91P7",
@@ -188,7 +183,44 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "59131aaa4f"
+   "rev": "a34fc98532",
+   "circuitItem": {
+    "35NYwF70yqZU3pJU": {
+     "picks": 2,
+     "seconds": 3600,
+     "damage": [
+      [
+       1,
+       "2d6"
+      ],
+      [
+       11,
+       "2d10"
+      ]
+     ],
+     "ac": [
+      [
+       1,
+       3
+      ],
+      [
+       11,
+       5
+      ]
+     ],
+     "cost": [
+      [
+       1,
+       2
+      ],
+      [
+       11,
+       4
+      ]
+     ]
+    }
+   },
+   "automationNotes": "Features cost 3 less, each CE counts as three in the damage and healing dice that depend on it, and you can add up to your proficiency bonus more. On an item, choose the tool and two enhancements."
   }
  },
  "folder": "hm057iS0RUqvPJaN",
@@ -213,39 +245,6 @@
     }
    },
    "_key": "!items.effects!w5mMIEOHpgEp361L.fpQ7lo6TRhBnHwPI"
-  },
-  {
-   "_id": "VFwZ3i4JxzJaYNrR",
-   "name": "High Performance item",
-   "img": "modules/jjk5e/icons/techniques/cursed-circuitry.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Two enhancements: +2d6 necrotic on hits (2d10 at 11th) and +3 AC (+5 at 11th).</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ 2d(6 + 4 * floor(min(@details.level, 11) / 11))[necrotic]",
-     "priority": 20
-    },
-    {
-     "key": "system.attributes.ac.bonus",
-     "mode": 2,
-     "value": "+ (3 + 2 * floor(min(@details.level, 11) / 11))",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": 600
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Cursed Circuitry"
-    }
-   },
-   "_key": "!items.effects!w5mMIEOHpgEp361L.VFwZ3i4JxzJaYNrR"
   },
   {
    "_id": "kzPUfErXydA3sscz",

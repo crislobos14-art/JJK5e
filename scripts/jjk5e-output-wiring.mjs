@@ -117,7 +117,7 @@ export function connectOutput(d) {
     const long = result.longRest ?? config?.type === "long";
     if (Object.keys(read(actor)).length) await change(actor, restOutput);
     const seconds = 60 * (Number(config?.duration) || (long ? 480 : 60));
-    const over = [...(actor.effects ?? [])].filter((e) => ours(e) && effectSeconds(e.duration) <= seconds && effectSeconds(e.duration) !== null);
+    const over = [...(actor.effects ?? [])].filter((e) => ours(e) && (long || !e.flags?.[ID]?.untilLongRest) && effectSeconds(e.duration) <= seconds && effectSeconds(e.duration) !== null);
     // A domain that ended during the rest also left its burnout behind (jjk5eRest).
     for (const effect of over) if (actor.effects.get(effect.id)) await effect.delete({ jjk5eRest: true });
   });

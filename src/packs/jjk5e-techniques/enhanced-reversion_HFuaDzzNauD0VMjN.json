@@ -126,9 +126,9 @@
    "technique": "Retrograde",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "64f3124eb8",
-   "automationNotes": "Reversion without a reaction costs its 1 CE, repeats the roll and stops at your proficiency bonus each round. For advantage, use Reroll with advantage (+3 CE) first: it applies to your next Reversion. If the first result was already applied, undo it on its card."
+   "automation": "automated",
+   "rev": "8009d2eca6",
+   "automationNotes": "Reversion without a reaction costs its 1 CE, repeats the roll and stops at your proficiency bonus each round. For advantage, use Reroll with advantage (+3 CE) first: it applies to your next Reversion. What the first result had already done goes back."
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

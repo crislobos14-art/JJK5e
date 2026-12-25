@@ -247,6 +247,149 @@
      },
      "override": true
     }
+   },
+   "MandalaHarden001": {
+    "_id": "MandalaHarden001",
+    "type": "utility",
+    "name": "Transmute willing creatures: Harden (2 CE)",
+    "sort": 200000,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "175",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "ally",
+      "count": "",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "MandalaHardenFx1",
+      "onSave": false
+     }
+    ],
+    "useConditionText": "reaction === \"isAttacked\""
+   },
+   "MandalaSlick0001": {
+    "_id": "MandalaSlick0001",
+    "type": "utility",
+    "name": "Transmute willing creatures: Slick (2 CE)",
+    "sort": 200000,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "175",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "ally",
+      "count": "",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "MandalaSlickFx01",
+      "onSave": false
+     }
+    ]
+   },
+   "MandalaShell0001": {
+    "_id": "MandalaShell0001",
+    "type": "heal",
+    "name": "Transmute willing creatures: Shell (1 CE per 5 temp HP)",
+    "sort": 200000,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "175",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "ally",
+      "count": "",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "5",
+     "types": [
+      "temphp"
+     ],
+     "custom": {
+      "enabled": false,
+      "formula": ""
+     },
+     "scaling": {
+      "mode": "whole",
+      "formula": "5"
+     }
+    },
+    "useConditionText": "reaction === \"isAttacked\""
    }
   },
   "uses": {
@@ -304,13 +447,16 @@
    "level": 18,
    "domain": true,
    "ceCosts": {
-    "Wv0rgb6DlzxFgTTW": 20
+    "Wv0rgb6DlzxFgTTW": 20,
+    "MandalaHarden001": 2,
+    "MandalaSlick0001": 2,
+    "MandalaShell0001": 1
    },
    "domainActivity": "Wv0rgb6DlzxFgTTW",
    "spellFrom": "feat",
-   "automationNotes": "At initiative 20, choose one Areal Transmute for the whole domain: Slippery, Explosive (8d6 fire), Spikey (2d4 piercing for every 5 ft moved) or Shifting (difficult terrain). Spikey and Shifting last until you choose another. Transmute Self can also be used on willing creatures: the GM applies it.",
-   "automation": "partial",
-   "rev": "285f86ce18",
+   "automationNotes": "At initiative 20, choose one Areal Transmute for the whole domain: Slippery, Explosive (8d6 fire), Spikey (2d4 piercing for every 5 ft moved) or Shifting (difficult terrain). Spikey and Shifting last until you choose another. Harden, Slick and Shell have their own activity here for the willing creatures you target.",
+   "automation": "automated",
+   "rev": "1549538db7",
    "domainSign": true,
    "domainPulse": {
     "4i3XvqQROHCh2yK8": {
@@ -343,6 +489,9 @@
       ]
      }
     }
+   },
+   "ceSteps": {
+    "MandalaShell0001": 1
    }
   }
  },
@@ -395,6 +544,70 @@
     }
    },
    "_key": "!items.effects!Y4dv3CGqUaPgeAZk.KxrNZTBvPxFx4wrD"
+  },
+  {
+   "_id": "MandalaHardenFx1",
+   "name": "Harden",
+   "img": "modules/jjk5e/icons/techniques/cursed-transmutation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Harden: +4 AC until your turn.</p>",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+4",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Cursed Transmutation"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!Y4dv3CGqUaPgeAZk.MandalaHardenFx1"
+  },
+  {
+   "_id": "MandalaSlickFx01",
+   "name": "Slick",
+   "img": "modules/jjk5e/icons/techniques/cursed-transmutation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Slick: +20 ft speed, no opportunity attacks until your turn.</p>",
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 2,
+     "value": "+20",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Cursed Transmutation"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!Y4dv3CGqUaPgeAZk.MandalaSlickFx01"
   }
  ]
 }

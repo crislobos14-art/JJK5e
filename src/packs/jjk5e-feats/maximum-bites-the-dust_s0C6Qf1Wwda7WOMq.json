@@ -24,12 +24,13 @@
    "3uRL0UCei479AbzW": {
     "_id": "3uRL0UCei479AbzW",
     "type": "save",
-    "name": "Action (1+ CE): DEX save, force damage, prone",
+    "name": "Detonation (rolled for you): DEX save, force damage, prone",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -95,6 +96,44 @@
       "onSave": false
      }
     ]
+   },
+   "BitesTheDustArm1": {
+    "_id": "BitesTheDustArm1",
+    "type": "utility",
+    "name": "Action (1+ CE): arm a removed body part",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -104,11 +143,9 @@
  },
  "flags": {
   "jjk5e": {
-   "ceSteps": {
-    "3uRL0UCei479AbzW": 1
-   },
+   "ceSteps": {},
    "ceCosts": {
-    "3uRL0UCei479AbzW": 1
+    "BitesTheDustArm1": 1
    },
    "prereq": {
     "features": [
@@ -120,11 +157,16 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "05f9f6fece",
-   "automationNotes": "Base cost = the body part's CE (adjust the base in the dialog); each extra CE (up to half prof, rounded up) adds Xd12 (X = CE mod). The save has disadvantage. Use it when the part detonates, at the end of your next turn.",
-   "automation": "partial",
+   "rev": "16a3569c90",
+   "automationNotes": "Choose the size of the body part and the extra CE; target a creature beside the part, or nobody if it lies by you. At the end of your next turn it goes off by itself: everybody within 20 ft (25 with Stronger Explosions) makes the Dexterity save with disadvantage. Outside combat, use the detonation when its time comes.",
+   "automation": "automated",
    "saveHarder": {
     "3uRL0UCei479AbzW": true
+   },
+   "bomb": {
+    "arm": "BitesTheDustArm1",
+    "blast": "3uRL0UCei479AbzW",
+    "feet": 20
    }
   }
  },

@@ -37,9 +37,9 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "b9d654c92e",
-   "automationNotes": "Techniques with a CE limit accept up to your proficiency bonus more. Ignoring a Maximum Output requirement is resolved at the table.",
-   "automation": "partial"
+   "rev": "13c945d609",
+   "automationNotes": "Techniques with a CE limit accept up to your proficiency bonus more. Once per turn, Maximum Output ignores one of its requirements, the 5 CE or the score of 20: the module offers it as usual and marks the turn.",
+   "automation": "automated"
   }
  },
  "folder": "21KhImE6dWZGP2gJ",

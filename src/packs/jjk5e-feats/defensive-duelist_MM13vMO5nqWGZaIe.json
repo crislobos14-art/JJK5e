@@ -69,9 +69,12 @@
      "dex": 13
     }
    },
-   "rev": "5134eff7f6",
+   "rev": "b9a738dbb6",
    "automation": "automated",
-   "automationNotes": "Use the reaction when a melee attack hits you while you wield a finesse weapon: +PB AC against that attack."
+   "automationNotes": "Use the reaction when a melee attack hits you while you wield a finesse weapon: +PB AC against that attack.",
+   "turnsMiss": {
+    "68pMhkYT3BamKJYG": {}
+   }
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

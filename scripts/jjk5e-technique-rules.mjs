@@ -74,12 +74,14 @@ const LIST = (value) => (value?.value ? [...value.value] : []);
 /**
  * Hunger of the Accursed: what can be taken from a stat block. Never legendary actions, cursed energy or domains.
  * Each option carries either `item` (id of the feature or attack) or `changes` for an effect.
+ * Cannibalism adds the innate techniques of a humanoid, never its domains: `technique(item)` says which ones its eater can take.
  */
-export function devourableAbilities(actor, label = TITLE) {
+export function devourableAbilities(actor, label = TITLE, technique = null) {
   const s = actor?.system ?? {}, out = [];
   const add = (group, name, detail, rest) => out.push({ key: `${group}:${name}`, group, name, detail, ...rest });
   for (const item of actor?.items ?? []) {
     const f = item.flags?.jjk5e ?? {}, acts = Object.values(item.system?.activities?.contents ?? item.system?.activities ?? {});
+    if (technique && f.technique && !f.domain && !f.cePool && !f.devouredCopy) { if (technique(item)) out.push({ key: `item:${item.id ?? item._id}`, group: "technique", name: item.name, detail: f.technique, item: item.id ?? item._id }); continue; }
     if (!["feat", "weapon"].includes(item.type) || f.cePool || f.domain || f.technique || f.rawCE) continue;
     if (acts.some((a) => ["legendary", "mythic", "lair"].includes(a?.activation?.type)) || /legendary|spellcasting|domain/i.test(item.name)) continue;
     out.push({ key: `item:${item.id ?? item._id}`, group: item.type === "weapon" ? "attack" : "feature", name: item.name, detail: "", item: item.id ?? item._id });
@@ -101,6 +103,13 @@ export function devourableAbilities(actor, label = TITLE) {
     add("statistic", label(ability, "ability"), String(data.value), { changes: upgrade(`system.abilities.${ability}.value`, data.value) });
   return out;
 }
+/** A technique taken with Cannibalism: «you can only use the technique in its base form». No cursed energy is added, unless Digestion allows it. Pure. */
+export function baseForm(data) {
+  for (const a of Object.values(data?.system?.activities ?? {})) if (a?.consumption?.scaling?.allowed) a.consumption.scaling = { ...a.consumption.scaling, max: "1" };
+  return data;
+}
+/** Days that a corpse can wait for Necrophage: the CE modifier, twice at 11th level and three times at 18th. Pure. */
+export const corpseDays = (cemod, level) => Math.max(1, Math.floor(cemod)) * (level >= 18 ? 3 : level >= 11 ? 2 : 1);
 /**
  * How many abilities can be held: below level 6, as many as the CE modifier; from 6th, from CE modifier + 2 creatures.
  * In both cases no more than the CE modifier from one corpse. Returns the reason of the refusal, or null.
