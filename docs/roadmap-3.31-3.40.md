@@ -223,3 +223,6 @@ Revisión de cada ventana al cambiar de tamaño, vistas amplia y compacta, histo
 
 ## 3.52.2 · Límites del deshacer
 Reabrir dominios cerrados por un uso, EM temporal de dominio y pérdidas de PG máximos que suman varios usos.
+
+## 3.52.3 · Dominios al deshacer y emulador
+Apertura deshecha sin restos en la escena, choques que siguen al reabrir y las 1040 actividades de técnica probadas en combate.

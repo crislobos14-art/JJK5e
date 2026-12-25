@@ -43,7 +43,7 @@ export function lossChange(before, after) {
 export const useNearby = (records, at) => { const r = records[0]; return r && at - r.at <= REWIND_NEAR_MS ? r : null; };
 
 export function connectRewind(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, requestDomainAuthority, summons, ceEntry, takeBackLoss, kindEffect, reopenDomain, lendCE, endLentCE } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, originItem, baseName, spendCE, getDomain, domainOpen, summons, ceEntry, takeBackLoss, kindEffect, reopenDomain, takeBackOpening, clashPeers, lendCE, endLentCE } = d;
   const STORE = `${ID}.rewind`, flags = (doc) => doc?.flags?.[ID] ?? {}, quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
@@ -162,8 +162,11 @@ export function connectRewind(d) {
     const by = ending?.actor === actor.uuid && Date.now() - ending.at < 10000 ? ending.item : null, named = useOfItem(list(), by), near = named ?? useNearby(list(), Date.now());
     ending = null;
     // Opened and closed by the same use, it leaves nothing to give back.
-    if (!state?.open || state.openingId !== effect.uuid || !near || near === opener || (!named && !involved(near, actor))) return;
-    row(near, key, { kind: "shut", uuid: effect.uuid, actor: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), state: foundry.utils.deepClone(state), burnt: !!kindEffect(actor, "burnout"), lent: {}, opener: opener ? { id: opener.id, row: opener.rows[had] } : null, at: Date.now(), sure: !!named });
+    // The opening of a stronger domain ends this one without aiming at its caster.
+    const beaten = [state?.clash?.with ?? []].flat().includes(near?.actor);
+    if (!state?.open || state.openingId !== effect.uuid || !near || near === opener || (!named && !beaten && !involved(near, actor))) return;
+    row(near, key, { kind: "shut", uuid: effect.uuid, actor: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), state: foundry.utils.deepClone(state), burnt: !!kindEffect(actor, "burnout"), lent: {},
+      peers: clashPeers(state), opener: opener ? { id: opener.id, row: opener.rows[had] } : null, at: Date.now(), sure: !!named });
   }
   // The energy that the domain lent ends with it.
   Hooks.on("jjk5e.ceLentEnds", quiet("undo", (actor, key, lent) => {
@@ -284,15 +287,14 @@ export function connectRewind(d) {
       for (const r of of("domain")) {
         const caster = get(r.actor), state = getDomain(caster);
         if (!state?.open || !domainOpen(caster) || (r.opening !== true && state.openingId !== r.opening)) continue;
-        // It never opened: closing it leaves no Technique Burnout.
-        await caster.setFlag(ID, "lastDomainBurnout", state.openingId);
-        await requestDomainAuthority("close", { actorUuid: caster.uuid, openingId: state.openingId });
+        // It never opened: closing it leaves no Technique Burnout, and nobody has beaten it.
+        await takeBackOpening(caster, state.openingId);
       }
       for (const r of of("shut")) {
         const caster = get(r.actor);
         // The burnout that its closing brought goes first: it would end the domain's own technique.
         if (!r.burnt) await kindEffect(caster, "burnout")?.delete(options);
-        if (!await reopenDomain(caster, r.state, r.data)) continue;
+        if (!await reopenDomain(caster, r.state, r.data, r.peers)) continue;
         if (Object.keys(r.lent).length) await lendCE(caster, r.lent);
         const opener = r.opener && list().find((x) => x.id === r.opener.id);
         if (opener) opener.rows[`fx:${r.uuid}`] = r.opener.row;

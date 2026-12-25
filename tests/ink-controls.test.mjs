@@ -24,7 +24,10 @@ test("Sealed Ink: late journal, key repeat and geometry at five widths", {skip: 
     const file = join(dir, "test.html");
     writeFileSync(file, "<!doctype html><style>button i{margin-right:6px}" + css + "</style>" +
       read("tests/fixtures/ink-controls.html").replace("SOURCE", [...constants,...source].join("\n")));
-    const dom = execFileSync(chrome, ["--headless","--disable-gpu","--no-first-run","--user-data-dir="+join(dir,"profile"),"--virtual-time-budget=3000","--dump-dom",pathToFileURL(file).href], {encoding:"utf8", timeout:30000, maxBuffer:4194304, windowsHide:true});
+    // A busy machine can take its time to start Chrome: a minute, and a second start only when that ran out. The page itself is judged once.
+    const draw = profile => execFileSync(chrome, ["--headless","--disable-gpu","--no-first-run","--user-data-dir="+join(dir,profile),"--virtual-time-budget=3000","--dump-dom",pathToFileURL(file).href], {encoding:"utf8", timeout:60000, maxBuffer:4194304, windowsHide:true});
+    let dom;
+    try { dom = draw("profile"); } catch (err) { if (err.code !== "ETIMEDOUT") throw err; dom = draw("profile-2"); }
     assert.equal(dom.match(/<pre id="result">([^<]*)<\/pre>/)?.[1], "PASS");
   } finally {
     rmSync(dir, {recursive:true,force:true,maxRetries:3});

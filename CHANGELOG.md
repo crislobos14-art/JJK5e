@@ -1,4 +1,12 @@
 # Changelog
+## 3.52.3 - Undoing a domain leaves nothing behind
+
+**Undo a whole use**
+- Undoing the opening of a domain also removes its zone and its barrier marker. Since 3.52.0 only its effect went away: the domain stayed on the scene until the next reload.
+- A rival no longer gains Domain Superiority, with its 100 refinement points, from a domain whose opening is undone.
+- A domain that opens again goes on with the **clash** it was in, with its roles and rounds, while the other domains are still open. Whoever had won by its closing gives back that refinement.
+- Undoing the opening of a stronger domain offers to open again the domain that it had beaten.
+
 ## 3.52.2 - Undo now covers closed domains, lent energy and added losses
 
 **Undo a whole use**

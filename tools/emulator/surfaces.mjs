@@ -33,7 +33,6 @@ const html = (content) => (content == null ? "" : typeof content === "string" ? 
 async function world() {
   const w = await createWorld({ profile: "v14", midi: true, lang });
   for (const d of CREATURES) w.addActor(structuredClone(d));
-  const find = w.context.fromUuid, stand = [...w.game.actors].at(-1); w.context.fromUuid = async (uuid, ...rest) => (await find(uuid, ...rest)) ?? (/^Compendium\.dnd5e\.monsters\./.test(uuid ?? "") ? stand : null);
   w.foundryExtra.openCanvas(); w.foundryExtra.autoDialogs();
   const D = w.context.foundry.applications.api.DialogV2;
   for (const kind of ["wait", "prompt", "confirm"]) {

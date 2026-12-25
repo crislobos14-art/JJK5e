@@ -157,6 +157,29 @@ test("The opening of a domain that came back can still be undone", { skip }, () 
   assert.deepEqual(out, [true, false, 0, 0]);
 });
 
+const CLASH = `const mk = (tech, x, disp, ref) => { const p = addCharacter(w, { name: tech, level: 18, ce: 500, items: ["Reverse Cursed Technique", ...docs("techniques").filter(d => d.flags?.jjk5e?.technique === tech)], flags: { jjk5e: { technique: tech, refinement: ref } } }); w.foundryExtra.placeToken(p, { x, y: 1000, disposition: disp, name: tech }); return p; };
+  const ready = () => { w.foundryExtra.openCanvas(); w.foundryExtra.autoDialogs(); const D = w.context.foundry.applications.api.DialogV2; for (const k of ["wait", "prompt", "confirm"]) { const o = D[k]; D[k] = async c => /reaction/i.test(c.window?.title ?? "") ? false : o(c); } };
+  const turnOf = async (c, who) => { for (let i = 0; i < 8 && w.game.combat.combatant.actor !== who; i++) await c.next(); }, state = x => x.flags.jjk5e.domainState, both = x => [!!state(x)?.open, state(x)?.clash?.role ?? null, state(x)?.clash?.rounds ?? null], opened = x => x.items.find(i => i.flags.jjk5e?.domainActivity).system.activities.get(x.items.find(i => i.flags.jjk5e?.domainActivity).flags.jjk5e.domainActivity);
+  const shutOf = id => (api.rewind.lines(id) ?? []).filter(l => l.key.startsWith("shut:")).map(l => l.key), won = x => [x.flags.jjk5e.refinement, (x.flags.jjk5e.domainSuperiority ?? []).length, (x.flags.jjk5e.refinementLog ?? []).length, x.flags.jjk5e.sessionStats?.clashes ?? 0];\n`;
+test("A domain that comes back goes on with its clash, and whoever stayed gives back what winning gave", { skip }, () => {
+  const out = undo(CLASH + `const a = mk("Eight Heads", 1000, 1, 300), b = mk("Shrine", 1300, -1, 300); ready(); const c = await w.startCombat(a, b); for (const x of [a, b]) { await turnOf(c, x); await use(opened(x)); await calm(20); later(30); }
+    const was = [both(a), both(b)], before = won(b); await turnOf(c, a); w.foundryExtra.target(b); const any = [...a.items].filter(i => i.flags.jjk5e?.technique && !i.flags.jjk5e.domainActivity).flatMap(i => [...i.system.activities.values()]).filter(x => x.activation?.type === "action" && x.type !== "summon"); let used = false; for (const x of any) if (used = !!(await use(x))) break; await calm(20); const id = last(); await close(a); const after = won(b), r = [used, after[0] - before[0], after[1]];
+    await api.rewind.apply(id, shutOf(id)); await calm(20); return [...r, JSON.stringify([both(a), both(b)]) === JSON.stringify(was), was[0][1], JSON.stringify(won(b)) === JSON.stringify(before), won(b), before];`);
+  assert.deepEqual(out.slice(0, 6), [true, 100, 1, true, "equal", true], JSON.stringify(out));
+});
+
+test("An opening that is undone leaves nothing of the domain on the scene, and no rival has beaten it", { skip }, () => {
+  const out = undo(CLASH + `const a = mk("Eight Heads", 1000, 1, 300), b = mk("Shrine", 1300, -1, 300), zones = () => [...w.foundryExtra.scene.regions.values()].filter(x => x.flags?.jjk5e?.domain === b.uuid).length; ready(); const c = await w.startCombat(a, b); for (const x of [a, b]) { await turnOf(c, x); await use(opened(x)); await calm(20); later(30); }
+    const was = won(a), r = [both(b).slice(0, 2), zones()]; await back(last()); return [...r, !!state(b)?.open, zones(), names(b), Number(b.system.attributes.exhaustion) || 0, JSON.stringify(won(a)) === JSON.stringify(was), !!state(a)?.open, (state(a)?.clash?.with ?? []).length];`);
+  assert.deepEqual(out, [[true, "equal"], 1, false, 0, [], 0, true, true, 0]);
+});
+
+test("Undoing the opening of a stronger domain gives the beaten one back", { skip }, () => {
+  const out = undo(CLASH + `const s = mk("Eight Heads", 1000, 1, 400), l = mk("Shrine", 1300, -1, 300); ready(); const k = await w.startCombat(s, l); await turnOf(k, l); await use(opened(l)); await calm(20); later(30); await turnOf(k, s); await use(opened(s)); await calm(20); const id = last(), r = [both(s).slice(0, 2), both(l)[0], names(l).includes("Technique Burnout"), shutOf(id).length];
+    await api.rewind.apply(id, api.rewind.lines(id).filter(x => x.sure || x.key.startsWith("shut:")).map(x => x.key)); await calm(20); return [...r, both(s)[0], both(l), names(l).includes("Technique Burnout"), Number(l.system.attributes.exhaustion) || 0, won(s).slice(0, 3)];`);
+  assert.deepEqual(out, [[true, "winner"], false, true, 1, false, [true, null, null], false, 0, [400, 0, 0]]);
+});
+
 test("Temporary energy that a domain lent goes back, also when its domain closed and opens again", { skip }, () => {
   const LENT = `const [a, e] = kit("Disaster Verdure"), field = await expand(a); await calm(20); later(30); const was = { ...ceOf(a) }; await pulse(a, "Initiative 20"); const id = last(), got = { ...ceOf(a) }, lent = () => Object.values(a.flags.jjk5e.ceTemp ?? {}).map(x => x.n);`;
   assert.deepEqual(undo(LENT + `const r = [got.max > was.max, api.rewind.lines(id).filter(l => /temporary cursed energy/.test(l.label)).map(l => l.sure)]; await back(id); return [...r, ceOf(a).max === was.max, ceOf(a).value === was.value, lent()];`), [true, [true], true, true, []]);
