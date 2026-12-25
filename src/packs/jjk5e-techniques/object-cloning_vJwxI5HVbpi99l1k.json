@@ -197,8 +197,9 @@
    "ceSteps": {
     "XwmFtNdk688spebl": 2
    },
-   "automation": "automated",
-   "rev": "4674947cae"
+   "automation": "assisted",
+   "rev": "847cd36dc8",
+   "automationNotes": "The button charges the energy of each size or grade. The GM gives the copy and ends it after an hour if it is magical."
   }
  },
  "folder": "sHDJB680OC5pd1by",

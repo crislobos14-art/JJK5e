@@ -78,6 +78,7 @@ import { connectPlaces } from "./jjk5e-places.mjs";
 import { connectZones } from "./jjk5e-zones.mjs";
 import { connectArcana, spellForEnergy } from "./jjk5e-arcana.mjs";
 import { connectOddities } from "./jjk5e-oddities.mjs";
+import { connectPayoffs } from "./jjk5e-payoffs.mjs";
 import { connectMinds } from "./jjk5e-minds.mjs";
 import { connectShadowRealm } from "./jjk5e-shadow-realm.mjs";
 import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
@@ -826,7 +827,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const positive = rct || flags?.reversal === true || flags?.heavenlyPact === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
-  const base = activityCost(activity, actor, { outsideDomain });
+  const cheaper = PAYOFFS?.lessCost(activity, usage) ?? 0, plain = activityCost(activity, actor, { outsideDomain }), base = cheaper ? Math.max(1, plain - cheaper) : plain;
   let step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
   if (step && flags?.technique === "Limitless" && SIX_EYES_DOUBLE_COST.has(name)) {
     step = optionalCost(activity, step, actor, { ignoreNext: true });
@@ -1590,7 +1591,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null;
+let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -2485,7 +2486,7 @@ function registerActivityHooks() {
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
   // Gate: runs before every other handler of the module (hook bus priority), so nothing is charged or changed first.
-  onHook("dnd5e.preUseActivity", (activity) => {
+  onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
     if (blockedByRest(activity.actor??activity.item?.actor,activity)) {
       ui.notifications.warn(t("Table.Lethargy")); return false;
     }
@@ -2502,7 +2503,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.TechniqueNeedsGM", { name: activity.item?.name ?? activity.name ?? "" }));
       return false;
     }
-    QUICKEN?.ease(activity);   // the step that a feature lowers, before the turn is charged
+    QUICKEN?.ease(activity, usageConfig);   // the step that a feature lowers, before the turn is charged
   }, { priority: HOOK_PRIORITY.gate, label: "use gate" });
   onHook("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     const specialActor = activity.actor ?? activity.item?.actor;
@@ -16075,7 +16076,7 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
 }
 const saveEdgesOf = (cause) => {
   const strong = EXTRAS?.strongEdge(cause.saver, cause.damage);
-  const plan = saveEdges({ ...cause, destinedOne: !!FATE?.nearDestined(cause.saver) }, effectSource, liveWard), mode = FATE?.versus(cause.saver, cause.source, "destined");
+  const plan = saveEdges({ ...cause, destinedOne: !!FATE?.nearDestined(cause.saver), chanted: !!PAYOFFS?.chanted(cause.source, cause.item, cause.activityId) }, effectSource, liveWard), mode = FATE?.versus(cause.saver, cause.source, "destined");
   if (mode) plan[mode].push(t("Fate.destined"));
   if (strong) plan[strong].push("Break the Strong");
   return plan;
@@ -16814,9 +16815,9 @@ CARDS = connectCards({ MODULE_ID, t, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS
 const OPENINGS = connectOpenings({ cards: CARDS, dodging: (actor) => ["dodge", "dodging"].some((s) => actor?.statuses?.has?.(s)) || [...(actor?.effects ?? [])].some((e) => liveWard(e) && /^(dodge|dodge action|esquivar)$/i.test(e.name)), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, tokenCenter, ftToPx, actorToken, deciders, aim: aimAt, saveActivity: savingActivity, claimBlossom: claimFallingBlossomOffense,
   reactionSpent: (actor) => reactionSpent(actor), spendReaction: async (actor) => { recordReaction(actor); await globalThis.MidiQOL?.setReactionUsed?.(actor); } });
 // 3.53: actions that cost less, the free feature and the class die (scripts/jjk5e-quicken.mjs); tools, puppets, corpses and marks (scripts/jjk5e-crafts.mjs).
-QUICKEN = connectQuicken({ MODULE_ID, t, esc, chat, onHook, reportError, liveWard, activityCost, fullTurn: isFullTurn, quickened: (activity) => QUICKENED.add(activity), updateActivity: updateOutputActivity, queueCE, swing: OPENINGS.swing,
+QUICKEN = connectQuicken({ MODULE_ID, t, esc, chat, onHook, reportError, liveWard, activityCost, recreation: isRecreation, characterLevel, fullTurn: isFullTurn, quickened: (activity) => QUICKENED.add(activity), updateActivity: updateOutputActivity, queueCE, swing: OPENINGS.swing,
   stepLimit: (actor, activity) => outputScalingLimit(actor, activity, actorOutput(actor)),
-  slots: (actor) => { const state = actionTurn(actor); return { bonus: !state || !state.bonus || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus, reaction: !reactionSpent(actor) }; } });
+  slots: (actor) => { const state = actionTurn(actor); return { action: !state || remainingAction(actor, state), receipts: state?.actionBy === "recreation" && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts }, actor?.system?.attributes?.prof, hasFeatureNamed(actor, "Splurge")), bonus: !state || !state.bonus || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus, reaction: !reactionSpent(actor) }; } });
 CRAFTS = connectCrafts({ poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: technicalLevel, originActor, originItem, actorToken, feetBetween: tokenFeet, summonTokens, summons: SUMMONS, activeEntries,
   offer: OPENINGS.offer, deciders, aim: aimAt, spendCE, barrierRequest, tokenCenter });
 CORRECTIONS = connectCorrections({ forgets: (activity, target) => REACTIONS?.forgets(activity, target), eventFor: (actor, id) => REACTIONS?.eventFor(actor, id) ?? null, cards: CARDS, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind: REWIND, midiActive, deciders, offer: OPENINGS.offer,
@@ -16856,6 +16857,13 @@ REALM = connectShadowRealm({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
 connectOddities({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, feetBetween: tokenFeet, updateActivity: updateOutputActivity, summonProfiles, summonDoc, places: placesEngine, offer: OPENINGS.offer, damageSource: damageSourceOf, confirm: confirmDialog, isCursedWord: (activity) => !!game.modules.get(MODULE_ID)?.api?.trackers?.isCursedWord?.(activity),
   rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), attacksOf: (actor) => 1 + extraAttacks(actor) });
 
+// 3.57: Chanting, blows that nothing resists, sealed and broken tools, receipts, the insect egg (scripts/jjk5e-payoffs.mjs).
+PAYOFFS = connectPayoffs({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, updateActivity: updateOutputActivity, offer: OPENINGS.offer, hasFeatureNamed, ceMod, ceDC: ceSaveDCOf, characterLevel, originItem, originActor,
+  midiActive, activityCost, activityLabel, spendCE, receiptPace: (activity) => (isRecreation(activity) ? QUICKEN?.receiptPace(activity) ?? null : null), rewind: REWIND, eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, maximumMode: (activity, usage) => maximumModeFor(activity, usage),
+  sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
+  insideOwnDomain: (actor) => { const state = domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !tk.flags?.["multilevel-tokens"]?.stoken && !barrierMarkerMeta(tk) && insideDomain(state, tk)) : null; },
+  energyOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : null; }, setCE: (actor, value) => setExactCE(actor, value) });
+
 // 3.55: Mental Corruption at each turn and the bodies that a brain wears (scripts/jjk5e-minds.mjs).
 connectMinds({ MODULE_ID, t, esc, chat, onHook, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, actorToken, feetBetween: tokenFeet, tokenCenter, offer: OPENINGS.offer, levelOf: technicalLevel, madness: (actor) => !!activeMadnessInducement(actor),
   corruptionOf: (actor) => ({ total: corruptionTotalOf(actor), recoveryDC: actor?.getFlag?.(MODULE_ID, "mentalCorruption")?.recoveryDC }), paranoia: rollCorruptionParanoia, direction: rollCorruptionDirection,
@@ -16880,7 +16888,7 @@ FEATS = connectFeats({ crossed: (activity) => ZONES?.crossed(activity) ?? null, 
 connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass, wantsRolls: (actor) => !!REACTIONS?.wantsRolls(actor), atOf: rolledAtOf, settle: settleRoll, energyOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
 
 // 3.30: uses per turn, extra reactions, tool sizes, pins, Shears and the Lapse Blue sphere (scripts/jjk5e-limit-wiring.mjs).
-LIMITS = connectLimits({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
+LIMITS = connectLimits({ levelOf: (actor) => characterLevel(actor), MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
   fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction,
   bonusLeft: (actor, state) => !state.bonus || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus,
   lastAttack: (actor) => lastAttackV6.get(actor)?.act, latestCEUndo, reactionSpent, clearReaction, ceMod, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });

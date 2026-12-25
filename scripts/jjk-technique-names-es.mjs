@@ -1114,6 +1114,9 @@ export const ACTIVITY_ES = Object.freeze({
   "Deadpan (5 CE): its attempt fails": "Humor seco (5 EM): su intento falla",
   "Blocking Blows (2 CE): resistance to a melee hit": "Golpes bloqueados (2 EM): resistencia a un golpe cuerpo a cuerpo",
   "Free Analgesic (no reaction, once per damage instance)": "Analgesic gratis (sin reacción, una vez por cada daño)",
+  "Be born from the egg (after dying)": "Nacer del huevo (tras morir)",
+  "Extra Sound Blast (1 CE)": "Descarga Sónica adicional (1 EM)",
+  "Unblockable Blows (1 CE): your next melee hit": "Golpes Imparables (1 EM): tu próximo impacto cuerpo a cuerpo",
 });
 /** Spanish label of an activity name, or the name itself. */
 export const activityNameEs = (name) => [ACTIVITY_ES, OTHER_ACTIVITY_ES].find((list) => Object.hasOwn(list, String(name ?? "")))?.[name] ?? name;

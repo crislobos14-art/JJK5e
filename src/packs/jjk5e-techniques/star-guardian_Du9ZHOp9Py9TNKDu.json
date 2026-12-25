@@ -134,8 +134,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "e963ea9e40"
+   "automation": "partial",
+   "rev": "4c2b22f58d",
+   "automationNotes": "The button charges the energy and marks the anti-domain, and the damage of hitting a star is its own roll. The GM cancels the guaranteed hits inside it."
   }
  },
  "folder": "sHDJB680OC5pd1by",

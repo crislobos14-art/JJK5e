@@ -89,9 +89,10 @@
    "technique": "Sky Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Sky Shape also works against CE attack rolls.",
-   "automation": "automated",
-   "rev": "a92f6934eb"
+   "automationNotes": "Sky Shape also answers cursed energy attacks. After you pass the save against a cone or a line, the reaction gives back what that area did to everybody. The GM decides where the attack goes.",
+   "automation": "partial",
+   "rev": "311b912dee",
+   "spares": "5EJNgzTlXThWRMQJ"
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

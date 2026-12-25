@@ -19,7 +19,7 @@
    "ttjyPQhLJHFeGaog": {
     "_id": "ttjyPQhLJHFeGaog",
     "type": "utility",
-    "name": "Unblockable Blows (on melee hit, 1 CE)",
+    "name": "Unblockable Blows (1 CE): your next melee hit",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -41,9 +41,7 @@
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
@@ -331,9 +329,9 @@
    "technique": "Triple Core",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "One core form at a time (1 minute). Defensive temp HP uses your CE resource: uses the CE resource slot (tertiary by default).",
+   "automationNotes": "One core form at a time (1 minute). Unblockable Blows waits for your next melee hit: resistances do not count, or the target counts as vulnerable. Defensive Form reads your cursed energy pool.",
    "automation": "automated",
-   "rev": "6fb4e0825b"
+   "rev": "480f7a64fb"
   }
  },
  "folder": "IyJg53UICeEoqtxa",
@@ -353,7 +351,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Triple Core"
+     "technique": "Triple Core",
+     "unblockable": 1
     },
     "dae": {
      "specialDuration": [

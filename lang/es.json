@@ -4321,7 +4321,8 @@
         "value": "{n} PG ({from} a {to})",
         "temp": "{n} PG temporales ({from} a {to})",
         "tempmax": "{n} PG máximos ({from} a {to})"
-      }
+      },
+      "Item": "{name}, como estaba"
     },
     "Settle": {
       "Back": "{name} recupera {n} puntos de golpe.",
@@ -4714,6 +4715,89 @@
         "dodging": "no estás esquivando",
         "reactionUsed": "tu reacción está gastada",
         "other": "no disponible"
+      }
+    },
+    "Payoff": {
+      "NoTechnique": "No tienes ninguna técnica que recitar.",
+      "Recite": "Técnica que recitas",
+      "NoDamage": "Si no inflige daño",
+      "Recited": "Recita {name}. Su próximo uso en el siguiente turno sale potenciado mientras dure la concentración.",
+      "ChantLimit": "Mientras recitas no puedes usar la salida máxima ni abrir un dominio.",
+      "Wasted": "La concentración se rompe: se pierden {n} de energía maldita.",
+      "Coated": "El filo impregnado impacta a {name}: actúa el veneno de {item}.",
+      "WhichTool": "Herramienta maldita de {name}",
+      "NoTool": "{name} no tiene ninguna herramienta maldita a la que esto afecte.",
+      "NoTarget": "Marca a la criatura que lleva la herramienta.",
+      "Penalty": "−{n} a la salvación",
+      "Now": "Bono actual: {n}",
+      "Sealed": "Herramientas malditas de {name} que dejan de funcionar: {list}.",
+      "IsSealed": "{item} está sellada: sus poderes no funcionan.",
+      "Gone": "{item}, de {name}, queda destruida. Sigue en la ficha con cantidad 0.",
+      "IsGone": "{item} está destruida.",
+      "Worn": "{item}, de {name}, se desgasta: su bono es ahora {n}.",
+      "TooGood": "Necesitas en la mano un arma del grado de {item} o superior.",
+      "What": "Objeto que se convierte en recibo",
+      "NeedsName": "Escribe el nombre del objeto.",
+      "NotThese": "No sirven objetos mágicos o malditos, herramientas malditas ni algo que sostenga una criatura. El DJ decide si se podría vender.",
+      "Receipt": "Recibo: {name} ({size})",
+      "Turned": "{name} se convierte en un recibo.",
+      "WhichReceipt": "Recibo que se quema",
+      "OtherReceipt": "Otro recibo",
+      "OtherNote": "Uno que no está en la ficha",
+      "Pace": "La materializas como",
+      "Egg": "Huevo de insecto",
+      "Devoured": "Criaturas devoradas en las últimas 8 horas",
+      "EggCost": "Cuesta {n} de energía maldita.",
+      "EggName": "Huevo de insecto (CA {ac}, {hp} PG)",
+      "EggLaid": "Un huevo de insecto queda en la pared o el techo: CA {ac}, {hp} puntos de golpe, durante 1 hora. Si alguien lo destruye, borra su efecto.",
+      "NoEgg": "Hace falta un huevo intacto y que hayas muerto.",
+      "Hatches": "Queda un huevo: el cuerpo puede nacer de nuevo.",
+      "Born": "{name} nace del huevo con la mitad de sus puntos de golpe y la energía maldita que le quedaba. Su equipo queda en el cuerpo anterior: el módulo solo se lo quita de encima.",
+      "NoStart": "El módulo no sabe dónde empezó ese turno.",
+      "Spared": "El ataque desviado no hiere a nadie del área. Se devuelve lo que había hecho: {list}. El DJ decide adónde va ahora.",
+      "SpareNone": "El ataque desviado no hiere a nadie del área. El DJ decide adónde va ahora.",
+      "Swap": "Puntuaciones que se intercambian",
+      "Element": "Tipo en que se convierte el daño",
+      "Turns": "El próximo daño es {type}",
+      "NoWorld": "Entropía necesita una Génesis Cósmica activa.",
+      "Entropy": "Beneficio de Entropía",
+      "MinorRule": "La regla menor",
+      "ChooseOne": "Elige uno.",
+      "NoDomain": "Tu dominio no está abierto.",
+      "Nobody": "No hay nadie dentro de tu dominio.",
+      "EachRolls": "Cada criatura tira por un Jackpot con las reglas habituales del dominio. Anota cómo le fue a cada una.",
+      "Creature": "Criatura",
+      "Out": "No tira",
+      "Jackpot": "Jackpot",
+      "Bankrupt": "Fallo",
+      "Won": "{name}: Jackpot, +10 de energía maldita.",
+      "Lost": "{name} pierde toda su energía maldita y no recupera nada durante 1 minuto.",
+      "Chant": {
+        "range": "El doble de alcance",
+        "targets": "{n} objetivos más",
+        "duration": "El doble de duración"
+      },
+      "Grade": {
+        "1": "4.º grado",
+        "2": "3.er grado",
+        "3": "2.º grado",
+        "4": "1.er grado",
+        "5": "Grado especial"
+      },
+      "Way": {
+        "action": "Acción",
+        "bonus": "Acción adicional",
+        "free": "Acción gratuita"
+      },
+      "World": {
+        "range": "10 pies más, hasta 120",
+        "rule": "Una regla menor, la mitad de eficaz",
+        "round": "Un asalto más"
+      },
+      "Said": {
+        "range": "Génesis Cósmica alcanza ahora {feet} pies.",
+        "rule": "Regla menor {n} de 3: {text}.",
+        "round": "Génesis Cósmica dura un asalto más."
       }
     }
   }

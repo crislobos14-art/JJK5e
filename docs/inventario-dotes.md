@@ -2,7 +2,7 @@
 
 Las 397 dotes del compendio, una por una. Se genera con `node tools/feat-inventory.mjs --write` a partir de los datos: no se escribe a mano.
 
-Automáticas: 336. Parciales: 37. Asistidas: 14. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
+Automáticas: 335. Parciales: 38. Asistidas: 14. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
 
 Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo dice el texto de la dote. «+» en el coste quiere decir que se puede gastar más. PP son Puntos Profanos.
 
@@ -327,7 +327,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Puppet Armor | Puppet Manipulation | Técnica, activación | V.6 | Ultimate Mechamaru |  | acción |  |  |  | Automática |
 | Focused Attacks | Ratio | Técnica, pasiva | V.6 | Critical Focus |  |  |  |  |  | Automática |
 | Maximum: Deadly Ratio | Ratio | Técnica, activación | V.6 | Improved Ratio | 6 EM | libre o parte de otra |  |  |  | Automática |
-| Weapon Breaker | Ratio | Técnica, reacción, activación, herramientas malditas | V.6 | Collapse | 5 EM | reacción |  |  |  | Automática |
+| Weapon Breaker | Ratio | Técnica, reacción, activación, herramientas malditas | V.6 | Collapse | 5 EM | reacción |  |  |  | Parcial |
 | Celestial Raiment | Regalia | Técnica, reacción, activación, invocación, herramientas malditas | V.6 | Cursed Wave | 3 EM | adicional, reacción | 1 as. |  |  | Automática |
 | Maximum: Instrumentalization | Regalia | Técnica, activación, herramientas malditas | V.6 | Soul Bound Treasure | 8 EM | acción, libre o parte de otra |  |  |  | Automática |
 | Regalia Versatility | Regalia | Técnica, activación, herramientas malditas | V.6 | Regalia |  | adicional |  |  |  | Parcial |
@@ -386,7 +386,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Tools of the Craft | Tool Manipulation | Técnica, activación | V.6 | Guided Control | 1+ EM | adicional |  |  |  | Automática |
 | Maximum: Blast Away | Triple Core | Técnica, activación | V.6 | Energy Blast |  | libre o parte de otra |  |  |  | Automática |
 | Maximum: Blitz | Triple Core | Técnica, activación | V.6 | Divebomb |  | libre o parte de otra |  |  |  | Automática |
-| Maximum: Crippling Strikes | Triple Core | Técnica, activación | V.6 | Unblockable Blows | 1 EM | libre o parte de otra |  |  |  | Automática |
+| Maximum: Crippling Strikes | Triple Core | Técnica, activación | V.6 | Unblockable Blows | 1 EM | libre o parte de otra | 1 as. |  |  | Automática |
 | Maximum: Fortress | Triple Core | Técnica, reacción, activación | V.6 | Defensive Form |  | reacción |  |  |  | Automática |
 | Chaos Control | Vairocana | Técnica, activación, movimiento, recursos | Creeps and Curses | Chaos | 2 EM | acción, libre o parte de otra |  | 1 por descanso largo |  | Asistida |
 | Tides of Chaos | Vairocana | Técnica | Creeps and Curses | Chaos Amplification |  |  |  |  |  | Automática |

@@ -152,7 +152,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "b9d5659171"
+   "rev": "380a8f5def"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",
@@ -181,7 +181,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Technique Extermination",
-     "noCE": true
+     "noCE": true,
+     "sealsTools": "Improved Extinguishment"
     }
    },
    "_key": "!items.effects!ksvKQksG46ElTLQX.l1Uf8HW2pTv90mtq"

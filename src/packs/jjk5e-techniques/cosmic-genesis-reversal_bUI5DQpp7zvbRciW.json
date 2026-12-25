@@ -118,8 +118,14 @@
    "technique": "Vairocana",
    "reversal": true,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "da518a703f"
+   "automation": "assisted",
+   "rev": "43afbb7dd2",
+   "automationNotes": "The module charges the energy and counts the rounds. The GM judges the rule that you impose and applies it.",
+   "selfEffects": {
+    "V9CwF0Urv5nbWupG": [
+     "Vw6hsjBsGmbZY7cr"
+    ]
+   }
   }
  },
  "folder": "CcReversalFold01",

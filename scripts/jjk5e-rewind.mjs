@@ -363,6 +363,15 @@ export function connectRewind(d) {
     row(near, `gone:${effect.uuid}`, { kind: "gone", uuid: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), sure: false });
   }));
 
+  /* ---- items that a use makes, burns or wears down: `jjkCause` is the item of the use, `jjkWas` what the changed fields held ---- */
+  const itemRow = (item, options, how) => {
+    const named = listening() && options?.jjkCause && item?.actor ? useOfItem(list(), options.jjkCause) : null, key = `item:${item?.uuid}`;
+    if (named) row(named, key, { kind: "item", uuid: item.uuid, actor: item.actor.uuid, on: item.actor.name, name: item.name, sure: true, ...how, ...(how.was ? { was: { ...how.was, ...named.rows[key]?.was } } : {}) });
+  };
+  Hooks.on("createItem", quiet("undo", (item, options) => itemRow(item, options, { made: true })));
+  Hooks.on("updateItem", quiet("undo", (item, _changes, options) => { if (options?.jjkWas) itemRow(item, options, { was: options.jjkWas }); }));
+  Hooks.on("deleteItem", quiet("undo", (item, options) => itemRow(item, options, { data: item?.toObject?.() })));
+
   /* ---- summons and areas ---- */
   Hooks.on("createToken", quiet("undo", (token) => {
     if (!listening()) return;
@@ -460,6 +469,7 @@ export function connectRewind(d) {
       } else if (r.kind === "use") {
         if (r.amount && get(r.uuid)) out.push({ key, sure: r.sure, label: t("Rewind.Uses"), note: `${r.name} ${signed(-r.amount)}` });
       } else if (r.kind === "ce") r.amount && out.push({ key, sure: r.sure, label: `${signed(r.amount)} ${t("CE.Short")}`, note: r.name });
+      else if (r.kind === "item") out.push({ key, sure: true, label: t(r.made ? "Rewind.Summon" : r.data ? "Rewind.Gone" : "Rewind.Item", { name: r.name }), note: r.on });
       else if (r.kind === "gone") out.push({ key, sure: r.sure, label: t("Rewind.Gone", { name: r.name }), note: r.on });
       else if (get(r.uuid)) out.push({ key, sure: r.sure, label: t(`Rewind.${{ fx: "Effect", token: "Summon", area: "Area" }[r.kind]}`, { name: r.name }), note: r.on ?? "" });
     }
@@ -506,6 +516,10 @@ export function connectRewind(d) {
         for (const id of r.ids) Hooks.callAll("jjk5e.ceUndone", get(r.uuid), id, jobs);
       });
       await each(["use"], async (r) => { const item = get(r.uuid); if (item) await item.update({ "system.uses.spent": Math.max(0, hpNum(item.system?.uses?.spent) - r.amount) }, options); });
+      await each(["item"], async (r) => {
+        const item = get(r.uuid), owner = get(r.actor);
+        if (r.made) { if (item) await item.delete(options); } else if (r.data) { if (!item && owner) await owner.createEmbeddedDocuments("Item", [r.data], { ...options, keepId: true }); } else if (item) await item.update(r.was, { ...options, jjkSeal: true });
+      });
       for (const { id, item, activity } of record.cards) {
         const message = game.messages?.get?.(id), done = (record.back ??= []), entry = keys.includes(`receipt:${id}`) && !done.includes(`receipt:${id}`) ? ceEntry(actor, flags(message).ceReceipt) : null, from = get(item)?.system?.activities?.get?.(activity);
         if (entry?.cost > 0) await step(`receipt:${id}`, async () => { if (!await spendCE(actor, -entry.cost, t("Tools.UndoLabel", { label: record.name }))) return false; done.push(`receipt:${id}`); });

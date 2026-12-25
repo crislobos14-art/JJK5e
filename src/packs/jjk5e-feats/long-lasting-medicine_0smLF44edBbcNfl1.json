@@ -82,8 +82,9 @@
    "forTechniques": [
     "Pain Killer"
    ],
-   "rev": "754b38cebf",
-   "automation": "automated"
+   "rev": "29b3f76bef",
+   "automation": "automated",
+   "automationNotes": "Your Pain Killer already lasts 24 hours and stabilizes at 0 hit points. This button is for one that was applied before."
   }
  },
  "folder": "Maq8utaMhQSZRR4y",
@@ -105,7 +106,9 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "stopsDamageOverTime": true,
+     "stabilizes": true
     }
    },
    "_key": "!items.effects!0smLF44edBbcNfl1.ecjFyqPMmPuQ4aOD"

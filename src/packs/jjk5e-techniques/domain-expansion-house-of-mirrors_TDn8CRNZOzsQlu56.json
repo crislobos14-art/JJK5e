@@ -212,14 +212,15 @@
    },
    "domainActivity": "vapuxwdT9LjXjndx",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "aee35ad05a",
+   "automation": "partial",
+   "rev": "03917a60ba",
    "domainSign": true,
    "domainPulse": {
     "DtpI4rJEtkgYRdbH": {
      "who": "all"
     }
-   }
+   },
+   "automationNotes": "The saves at initiative 20 are automatic. The GM describes the illusion and applies what it does."
   }
  },
  "folder": "8b1T5CIAvTiipny3",

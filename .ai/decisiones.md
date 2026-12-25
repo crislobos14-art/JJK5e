@@ -874,3 +874,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Harden, Reiki, Maculation, Antigravity Shield y Weave no nombran su momento en el manual. Se ofrecen cuando atacan a su dueño, porque dan CA o desventaja. Usarlas en otro momento sigue siendo posible.
 - Una reacción con `damageReaction.free` no gasta la reacción. Solo se pone cuando el texto dice «puedes gastar» y no «como reacción».
 - `Hooks.callAll("jjk5e.moment", …)` avisa a las macros de cada momento, con uuids y sin números de la ficha.
+- Un rasgo no es automático porque su botón gaste energía. Si el botón no hace otra cosa que la regla pida, es parcial o asistido y su nota dice qué queda. `scripts/jjk5e-payoffs.mjs` reúne los que ahora sí actúan.
+- «−2 a la salvación por cada grado» (Riches to Rags) se aplica como +2 a la CD contra esa criatura. El resultado es el mismo.
+- Una herramienta sellada pierde bono, efectos y poderes, pero sigue siendo un arma o una armadura corriente. El manual no dice que desaparezca. Una destruida se queda en la ficha con cantidad 0: nadie pierde un objeto por un botón.
+- Chanting: la EM se cobra al usar la técnica. Si antes se rompe la concentración, se cobra entonces. Es el mismo gasto que dice el manual y no exige devolver nada.
+- Joint Bankruptcy: el manual no dice cuántas tiradas hace cada criatura ni cuándo. Las tiradas quedan en la mesa y el módulo aplica el resultado.
+- Los datos que viajan en el uso de una actividad no llevan UUID como clave: Foundry parte las claves con puntos.
+- `jjkCause` y `jjkWas` en una operación sobre un objeto dicen qué uso la causó y qué había antes. Con eso, deshacer el uso lo devuelve.

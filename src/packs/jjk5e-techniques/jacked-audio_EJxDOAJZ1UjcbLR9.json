@@ -18,12 +18,89 @@
   "activities": {
    "QZslfH06BotZdDRL": {
     "_id": "QZslfH06BotZdDRL",
-    "type": "utility",
-    "name": "Extra Sound Blast (1 CE each; 2, or 3 at 11th)",
+    "type": "attack",
+    "name": "Extra Sound Blast (1 CE)",
     "sort": 0,
     "activation": {
      "type": "special",
-     "value": 1,
+     "value": null,
+     "condition": "After a Sound Blast",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "30 + 30 * floor(min(@details.level, 6) / 6)",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
+        "thunder"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    },
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "ranged",
+      "classification": "spell"
+     }
+    },
+    "effects": [],
+    "midiProperties": {
+     "triggeredActivityId": "JackedAudioPush1",
+     "triggeredActivityTargets": "hitTargets",
+     "triggeredActivityRollAs": "self",
+     "triggeredActivityConsume": false,
+     "triggeredActivityConfigure": false,
+     "triggeredActivityConditionText": ""
+    }
+   },
+   "JackedAudioPush1": {
+    "_id": "JackedAudioPush1",
+    "type": "save",
+    "name": "Sound Blast push (STR or 10 ft)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -35,16 +112,41 @@
      "spellSlot": false
     },
     "range": {
-     "units": "self",
+     "value": "30",
+     "units": "ft",
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "save": {
+     "ability": [
+      "str"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "JackedAudioPsh01",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -89,9 +191,65 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "4803debd08"
+   "rev": "82120ba5a1",
+   "dmgScale": {
+    "QZslfH06BotZdDRL": [
+     [
+      1,
+      "2d10"
+     ],
+     [
+      6,
+      "3d10"
+     ],
+     [
+      11,
+      "4d10"
+     ],
+     [
+      18,
+      "6d10"
+     ]
+    ]
+   },
+   "forcedMove": {
+    "JackedAudioPush1": {
+     "feet": 10
+    }
+   },
+   "activityComponents": {
+    "QZslfH06BotZdDRL": {
+     "properties": [
+      "material"
+     ],
+     "material": "Held instrument with proficiency"
+    }
+   },
+   "automationNotes": "After your Sound Blast, roll the extra one here: one more each turn, two from 11th level."
   }
  },
  "folder": "vosb36eMO9PhuX42",
- "_key": "!items!EJxDOAJZ1UjcbLR9"
+ "_key": "!items!EJxDOAJZ1UjcbLR9",
+ "effects": [
+  {
+   "_id": "JackedAudioPsh01",
+   "name": "Pushed 10 ft",
+   "img": "modules/jjk5e/icons/techniques/rockstar.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Failed STR: pushed 10 ft away.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Rockstar"
+    }
+   },
+   "_key": "!items.effects!EJxDOAJZ1UjcbLR9.JackedAudioPsh01"
+  }
+ ]
 }

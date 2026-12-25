@@ -85,9 +85,10 @@
    "technique": "Contractual Recreation",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Use any Recreation activity as a bonus action (free action at 18th).",
+   "automationNotes": "In combat, a receipt asks if you use your action, your bonus action or, from 18th level, a free action. With one way left it takes that one.",
    "automation": "automated",
-   "rev": "cf653aab09"
+   "rev": "247ede5627",
+   "quickReceipts": 18
   }
  },
  "folder": "1Ch8dLVYSEvwWjZr",

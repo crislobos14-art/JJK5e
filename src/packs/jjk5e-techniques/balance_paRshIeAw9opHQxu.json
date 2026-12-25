@@ -81,8 +81,9 @@
    "technique": "Vairocana",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "f41e0830be"
+   "automation": "assisted",
+   "rev": "a4aa088c4e",
+   "automationNotes": "The button counts the uses. After rolling Chaos, the table applies Order or Equilibrium."
   }
  },
  "folder": "CpSgW3tLoueRa6XV",

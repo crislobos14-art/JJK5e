@@ -10,6 +10,7 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 | 3.55.0 Técnicas innatas | hecha: 2224 pruebas, 0 fallan |
 | 3.56.0 Dotes | hecha · suite completa: 2244 pasan, 0 fallan (emulador) |
 | 3.57.0 Reacciones | hecha · suite completa: 2263 pasan, 0 fallan (emulador) |
+| Auditoría final | hecha · suite completa: 2277 pasan, 0 fallan (emulador) |
 
 ## Hallazgos de la 3.54.0
 - Deshacer restaba diferencias. Si algo posterior había topado con 0 o con el máximo de PG, el resultado salía mal. Confirmado en el emulador.
@@ -47,3 +48,11 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 - El emulador no lanzaba `preUpdateToken`. Corregido en `tools/emulator/foundry-extra.mjs`.
 - Tiempo por uso en `tools/emulator/bench.mjs`, 60 fichas: 16,3 ms en la 3.56.0 y 17,3 ms en la 3.57.0. La diferencia está dentro de la variación entre pasadas.
 - 170 actividades: 132 con momento, 38 solo desde la ficha (`docs/inventario-reacciones.md`).
+
+## Hallazgos de la auditoría final
+- Se buscaron rasgos marcados como automáticos con actividades que solo gastaban energía y ningún código que las nombrara. Salieron 126 actividades: 14 rasgos se completaron, 6 hacen su parte y 22 bajaron de categoría. El resto anuncia algo que otra pieza ya resuelve o que ocurre en la ficción.
+- Foundry parte las claves con puntos de los datos de un uso. Un UUID como clave llegaba roto al DJ. Lo encontró el emulador.
+- La marca `sealed` ya era de Poison Jar. La suite completa lo detectó; las herramientas selladas usan `sealedTool`.
+- Deshacer no devolvía objetos creados, quemados o desgastados. Ahora sí.
+- Recuento final: técnicas 455, 28, 21 y 1; dotes 335, 38, 14 y 10; rasgos de clase 110, 10, 1 y 2; equipo 73, 10, 0 y 5 (automáticas, parciales, asistidas y manuales).
+- Comparación completa: `docs/comparacion-3.53-3.57.md`. Módulos: `docs/compatibilidad.md`.

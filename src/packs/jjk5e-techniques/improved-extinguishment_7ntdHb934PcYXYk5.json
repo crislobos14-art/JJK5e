@@ -54,9 +54,9 @@
    "technique": "Technique Extermination",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Extinguishment now deals 5d12 (already scaled) and suppresses the target's cursed tools.",
+   "automationNotes": "While the target is extinguished, its cursed tools lose their bonus, their effects and their powers. They come back when it ends.",
    "automation": "automated",
-   "rev": "f749ca50d5"
+   "rev": "ac53e1a7e7"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",

@@ -102,7 +102,9 @@
     ]
    },
    "automation": "automated",
-   "rev": "9cd845a552"
+   "rev": "f4812e6f2e",
+   "sealsTool": "WM0j8F1YA0qCZcLT",
+   "automationNotes": "Choose the cursed tool of the target: its grade makes the save harder. On a failure it loses its bonus, its powers and its attunement for 1 hour."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -124,7 +126,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Regalia"
+     "technique": "Regalia",
+     "sealsOne": true
     }
    },
    "_key": "!items.effects!I3XUxYftuX37SXtc.S6tAfh4pCEBA75Vb"

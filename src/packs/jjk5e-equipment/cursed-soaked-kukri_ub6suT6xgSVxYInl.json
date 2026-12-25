@@ -182,9 +182,13 @@
    "ceCosts": {
     "As7lZm9lkMf5mjZy": 2
    },
-   "rev": "84dc704452",
+   "rev": "f0779e9892",
    "automation": "automated",
-   "automationNotes": "Coat the blade first. On the next hit use the save: the coating ends with that hit."
+   "automationNotes": "Coat the blade first. The next hit ends the coating and a card offers the save.",
+   "coated": {
+    "effect": "MENYSDJEccpyRETD",
+    "save": "qLLnSC6zZF29Tgg5"
+   }
   }
  },
  "effects": [
@@ -226,7 +230,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "coats": true
     },
     "dae": {
      "specialDuration": [

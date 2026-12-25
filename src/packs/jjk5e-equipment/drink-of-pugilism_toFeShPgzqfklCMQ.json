@@ -126,9 +126,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "18b287ce72",
+   "rev": "d97642f6b8",
    "automation": "automated",
-   "automationNotes": "Drink it and roll the 1d6 after each unarmed hit during 10 minutes."
+   "automationNotes": "Drink it: for 10 minutes each unarmed strike adds the 1d6 by itself. The second button is for strikes that are not on the sheet."
   }
  },
  "_key": "!items!toFeShPgzqfklCMQ",
@@ -149,7 +149,11 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "unarmedDice": {
+      "formula": "1d6",
+      "type": "necrotic"
+     }
     }
    },
    "_key": "!items.effects!toFeShPgzqfklCMQ.oxiqWBaqVDRkGJMc"

@@ -554,7 +554,15 @@
    "spellFrom": "feat",
    "automationNotes": "Damage applies only if you drop the materialization on a creature (2d6 per size above Tiny). Receipts are inventory items; wet receipts cannot be used.",
    "automation": "automated",
-   "rev": "c25ae7fe33"
+   "rev": "a392f6c463",
+   "burnsReceipt": {
+    "WZmvtOueFwcHN2PQ": "tiny",
+    "7MirTYzMmMExfx8C": "sm",
+    "oapp2zTLnARxu4oQ": "med",
+    "W3n6rxPspiUI3Lg1": "lg",
+    "74POdqh5KngH4AQ7": "huge",
+    "DhRrV11W0mEf3Xu5": "grg"
+   }
   }
  },
  "effects": [

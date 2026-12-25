@@ -88,9 +88,11 @@
    "technique": "Vairocana",
    "reversal": true,
    "spellFrom": "feat",
-   "automation": "automated",
+   "automation": "partial",
    "reversalLevel": 6,
-   "rev": "eef3f0b0f8"
+   "rev": "9917803791",
+   "entropy": "yEvqd8kYWry0gKIl",
+   "automationNotes": "Choose the benefit: the extra round is added to the effect, and the range and the minor rules are noted on it. The GM applies the minor rules."
   }
  },
  "folder": "CcReversalFold01",

@@ -4321,7 +4321,8 @@
         "value": "{n} HP ({from} to {to})",
         "temp": "{n} temporary HP ({from} to {to})",
         "tempmax": "{n} maximum HP ({from} to {to})"
-      }
+      },
+      "Item": "{name}, as it was"
     },
     "Settle": {
       "Back": "{name} recovers {n} hit points.",
@@ -4714,6 +4715,89 @@
         "dodging": "you are not dodging",
         "reactionUsed": "your reaction is spent",
         "other": "not available"
+      }
+    },
+    "Payoff": {
+      "NoTechnique": "You have no technique to recite.",
+      "Recite": "Technique that you recite",
+      "NoDamage": "If it deals no damage",
+      "Recited": "Recites {name}. Its next use on the next turn is boosted while the concentration lasts.",
+      "ChantLimit": "While chanting you cannot use Maximum Output or open a domain.",
+      "Wasted": "The concentration breaks: {n} cursed energy is wasted.",
+      "Coated": "The coated blade hits {name}: the poison of {item} acts.",
+      "WhichTool": "Cursed tool of {name}",
+      "NoTool": "{name} has no cursed tool that this can affect.",
+      "NoTarget": "Mark the creature that carries the tool.",
+      "Penalty": "−{n} to the save",
+      "Now": "Bonus now: {n}",
+      "Sealed": "Cursed tools of {name} that stop working: {list}.",
+      "IsSealed": "{item} is sealed: its powers do not work.",
+      "Gone": "{item}, of {name}, is destroyed. It stays on the sheet with quantity 0.",
+      "IsGone": "{item} is destroyed.",
+      "Worn": "{item}, of {name}, wears down: its bonus is now {n}.",
+      "TooGood": "You need a weapon of the grade of {item} or higher in hand.",
+      "What": "Object that becomes a receipt",
+      "NeedsName": "Write the name of the object.",
+      "NotThese": "Not magical or cursed objects, cursed tools, or something that a creature holds. The GM decides if it could be sold.",
+      "Receipt": "Receipt: {name} ({size})",
+      "Turned": "{name} becomes a receipt.",
+      "WhichReceipt": "Receipt that burns",
+      "OtherReceipt": "Another receipt",
+      "OtherNote": "One that is not on the sheet",
+      "Pace": "You materialize it as",
+      "Egg": "Insect egg",
+      "Devoured": "Creatures devoured in the last 8 hours",
+      "EggCost": "It costs {n} cursed energy.",
+      "EggName": "Insect egg (AC {ac}, {hp} HP)",
+      "EggLaid": "An insect egg stays on the wall or the ceiling: AC {ac}, {hp} hit points, for 1 hour. If somebody destroys it, delete its effect.",
+      "NoEgg": "It needs a living egg, and that you have died.",
+      "Hatches": "There is an egg: the body can be born again.",
+      "Born": "{name} is born from the egg with half its hit points and the cursed energy it had left. Its gear stays on the old body: the module only takes it off.",
+      "NoStart": "The module does not know where that turn began.",
+      "Spared": "The redirected attack hurts nobody in the area. What it had done goes back: {list}. The GM decides where it goes now.",
+      "SpareNone": "The redirected attack hurts nobody in the area. The GM decides where it goes now.",
+      "Swap": "Scores that change places",
+      "Element": "Type that the damage becomes",
+      "Turns": "The next damage is {type}",
+      "NoWorld": "Entropy needs an active Cosmic Genesis.",
+      "Entropy": "Benefit of Entropy",
+      "MinorRule": "The minor rule",
+      "ChooseOne": "Choose one.",
+      "NoDomain": "Your domain is not open.",
+      "Nobody": "There is nobody inside your domain.",
+      "EachRolls": "Each creature rolls for a Jackpot with the usual rules of the domain. Write down how each one ended.",
+      "Creature": "Creature",
+      "Out": "Does not roll",
+      "Jackpot": "Jackpot",
+      "Bankrupt": "Failure",
+      "Won": "{name}: Jackpot, +10 cursed energy.",
+      "Lost": "{name} loses all its cursed energy and regains none for 1 minute.",
+      "Chant": {
+        "range": "Double range",
+        "targets": "{n} more targets",
+        "duration": "Double duration"
+      },
+      "Grade": {
+        "1": "4th grade",
+        "2": "3rd grade",
+        "3": "2nd grade",
+        "4": "1st grade",
+        "5": "Special grade"
+      },
+      "Way": {
+        "action": "Action",
+        "bonus": "Bonus action",
+        "free": "Free action"
+      },
+      "World": {
+        "range": "10 ft more, up to 120",
+        "rule": "One minor rule, half as effective",
+        "round": "One more round"
+      },
+      "Said": {
+        "range": "Cosmic Genesis now reaches {feet} feet.",
+        "rule": "Minor rule {n} of 3: {text}.",
+        "round": "Cosmic Genesis lasts one more round."
       }
     }
   }

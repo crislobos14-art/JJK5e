@@ -37,7 +37,7 @@ export function connectLimits(d) {
     return actor.setFlag(ID, "useLimits", Object.entries(used).map(([key, row]) => ({ key, ...row }))).catch((err) => reportError("limits", err));
   };
   const uuids = () => targets().map((tk) => tk.actor.uuid);
-  const spent = (actor, activity) => (actor && activity?.item && setting("useLimits") ? limitSpent(activity.id, activity.item.id, ledger(actor), now(actor), uuids()) : []);
+  const spent = (actor, activity) => (actor && activity?.item && setting("useLimits") ? limitSpent(activity.id, activity.item.id, ledger(actor), now(actor), uuids(), d.levelOf(actor)) : []);
   const count = (actor, activityId, itemId) => { const next = limitAdd(activityId, itemId, ledger(actor), now(actor), uuids()); return next && save(actor, next); };
   onHook("dnd5e.preUseActivity", (activity) => {
     const actor = actorOf(activity), over = spent(actor, activity);

@@ -5,6 +5,7 @@
  * On an item, flags.jjk5e:
  *   techniqueSteps  ["full", "action", "bonus", "reaction"]   techniques that cost one of these cost one step less
  *   swift           { free: activityId }                      techniques with an action can be a bonus action; that activity frees the next one, once per round
+ *   quickReceipts   18                                       «materialize receipts as an action or bonus action», and from that level as a free action
  *   freeFeature     activityId                                the next feature that costs cursed energy costs none and counts as its highest
  *   extraMelee      n                                         more attacks in the Attack action
  *   bodySize        1                                         its bearer is one size larger while it has it
@@ -29,7 +30,7 @@ export function withClassDie(part, die) {
 const LIGHT_BASES = new Set(["shortsword"]);
 
 export function connectQuicken(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, liveWard, activityCost, stepLimit, slots, fullTurn, quickened, updateActivity, queueCE, swing } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, liveWard, activityCost, stepLimit, slots, recreation, characterLevel, fullTurn, quickened, updateActivity, queueCE, swing } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return false; };
@@ -39,8 +40,18 @@ export function connectQuicken(d) {
   /* ---- techniques that cost less of the turn ---- */
   const FREED = new WeakSet();
   const kindOf = (activity) => (fullTurn(activity) ? "full" : activity.activation?.type);
+  /** Quick Spender: { ask: ways } while there is a choice, { only: way } with one left; null when the action is all there is. */
+  function receiptPace(activity) {
+    const actor = actorOf(activity), rule = recreation(activity) && kindOf(activity) === "action" ? having(actor, "quickReceipts")[0] : null;
+    if (!rule || !game.combat?.started) return null;
+    const left = slots(actor);
+    // The receipts of the same action go on (Splurge).
+    if (left.receipts) return null;
+    const ways = [left.action && "action", left.bonus && "bonus", characterLevel(actor) >= flags(rule).quickReceipts && "free"].filter(Boolean);
+    return ways.length > 1 ? { ask: ways } : ways.length && ways[0] !== "action" ? { only: ways[0] } : null;
+  }
   /** The use gate calls it first of all: the turn is charged with the step that is left. */
-  function ease(activity) {
+  function ease(activity, usage) {
     const actor = actorOf(activity);
     if (!actor || !flags(activity?.item).technique || !activity.updateSource) return;
     const kind = kindOf(activity), free = [...(actor.effects ?? [])].find((e) => liveWard(e) && flags(e).swiftFree), left = slots(actor);
@@ -50,6 +61,9 @@ export function connectQuicken(d) {
     let to = lowered(kind, steps);
     // «any cursed technique you know that normally costs an action can now be used as a bonus action»: it can, so only while there is one.
     if (!to && kind === "action" && having(actor, "swift").length) to = "bonus";
+    const pace = usage?.jjkPace ?? receiptPace(activity)?.only;
+    if (pace === "bonus") to = "bonus";
+    if (pace === "free") { quickened(activity); updateActivity(actor, activity, { "activation.type": "special", "activation.override": true }); return; }
     // What the step would need is spent already: the technique keeps its own cost.
     if (!to || (to === "bonus" && !left.bonus) || (to === "reaction" && !left.reaction)) return;
     if (kind === "full") quickened(activity);
@@ -137,5 +151,5 @@ export function connectQuicken(d) {
     const actor = actorOf(activity), target = activity?.id && flags(activity.item).bonusStrike === activity.id && actor?.isOwner ? docOf([...(game.user?.targets ?? [])][0]) : null;
     if (target?.actor) await swing(actor, target, { n: Number(flags(activity.item).strikes) || 1, ...(flags(activity.item).anyStrike ? { melee: true } : { unarmed: true }) });
   });
-  return { ease, isFree, extraMelee: (actor) => Math.max(0, ...having(actor, "extraMelee").map((i) => Number(flags(i).extraMelee) || 0)), gripsTwice: (actor) => having(actor, "grappleAdvantage").length > 0, esc };
+  return { ease, receiptPace, isFree, extraMelee: (actor) => Math.max(0, ...having(actor, "extraMelee").map((i) => Number(flags(i).extraMelee) || 0)), gripsTwice: (actor) => having(actor, "grappleAdvantage").length > 0, esc };
 }

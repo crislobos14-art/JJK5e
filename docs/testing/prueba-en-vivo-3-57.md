@@ -18,3 +18,11 @@ No se ha probado en Foundry: todo lo de abajo se comprobó en el emulador del re
 | Deshacer | Deshaz la reacción y después el ataque. | Vuelven la EM, la reacción y el resultado original. Después, el daño del ataque. |
 | Privacidad | Mira el chat desde otro jugador. | No ve la tarjeta. |
 | Apagado | Desactiva «Ofrecer reacciones» en los ajustes. | Solo salen las que reducen o curan daño, y Midi vuelve a preguntar por el resto. |
+| Chanting | Recita un ataque, termina el turno y úsalo en el siguiente. | Tiene ventaja y el doble de dados. La concentración termina. Si alguien la rompe antes, se pierde su coste. |
+| Golpes Imparables | Actívalo e impacta a alguien sin resistencia y a alguien resistente. | El primero recibe el doble; el segundo, el daño entero. El efecto se va con el impacto. |
+| Herramienta sellada | Riches to Rags contra alguien con una herramienta maldita equipada. | Pregunta cuál, la CD sube con el grado y la herramienta pierde bono y efectos. Al borrar el efecto, vuelven. |
+| Dustify | Úsalo varias veces contra la misma herramienta. | Cada toque quita 1. En −3 queda con cantidad 0. Deshacer el uso la devuelve. |
+| Recibos | Contractual Transformation y después Recreation del mismo tamaño. | El recibo aparece en la ficha y se ofrece al materializar. |
+| Huevo | Parthenogenesis, baja a 0 PG y falla tres salvaciones de muerte. | Una tarjeta ofrece el nuevo cuerpo, con la mitad de los PG y la EM que quedaba. |
+| Regression | En combate, muévete y úsalo. | La ficha vuelve adonde empezó el turno. |
+| Cono desviado | Supera la salvación de un cono con Sky Shape Improvement. | Nadie del área conserva el daño. El DJ decide adónde va. |

@@ -342,10 +342,20 @@
    "spellFrom": "feat",
    "automationNotes": "Impact with a surface: +1d4 bludgeoning per 10 ft travelled.",
    "automation": "automated",
-   "rev": "4f64c17a91",
+   "rev": "aeabc94a4c",
    "forcedMove": {
     "jQiw29edvLAZPulD": {
      "feet": 30
+    }
+   },
+   "extendEffect": {
+    "cj04VaMTxe3UrCF3": {
+     "names": [
+      "Helicopter Hair",
+      "Jet Hair"
+     ],
+     "seconds": 60,
+     "add": true
     }
    }
   }

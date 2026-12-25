@@ -202,11 +202,15 @@
    "technique": "Retrograde",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "OAs against the regression have disadvantage. Objects: CE check DC 10 + 3 per size above Medium.",
+   "automationNotes": "In combat your token walks back to where it began this turn, or the one before. Opportunity attacks against it have disadvantage. To move an object out of the way: CE check, DC 10 + 3 per size above Medium.",
    "automation": "automated",
-   "rev": "eef189b5c2",
+   "rev": "595708d139",
    "activityLevel": {
     "bpcHdus5VNsCbQCF": 6
+   },
+   "regress": {
+    "3dGdrp5GCuYHtWE4": 0,
+    "bpcHdus5VNsCbQCF": 1
    }
   }
  },

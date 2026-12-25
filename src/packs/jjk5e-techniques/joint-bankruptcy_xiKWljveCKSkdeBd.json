@@ -77,9 +77,10 @@
      ]
     ]
    },
-   "automationNotes": "Jackpot: +10 CE. Fail: loses all CE and can't regain it for 1 minute.",
-   "automation": "automated",
-   "rev": "5e200395be"
+   "automationNotes": "Choose who rolls inside your domain and how each one ended: the module gives the 10 CE, or takes all of it and stops it from coming back for 1 minute. The Jackpot rolls are made at the table.",
+   "automation": "partial",
+   "rev": "f4dfc6d1c3",
+   "bankrupts": "mnfOOOfbnyGxFTl6"
   }
  },
  "folder": "sHDJB680OC5pd1by",

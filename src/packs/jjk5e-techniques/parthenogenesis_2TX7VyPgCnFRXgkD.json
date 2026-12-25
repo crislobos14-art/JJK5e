@@ -49,6 +49,41 @@
      "units": "inst",
      "override": true
     }
+   },
+   "JjkEggBirth00001": {
+    "_id": "JjkEggBirth00001",
+    "type": "utility",
+    "name": "Be born from the egg (after dying)",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -92,9 +127,13 @@
    "technique": "Disaster Vermin",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Egg AC = your CE DC, HP = 2 × level. Die within 1 hour: reborn at half max HP with remaining CE, no gear.",
+   "automationNotes": "Say how many creatures were devoured and the cost goes down. If you die while the egg lasts, a card offers the new body. Delete the effect if somebody destroys the egg.",
    "automation": "automated",
-   "rev": "3395c0c6e7"
+   "rev": "ff0c73510b",
+   "egg": {
+    "lay": "53YDe0Ck0x7iSj6P",
+    "birth": "JjkEggBirth00001"
+   }
   }
  },
  "folder": "THumTyfrAaZo0XzQ",

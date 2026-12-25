@@ -41,6 +41,8 @@ export const USE_LIMITS = Object.freeze({
   VUfvQg06LTflb0f5: turn({ n: 3 }),
   // 3.56: «You can spend 1 CE to gain an additional reaction each round» (Combat IQ).
   SiejWGgxs13QdBxS: round(),
+  // 3.57: «you can launch up to two Sound Blasts […] At 11th level you can make up to three»: the first one is the action (Jacked Audio).
+  QZslfH06BotZdDRL: turn({ levels: { 11: 2 } }),
   piercer: turn()
 });
 /** Uses that take the place of one attack of the Attack action: they spend an attack, not an action (3.32). */
@@ -54,11 +56,12 @@ export function limitKeys(activityId, itemId, targets = []) {
   return rule.target ? targets.map((uuid) => `${base}|${String(uuid).replaceAll(".", "_")}`) : [base];
 }
 /** Targets (or the limit itself) already used up in this turn or round. `now` is { turn, round }; null out of combat. */
-export function limitSpent(activityId, itemId, used, now, targets = []) {
+export function limitSpent(activityId, itemId, used, now, targets = [], level = 0) {
   const rule = USE_LIMITS[activityId], stamp = rule && now?.[rule.per];
   if (!stamp) return [];
+  const most = Object.entries(rule.levels ?? {}).reduce((n, [from, more]) => (level >= Number(from) ? more : n), rule.n);
   const keys = limitKeys(activityId, itemId, targets);
-  return keys.map((key, i) => (used?.[key]?.at === stamp && used[key].n >= rule.n ? (rule.target ? targets[i] : key) : null)).filter(Boolean);
+  return keys.map((key, i) => (used?.[key]?.at === stamp && used[key].n >= most ? (rule.target ? targets[i] : key) : null)).filter(Boolean);
 }
 /** The ledger after one more use: old turns and rounds drop out, so it never grows. */
 export function limitAdd(activityId, itemId, used, now, targets = []) {

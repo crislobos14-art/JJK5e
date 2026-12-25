@@ -23,6 +23,12 @@
 - An effect that is only for one attack no longer waits for the next one when that attack was already rolled.
 - Armor Class bonuses with a formula, such as Smooth or Gradient, are counted against the attack.
 
+**Buttons that only spent energy**
+- A last audit looked for traits marked as automated whose button did nothing else. These now do what the manual says: Chanting, Unblockable Blows and Crippling Strikes, Improved Extinguishment, Riches to Rags, Quick Spender, Jacked Audio, Parthenogenesis, Regression, Additional Formulae, Long Lasting Medicine, Drill Claws, Drink of Pugilism, Cursed Soaked Kukri, and the extra minutes of Aircraft Hair, Inversion and Power Inversion.
+- Others do their part and say what is left for the table: Sky Shape Improvement, Dustify, Weapon Breaker, Contractual Transformation, Joint Bankruptcy and Entropy.
+- 22 traits lose the word automated because the table still does something: 20 of innate techniques, Weapon Breaker and Cursed Bond. Their note says what. `docs/comparacion-3.53-3.57.md` lists every change.
+- Undoing a use also gives back the items that it made, burned or wore down, and the attunement that it broke.
+
 **Settings**
 - For the table: offer reactions, group them. For each screen: cards in the chat, window, remember its place, highlight.
 
