@@ -1,4 +1,31 @@
 # Changelog
+## 3.57.0 - Reactions: offered at their moment, in one place, and applied to what called them
+
+**One place for reactions**
+- When something happens that a creature can answer, its owner and the GM get one card with every option for that moment: name, technique, cost, target, effect and conditions, with Use, Ignore and the full description.
+- A window gathers the open cards. It keeps its size and place, and closes by itself when nothing is left. The attacks opened by a Simple Domain are there too.
+- Only what can be done is offered: the module checks the reaction, cursed energy, uses, distance, sight, burnout, concentration, domains, once-a-turn limits and the effects that each feature needs.
+- There is no timer. An offer lasts until the next turn of its owner, and is gone if its attack is undone or no longer deals damage. The old window that closed after 30 seconds is gone.
+
+**When**
+- 132 reactions have their moment: an attack declared, a hit, a miss, a save asked or made, damage, a fall to 0 hit points, cursed energy, a domain, the start of a turn, movement, a teleport or lost concentration. Another 38 are used from the sheet, because the manual names no moment or the map cannot tell. `docs/inventario-reacciones.md` lists them all.
+
+**What they change**
+- Disadvantage rolls the second d20 for the attack that is already on the table: Protection, Major Precognition, Dazzling Glare, Shadow Ridge, Antigravity Shield.
+- Cadence and Y-Axis Block make that attack miss. Damage already applied goes back.
+- Interception, Analgesic and Titan's Grasp reduce the damage of the ally. Several creatures never give back more than the hit took.
+- Swift Dodge, Improved Cursed Energy Output, Leg Aegis, Blood Shield, Water Defensive Ring, Ley Line, Blind Luck and Deadly Miracle apply to the hit that calls them, and not to the next one.
+- Cursed Shield, Curse Enhanced Body and Celestial Raiment correct the save. Soft Beats Hard compares its attack with the damage. Sorcerer Killer and Sorcerer Hunter make their attack.
+
+**Corrections**
+- Eight features used the reaction although the manual never asks for it: Gag dodge, Deadly Miracle, Reactive Eye Movement, Deadpan, Y-Axis Block, Blocking Blows and Kirin's Flames, and the free Analgesic of Medical Clinic.
+- Midi-QOL no longer asks for these reactions after any hit. It still asks for those of other modules.
+- An effect that is only for one attack no longer waits for the next one when that attack was already rolled.
+- Armor Class bonuses with a formula, such as Smooth or Gradient, are counted against the attack.
+
+**Settings**
+- For the table: offer reactions, group them. For each screen: cards in the chat, window, remember its place, highlight.
+
 ## 3.56.0 - Feats: requirements, repetitions, tables of choices and feats that did nothing
 
 **Taking and removing feats**

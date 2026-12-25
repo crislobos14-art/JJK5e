@@ -241,3 +241,6 @@ Segunda de las cuatro versiones pedidas. Sigue la 3.56.0 con las dotes.
 
 ## 3.56.0 · Dotes
 Tercera de las cuatro versiones pedidas. Sigue la 3.57.0 con las reacciones.
+
+## 3.57.0 · Reacciones
+Última de las cuatro versiones pedidas. Falta la prueba en Foundry real de las cuatro.

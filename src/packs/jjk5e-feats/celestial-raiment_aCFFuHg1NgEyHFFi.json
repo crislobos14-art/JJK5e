@@ -108,7 +108,12 @@
     "Regalia"
    ],
    "automation": "automated",
-   "rev": "a295de409c"
+   "rev": "a997952254",
+   "selfEffects": {
+    "ugMYOnC1IkP2DdE4": [
+     "CelestialScarf01"
+    ]
+   }
   }
  },
  "folder": "8Lhg7pdvWFL32xJj",
@@ -141,6 +146,26 @@
     }
    },
    "_key": "!items.effects!aCFFuHg1NgEyHFFi.z6YX6JWpeECmMk8i"
+  },
+  {
+   "_id": "CelestialScarf01",
+   "name": "Celestial Raiment",
+   "img": "modules/jjk5e/icons/techniques/regalia.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "endsWithEffect": "Regalia"
+    }
+   },
+   "_key": "!items.effects!aCFFuHg1NgEyHFFi.CelestialScarf01"
   }
  ]
 }

@@ -280,7 +280,12 @@ export function connectRewind(d) {
   const ROLLED = new Map();
   Hooks.on("updateActor", (actor, changes, options) => {
     if (options?.jjkRewind || !game.user?.isGM) return;
-    for (const type of Object.keys(changes?.flags?.[ID]?.lastRolls ?? {})) ROLLED.set(`${actor.uuid}:${type}`, Date.now());
+    for (const type of Object.keys(changes?.flags?.[ID]?.lastRolls ?? {})) {
+      ROLLED.set(`${actor.uuid}:${type}`, Date.now());
+      // A reaction can answer a roll that is no longer the last one.
+      const at = flags(actor).lastRolls?.[type]?.at, key = `${actor.uuid}:${type}:${at}`;
+      if (at && !ROLLED.has(key)) { ROLLED.set(key, Date.now()); if (ROLLED.size > 300) ROLLED.delete([...ROLLED.keys()].find((k) => k.split(":").length > 2)); }
+    }
   });
 
   /* ---- effects ---- */
@@ -592,7 +597,7 @@ export function connectRewind(d) {
 
   /* ---- a roll that is repeated: what its first result did goes back, and whoever repeated it can undo that ---- */
   const hpKey = (record, uuid) => ["hp", "hp?"].map((k) => `${k}:${uuid}`).find((key) => record.rows[key]);
-  const rolledAt = (uuid, type, at) => ROLLED.get(`${uuid}:${type}`) ?? at;
+  const rolledAt = (uuid, type, at) => ROLLED.get(`${uuid}:${type}:${at}`) ?? ROLLED.get(`${uuid}:${type}`) ?? at;
   /** The use a roll belongs to: the attack or the damage of that activity, or the newest save that aimed at whoever rolled. */
   function useOfRoll(roll, uuid) {
     const at = rolledAt(uuid, roll.type, roll.at), before = list().filter((r) => r.at <= at + 500);
@@ -679,5 +684,5 @@ export function connectRewind(d) {
   }));
   /** The newest use of an actor that can be undone, for its undo menu. */
   const lastOf = (actor) => { const r = isActiveGM() ? list().find((x) => x.actor === actor?.uuid) : null; return r ? { id: r.id, name: r.name } : null; };
-  return { useOfRoll, rolledAt, dealtTo, hurtBy, settle, cards: (record) => record.cards, ask, lastOf, lines: (id) => { const r = recordOf(id); return r ? lines(r) : null; }, apply: (id, keys) => { const r = recordOf(id); return r ? apply(r, keys) : false; } };
+  return { useOfRoll, record: recordOf, rolledAt, dealtTo, hurtBy, settle, cards: (record) => record.cards, ask, lastOf, lines: (id) => { const r = recordOf(id); return r ? lines(r) : null; }, apply: (id, keys) => { const r = recordOf(id); return r ? apply(r, keys) : false; } };
 }

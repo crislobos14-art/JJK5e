@@ -18,7 +18,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | 4606dbff4bb0 |
 | Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | dcd7e0e08a34 |
 | Clone | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | frames | 3d40a51a0ec8 |
-| Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | 72cf98fc52b5 |
+| Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | 7f271af12135 |
 | Construction | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | crack | 63aa18d8c3b2 |
 | Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 742a8b31f23b |
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 28d628cd7a4c |
@@ -32,11 +32,11 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 0b90e546a7a5 |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 36f2105af032 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 3fd1eaeee1d3 |
-| Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | cf57ccc256ff |
+| Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | 0cab12631a41 |
 | Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | 7ba2008a2e4c |
 | Disaster Vermin | 4 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 2 | 0 | drops | f8b5338b20e2 |
 | Divergent Fist | 3 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | burst | 76af0df716d8 |
-| Dragon Vein | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | crack | 6bab716d4622 |
+| Dragon Vein | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | crack | 81450d01d49f |
 | Earth Manipulation | 5 | 14 | 0 | 1 | 0 | 1 | 0 | 13 | 0 | 5 | crack | b7cbdc2c69b8 |
 | Eight Heads | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 1 | 0 | smoke | 91badcfdb748 |
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 2 | 7 | petals | 87d90871d700 |
@@ -55,14 +55,14 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | daa5b6e69961 |
 | Limitless | 5 | 17 | 0 | 1 | 0 | 1 | 0 | 16 | 0 | 6 | vortex | 0e6f9732c8f1 |
 | Love Rendezvous | 3 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | stars | 396880b9b0ff |
-| Miracle | 3 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | stars | b8fae2bf4125 |
+| Miracle | 3 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | stars | cd3bf1ab971b |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 4797dc9a85d3 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 2 | 1 | drops | c1a98f838bde |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | c0233f1c25ee |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 5542a03836de |
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | ec07eebc21e5 |
-| Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | d7ee52080557 |
-| Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | d446212d4970 |
+| Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 4299b449e9bf |
+| Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 7f3d7395377b |
 | Prayer Song | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | ring | db4e2f26062f |
 | Projection Sorcery | 3 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 1 | frames | 27844b620747 |
 | Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 4 | 0 | frames | b3dd81420d1f |
@@ -70,7 +70,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 5c0572e250c8 |
 | Retrograde | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 1 | vortex | 48f2d191510c |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | c0d36112258c |
-| Rot | 6 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 3 | drops | e9e186c69a38 |
+| Rot | 6 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 3 | drops | 9f6dd9697277 |
 | Schrift X | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 0 | slash | d2941c19d665 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | bb986c1aad96 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 21afab118bb1 |

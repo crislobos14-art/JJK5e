@@ -122,7 +122,12 @@
     "M7SThcbJ6cXlHZdy": 1
    },
    "automation": "automated",
-   "rev": "3b8b13b9ad"
+   "rev": "41d4216c35",
+   "selfEffects": {
+    "M7SThcbJ6cXlHZdy": [
+     "MaculationActiv1"
+    ]
+   }
   }
  },
  "folder": "gFod6wGzEy6UctqC",
@@ -160,6 +165,26 @@
     }
    },
    "_key": "!items.effects!IceBoustbhnfJLd1.XaEk2u54AdsRD6s1"
+  },
+  {
+   "_id": "MaculationActiv1",
+   "name": "Maculation (active)",
+   "img": "modules/jjk5e/icons/techniques/new-shadow-style.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!IceBoustbhnfJLd1.MaculationActiv1"
   }
  ]
 }

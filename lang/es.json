@@ -1044,6 +1044,30 @@
       "lightVisuals": {
         "Name": "Efectos ligeros en este equipo",
         "Hint": "Para equipos modestos: sin suelos de dominio en bucle, temblor de cámara ni animaciones por capas lanzadas desde aquí, y sin interfaz en movimiento. Las reglas, los sonidos y lo que ven los demás no cambian."
+      },
+      "reactionOffers": {
+        "Name": "Ofrecer reacciones cuando se pueden usar",
+        "Hint": "El módulo sigue ataques, salvaciones, daño, movimiento, dominios y turnos, y ofrece a cada criatura solo las reacciones que responden a ese momento. Desactivado: las que reducen o curan daño se siguen ofreciendo tras un golpe, y el resto se usan desde la ficha."
+      },
+      "reactionGroup": {
+        "Name": "Agrupar las reacciones del mismo momento",
+        "Hint": "Una tarjeta por criatura y momento. Desactivado: una tarjeta por reacción."
+      },
+      "reactionCards": {
+        "Name": "Mostrar las reacciones en el chat",
+        "Hint": "Desactivado: las tarjetas se ocultan en tu chat y solo las muestra la ventana. Si la ventana también está desactivada, las tarjetas se muestran siempre."
+      },
+      "reactionWindow": {
+        "Name": "Abrir la ventana de reacciones",
+        "Hint": "Abre una sola ventana con todo lo que pueden responder tus criaturas. Se cierra sola cuando no queda nada."
+      },
+      "reactionPlace": {
+        "Name": "Recordar el lugar de la ventana de reacciones",
+        "Hint": "La ventana se abre con el tamaño y en el lugar donde la dejaste."
+      },
+      "reactionCue": {
+        "Name": "Resaltar las reacciones nuevas",
+        "Hint": "Un resaltado breve cuando hay algo nuevo que responder."
       }
     },
     "Feats": {
@@ -4589,6 +4613,108 @@
       "Station.any": "repara un objeto sin vida destruido en cualquier momento.",
       "Sun": "faltan {rise} horas para el próximo amanecer y {set} para el próximo atardecer.",
       "NoSun": "el calendario de este mundo no dice cuándo amanece. Pregunta al DJ."
+    },
+    "Moment": {
+      "Window": "Reacciones",
+      "None": "No hay nada que responder ahora.",
+      "Somebody": "Alguien",
+      "Use": "Usar",
+      "Ignore": "Ignorar",
+      "More": "Descripción completa de {name}",
+      "No": "No se puede usar ahora: {why}",
+      "Late": "{name}: esa tirada ya no es la última de esa criatura, así que el módulo no la cambia. Lo decide el DJ.",
+      "Cost": "{n} EM",
+      "Target": "Objetivo: {name}",
+      "Energy": "Quedan {value}/{max} EM",
+      "ReactionLeft": "reacción disponible",
+      "ReactionUsed": "reacción usada",
+      "IfFails": "Si falla la salvación: {text}",
+      "Better": "{name}: el ataque tiene ventaja. El d20 vale {n}.",
+      "Worse": "{name}: la tirada tiene desventaja. El d20 vale {n}.",
+      "SameDie": "{name}: el d20 no cambia.",
+      "Less": "{name} recibe {n} de daño menos.",
+      "Beats": "{n} contra {damage} de daño: el daño se anula.",
+      "NotBeats": "{n} contra {damage} de daño: no alcanza.",
+      "Pays": {
+        "reaction": "Reacción",
+        "free": "No gasta tu reacción"
+      },
+      "Lasts": {
+        "rounds": "{n} asalto(s)",
+        "turns": "{n} turno(s)",
+        "minutes": "{n} minuto(s)",
+        "hours": "{n} hora(s)",
+        "seconds": "{n} segundos"
+      },
+      "On": {
+        "aimed": "{source} ataca a {subject}",
+        "aimedYou": "{source} te ataca",
+        "hit": "{source} impacta a {subject}",
+        "hitYou": "{source} te impacta",
+        "missed": "{source} falla contra {subject}",
+        "missedYou": "{source} falla contra ti",
+        "saving": "{subject} debe hacer una salvación",
+        "savedYes": "{subject} supera una salvación",
+        "savedNo": "{subject} falla una salvación",
+        "hurt": "{subject} recibe {n} de daño",
+        "hurtYou": "Recibes {n} de daño",
+        "down": "{subject} cae a 0 puntos de golpe",
+        "energy": "{subject} usa energía maldita",
+        "domain": "{source} abre un dominio",
+        "turn": "Empieza el turno de {subject}",
+        "near": "{subject} se pone a tu lado",
+        "teleport": "{subject} se teletransporta",
+        "focus": "{subject} pierde la concentración"
+      },
+      "Does": {
+        "worse": "Esa tirada tiene desventaja.",
+        "better": "Esa tirada tiene ventaja.",
+        "miss": "El ataque falla.",
+        "win": "La salvación se supera.",
+        "fail": "La salvación se falla.",
+        "add": "Suma {n} a esa tirada.",
+        "ac": "Suma un dado a tu Clase de Armadura contra ese ataque.",
+        "armor": "+{n} a la Clase de Armadura.",
+        "swing": "Un ataque con arma cuerpo a cuerpo contra esa criatura.",
+        "beats": "Tu tirada de ataque contra el daño: si es mayor, no hay daño.",
+        "adds": "Suma su bono a esa tirada.",
+        "next": "Cambia esa tirada.",
+        "negate": "Si lo superas, el efecto se anula y ganas su energía maldita; si fallas, te afecta.",
+        "less": {
+          "half": "Reduce ese daño a la mitad.",
+          "all": "No recibes ese daño.",
+          "roll": "Reduce ese daño.",
+          "soak": "Absorbe ese daño; lo que sobra queda como puntos de golpe temporales."
+        }
+      },
+      "Limit": {
+        "melee": "cuerpo a cuerpo",
+        "ranged": "a distancia",
+        "weapon": "ataque con arma",
+        "technique": "energía maldita",
+        "sure": "golpe asegurado",
+        "sees": "tienes que verla",
+        "dodging": "mientras esquivas",
+        "domain": "con tu dominio abierto",
+        "stands": "mientras estás en uno de sus espacios",
+        "feet": "hasta {n} pies"
+      },
+      "Why": {
+        "who": "no es para esa criatura",
+        "moment": "no responde a esto",
+        "result": "esa tirada no la activa",
+        "marked": "esa criatura no está bajo tu efecto",
+        "used": "ya usada",
+        "late": "esa tirada ya está hecha",
+        "gone": "ya pasó su momento",
+        "down": "no puedes reaccionar",
+        "range": "demasiado lejos",
+        "sees": "no puedes verla",
+        "wields": "no llevas lo que necesita",
+        "dodging": "no estás esquivando",
+        "reactionUsed": "tu reacción está gastada",
+        "other": "no disponible"
+      }
     }
   }
 }

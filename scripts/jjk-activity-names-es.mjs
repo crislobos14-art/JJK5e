@@ -710,4 +710,5 @@ export const OTHER_ACTIVITY_ES = Object.freeze({
   "Release as an action (5 CE)": "Liberar como acción (5 EM)",
   "One more reaction this round (1 CE)": "Una reacción más este asalto (1 EM)",
   "Ice weapon (1 CE, 1 minute)": "Arma de hielo (1 EM, 1 minuto)",
+  "Kirin’s Flames: the attacker takes fire = 2 × damage taken": "Llamas de Kirin: el atacante recibe fuego = 2 × el daño recibido",
 });

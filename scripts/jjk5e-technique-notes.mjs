@@ -1367,6 +1367,12 @@ export const NOTES_ES = Object.freeze({
   "104ace23": "Con Overclocked, tus salvaciones suman el bonificador de competencia, una tirada de daño por asalto puede sumar tu Inteligencia con Midi-QOL, y 1 EM te devuelve la reacción que ya usaste, una vez por asalto.",
   "1354c576": "Durante 1 minuto, el primer daño con arma de cada uno de tus turnos suma tu modificador de EM como frío. Equipa el arma de hielo que hagas.",
   "7fb96508": "La barrera tiene sus propios puntos de golpe. Recibe antes el daño de las técnicas, conjuros y ataques que te apuntan, y el de las áreas que la tocan, con o sin Midi-QOL; lo que sobra sigue. Termina si te mueves. Tiene que haber un DJ conectado.",
+  "fc498c35": "Se ofrece sola cuando un golpe te deja a 0 puntos de golpe, o a la mitad desde el nivel 11: cuesta 2 Milagros de Little Miracles y 2 EM, y no queda ni el daño ni los demás efectos de ese golpe. La ventaja en salvaciones de muerte se apaga con 0 Milagros.",
+  "1aa46809": "La reacción resta su tirada del daño que acabas de recibir. El otro uso la da como puntos de golpe temporales antes del daño. Cada uso gasta un Milagro de Little Miracles.",
+  "1a25c4ed": "Se ofrece sola después de que un ataque te impacte: ese daño no ocurre. Si la usas desde la ficha antes del daño, se ignora el siguiente daño que recibas.",
+  "eb407120": "Midi-QOL ofrece + modificador de EM al daño una vez por turno. La reacción (1 EM) se ofrece tras un golpe y reduce ese daño en 3 × tu modificador de EM. Cada rasgo que admite EM extra admite 1 más, 2 desde el nivel 6 y 3 desde el nivel 11.",
+  "196de51c": "Se ofrece tras impactarte un ataque: la pierna recibe antes ese daño, y lo que queda de ella son puntos de golpe temporales hasta el inicio de tu siguiente turno. Su CA es tu CD de EM.",
+  "b58e7495": "Se ofrece cuando un efecto de energía maldita te tiene como objetivo: el módulo conoce la energía que cuesta y te pide confirmarla. La salvación de CON tiene CD 10 + la mitad; si la superas la ganas y el ataque falla o la salvación se supera, y si fallas te afecta. Contra un ataque con arma cuerpo a cuerpo solo se anulan sus rasgos de energía maldita, y los quita el DJ.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

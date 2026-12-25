@@ -137,19 +137,22 @@ export function connectCorrections(d) {
   /* ---- Armor Class against the attack that is being answered ---- */
   /** The last attack against a creature, of whoever made it. */
   const lastAgainst = (uuid) => [...sceneActors()].map((a) => ({ ...flags(a).lastRolls?.attack, actor: a.uuid })).filter((r) => r.type === "attack" && Date.now() - r.at < 90000 && (r.targets ?? []).some((x) => x.actor === uuid && Number.isFinite(x.ac))).sort((a, b) => b.at - a.at)[0] ?? null;
+  /** The attack that a card of jjk5e-reactions.mjs offered to answer; without its roll, there is nothing to correct yet. */
+  const answered = (actor, id) => { const ev = d.eventFor?.(actor, id), roll = ev?.roll && flags(get(ev.roll.actor)).lastRolls?.attack; return roll && roll.at === ev.roll.at ? { ...roll, actor: ev.roll.actor } : null; };
   const armorOf = (activity, actor) => {
     const rows = (activity.effects ?? []).map((x) => activity.item.effects?.get?.(x._id)).filter(Boolean).flatMap((e) => [...(e.system?.changes ?? []), ...(e.changes ?? [])]).filter((c) => c.key === "system.attributes.ac.bonus");
     const value = rows[0]?.value;
     if (value === undefined) return 0;
-    const n = Number(Roll.safeEval ? Roll.safeEval(Roll.replaceFormulaData(String(value), actor.getRollData?.() ?? {}, { missing: 0 })) : value);
+    const n = Number(new Roll(String(value).replace(/^\s*\+\s*/, ""), actor.getRollData?.() ?? {}).evaluateSync({ strict: false }).total);
     return Number.isFinite(n) ? n : 0;
   };
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity), rule = activity?.id && flags(activity.item).turnsMiss?.[activity.id];
     if (!rule || !actor?.isOwner) return;
-    const guarded = activity.target?.affects?.type === "self" ? actor : [...(game.user?.targets ?? [])][0]?.actor, bonus = armorOf(activity, actor), roll = guarded && bonus > 0 ? lastAgainst(guarded.uuid) : null;
+    const guarded = activity.target?.affects?.type === "self" ? actor : [...(game.user?.targets ?? [])][0]?.actor, bonus = armorOf(activity, actor), roll = guarded && bonus > 0 ? answered(actor, activity.id) ?? lastAgainst(guarded.uuid) : null;
     if (!roll) return;
     const out = await settleRoll(activity.item, roll, { total: roll.total, natural: roll.crit ? 20 : roll.natural, raised: { target: guarded.uuid, bonus } });
+    await d.forgets?.(activity, guarded);
     if (!out?.missed?.includes?.(guarded.uuid)) return;
     if (rule.ranged && out.kind === "ranged") await offer(actor, activity.item.system.activities.get(rule.ranged), { against: roll.actor, text: t("Settle.MissedRanged", { name: esc(nameOf(roll.actor)) }) });
     if (rule.melee && out.kind === "melee" && out.weapon) await viaTech("giveEffect", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, effectId: rule.melee, targetUuid: roll.actor });
@@ -163,5 +166,5 @@ export function connectCorrections(d) {
     return true;
   };
   TECH_ACTIONS.add("giveEffect");
-  return { settleRoll, lastAgainst };
+  return { settleRoll, lastAgainst, armorOf };
 }

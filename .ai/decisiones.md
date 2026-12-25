@@ -863,3 +863,14 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La excepción del DJ no cambia nada más: la dote entra, y sus usos, costes y límites siguen igual.
 - Orden de los costes: primero lo que cambia el coste base, después las restas (Domain Refinement, Awakened Understanding, Pachinko Manifest), después las mitades redondeadas hacia arriba, y al final Circuit. Cada paso tiene su mínimo de 1. El manual no fija el orden.
 - Una dote solo se marca automática si alguna parte del módulo la nombra, usa su id o lee una de sus marcas.
+
+## 3.57.0 · Reactions: offered at their moment, in one place, and applied to what called them
+- `scripts/jjk5e-moments-data.mjs` es la única lista de momentos. La clave es el id de la actividad, así que vale para las copias que ya están en las fichas. Una prueba exige una fila o un motivo para cada reacción.
+- El DJ activo decide a quién se ofrece algo: es el único cliente que puede leer a todas las criaturas. Sin DJ, lo hace el cliente que tiró, solo con lo suyo.
+- Sin temporizador. Una oferta vale hasta el siguiente turno de su dueño. Las curaciones y Clash siguen valiendo solo durante el turno del golpe, como antes.
+- El módulo no fija un orden entre reacciones. Cada una se comprueba otra vez al pulsarla, contra lo que haya en ese momento.
+- Cuando la tirada ya está hecha, se resuelve como si la reacción hubiera llegado a tiempo: desventaja tira el segundo d20, la CA se compara otra vez y el daño vuelve. Lo que el manual obliga a elegir antes de tirar (Future and Past, Butterfly Effect) no se acepta tarde.
+- Las reacciones que cambian la tirada de otro se ofrecen cuando pueden servir: contra un acierto de un enemigo o un fallo propio o de un aliado. Desde la ficha se pueden usar siempre.
+- Harden, Reiki, Maculation, Antigravity Shield y Weave no nombran su momento en el manual. Se ofrecen cuando atacan a su dueño, porque dan CA o desventaja. Usarlas en otro momento sigue siendo posible.
+- Una reacción con `damageReaction.free` no gasta la reacción. Solo se pone cuando el texto dice «puedes gastar» y no «como reacción».
+- `Hooks.callAll("jjk5e.moment", …)` avisa a las macros de cada momento, con uuids y sin números de la ficha.

@@ -1044,6 +1044,30 @@
       "lightVisuals": {
         "Name": "Light visuals on this computer",
         "Hint": "For modest computers: no looping domain floors, camera shake or layered animations started from here, and no moving interface. Rules, sounds and what the others see do not change."
+      },
+      "reactionOffers": {
+        "Name": "Offer reactions when they can be used",
+        "Hint": "The module follows attacks, saves, damage, movement, domains and turns, and offers each creature only the reactions that answer that moment. Off: the reactions that reduce or heal damage are still offered after a hit, and the rest are used from the sheet."
+      },
+      "reactionGroup": {
+        "Name": "Group the reactions of the same moment",
+        "Hint": "One card for each creature and moment. Off: one card for each reaction."
+      },
+      "reactionCards": {
+        "Name": "Show reactions in the chat",
+        "Hint": "Off: the cards are hidden in your chat and only the window shows them. With the window also off, the cards are always shown."
+      },
+      "reactionWindow": {
+        "Name": "Open the reactions window",
+        "Hint": "Opens one window with everything that your creatures can answer. It closes by itself when nothing is left."
+      },
+      "reactionPlace": {
+        "Name": "Remember where the reactions window was",
+        "Hint": "The window opens with the size and in the place where you left it."
+      },
+      "reactionCue": {
+        "Name": "Highlight new reactions",
+        "Hint": "A short highlight when something new can be answered."
       }
     },
     "Feats": {
@@ -4589,6 +4613,108 @@
       "Station.any": "it repairs a nonliving object destroyed at any point in time.",
       "Sun": "{rise} hours until the next sunrise and {set} until the next sunset.",
       "NoSun": "the calendar of this world does not say when the sun rises. Ask the GM."
+    },
+    "Moment": {
+      "Window": "Reactions",
+      "None": "Nothing to answer now.",
+      "Somebody": "Somebody",
+      "Use": "Use",
+      "Ignore": "Ignore",
+      "More": "Full description of {name}",
+      "No": "It cannot be used now: {why}",
+      "Late": "{name}: that roll is no longer the last one of that creature, so the module does not change it. The GM decides.",
+      "Cost": "{n} CE",
+      "Target": "Target: {name}",
+      "Energy": "{value}/{max} CE left",
+      "ReactionLeft": "reaction available",
+      "ReactionUsed": "reaction used",
+      "IfFails": "If the save fails: {text}",
+      "Better": "{name}: the attack has advantage. The d20 counts as {n}.",
+      "Worse": "{name}: the roll has disadvantage. The d20 counts as {n}.",
+      "SameDie": "{name}: the d20 does not change.",
+      "Less": "{name} takes {n} less damage.",
+      "Beats": "{n} against {damage} damage: the damage is nullified.",
+      "NotBeats": "{n} against {damage} damage: it is not enough.",
+      "Pays": {
+        "reaction": "Reaction",
+        "free": "Does not use your reaction"
+      },
+      "Lasts": {
+        "rounds": "{n} round(s)",
+        "turns": "{n} turn(s)",
+        "minutes": "{n} minute(s)",
+        "hours": "{n} hour(s)",
+        "seconds": "{n} seconds"
+      },
+      "On": {
+        "aimed": "{source} attacks {subject}",
+        "aimedYou": "{source} attacks you",
+        "hit": "{source} hits {subject}",
+        "hitYou": "{source} hits you",
+        "missed": "{source} misses {subject}",
+        "missedYou": "{source} misses you",
+        "saving": "{subject} has to make a saving throw",
+        "savedYes": "{subject} succeeds on a saving throw",
+        "savedNo": "{subject} fails a saving throw",
+        "hurt": "{subject} takes {n} damage",
+        "hurtYou": "You take {n} damage",
+        "down": "{subject} falls to 0 hit points",
+        "energy": "{subject} uses cursed energy",
+        "domain": "{source} opens a domain",
+        "turn": "The turn of {subject} starts",
+        "near": "{subject} moves next to you",
+        "teleport": "{subject} teleports",
+        "focus": "{subject} loses concentration"
+      },
+      "Does": {
+        "worse": "That roll has disadvantage.",
+        "better": "That roll has advantage.",
+        "miss": "The attack misses.",
+        "win": "The save succeeds.",
+        "fail": "The save fails.",
+        "add": "Adds {n} to that roll.",
+        "ac": "Adds a die to your Armor Class against that attack.",
+        "armor": "+{n} Armor Class.",
+        "swing": "One melee weapon attack against that creature.",
+        "beats": "Your attack roll against the damage: if it is higher, there is no damage.",
+        "adds": "Adds its bonus to that roll.",
+        "next": "Changes that roll.",
+        "negate": "If you succeed, the effect is negated and you gain its cursed energy; if you fail, it affects you.",
+        "less": {
+          "half": "Halves that damage.",
+          "all": "You do not take that damage.",
+          "roll": "Reduces that damage.",
+          "soak": "Absorbs that damage; what is left stays as temporary hit points."
+        }
+      },
+      "Limit": {
+        "melee": "melee",
+        "ranged": "ranged",
+        "weapon": "weapon attack",
+        "technique": "cursed energy",
+        "sure": "guaranteed hit",
+        "sees": "you have to see it",
+        "dodging": "while you dodge",
+        "domain": "your domain is open",
+        "stands": "while you stand in one of its places",
+        "feet": "up to {n} ft"
+      },
+      "Why": {
+        "who": "it is not for that creature",
+        "moment": "it does not answer this",
+        "result": "that roll does not call it",
+        "marked": "that creature is not under your effect",
+        "used": "already used",
+        "late": "that roll is already made",
+        "gone": "its moment has passed",
+        "down": "you cannot react",
+        "range": "too far",
+        "sees": "you cannot see it",
+        "wields": "you do not hold what it needs",
+        "dodging": "you are not dodging",
+        "reactionUsed": "your reaction is spent",
+        "other": "not available"
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-import { bindChoiceTools, bindGuide, combatStrip, restoreGuide as saveGuide, rememberUse, useFromTable } from "./jjk-technique-guide.mjs";
+import { bindChoiceTools, bindGuide, combatStrip, explain, restoreGuide as saveGuide, rememberUse, useFromTable } from "./jjk-technique-guide.mjs";
 /**
  * Technique trackers: the resources V.6 gives some techniques (Jin charges, vocal cords, Miracles, fever points,
  * shikigami rosters…) shown as controls in the JJK panel and kept by the module where the rule says when they change.
@@ -1752,7 +1752,7 @@ Hooks.once("ready", () => {
   Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { restore, bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
-    isCursedWord, cursedWordBlockReason, onCursedWordPaid, hurtEyes, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
+    isCursedWord, cursedWordBlockReason, onCursedWordPaid, hurtEyes, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, rememberWindow, viewPrefs, explain, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
     const tokens = aimedTokens();

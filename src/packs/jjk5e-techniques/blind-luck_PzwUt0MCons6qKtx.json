@@ -158,9 +158,9 @@
    "ceCosts": {
     "JTd0zzvkxD8ZdIRk": 1
    },
-   "automationNotes": "Reduction applied as temp HP. Each use spends a Miracle from Little Miracles.",
+   "automationNotes": "The reaction takes its roll from the damage that you have just taken. The other use gives it as temporary hit points before the damage. Each use spends a Miracle from Little Miracles.",
    "automation": "automated",
-   "rev": "c8bbca169c",
+   "rev": "8d2870ef4c",
    "trackerUse": {
     "7I2bFGdGpPZaTmFh": {
      "tracker": "miracles",
@@ -174,6 +174,11 @@
      "n": -1,
      "need": 1
     }
+   },
+   "damageReaction": {
+    "activity": "JTd0zzvkxD8ZdIRk",
+    "formula": "(@jjk.cemod)d6 + 2 * @prof",
+    "label": "Blind Luck"
    }
   }
  },

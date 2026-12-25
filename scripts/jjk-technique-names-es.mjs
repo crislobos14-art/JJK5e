@@ -1110,6 +1110,10 @@ export const ACTIVITY_ES = Object.freeze({
   "Prepare a circle here (binding vow)": "Preparar un círculo aquí (voto vinculante)",
   "Share the stat points of your centipede": "Repartir los puntos de característica de tu ciempiés",
   "Choose the features you keep from past bodies": "Elegir los rasgos que conservas de cuerpos anteriores",
+  "Gag dodge (1 CE): take no damage": "Esquiva cómica (1 EM): no recibes daño",
+  "Deadpan (5 CE): its attempt fails": "Humor seco (5 EM): su intento falla",
+  "Blocking Blows (2 CE): resistance to a melee hit": "Golpes bloqueados (2 EM): resistencia a un golpe cuerpo a cuerpo",
+  "Free Analgesic (no reaction, once per damage instance)": "Analgesic gratis (sin reacción, una vez por cada daño)",
 });
 /** Spanish label of an activity name, or the name itself. */
 export const activityNameEs = (name) => [ACTIVITY_ES, OTHER_ACTIVITY_ES].find((list) => Object.hasOwn(list, String(name ?? "")))?.[name] ?? name;

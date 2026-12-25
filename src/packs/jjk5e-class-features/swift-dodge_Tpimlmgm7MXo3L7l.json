@@ -77,9 +77,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "328d38fc3f",
+   "rev": "a6f6805345",
    "automation": "automated",
-   "automationNotes": "Use it when an attack hits you and before damage is applied: the next damage you take is ignored."
+   "automationNotes": "Offered by itself after an attack hits you: that damage does not happen. If you use it from the sheet before the damage, the next damage that you take is ignored.",
+   "damageReaction": {
+    "activity": "fkHopZ1Z0Cn7V7H3",
+    "formula": "all",
+    "label": "Swift Dodge",
+    "uses": true,
+    "attack": true
+   }
   }
  },
  "folder": "Jrayu2BI11U3R1zF",

@@ -24,12 +24,12 @@
    "Y4YJ3hjkkDPDMKRq": {
     "_id": "Y4YJ3hjkkDPDMKRq",
     "type": "save",
-    "name": "Deadpan — Reaction (5 CE)",
+    "name": "Deadpan (5 CE): its attempt fails",
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "A creature tries to teleport, avoid damage or do something impossible (it fails on a failed save)",
      "override": true
     },
@@ -112,7 +112,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "36733694c9",
+   "rev": "ffa1bfd00b",
    "needsEffect": {
     "names": [
      "Straight Man"

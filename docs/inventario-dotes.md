@@ -145,7 +145,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Dense Antigravity Shield | Antigravity System | Técnica, activación | V.6 | Antigravity Shield | 3 EM | libre o parte de otra |  |  |  | Automática |
 | Levitation System | Antigravity System | Técnica, activación | V.6 | Gravity Field | 2 EM | acción, libre o parte de otra | concentración, 1 as. |  |  | Automática |
 | Double Up | Auspicious Beast Summon | Técnica, activación, invocación | V.6 | Auspicious Beast #1: Kaichi |  | libre o parte de otra |  |  |  | Automática |
-| Maximum: Kirin’s Flames | Auspicious Beast Summon | Técnica, reacción, activación | V.6 | Auspicious Beast #3: Kirin |  | reacción |  |  |  | Automática |
+| Maximum: Kirin’s Flames | Auspicious Beast Summon | Técnica, activación | V.6 | Auspicious Beast #3: Kirin |  | libre o parte de otra |  |  |  | Automática |
 | Zero Friction | Auspicious Beast Summon | Técnica, pasiva, movimiento | V.6 | Auspicious Beast #2: Reiki |  |  |  |  |  | Automática |
 | All Seeing | Black Bird Manipulation | Técnica, activación | V.6 | Cursed Crows |  | libre o parte de otra |  |  |  | Automática |
 | Maximum: Kamikaze | Black Bird Manipulation | Técnica, activación | V.6 | Bird Strike | 8 EM | libre o parte de otra, acción |  |  |  | Automática |
@@ -244,7 +244,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Snake Scales | Eight Heads | Técnica, activación, invocación | V.6 | Eight Lives | 4 EM | acción |  |  |  | Automática |
 | Air Brush | Esoteric Art | Técnica, reacción, activación, invocación | V.6 | Impasto Canvas | 1 EM | reacción, libre o parte de otra | 1 as. | una vez por turno |  | Parcial |
 | Diptych | Esoteric Art | Técnica, activación | V.6 | Cursed Painting | 4 EM | acción |  |  |  | Parcial |
-| Gradient | Esoteric Art | Técnica, reacción, activación | V.6 | Sgraffito | 5 EM | acción, reacción | 1 as. |  |  | Automática |
+| Gradient | Esoteric Art | Técnica, reacción, activación | V.6 | Sgraffito | 5 EM | acción, reacción | 1 as., 1 min |  |  | Automática |
 | Elemental Bomb | Explosive Flesh | Técnica, activación | V.6 | Guerilla Tactics |  | libre o parte de otra | 1 as. |  |  | Automática |
 | Maximum: Bites the Dust | Explosive Flesh | Técnica, activación | V.6 | Stronger Explosions | 1 EM | libre o parte de otra, acción |  |  |  | Automática |
 | Reduced Harm | Explosive Flesh | Técnica | V.6 | Faster Throws |  |  |  |  |  | Automática |
@@ -305,7 +305,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Imbued Weapon | Mythical Beast Amber | Técnica, activación | V.6 | Lightning Discharge |  | adicional |  |  |  | Automática |
 | First Strike | New Shadow Style | Técnica, activación, dominio | V.6 | Evening Moon Sword Drawing |  | libre o parte de otra |  |  |  | Automática |
 | Instantaneous Attack | New Shadow Style | Técnica, activación, dominio | V.6 | Batto Sword Draw |  | libre o parte de otra |  | 1 por turno |  | Automática |
-| Maculation | New Shadow Style | Técnica, reacción, activación, dominio | V.6 | Moonlight Veil | 1+ EM | acción, reacción | 1 as. |  |  | Automática |
+| Maculation | New Shadow Style | Técnica, reacción, activación, dominio | V.6 | Moonlight Veil | 1+ EM | acción, reacción | 1 as., 1 min |  |  | Automática |
 | True New Shadow Style | New Shadow Style | Técnica, dominio | V.6 | New Shadow Style: Simple Domain |  |  |  |  |  | Automática |
 | Contagious Luck | Pachinko Fever | Técnica, activación | V.6 | Great Luck |  | libre o parte de otra | 1 as. |  |  | Automática |
 | Maximum: Love Train | Pachinko Fever | Técnica, activación, invocación | V.6 | The Fever | 10 EM | acción |  |  |  | Automática |

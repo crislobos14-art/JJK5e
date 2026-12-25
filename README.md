@@ -510,6 +510,8 @@ Version 3.54 adds undo that survives later damage, rests and reloads; chat butto
 Version 3.55 adds a map picker for teleports and short moves, areas that hurt by themselves, a complete Ten Shadows and Limitless, borrowed bodies and spells taught by feats.
 
 Version 3.56 adds feats that check their requirements and repetitions, pacts and constraints chosen from their tables, and nine feats that now work.
+
+Version 3.57 adds reactions offered at their moment in one card and one window, applied to the attack, save or damage that called them.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

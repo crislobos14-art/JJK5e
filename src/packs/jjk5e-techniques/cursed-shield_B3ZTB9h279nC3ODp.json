@@ -72,9 +72,9 @@
      ]
     ]
    },
-   "automationNotes": "Use the reaction and write the CE spent on the effect: the module rolls the Constitution save against 10 + half of it. On a success you gain that CE and the effect is negated; on a failure the attack hits or your save fails. Not against Maximums, barriers or domains.",
+   "automationNotes": "Offered when a cursed energy effect targets you: the module knows the energy that it costs and asks you to confirm it. The CON save has DC 10 + half of it; on a success you gain it and the attack misses or the save succeeds, and on a failure it affects you. Against a melee weapon attack only its cursed energy features are nullified, and the GM takes them off.",
    "automation": "automated",
-   "rev": "c941746e56"
+   "rev": "896acd8167"
   }
  },
  "folder": "sHDJB680OC5pd1by",

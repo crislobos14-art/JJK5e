@@ -8,6 +8,11 @@
  *   damageReaction.choose { max }   the reaction asks how much CE to spend: @choice in `dice`
  *   damageReaction.dice   [number of dice, faces]; damageReaction.level: the level it needs
  *   damageReaction.spirit "sacrifice" | "shield"   the reaction asks which stored cursed spirit takes part
+ *   damageReaction.per, hpPer   with `choose`: what each CE absorbs, and the hit points that go with it
+ *   damageReaction.whileStarts [names]   it needs an effect whose name begins like one of them
+ *   damageReaction.free   true: it does not use the reaction; `melee`, `attack`, `lethal` (`halfFrom`: a level): the hits that call it
+ *   damageReaction.soak   true: what it does not absorb stays as temporary hit points; `halves`, `stops`: types that it already weakens
+ *   damageReaction.resists   true: its effect gives resistance to the types of that hit
  *   damageReaction.pool   true: the uses of the item are hit points that the damage empties
  * On an effect, flags.jjk5e: depletion (CE lost at the start of its bearer's turns by whoever fails).
  */
@@ -358,7 +363,9 @@ export function connectAdvanced(d) {
       const top = Math.max(1, count(rule.choose.max)), max = Math.min(top, poolOf(actor));
       if (!(max > 0)) { ui.notifications.warn(t("Notify.NotEnoughCE", { value: poolOf(actor), cost: 1 })); return null; }
       const n = await ask(title, `<label>${t("CE.Amount")} <input type="number" name="n" min="1" max="${max}" step="1" value="${max}"></label>`, (form) => Number(form.elements.n.value));
-      return Number.isInteger(n) && n > 0 && n <= max ? { cost: n, formula: dice(n) } : null;
+      if (!(Number.isInteger(n) && n > 0 && n <= max)) return null;
+      // `hpPer`: that many hit points go with each CE.
+      return { cost: n, formula: rule.per ? String(rule.per * n) : dice(n), ...(rule.hpPer ? { after: () => actor.update({ "system.attributes.hp.value": Math.max(0, (Number(actor.system.attributes.hp.value) || 0) - rule.hpPer * n) }, { jjk5eReaction: true }) } : {}) };
     }
     if (rule.spirit) {
       const rows = spirits(actor).filter((r) => r.ready && !r.deployed && r.hp > 0 && (rule.spirit === "shield" ? r.cr <= 5 : r.cr >= 1 && r.cr <= poolOf(actor)));
@@ -382,6 +389,7 @@ export function connectAdvanced(d) {
     return rule.dice ? { formula: dice(1) } : {};
   }
   const reactionReady = (actor, item, rule) => !(rule.level && characterLevel(actor) < rule.level) && !(rule.whileEffect && !live(actor, (_f, e) => e.name === rule.whileEffect).length)
+    && !(rule.whileStarts && !live(actor, (_f, e) => rule.whileStarts.some((n) => e.name?.startsWith(n))).length)
     && !(rule.pool && !(d.usesLeft(item) > 0)) && !(rule.spirit && !spirits(actor).some((r) => r.ready && !r.deployed && r.hp > 0));
   GM_EXTRA.shieldSpirit = async ({ actorUuid, id, amount, sceneId }) => {
     const copy = game.actors.get(id), n = Math.floor(Number(amount));

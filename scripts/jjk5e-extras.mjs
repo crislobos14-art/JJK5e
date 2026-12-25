@@ -277,14 +277,16 @@ export function connectExtras(d) {
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity);
     if (activity?.id !== SHIELD || !actor?.isOwner) return;
+    const ev = d.eventOf?.(activity) ?? null;
     const n = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 420 }, rejectClose: false,
-      content: `<label>${t("Extra.Incoming")} <input type="number" name="n" min="1" max="100" step="1" value="1"></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => Number(button.form.elements.n.value) } });
+      content: `<label>${t("Extra.Incoming")} <input type="number" name="n" min="1" max="100" step="1" value="${Math.min(100, Math.max(1, Math.round(ev?.ce ?? 1)))}"></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => Number(button.form.elements.n.value) } });
     if (!Number.isInteger(n) || n < 1 || n > 100) return;
     const dc = 10 + Math.floor(n / 2), rolls = await actor.rollSavingThrow({ ability: "con", target: dc }, { configure: false }, {}), total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
     if (!Number.isFinite(total)) return;
     const back = total >= dc ? Math.min(n, poolRoom(actor)) : 0;
     if (back) await spendCE(actor, -back, activity.item.name);
     await chat(actor, `<p>${t(total >= dc ? "Extra.Absorbed" : "Extra.NotAbsorbed", { name: esc(actor.name), n: back, dc })}</p>`);
+    if (ev) await d.negated?.(activity, ev, total >= dc);
   });
 
   /* ---- Eye Drops: half the damage to the eyes, and a save to stay at 1 ---- */

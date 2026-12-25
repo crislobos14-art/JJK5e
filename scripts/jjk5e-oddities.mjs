@@ -9,7 +9,7 @@
  *   conga      activityId                            its user and their clones move 30 feet and attack
  *   soulSwap   activityId                            two willing creatures exchange minds for an hour
  *   possess    { take, keep, lie }                   its user drives another body while it pays at the start of each turn
- * On an effect: quench { type }  the next cursed technique that deals that damage does nothing to its bearer.
+ * On an effect: endsWithEffect "name": it ends when that effect of its bearer does. quench { type }  the next cursed technique that deals that damage does nothing to its bearer.
  */
 import { askInk, inkCard, inkGroup, inkPick, inkStepper } from "./jjk5e-ink-forms.mjs";
 import { turnStep } from "./jjk5e-base.mjs";
@@ -23,6 +23,12 @@ export function connectOddities(d) {
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
+  onHook("deleteActiveEffect", async (effect, options) => {
+    const actor = effect?.parent;
+    if (!isActiveGM() || options?.jjkRewind || actor?.documentName !== "Actor") return;
+    const ids = [...actor.effects].filter((e) => flags(e).endsWithEffect === effect.name).map((e) => e.id);
+    if (ids.length && ![...actor.effects].some((e) => e.name === effect.name && liveWard(e))) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+  });
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return false; };
   const label = (key) => CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase();
   const number = (formula, actor) => { try { return Math.floor(Number(new Roll(String(formula), rollData(actor)).evaluateSync({ strict: false }).total)) || 0; } catch { return 0; } };

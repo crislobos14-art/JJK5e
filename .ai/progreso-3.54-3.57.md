@@ -9,7 +9,7 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 | 3.54.0 Estabilidad y transacciones | hecha: 2204 pruebas, 0 fallan |
 | 3.55.0 Técnicas innatas | hecha: 2224 pruebas, 0 fallan |
 | 3.56.0 Dotes | hecha · suite completa: 2244 pasan, 0 fallan (emulador) |
-| 3.57.0 Reacciones | en curso |
+| 3.57.0 Reacciones | hecha · suite completa: 2263 pasan, 0 fallan (emulador) |
 
 ## Hallazgos de la 3.54.0
 - Deshacer restaba diferencias. Si algo posterior había topado con 0 o con el máximo de PG, el resultado salía mal. Confirmado en el emulador.
@@ -37,3 +37,13 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 - Al quitar una dote quedaban sus efectos: 70 dotes lo hacían en el emulador.
 - El emulador trataba cualquier `options.ignore` como «ignora todo». Ahora distingue tipos y degradaciones, como dnd5e.
 - Dotes: 397, 336 automáticas, 37 parciales, 14 asistidas, 10 manuales.
+
+## Hallazgos de la 3.57.0
+- Había cuatro sistemas separados: tarjetas de daño, una ventana con 30 segundos, ofertas de Simple Domain y las preguntas de Midi-QOL. Ahora pasan por `scripts/jjk5e-reactions.mjs`.
+- Midi-QOL podía preguntar por cualquier reacción tras cualquier golpe, como devorar un cadáver.
+- Ocho rasgos gastaban la reacción sin que el manual lo pida.
+- Diez reducciones se aplicaban al siguiente golpe y no al que las causaba.
+- La CA con fórmula (`max(...)`) contaba 0 al corregir un ataque. Venía de la 3.53.
+- El emulador no lanzaba `preUpdateToken`. Corregido en `tools/emulator/foundry-extra.mjs`.
+- Tiempo por uso en `tools/emulator/bench.mjs`, 60 fichas: 16,3 ms en la 3.56.0 y 17,3 ms en la 3.57.0. La diferencia está dentro de la variación entre pasadas.
+- 170 actividades: 132 con momento, 38 solo desde la ficha (`docs/inventario-reacciones.md`).

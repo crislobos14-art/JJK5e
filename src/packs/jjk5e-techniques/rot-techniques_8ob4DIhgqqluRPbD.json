@@ -803,7 +803,7 @@
    },
    "automationNotes": "HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
    "automation": "automated",
-   "rev": "7e69172ba1",
+   "rev": "dc4cc85120",
    "activityLevel": {
     "M4koMpds2bkyDNdV": 6,
     "79Ig7qRY4aiwWyWO": 6,
@@ -818,6 +818,17 @@
     "activities": [
      "BloodSoakStrike1"
     ]
+   },
+   "damageReaction": {
+    "activity": "uzDaQvE1ULCQVbLA",
+    "formula": "10",
+    "label": "Blood Shield",
+    "choose": {
+     "max": "@jjk.cemod"
+    },
+    "per": 10,
+    "hpPer": 2,
+    "soak": true
    }
   }
  },

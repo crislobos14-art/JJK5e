@@ -172,7 +172,19 @@
    },
    "automationNotes": "The module allows two uses per turn: the second one is only for a user who has not moved since the start of its last turn, and it leaves the speed at 0 until the next turn.",
    "automation": "automated",
-   "rev": "84aeee049a"
+   "rev": "07846f5e79",
+   "damageReaction": {
+    "activity": "wjL00Dr9ku7MhBsV",
+    "formula": "half",
+    "label": "Earth Dragon Soul",
+    "whileStarts": [
+     "Ley Line"
+    ],
+    "resists": true,
+    "applyEffects": [
+     "Rv6Xbm52lHHFcmg3"
+    ]
+   }
   }
  },
  "folder": "xkcQZ0iOxpoEyfI2",

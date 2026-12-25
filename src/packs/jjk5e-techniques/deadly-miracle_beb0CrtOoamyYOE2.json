@@ -28,8 +28,8 @@
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -67,9 +67,9 @@
    "ceCosts": {
     "rhzI0aAS06f5UGNo": 2
    },
-   "automationNotes": "Spends 2 Miracles from Little Miracles. Lethal hit or failed save: succeed / take no damage. At 11th: also vs anything dropping you to half HP or less. The death-save advantage turns off at 0 Miracles.",
+   "automationNotes": "Offered by itself when a hit takes you to 0 hit points, or to half of them from level 11: it costs 2 Miracles of Little Miracles and 2 CE, and neither the damage nor the other effects of that hit remain. The advantage on death saves turns off at 0 Miracles.",
    "automation": "automated",
-   "rev": "a57059eddf",
+   "rev": "a1cba682fe",
    "trackerUse": {
     "rhzI0aAS06f5UGNo": {
      "tracker": "miracles",
@@ -77,6 +77,15 @@
      "n": -2,
      "need": 2
     }
+   },
+   "damageReaction": {
+    "activity": "rhzI0aAS06f5UGNo",
+    "formula": "all",
+    "label": "Deadly Miracle",
+    "free": true,
+    "lethal": true,
+    "halfFrom": 11,
+    "nullifies": true
    }
   }
  },
