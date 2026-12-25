@@ -76,6 +76,8 @@ test("3.0.1 | las dotes homónimas conservan su técnica, incluso con una de ell
     assert.equal((await env.jjk.eligibleFeats(actor)).length,2,name);
     const owned=env.addActor({items:[...actor.items.map(i=>i.toObject()),structuredClone(pair[0])]});
     const result=await env.jjk.eligibleFeats(owned);
+    // 3.56: Shadow User says «This feat can be taken multiple times» in both techniques, so the learned one is offered again.
+    if(name==="Shadow User"){assert.ok(pair.every(i=>/can be taken multiple times/.test(i.system.description.value)));assert.equal([...result.map(i=>i._id)].sort().join(),pair.map(i=>i._id).sort().join());continue;}
     assert.equal(result.length,1,name);
     assert.equal(result[0]._id,pair[1]._id);
   }

@@ -104,12 +104,12 @@ export function connectSheetRules(d) {
         [donor] = donor;
         // Necrophage: «if the creature’s CR equals your level».
         const cr = Number(donor.system?.details?.cr);
-        if (item.flags?.[MODULE_ID]?.devours === activity.id && Number.isFinite(cr) && cr !== characterLevel(actor)) { ui.notifications.warn(t("Tech.NecrophageCR", { cr, level: characterLevel(actor) })); return null; }
+        if (item.flags?.[MODULE_ID]?.devours === activity.id && !item.flags[MODULE_ID].devourMinor && Number.isFinite(cr) && cr !== characterLevel(actor)) { ui.notifications.warn(t("Tech.NecrophageCR", { cr, level: characterLevel(actor) })); return null; }
         sourceUuid = donor.uuid; source = donor.name;
         const taken = new Set(devoured(actor).filter((d) => d.source === sourceUuid).map((d) => d.key));
         const eats = hasFeatureNamed(actor, "Cannibalism") && (donor.system?.details?.type?.value ?? "humanoid") === "humanoid";
         options = devourableAbilities(donor, devourLabel, eats ? (x) => (Number(x.flags?.[MODULE_ID]?.level) || 1) <= characterLevel(actor) && !missingPrereqs(actor, x).length : null).filter((o) => !taken.has(o.key));
-        const why = devourRefusal(devoured(actor).map((d) => ({ source: d.source })), sourceUuid, { cemod: ceMod(actor), level: characterLevel(actor) });
+        const why = devourRefusal(devoured(actor).map((d) => ({ source: d.source })), sourceUuid, { cemod: ceMod(actor), level: characterLevel(actor), minor: item.flags?.[MODULE_ID]?.devourMinor ? Number(actor.system?.attributes?.prof) || 2 : 0 });
         if (why) { ui.notifications.warn(t(`Tech.DevourLimit.${why}`)); return null; }
       }
       const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name }, position: { width: 420 }, rejectClose: false,
@@ -126,7 +126,7 @@ export function connectSheetRules(d) {
     } finally { DEVOUR_PENDING.delete(actor.uuid); }
   }
   async function applyDevoured(actor, activity, choice) {
-    const item = activity.item, rounds = activity.id !== REGURGITATE && characterLevel(actor) >= 6 ? 14400 : 600;
+    const item = activity.item, rounds = activity.id !== REGURGITATE && !item.flags?.[MODULE_ID]?.devourMinor && characterLevel(actor) >= 6 ? 14400 : 600;
     const memory = choice.memory ?? foundry.utils.randomID(), name = choice.manual ? t("Tech.DevourManualName") : choice.name;
     if (choice.data) {
       const data = foundry.utils.deepClone(choice.data);
@@ -154,7 +154,7 @@ export function connectSheetRules(d) {
   const FATE_EXTRA = new Map();
   onHook("dnd5e.preUseActivity", (activity, usage, _dialog, message) => {
     const actor = activity?.actor ?? activity?.item?.actor, technique = activity?.item?.flags?.[MODULE_ID]?.technique;
-    const corpse = !!activity?.id && activity.item?.flags?.[MODULE_ID]?.devours === activity.id;
+    const corpse = !!activity?.id && [activity.item?.flags?.[MODULE_ID]?.devours, activity.item?.flags?.[MODULE_ID]?.devourMinor].includes(activity.id);
     if (!actor || (!technique && !corpse)) return;
     if ((corpse || [DEVOUR, DEVOUR_MORE, REGURGITATE].includes(activity.id)) && !usage?.jjkDevour) {
       if (actor.isOwner) chooseDevoured(actor, originalActivity(activity), { ...usage }, message).catch((err) => reportError("voracity", err));

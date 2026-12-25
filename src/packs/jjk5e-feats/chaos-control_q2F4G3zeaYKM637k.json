@@ -34,7 +34,7 @@
    "lfSm7N1aPvKPbmH8": {
     "_id": "lfSm7N1aPvKPbmH8",
     "type": "utility",
-    "name": "Action (2 CE): Chaos Control",
+    "name": "Control the Chaos again (2 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -58,7 +58,7 @@
    "FtCxfSEzvNc4b7yP": {
     "_id": "FtCxfSEzvNc4b7yP",
     "type": "utility",
-    "name": "Use (limited, no CE): Chaos Control",
+    "name": "Control the Chaos (once per long rest)",
     "activation": {
      "type": "special",
      "condition": ""
@@ -97,9 +97,9 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "a1da288681",
-   "automation": "partial",
-   "automationNotes": "The use and its cost are automatic. Apply the advantage, the die or the change at the table."
+   "rev": "1202c8dbf8",
+   "automation": "assisted",
+   "automationNotes": "The use for each long rest and the 2 CE to repeat it are automatic. You say what is no longer random: the place of the area, the creature or where it lands."
   }
  },
  "folder": "pzOq88uXswZY9vPv",

@@ -712,7 +712,8 @@ export function installDnd5e(env) {
     const overlay = new Map();
     applied.set(actor, overlay);
     const effects = [...actor.effects ?? [], ...[...actor.items ?? []].flatMap((i) => [...i.effects ?? []].filter((e) => e.transfer))].filter((e) => !e.disabled && !e.isSuppressed && !e.duration?.expired);
-    for (const e of effects) for (const c of e.changes?.length ? e.changes : e.system?.changes ?? []) {
+    // In v14 the changes live in `system`: what an update wrote there counts over the list of the old shape.
+    for (const e of effects) for (const c of e.system?.changes?.length ? e.system.changes : e.changes ?? []) {
       if (!/^(?:flags|system)\./.test(c.key) || /JJK[A-Z]/.test(String(c.value))) continue;
       const now = getProperty(actor, c.key) ?? (/^system\.traits\.\w+\.value$/.test(c.key) ? [] : undefined);
       const next = c.key.startsWith("system.bonuses.") ? [now, c.value].filter(Boolean).join(" ") : changed(now, c, actor.getRollData());
@@ -721,6 +722,12 @@ export function installDnd5e(env) {
       setProperty(actor, c.key, next);
     }
   }
+  /** The scores as they were written, without what effects add: what `_source` holds in Foundry. */
+  Object.defineProperty(Actor.prototype, "_source", { configurable: true, get() {
+    const abilities = Object.fromEntries(Object.entries(this.system?.abilities ?? {}).map(([k, x]) => [k, { ...x }]));
+    for (const [key, { before, after }] of applied.get(this) ?? []) { const m = /^system\.abilities\.(\w+)\.value$/.exec(key); if (m && abilities[m[1]]?.value === after) abilities[m[1]].value = before; }
+    return { system: { ...this.system, abilities } };
+  } });
   const armor = new WeakMap();
   const basePrepare = Actor.prototype.prepare;
   Actor.prototype.prepare = function () {
@@ -857,11 +864,16 @@ export function installDnd5e(env) {
     for (const d of damages) {
       d.active ??= {};
       let m = HEALING.has(d.type) ? 1 : mult;
-      if (!options.ignore && !HEALING.has(d.type)) {
-        if (di.has(d.type)) { m = 0; d.active.immunity = true; }
+      // As Actor5e##changeIsIgnored: `ignore` can be true or say which types of each kind, and a downgraded type turns immunity
+      // into resistance and drops a plain resistance.
+      const all = options.ignore === true, down = options.downgrade === true || !!options.downgrade?.has?.(d.type) || !!options.downgrade?.has?.("ALL");
+      const ignored = (kind) => all || options.ignore?.[kind] === true || !!options.ignore?.[kind]?.has?.(d.type) || !!options.ignore?.[kind]?.has?.("ALL");
+      if (!HEALING.has(d.type)) {
+        const immune = di.has(d.type) && !ignored("immunity");
+        if (immune && !down) { m = 0; d.active.immunity = true; }
         else {
-          if (dr.has(d.type)) { m *= 0.5; d.active.resistance = true; }
-          if (dv.has(d.type)) { m *= 2; d.active.vulnerability = true; }
+          if ((immune && down) || (dr.has(d.type) && !ignored("resistance") && !down)) { m *= 0.5; d.active.resistance = true; }
+          if (dv.has(d.type) && !ignored("vulnerability")) { m *= 2; d.active.vulnerability = true; }
         }
       }
       d.active.multiplier = m;

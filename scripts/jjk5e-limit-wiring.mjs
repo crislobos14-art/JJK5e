@@ -8,7 +8,8 @@ import { turnDelta, undoTurn, limitUndo, trackerUndo, operationAdd, operationOf 
 
 export function connectLimits(d) {
   const { MODULE_ID: ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
-    fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction, bonusLeft, lastAttack, latestCEUndo, reactionSpent, clearReaction } = d;
+    fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction, bonusLeft, lastAttack, latestCEUndo, reactionSpent, clearReaction, ceMod = () => 0, spendCE, poolValueOf = () => 0 } = d;
+  const poolKey = (rule) => (rule.pool ?? rule.feature).replaceAll(" ", "");
   const docOf = (token) => token?.document ?? token;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
   const originalOf = (activity) => actorOf(activity)?.items?.get?.(activity?.item?.id)?.system?.activities?.get?.(activity.id) ?? activity;
@@ -127,27 +128,32 @@ export function connectLimits(d) {
   Hooks.on("jjk5e.ceUndone", (actor, ceId, jobs) => { const job = undo(actor, ceId).catch((err) => reportError("undo", err)); jobs?.push?.(job); });
 
   /* ---- reactions for one feature only: they go first, so the ordinary reaction stays free ---- */
+  const ruleFor = (actor, activity) => extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name), (name) => [...(actor.effects ?? [])].some((e) => e.name === name && liveWard(e)));
   const extraUsed = (actor) => { const row = actor.getFlag?.(ID, "extraReactions"), at = now(actor)?.round; return row?.at === at ? { at, ...row.used } : { at }; };
   const extraLeft = (actor, activity) => {
     if (!actor || !now(actor) || !String(activity?.activation?.type ?? "").startsWith("reaction")) return 0;
-    const rule = extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name), (name) => [...(actor.effects ?? [])].some((e) => e.name === name && liveWard(e)));
-    return rule ? Math.max(0, extraReactionsOf(rule, actor) - (Number(extraUsed(actor)[rule.feature.replaceAll(" ", "")]) || 0)) : 0;
+    const rule = ruleFor(actor, activity);
+    if (!rule || (rule.pays && poolValueOf(actor) < rule.pays)) return 0;
+    return Math.max(0, extraReactionsOf(rule, actor, ceMod(actor)) - (Number(extraUsed(actor)[poolKey(rule)]) || 0));
   };
   early((activity, usage) => {
     const actor = actorOf(activity);
     if (!usage || !actor?.isOwner || !activity.updateSource || !extraLeft(actor, activity)) return;
+    const rule = ruleFor(actor, activity);
+    if (rule?.after && !reactionSpent(actor)) return;
     usage.jjkExtraReaction = true;
     updateOutputActivity(actor, activity, { "activation.type": "special", "activation.override": true });
   }, "extra reactions");
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
-    const actor = actorOf(activity), rule = usage?.jjkExtraReaction && actor?.isOwner && extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name), (name) => [...(actor.effects ?? [])].some((e) => e.name === name && liveWard(e)));
+    const actor = actorOf(activity), rule = usage?.jjkExtraReaction && actor?.isOwner && ruleFor(actor, activity);
     if (!rule) return;
-    const { at, ...used } = extraUsed(actor), key = rule.feature.replaceAll(" ", "");
+    const { at, ...used } = extraUsed(actor), key = poolKey(rule);
     if (!at) return;
+    if (rule.pays) await spendCE(actor, rule.pays, rule.feature);
     used[key] = (Number(used[key]) || 0) + 1;
     usage.jjkExtraKey = { key, at };
     await actor.setFlag(ID, "extraReactions", { at, used });
-    ui.notifications.info(t("Limit.ExtraReaction", { name: rule.feature, n: extraReactionsOf(rule, actor) - used[key] }));
+    ui.notifications.info(t("Limit.ExtraReaction", { name: rule.feature, n: extraReactionsOf(rule, actor, ceMod(actor)) - used[key] }));
   });
 
   /* ---- Faster Throws: action or bonus action ---- */

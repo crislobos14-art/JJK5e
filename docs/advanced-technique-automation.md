@@ -51,15 +51,15 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Body Manipulation | 7 | 3 P 4 M | 2 A 1 P 1 As 3 M | Graverobber, Brain Manipulation | 5 | 2 |
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
 | Centipede Shroud | 9 | 5 A 4 P | 8 A 1 As | Cursed Centipede, Earthquake, Centipede Festival | 1 | 11 |
-| Clone | 9 | 5 A 4 P | 9 A | Four is a Party, Meant to be Expendable, Unstoppable Legion, Maximum: Conga Line | 0 | 107 |
+| Clone | 9 | 5 A 4 P | 9 A | Four is a Party, Meant to be Expendable, Unstoppable Legion, Maximum: Conga Line | 0 | 108 |
 | Comedian | 10 | 9 A 1 P | 8 A 1 P 1 As | — | 2 | 8 |
 | Construction | 9 | 5 A 3 P 1 M | 8 A 1 M | Construct, Insectoid Armor, Domain Expansion: Threefold Affliction | 1 | 13 |
 | Contractual Recreation | 9 | 6 A 3 P | 8 A 1 P | Contractual Control, Master of Receipts | 1 | 6 |
 | Cursed Cannon | 10 | 6 A 4 P | 10 A | Maximum: Granita Lusso, Cursed Shield, Highest Output Alive, Parfait Singulier | 0 | 8 |
-| Cursed Circuitry | 9 | 6 A 3 P | 8 A 1 P | Layered Grid, Maximum: Overclock | 1 | 4 |
+| Cursed Circuitry | 9 | 6 A 3 P | 9 A | Closed Circuit, Layered Grid, Maximum: Overclock | 0 | 4 |
 | Cursed Corpse Creation | 9 | 3 A 3 P 3 M | 6 A 1 P 2 M | Maximum: Prized Creation, Cursed Tactician, Mutate Specialist | 3 | 4 |
 | Cursed Speech | 9 | 8 A 1 P | 9 A | Megaphone | 0 | 15 |
-| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 14 |
+| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 15 |
 | Cursed Transmutation | 9 | 6 A 2 P 1 M | 7 A 1 P 1 As | Amplified Transmute | 2 | 8 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
 | Dark and Light | 12 | 6 A 6 P | 12 A | Light Constructs, Light Techniques, Maximum: Light Speed, Dark Vortex (Reversal), Dazzling Glare, Defensive Constructs | 0 | 28 |
@@ -76,53 +76,53 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Esoteric Art | 10 | 7 A 3 P | 7 A 3 P | — | 3 | 5 |
 | Explosive Flesh | 9 | 7 A 2 P | 9 A | Living Bomb, Maximum: Bites the Dust | 0 | 10 |
 | Fa Jin | 10 | 9 A 1 P | 10 A | Maximum: Destructive Release | 0 | 18 |
-| Faceless God | 9 | 2 A 7 P | 7 A 2 As | Madness Enhancement, Maximum: Rumination, Domain Expansion: Theia Mania, Face of Wisdom, Veil of the Faceless God | 2 | 12 |
+| Faceless God | 9 | 2 A 7 P | 7 A 2 As | Madness Enhancement, Maximum: Rumination, Domain Expansion: Theia Mania, Face of Wisdom, Veil of the Faceless God | 2 | 13 |
 | Fate | 9 | 5 A 3 P 1 M | 6 A 1 P 2 As | Cursed Eyes of Fate, Web of Fate | 3 | 9 |
 | G Warstaff | 9 | 3 A 5 P 1 As | 9 A | Highlighted Panels, Predictable Strikes, Precognition, Greater Foresight, GG True Warstaff, Maximum: Omniscient Reader’s Viewpoint | 0 | 10 |
 | Golden Hour | 10 | 8 A 2 P | 10 A | Quick Pose, Prime Time | 0 | 8 |
 | Hair Manipulation | 9 | 8 A 1 P | 9 A | Mega-Drill | 0 | 5 |
 | Heart Catch | 9 | 7 A 2 P | 9 A | Hands of Love, Handy Dandy | 0 | 6 |
-| Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 6 |
+| Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 7 |
 | Idle Transfiguration | 10 | 7 A 3 P | 8 A 2 P | Body Clone | 2 | 22 |
 | Illusive Mirage | 9 | 7 A 2 P | 8 A 1 P | Cursed Tracking | 1 | 3 |
 | Inverse | 9 | 5 A 4 P | 6 A 3 P | Maximum: Antithesis | 3 | 6 |
-| Laplace’s Demon | 10 | 8 A 2 P | 10 A | Hyper-Intellect, Calculate Scenario | 0 | 4 |
-| Limitless | 9 | 2 A 7 P | 9 A | Infinity, Lapse Blue, Teleportation, Offensive Infinity, Domain Expansion: Unlimited Void, Maximum: Hollow Purple, Delayed Purple | 0 | 49 |
-| Love Rendezvous | 9 | 5 A 4 P | 8 A 1 P | Gravity, Repelling Forces, Maximum: Star Crossed | 1 | 7 |
-| Miracle | 10 | 7 A 3 P | 10 A | Fated for Fortune, Domain Expansion: Luck of the Draw, Innate Luck | 0 | 7 |
+| Laplace’s Demon | 10 | 8 A 2 P | 10 A | Hyper-Intellect, Calculate Scenario | 0 | 5 |
+| Limitless | 9 | 2 A 7 P | 9 A | Infinity, Lapse Blue, Teleportation, Offensive Infinity, Domain Expansion: Unlimited Void, Maximum: Hollow Purple, Delayed Purple | 0 | 50 |
+| Love Rendezvous | 9 | 5 A 4 P | 8 A 1 P | Gravity, Repelling Forces, Maximum: Star Crossed | 1 | 8 |
+| Miracle | 10 | 7 A 3 P | 10 A | Fated for Fortune, Domain Expansion: Luck of the Draw, Innate Luck | 0 | 8 |
 | Missile Fist | 9 | 6 A 3 P | 9 A | Maximum: Brutal Bombardment, Exploding Fighting Spirit, Armored Missile Fist | 0 | 8 |
 | Moon Dregs | 10 | 7 A 3 P | 10 A | Lunar Jellyfish, Solar Jellyfish, Maximum: Crippling Neurotoxin | 0 | 5 |
 | Mythical Beast Amber | 9 | 5 A 4 P | 9 A | Lightning Discharge, Mythical Beast Amber Release, Domain Expansion: Lightning God’s Realm, Mythical Beast Suppression | 0 | 15 |
 | New Shadow Style | 9 | 6 A 3 P | 9 A | Evening Moon Sword Drawing, Perfect Shadow Style, Instantaneous Attack | 0 | 6 |
-| Pachinko Fever | 9 | 8 A 1 P | 9 A | Maximum: Love Train | 0 | 13 |
+| Pachinko Fever | 9 | 8 A 1 P | 9 A | Maximum: Love Train | 0 | 14 |
 | Pain Killer | 10 | 8 A 2 P | 10 A | Pain Breaker, Maximum: Panacea | 0 | 6 |
 | Paralyzing Gaze | 9 | 8 A 1 P | 9 A | Eye Drops | 0 | 5 |
 | Prayer Song | 9 | 7 A 2 P | 9 A | Caesura, Maximum: Double Time | 0 | 11 |
 | Projection Sorcery | 9 | 6 A 3 P | 9 A | Projection, Acceleration, Air Shatter | 0 | 11 |
-| Puppet Manipulation | 9 | 2 A 6 P 1 M | 7 A 1 P 1 As | Ultimate Mechamaru, Lesser Puppet, Advanced Puppet, Absolute Puppet, Puppet Armor | 2 | 4 |
+| Puppet Manipulation | 9 | 2 A 6 P 1 M | 8 A 1 As | Ultimate Mechamaru, Lesser Puppet, Advanced Puppet, Absolute Puppet, Puppet Armor, Communication Puppets | 1 | 4 |
 | Ratio | 9 | 8 A 1 P | 9 A | Ratio | 0 | 6 |
 | Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 5 |
-| Retrograde | 9 | 4 A 5 P | 7 A 2 P | Reversion, Enhanced Reversion, Invert Causality | 2 | 9 |
-| Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 6 |
+| Retrograde | 9 | 4 A 5 P | 8 A 1 P | Reversion, Enhanced Reversion, Invert Causality, Retrograde Station | 1 | 10 |
+| Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 7 |
 | Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 17 |
 | Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 9 |
 | Seance | 9 | 2 A 5 P 2 M | 6 A 2 P 1 As | Seance, Maximum: Black Seance, Possession, Cling to Life | 3 | 7 |
 | Shadow Killer | 10 | 1 A 9 P | 7 A 2 P 1 As | Shadow Strike, Dark Binding, Shadows of Mortality, Domain Expansion: Zero Hour, Merciful Shadow, Shadow Release | 3 | 7 |
-| Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 28 |
+| Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 29 |
 | Sky Manipulation | 9 | 7 A 2 P | 9 A | Sky Shape, Sky Destruction | 0 | 6 |
 | Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 11 |
 | Star Dictator | 9 | 9 A | 9 A | — | 0 | 2 |
 | Star Rage | 9 | 8 A 1 P | 9 A | Virtual Mass Decrease | 0 | 6 |
 | Starlight Symphony | 9 | 8 A 1 P | 9 A | Maximum: Fog of Exorcism | 0 | 5 |
 | Straw Doll Technique | 9 | 6 A 3 P | 9 A | Cursed Doll Transformation, 1000 Needles, Maximum: Last Nail in the Coffin | 0 | 13 |
-| Technique Extermination | 9 | 8 A 1 P | 9 A | Technique Ignition | 0 | 4 |
+| Technique Extermination | 9 | 8 A 1 P | 8 A 1 M | Technique Ignition | 1 | 4 |
 | Teleportation | 9 | 7 A 2 P | 8 A 1 P | Offensive Shunt | 1 | 10 |
 | Ten Shadows | 10 | 9 P 1 M | 9 A 1 As | Divine Dogs, Trial, Totality, Shadow Manipulation, Well’s Unknown Abyss, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Chimerafication, Maximum: Embodiment | 1 | 30 |
 | Tool Manipulation | 12 | 10 A 1 P 1 M | 12 A | Tools of the Craft, Maximum: Tsukumogami | 0 | 9 |
 | Triple Core | 10 | 10 A | 10 A | — | 0 | 2 |
-| Vairocana | 10 | 8 A 2 P | 9 A 1 P | Tides of Harmony | 1 | 9 |
+| Vairocana | 10 | 8 A 2 P | 9 A 1 As | Tides of Harmony | 1 | 9 |
 | Vengeful Spirit Manipulation | 9 | 2 A 7 P | 9 A | Partial Manifestation, Vengeful Spirit Manifestation, Mimicry, Stronger Bond, Domain Expansion: True Mutual Love, Partial Manifestation Versatility, Technique Storage | 0 | 16 |
-| Voracity | 9 | 3 A 5 P 1 M | 7 A 1 P 1 As | Digestion, Cannibalism, Necrophage, Gourmand | 2 | 8 |
+| Voracity | 9 | 3 A 5 P 1 M | 7 A 1 P 1 As | Digestion, Cannibalism, Necrophage, Gourmand | 2 | 9 |
 
 ## Pendientes
 
@@ -138,7 +138,6 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Comedian**: Domain Expansion: Stand Up Comedy (asistido), Super Gag (parcial).
 - **Construction**: Imbue (manual).
 - **Contractual Recreation**: Bulk Buyer (parcial).
-- **Cursed Circuitry**: Closed Circuit (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Expert Maker (manual), Soul Imbuement (manual).
 - **Cursed Transmutation**: Cursed Immutation (asistido), Transmute Aether (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
@@ -154,13 +153,14 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Illusive Mirage**: Maximum: Absolute Perspective (parcial).
 - **Inverse**: Extreme Opposites (parcial), Break the Strong (parcial), Inverted Field (parcial).
 - **Love Rendezvous**: Love Rendezvous (parcial).
-- **Puppet Manipulation**: Communication Puppets (parcial), Maximum: Ultimate Puppet (asistido).
+- **Puppet Manipulation**: Maximum: Ultimate Puppet (asistido).
 - **Regalia**: Regalia Versatility (parcial).
-- **Retrograde**: Retrograde Station (parcial), Flash Regress (parcial).
+- **Retrograde**: Flash Regress (parcial).
 - **Rockstar**: Emotional Melodies (parcial).
 - **Seance**: Blessing of the Grateful Dead (asistido), Bestial Seance (parcial), Perfect Ritual (parcial).
 - **Shadow Killer**: Void Steps (parcial), Shadow User (asistido), Maximum: Heavenly Star of Darkness (parcial).
+- **Technique Extermination**: Archangel’s Present (manual).
 - **Teleportation**: Maximum: Soul Swap (parcial).
 - **Ten Shadows**: Shadow User (asistido).
-- **Vairocana**: Chaos Control (parcial).
+- **Vairocana**: Chaos Control (asistido).
 - **Voracity**: Hunger of the Accursed (asistido), Maximum: Body of the Devourer (parcial).

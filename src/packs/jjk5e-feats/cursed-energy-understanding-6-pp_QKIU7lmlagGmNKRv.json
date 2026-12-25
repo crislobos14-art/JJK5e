@@ -22,7 +22,44 @@
   "requirements": "Cursed Spirit, 6 Profane Points",
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
+  },
+  "activities": {
+   "GiveCursedFeat01": {
+    "_id": "GiveCursedFeat01",
+    "type": "utility",
+    "name": "Choose the feat",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
@@ -35,9 +72,16 @@
      ]
     ]
    },
-   "rev": "8b82619995",
-   "automationNotes": "Take one Cursed Energy feat you qualify for from the feat list.",
-   "automation": "manual"
+   "rev": "0136aa517a",
+   "automationNotes": "When you take it, a list opens with the Cursed Energy feats that you qualify for: choose one, a different one each time. That feat leaves if you remove this one. The action opens the list again if you closed it.",
+   "automation": "automated",
+   "repeat": {},
+   "gives": {
+    "subtypes": [
+     "jjkCursedEnergy"
+    ],
+    "activity": "GiveCursedFeat01"
+   }
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

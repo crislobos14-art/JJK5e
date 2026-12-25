@@ -23,14 +23,55 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "PactLimitedCE001": {
+    "_id": "PactLimitedCE001",
+    "type": "utility",
+    "name": "Choose from the table",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "a96fd8cf6f",
+   "rev": "5217f94d9a",
    "heavenlyPact": true,
-   "automation": "manual",
-   "automationNotes": "Apply the limits and the benefits of the pact on the sheet."
+   "automation": "assisted",
+   "automationNotes": "Choose the limits and share out the ability points: the module applies the points (up to 24, 26 from 6th level), the hit points, the CE maximum and what you can no longer use. The GM says how much CE the slow gain takes away, because the manual does not say from which amount it counts. Seeing cursed spirits and the extra Physical feats are up to the table.",
+   "choices": {
+    "table": "limitedCE",
+    "activity": "PactLimitedCE001"
+   }
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

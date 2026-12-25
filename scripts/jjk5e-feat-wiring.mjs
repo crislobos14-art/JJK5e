@@ -12,7 +12,7 @@
  *   weaponStrike   { straight: "+5" }                the attack is made with the equipped melee weapon; `straight`: damage after 10 ft in a line
  *   quarry         { crit, die }                      its target is the user's quarry for a minute: critical range and weapon dice against it only
  *   healsHitDice   true                               the healing adds the target's hit dice, once per creature until it rests
- * On an item: turnBonus { to: [activity ids], formula, type? } adds damage to the first of those uses each turn.
+ * On an item: turnBonus { to: [activity ids], formula, type? } adds damage to the first of those uses each turn; `weapon`: "effect" instead of `to` for any weapon while that effect is on.
  * And on an effect: needsFeature "Convergence" (applied only when its user has that feature), whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy),
  * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), punishTechnique "effect name" (the same for a technique without an attack roll), whileCentipede true.
  */
@@ -239,7 +239,8 @@ export function connectFeats(d) {
     if (!actor || !roll) return;
     for (const item of actor.items ?? []) {
       const rule = item.flags?.[ID]?.turnBonus;
-      if (!rule?.to?.includes?.(activity.id)) continue;
+      // `weapon`: any attack with a weapon while that effect is on, instead of a list of activities.
+      if (!(rule?.weapon ? activity.type === "attack" && activity.item?.type === "weapon" && [...(actor.effects ?? [])].some((e) => liveWard(e) && !e.transfer && e.name === rule.weapon) : rule?.to?.includes?.(activity.id))) continue;
       const key = `${actor.uuid}|${item.id}`, turn = game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : null;
       if (turn && BONUS.get(key) === turn) continue;
       if (turn) BONUS.set(key, turn);

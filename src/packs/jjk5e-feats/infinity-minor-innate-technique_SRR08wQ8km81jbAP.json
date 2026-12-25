@@ -24,7 +24,7 @@
    "948kxgWCA3zVDMq0": {
     "_id": "948kxgWCA3zVDMq0",
     "type": "utility",
-    "name": "Bonus Action (1 CE): Infinity (Minor Innate Technique)",
+    "name": "Activate Infinity (1 CE, +1 CE per turn)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -40,20 +40,32 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "MinorInfinityFx1",
+      "onSave": false
+     }
+    ]
    },
    "89RHP9jfnTmd7wEY": {
     "_id": "89RHP9jfnTmd7wEY",
     "type": "utility",
-    "name": "Action (1 CE): Infinity (Minor Innate Technique)",
+    "name": "Upkeep on your turn, or a sure 6 off your turn (1 CE)",
     "sort": 100000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -81,12 +93,34 @@
     "948kxgWCA3zVDMq0": 1,
     "89RHP9jfnTmd7wEY": 1
    },
-   "rev": "4801930519",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "108e71b154",
+   "automation": "automated",
+   "automationNotes": "With Midi-QOL, each attack or save from outside your body rolls the d6 by itself: 4 or higher stops it. Dodging rolls twice and covers allies within 5 ft. Pay 1 CE at the start of each turn, or take the effect off.",
+   "infinitySix": "89RHP9jfnTmd7wEY"
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",
  "sort": 500,
- "_key": "!items!SRR08wQ8km81jbAP"
+ "_key": "!items!SRR08wQ8km81jbAP",
+ "effects": [
+  {
+   "_id": "MinorInfinityFx1",
+   "name": "Infinity",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "minorInfinity": true,
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!SRR08wQ8km81jbAP.MinorInfinityFx1"
+  }
+ ]
 }

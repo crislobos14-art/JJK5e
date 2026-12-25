@@ -854,3 +854,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Los conjuros que enseña una dote usan `method: "technique"`: sin espacios y con `ceCosts` igual a su nivel.
 - Clasificación: `assisted` cuando el módulo hace todas las cuentas y solo queda una decisión de la mesa; `partial` cuando queda una operación mecánica.
 - Las criaturas de un perfil se buscan con `summonDoc`: por su UUID y, si no existe en el mundo, por su nombre en los compendios.
+
+## 3.56.0 · Feats: requirements, repetitions, tables of choices and feats that did nothing
+- `flags.jjk5e.repeat` dice si una dote se repite: `{}`, `{ every }`, `{ max }` o `{ step }`. Va siempre con `system.prerequisites.repeatable`. Lo comprueba una prueba contra el texto.
+- Lo que da una dote lleva `fromFeat` con el id de la dote. Al quitarla, se va con ella. La RCT de un pacto se queda si el personaje ya la tenía por un Breakthrough o por Support Specialist.
+- Las elecciones de una tabla se guardan en `chosen` y se convierten en un solo efecto de la dote. No se escribe ninguna puntuación en la ficha.
+- `capAt { n, max }` en un efecto: un aumento que no pasa de ese máximo. Se recalcula al cambiar la puntuación.
+- La excepción del DJ no cambia nada más: la dote entra, y sus usos, costes y límites siguen igual.
+- Orden de los costes: primero lo que cambia el coste base, después las restas (Domain Refinement, Awakened Understanding, Pachinko Manifest), después las mitades redondeadas hacia arriba, y al final Circuit. Cada paso tiene su mínimo de 1. El manual no fija el orden.
+- Una dote solo se marca automática si alguna parte del módulo la nombra, usa su id o lee una de sus marcas.

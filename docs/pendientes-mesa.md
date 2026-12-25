@@ -10,7 +10,7 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | | Automáticas | Parciales | Asistidas | Manuales |
 |---|---|---|---|---|
 | Técnicas innatas | 475 | 16 | 13 | 1 |
-| Dotes | 322 | 46 | 9 | 20 |
+| Dotes | 336 | 37 | 14 | 10 |
 | Rasgos de clase | 111 | 10 | 0 | 2 |
 | Equipo | 73 | 10 | 0 | 5 |
 
@@ -53,28 +53,19 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 
 | Rasgo | Técnica | Estado | Qué queda y por qué |
 |---|---|---|---|
-| Actor |  | Parcial | La mejora de característica o habilidad es automática. El resto se resuelve en la mesa. |
 | Additional Limbs (3 PP) |  | Parcial | Elige cuántas son brazos y cuántas piernas. Cada brazo suma 2 a los agarres que tira el módulo. Cada pierna suma 2 a las pruebas enfrentadas y salvaciones contra caer derribado o ser movido. Al correr, cuenta 5 pies más por cada pierna. |
-| Alert |  | Parcial | La mejora de iniciativa es automática. La sorpresa y la ventaja de los atacantes ocultos se resuelven en la mesa. |
 | Athlete |  | Parcial | Las mejoras son automáticas. Levantarse, trepar, saltar y los ataques de oportunidad se resuelven en el mapa. |
 | Barrier Intruder |  | Asistida | 2.23. Se elige la barrera física más cercana. Desde fuera, el DJ tira EM contra la CD de salvación de EM del creador y concede una entrada. Se avisa al creador. Desde dentro, elige primero el cambio. Si tienes éxito, el DJ lo aplica. |
 | Basic Curtain |  | Asistida | 2.23. La actividad crea la Cortina en el motor de barreras con PG, CA, inmunidades, duración y región. Cada EM adicional añade 1 minuto y +10 PG. Dentro de una Pure Barrier autorizada cuesta 1 EM. |
 | Blazing Courage (Major Innate Technique) |  | Parcial | El daño y la salvación son automáticos. Activa el efecto mientras el manto esté activo. |
-| Cursed Energy Understanding (6 PP) |  | Manual | Elige de la lista una dote de energía maldita cuyos requisitos cumplas. |
 | Cursed Lover (Awakened) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
 | Cursed Lover (Dormant) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
 | Cursed Lover (Stirring) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
 | Cursed Projectiles |  | Parcial | Imbúyelos con tu acción: sus usos son los proyectiles que tienes, hasta tu modificador de EM. Elige el arma a distancia o arrojadiza: el ataque tira su daño con tu modificador de EM. Se gasta uno al acertar; si falla, sigue en el aire. Ignora la cobertura media y de tres cuartos. La mesa cuenta los asaltos que flota uno que falló. |
-| Dual Wielder |  | Parcial | Recibes +1 a la CA automáticamente mientras equipes dos armas cuerpo a cuerpo de una mano. |
-| Evolutionary Constraint |  | Parcial | Activa el efecto si tu limitación lo usa. Anota las demás en la ficha. |
-| Falling Blossom Emotion (Major Cursed Technique) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
-| General Understanding (5 PP) |  | Manual | Elige de la lista una dote física o de habilidad cuyos requisitos cumplas. |
-| Greater Affinity (8 PP) |  | Manual | Reemplaza Cursed Energy Affinity por Increased Affinity en la ficha. |
-| Heavenly Pact: Limited Cursed Energy |  | Manual | Aplica en la ficha los límites y las ventajas del pacto. |
-| Heavenly Pact: Limited Physical Potential |  | Manual | Aplica los límites descritos en el pacto y ajusta las características manualmente. |
-| Infinity (Minor Innate Technique) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
-| Keen Mind |  | Parcial | La mejora de característica o habilidad es automática. El resto se resuelve en la mesa. |
-| Linguist |  | Parcial | La mejora de característica o habilidad es automática. El resto se resuelve en la mesa. |
+| Evolutionary Constraint |  | Asistida | Elige cada limitación y márcala como renacida cuando se vuelva una fortaleza (nivel 8 u 11; solo el DJ puede adelantarla). El módulo aplica CA, puntos de golpe, velocidad, tamaño, tiradas de Fuerza, la EM máxima y la Affinity. Los puntos de característica de la raza y las mejoras mayores se cambian en la ficha. |
+| Gunner |  | Parcial | El bono de Destreza es automático. Con Midi-QOL, una criatura hostil a 5 pies no da desventaja a tus ataques a distancia. El módulo nunca limita la propiedad de recarga. Marca como competentes en su ficha las armas de fuego que lleves. |
+| Heavenly Pact: Limited Cursed Energy |  | Asistida | Elige las limitaciones y reparte los puntos de característica: el módulo aplica los puntos (hasta 24, 26 desde nivel 6), los puntos de golpe, la EM máxima y lo que ya no puedes usar. El DJ dice cuánta EM quita la ganancia lenta, porque el manual no dice desde qué cantidad se cuenta. Ver espíritus malditos y las dotes físicas extra quedan para la mesa. |
+| Heavenly Pact: Limited Physical Potential |  | Parcial | Elige las limitaciones: el módulo aplica las características perdidas, los puntos de golpe, la velocidad y las vulnerabilidades, la EM que ganas, y +1 a la CD de EM y a los ataques de EM por cada limitación. Los 30 pies más de alcance para una técnica por limitación, y la técnica mantenida a 600 millas, se resuelven en la mesa. |
 | Living Prison (Awakened) |  | Parcial | Los puntos de golpe, la velocidad y las resistencias son automáticos. La actividad cuenta su uso; el resultado se resuelve en la mesa. |
 | Living Prison (Dormant) |  | Parcial | Los puntos de golpe, la velocidad y las resistencias son automáticos. La actividad cuenta su uso; el resultado se resuelve en la mesa. |
 | Living Prison (Stirring) |  | Parcial | Los puntos de golpe, la velocidad y las resistencias son automáticos. La actividad cuenta su uso; el resultado se resuelve en la mesa. |
@@ -84,20 +75,16 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | Perfect Form (Awakened) |  | Parcial | Las técnicas cuestan un paso menos, también de reacción a nada. Si el paso más barato ya está gastado, conservan su coste. La acción de Atacar tiene dos ataques más, y tiras dos veces para agarrar o para resistirte. El golpe sin armas sube a 2d8 + FUE; los PG y las características son automáticos. Ignorar las limitaciones del cántico queda para la mesa. |
 | Perfect Form (Stirring) |  | Parcial | Las técnicas cuestan un paso menos, también de acción adicional a reacción. Si el paso más barato ya está gastado, conservan su coste. La acción de Atacar tiene un ataque más y la acción adicional tira el agarre. El golpe sin armas sube a 1d12 + FUE; los PG y las características son automáticos. Qué limitación del cántico ignoras queda para la mesa. |
 | Refined Domain |  | Parcial | Activa el efecto del beneficio que elegiste; funciona mientras tu dominio está abierto. Severe Danification suma tu modificador de EM en dados al daño de iniciativa 20. Lightning Speed Release convierte las acciones de tu técnica en acciones adicionales, y estas en reacciones. Multiplication duplica los límites de EM. Para Improved Technique, elige el rasgo con su acción. Cost Reduction reduce los costes a la mitad. Non-Lethality se acuerda con el DJ. |
-| Simple Domain |  | Parcial | La barrera tiene sus propios PG compartidos y puede expirar por movimiento. Se gestiona el daño de dominio personalizado. El DJ resuelve los ataques normales de Midi-QOL y la superposición de áreas. |
-| Simple Domain (Minor Cursed Technique) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
 | Skulker |  | Manual | El DJ aplica las reglas de ocultación y luz tenue. |
-| Stone Cutting Style |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
-| Technique Understanding (8 PP) |  | Manual | Elige de la lista una dote de técnica innata cuyos requisitos cumplas. |
-| Tool Maker |  | Parcial | La mejora de característica o habilidad es automática. El resto se resuelve en la mesa. |
-| Voracity (Minor Innate Technique) |  | Manual | Ejemplo de Creeps and Curses para el DJ: se resuelve en la mesa. |
+| Stone Cutting Style |  | Parcial | El golpe sin armas de 1d8, los 10 de daño extra tras impactar y los dos ataques de Swift Fury tiran por sí solos. El manual no dice a qué nivel el daño extra pasa a 15: lo decide el DJ. El daño doble a objetos y el daño máximo de las técnicas contra ellos se aplican en la mesa. |
+| Tool Maker |  | Asistida | La Arcana es automática. La acción dice qué grados puedes hacer a tu nivel, con las horas y los días de trabajo. Con las reglas de dinero activas, puedes venderlas desde el panel. El DJ fija el coste de los materiales y cuenta los días. |
+| Voracity (Minor Innate Technique) |  | Asistida | Marca a la criatura a 0 puntos de golpe y elige qué tomas de su ficha: dura 1 hora. Hasta tu bonificador de competencia de una criatura, y de tantas criaturas como tu modificador de EM. Tú compruebas que era un espíritu maldito, un shikigami o un cadáver maldito que derribaste tú. |
 | Flawless Acting | Body Manipulation | Manual | En la narración, siete días y 25 po permiten establecer una identidad falsa. |
 | Maximum: Backup | Body Manipulation | Parcial | La actividad marca el uso y su coste. El resultado se resuelve en la mesa. |
 | Memory Bank | Body Manipulation | Manual | Recuerdas todo y puedes guardar recuerdos en objetos. Se resuelve en la narración. |
 | Super Gag | Comedian | Parcial | Written on your Face aplica su desventaja. El disfraz se resuelve en la mesa. |
 | Imbue | Construction | Manual | Durante el tiempo libre, imbuye un objeto con la capacidad de una herramienta maldita por el doble del coste de creación. Tarda 1 semana, 2/3 semanas o 1 mes según el nivel. |
 | Bulk Buyer | Contractual Recreation | Parcial | Anuncia la compra antes del primer recibo: cada uno cuesta esa cantidad menos de EM (mínimo 1) este turno. La ventaja se aplica a todo ataque y prueba mientras está activa: desactívala cuando no uses esas creaciones. |
-| Closed Circuit | Cursed Circuitry | Parcial | La actividad marca el uso y su coste. El resultado se resuelve en la mesa. |
 | Expert Maker | Cursed Corpse Creation | Manual | Durante el tiempo libre, los núcleos y cuerpos malditos requieren un tercio del coste o del tiempo. |
 | Soul Imbuement | Cursed Corpse Creation | Manual | Durante el tiempo libre puedes imbuir un cadáver con un alma (2 al nivel 11 y 3 al 18). Requiere tres descansos largos para imbuirlo y dos semanas para que adquiera conciencia. |
 | Transmute Aether | Cursed Transmutation | Parcial | Coloca el cubo: durante 1 minuto, quien entra en él o empieza ahí su turno sufre 20d4 necrótico solo, una vez por turno, sin resistencias ni inmunidad; tú nunca. Moverlo con tu acción pide una salvación de Destreza: arrastra la zona. Para un golpe cuerpo a cuerpo contra él, usa el daño. Los cubos divididos (10d4), sus 100 puntos de golpe y el salto entre dos cubos quedan a la mesa. |
@@ -115,19 +102,18 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | Transfiguration Adept | Idle Transfiguration | Parcial | People Spikes: coloca una zona de 5 pies por humano, y quien camina por ellas sufre 2d8 por casilla solo; borra las zonas cuando los pinchos desaparezcan. Remote Transfiguration, Wall of Flesh y Human Weapon se resuelven en la mesa: el muro tiene de CA tu CD de salvación de EM y 5 × el VD combinado en puntos de golpe, y el arma recibe +1 por cada 5 de VD, hasta +4. |
 | Maximum: Absolute Perspective | Illusive Mirage | Parcial | La salvación de EM tiene desventaja y fallarla engaña los sentidos de la criatura durante 1 minuto. La ilusión dañina tira su daño una vez por turno. El DJ decide qué cree la criatura. |
 | Inverted Field | Inverse | Parcial | El manual no dice qué umbral vale para los demás. Con el ajuste de mundo «Inverted Field» el DJ decide: el tuyo o el de cada criatura. Entonces el módulo invierte el daño de todos a 30 pies durante 1 minuto. Sin esa decisión, lo aplica la mesa. Borra el efecto para terminarlo. |
-| Communication Puppets | Puppet Manipulation | Parcial | La actividad marca el uso y su coste. El resultado se resuelve en la mesa. |
 | Maximum: Ultimate Puppet | Puppet Manipulation | Asistida | La marioneta tiene el doble de rasgos que la Absolute Puppet, cuatro de cada grado, por el doble de EM. El módulo pide los puntos, los rasgos y los conjuros y monta su hoja. Los materiales y el tiempo dobles para fabricarla quedan a la mesa. |
 | Regalia Versatility | Regalia | Parcial | Con la Regalia manifestada, elige arma cuerpo a cuerpo, arma a distancia o escudo. El bono pasa a los ataques a distancia o a tu CA. Equipa un arma de ese tipo para sus dados. No gastes munición de la ficha. El DJ decide sobre armas poco comunes. |
 | Flash Regress | Retrograde | Parcial | Regression evita ataques de oportunidad. Gasta hasta tu bonificador de competencia en EM para sumar +1 a la CD por EM. |
-| Retrograde Station | Retrograde | Parcial | La actividad marca el uso y su coste. El resultado se resuelve en la mesa. |
 | Emotional Melodies | Rockstar | Parcial | Elige la vibra al empezar. Cada golpe de tu Sound Blast tira entonces la salvación de Carisma del objetivo. A quien está ensordecido no le afecta. Todo termina con tu concentración. El DJ lleva los ataques de una criatura enloquecida. |
 | Bestial Seance | Seance | Parcial | Seance también ofrece bestias muertas de un VD hasta tu bonificador de competencia, solo para ti y solo el cuerpo: ganas sus velocidades, sentidos, rasgos y ataques. La mesa lleva el disfraz, su precio y el daño que recibe. |
 | Perfect Ritual | Seance | Parcial | Ventaja en las salvaciones de concentración (pensada para Seance). La CD del muerto baja en tu modificador de EM. La mesa cuenta los 3 asaltos del ritual. |
 | Maximum: Heavenly Star of Darkness | Shadow Killer | Parcial | Coloca la esfera de 30 pies: quien entra en ella o empieza ahí su turno a su altura, 300 pies arriba, sufre el daño solo mientras dura el sol. Otra EM al final añade un minuto. La oscuridad de 600 pies, quién ve a través de ella y los cambios de Shadow Strike dentro quedan a la mesa: la oscuridad necesita una fuente de luz puesta por el DJ. |
 | Shadow User | Shadow Killer | Asistida | Usa la opción que elegiste. Shadow Skulker da cobertura total durante tantas rondas como tu modificador de EM; una acción te mueve a una sombra a 10 pies, y salir acaba la cobertura. Shadow Envoy cobra su EM: tú y el DJ fijáis el detonante, y entonces usas Shadow Strike, con ventaja si el objetivo no se lo espera, o se leen las cinco palabras. Los dos conjuros se eligen en el explorador de compendios y cuestan su nivel en EM. |
+| Archangel’s Present | Technique Extermination | Manual | El DJ elige una bendición de la Dungeon Master’s Guide y la añade a la ficha. |
 | Maximum: Soul Swap | Teleportation | Parcial | Marca a dos criaturas voluntarias a 5 pies. Durante 1 hora cada una maneja la hoja del otro cuerpo, con su propia Inteligencia, Sabiduría y Carisma; los propietarios de las hojas cambian y vuelven al final. Borrar cualquiera de los dos efectos lo termina. La mesa lleva las dotes que no son físicas, que se quedan con la mente, y las reglas de entrenamiento. |
 | Shadow User | Ten Shadows | Asistida | Usa la opción que elegiste. Shadow Skulker da cobertura total; al empezar tu turno una tarjeta ofrece quedarte por 1 EM, y salir mueve tu token hasta 10 pies y acaba la cobertura. Shadow Ridge se usa antes de tirar el ataque: fallar la salvación derriba al atacante y le da desventaja en ese ataque. Los dos conjuros se eligen en el explorador de compendios y cuestan su nivel en EM. La mesa decide si un conjuro es de sombras y si la luz te obliga a salir. |
-| Chaos Control | Vairocana | Parcial | El uso y su coste son automáticos. Aplica en la mesa la ventaja, el dado o el cambio. |
+| Chaos Control | Vairocana | Asistida | El uso por descanso largo y las 2 EM para repetirlo son automáticos. Tú dices qué deja de ser aleatorio: el lugar del área, la criatura o adónde va a parar. |
 
 ## Rasgos de clase
 

@@ -275,7 +275,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -296,7 +296,7 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "91ee1a6bba",
+   "rev": "70ea367651",
    "automation": "assisted",
    "automationNotes": "Use the option you chose. Shadow Skulker gives full cover; at the start of your turn a card offers to stay for 1 CE, and coming out moves your token up to 10 ft and ends the cover. Shadow Ridge is used before the attack is rolled: a failed save leaves the attacker prone and with disadvantage on that attack. The two spells are chosen in the compendium browser and cost their level in CE. The table decides whether a spell is about shadows and whether light forces you out.",
    "saveHarder": {
@@ -321,7 +321,8 @@
     "activity": "ShadowUserSpell1",
     "n": 2,
     "max": 4
-   }
+   },
+   "repeat": {}
   }
  },
  "effects": [

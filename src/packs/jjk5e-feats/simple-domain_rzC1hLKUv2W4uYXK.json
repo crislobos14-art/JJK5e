@@ -103,9 +103,9 @@
    "prereq": {
     "ceScore": 16
    },
-   "automationNotes": "Independent shared barrier HP and movement expiry; custom domain damage routed. GM adjudicates ordinary Midi-QOL attacks and area overlap.",
-   "automation": "partial",
-   "rev": "b72722003c",
+   "automationNotes": "The barrier has its own hit points. It takes first the damage of the techniques, spells and attacks that target you, and that of the areas that touch it, with or without Midi-QOL; what is left goes on. It ends if you move. A GM has to be connected.",
+   "automation": "automated",
+   "rev": "0270de3084",
    "simpleDomainBarrier": true
   }
  },

@@ -24,12 +24,13 @@
    "SiejWGgxs13QdBxS": {
     "_id": "SiejWGgxs13QdBxS",
     "type": "utility",
-    "name": "Reaction (1 CE): Combat IQ",
+    "name": "One more reaction this round (1 CE)",
     "sort": 0,
     "activation": {
-     "type": "reaction",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -67,7 +68,7 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "4b9ee5b8c5",
+   "rev": "602250e064",
    "needsEffect": {
     "names": [
      "Overclocked"
@@ -77,7 +78,8 @@
     ]
    },
    "automation": "automated",
-   "automationNotes": "Intelligence to initiative is passive. While you are Overclocked, every save adds your proficiency bonus and Midi-QOL offers your Intelligence modifier on one damage roll each round. The activity (1 CE) pays an additional reaction."
+   "automationNotes": "While Overclocked, your saves add the proficiency bonus, one damage roll each round can add your Intelligence with Midi-QOL, and 1 CE gives you back the reaction that you already used, once per round.",
+   "renews": "SiejWGgxs13QdBxS"
   }
  },
  "folder": "LY5kMspFULfnXfB0",

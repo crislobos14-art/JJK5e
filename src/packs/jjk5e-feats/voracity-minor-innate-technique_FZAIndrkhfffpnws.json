@@ -24,7 +24,7 @@
    "4VXzppRSbxohfbta": {
     "_id": "4VXzppRSbxohfbta",
     "type": "utility",
-    "name": "Reaction (3 CE): Voracity (Minor Innate Technique)",
+    "name": "Devour a corpse (reaction, 3 CE)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -38,9 +38,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "hour",
@@ -51,7 +60,7 @@
    "Chz6aCyGXfgOXoSG": {
     "_id": "Chz6aCyGXfgOXoSG",
     "type": "utility",
-    "name": "Extra (3 CE): Voracity (Minor Innate Technique)",
+    "name": "Take one more thing from it (3 CE)",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -63,6 +72,19 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
     }
    }
   },
@@ -77,9 +99,11 @@
     "4VXzppRSbxohfbta": 3,
     "Chz6aCyGXfgOXoSG": 3
    },
-   "rev": "47162d6e9d",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "ea841865a9",
+   "automation": "assisted",
+   "automationNotes": "Target the creature at 0 hit points and choose what you take from its sheet: it lasts 1 hour. Up to your proficiency bonus from one creature, and from as many creatures as your CE modifier. You check that it was a cursed spirit, a shikigami or a cursed corpse that you brought down.",
+   "devours": "4VXzppRSbxohfbta",
+   "devourMinor": "Chz6aCyGXfgOXoSG"
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

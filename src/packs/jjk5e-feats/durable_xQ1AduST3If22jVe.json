@@ -27,7 +27,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8b13911352",
+   "rev": "5b9ea4010c",
    "automationNotes": "Constitution +1 and the minimum of twice your CON modifier (at least 2) on Hit Dice are applied.",
    "automation": "automated"
   }
@@ -51,7 +51,11 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "auto": "passive"
+     "auto": "passive",
+     "capAt": {
+      "n": 1,
+      "max": 20
+     }
     }
    },
    "_key": "!items.effects!xQ1AduST3If22jVe.EOpNsZJoVOocgctO"

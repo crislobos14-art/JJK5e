@@ -23,13 +23,14 @@
   "activities": {
    "gXjQ5nPlPm82bOvl": {
     "_id": "gXjQ5nPlPm82bOvl",
-    "type": "utility",
-    "name": "Action (2 CE): Stone Cutting Style",
+    "type": "damage",
+    "name": "Stone Cutting Strike (2 CE, after a hit): 10 more damage",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "After you hit with an unarmed strike or a melee weapon",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -38,17 +39,50 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    },
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": 0,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10"
+       },
+       "scaling": {
+        "mode": "",
+        "number": 1
+       }
+      }
+     ]
     }
    },
    "nSIsTg5133ypiAhL": {
     "_id": "nSIsTg5133ypiAhL",
     "type": "utility",
-    "name": "Bonus Action (2 CE): Stone Cutting Style",
+    "name": "Swift Fury (2 CE): two unarmed strikes or melee attacks",
     "sort": 100000,
     "activation": {
      "type": "bonus",
@@ -64,9 +98,91 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    }
+   },
+   "StoneUnarmedStrk": {
+    "_id": "StoneUnarmedStrk",
+    "type": "attack",
+    "name": "Unarmed strike (1d8)",
+    "sort": 50000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "attack": {
+     "ability": "str",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "unarmed"
+     }
+    },
+    "damage": {
+     "critical": {
+      "bonus": ""
+     },
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 8,
+       "bonus": "@mod",
+       "types": [
+        "slashing",
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "",
+        "number": 1
+       }
+      }
+     ]
     }
    }
   },
@@ -81,9 +197,12 @@
     "gXjQ5nPlPm82bOvl": 2,
     "nSIsTg5133ypiAhL": 2
    },
-   "rev": "33cfbe1050",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "79dfcad63e",
+   "automation": "partial",
+   "automationNotes": "The unarmed strike of 1d8, the 10 extra damage after a hit and the two attacks of Swift Fury roll by themselves. The manual does not say at which level the extra damage becomes 15: the GM decides. Double damage to objects and maximum damage of techniques against them are applied at the table.",
+   "bonusStrike": "nSIsTg5133ypiAhL",
+   "strikes": 2,
+   "anyStrike": true
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

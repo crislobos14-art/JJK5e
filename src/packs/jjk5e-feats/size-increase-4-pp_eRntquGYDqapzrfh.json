@@ -22,7 +22,7 @@
   "requirements": "Cursed Spirit, 4 Profane Points",
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -35,8 +35,14 @@
      ]
     ]
    },
-   "rev": "5f4b35d6f4",
-   "automation": "automated"
+   "rev": "e79b4b2b06",
+   "automation": "automated",
+   "repeat": {
+    "step": 2
+   },
+   "bodySize": 1,
+   "strikeTier": 1,
+   "automationNotes": "Your size and your token grow by one category, up to Gargantuan. +2 Strength and −2 Dexterity, and the damage dice of your unarmed strikes and natural weapons go up one tier, to d12 at most. Each copy adds up and costs 2 Profane Points more."
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

@@ -19,7 +19,7 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
 | Técnicas innatas | 586 | 475 | 0 | 16 | 13 | 1 | 0 | 81 | 94 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 322 | 0 | 46 | 9 | 20 | 0 | 0 | 81 % automatizado, 95 % con ayuda |
+| Dotes | 397 | 336 | 0 | 37 | 14 | 10 | 0 | 0 | 85 % automatizado, 97 % con ayuda |
 | Rasgos de clase | 142 | 111 | 0 | 10 | 0 | 2 | 0 | 19 | 90 % automatizado, 98 % con ayuda |
 | Equipo | 150 | 73 | 35 | 10 | 0 | 5 | 0 | 27 | 88 % automatizado, 96 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |

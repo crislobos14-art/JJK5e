@@ -24,7 +24,7 @@
    "bjQNjov0ucG06ILz": {
     "_id": "bjQNjov0ucG06ILz",
     "type": "attack",
-    "name": "Minimum: Uzumaki (5 CE): Xd12 (X = combined CR)",
+    "name": "Release as a reaction (5 CE)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -70,7 +70,7 @@
      "includeBase": false,
      "parts": [
       {
-       "number": 2,
+       "number": 1,
        "denomination": 12,
        "bonus": "",
        "types": [
@@ -92,7 +92,7 @@
    "3wHmCHkGchSVyAeD": {
     "_id": "3wHmCHkGchSVyAeD",
     "type": "attack",
-    "name": "Action: Minimum: Uzumaki (5 CE)",
+    "name": "Release as an action (5 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -139,7 +139,7 @@
      "includeBase": false,
      "parts": [
       {
-       "number": 2,
+       "number": 1,
        "denomination": 12,
        "bonus": "",
        "types": [
@@ -161,7 +161,7 @@
    "pqoggGMRuYqrs4gz": {
     "_id": "pqoggGMRuYqrs4gz",
     "type": "utility",
-    "name": "Bonus Action: condense 2 spirits",
+    "name": "Condense two spirits (bonus action)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -217,9 +217,16 @@
     "Cursed Spirit Manipulation"
    ],
    "ceSteps": {},
-   "automationNotes": "Scale = combined CR − 2 (no CE). Ignores resistance like Maximum: Uzumaki.",
+   "automationNotes": "Choose two stored spirits to condense, and which of their actions you keep, with the costs of Maximum: Uzumaki. The attack then rolls 1d12 for each point of their CR, ignores resistance and treats immunity like resistance. It has advantage if the passive Perception of the target is under 25.",
    "automation": "automated",
-   "rev": "6a7e9d6f0c"
+   "rev": "ba5ecaad60",
+   "condenses": {
+    "start": "pqoggGMRuYqrs4gz",
+    "release": [
+     "bjQNjov0ucG06ILz",
+     "3wHmCHkGchSVyAeD"
+    ]
+   }
   }
  },
  "folder": "808kDeN1ffx0XP3c",

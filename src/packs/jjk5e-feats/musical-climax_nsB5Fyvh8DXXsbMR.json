@@ -24,7 +24,7 @@
    "4l6CkELEGQKliwOB": {
     "_id": "4l6CkELEGQKliwOB",
     "type": "utility",
-    "name": "Action: Musical Climax",
+    "name": "Build up: +2 damage dice (concentration)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -40,9 +40,17 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
-     "units": "inst"
+     "value": "1",
+     "units": "minute",
+     "concentration": true,
+     "override": true
     }
    }
   },
@@ -63,12 +71,20 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "automationNotes": "Each action spent playing adds 2 damage dice to the released Sound Blast/Wave (reaction); ignores resistance.",
+   "automationNotes": "Each action adds 2 damage dice, as many times as your CE modifier, while you concentrate. The next Sound Blast or Sound Wave is a reaction, adds those dice, ignores resistances and ends the concentration.",
    "automation": "automated",
-   "rev": "980d8874e4"
+   "rev": "e7bb617231",
+   "buildUp": {
+    "activity": "4l6CkELEGQKliwOB",
+    "on": [
+     "CdEOvhfEdsw1Axiq",
+     "kvvCnOOckSlxEV93"
+    ]
+   }
   }
  },
  "folder": "68qyxNdSSfIl8CWR",
  "sort": 100,
- "_key": "!items!nsB5Fyvh8DXXsbMR"
+ "_key": "!items!nsB5Fyvh8DXXsbMR",
+ "effects": []
 }

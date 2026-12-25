@@ -4,7 +4,7 @@
  */
 import { MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
 import { validateDomainProfile } from "./jjk5e-areas.mjs";
-import { ignitionDie } from "./jjk5e-technique-passives.mjs";
+import { ignitionDie, PACHINKO_GAIN } from "./jjk5e-technique-passives.mjs";
 import { chaosEffect, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY, chaosActivity } from "./jjk5e-chaos.mjs";
 import { reducedDamageDice } from "./jjk5e-rules.mjs";
 import { simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
@@ -715,7 +715,10 @@ export function initiativePulse240(activity) {
     f?.facelessActivities?.theia===activity.id || f?.zeroHourPulse===activity.id ||
     /\b(?:initiative|iniciativa)\s*[:·-]?\s*20\b/i.test(activity.name??""));
 }
+/** Pachinko Manifest: «you can now manifest Pachinko Attacks outside your domain». */
+const manifestsPachinko = (actor, activity) => !!actor && Object.hasOwn(PACHINKO_GAIN, activity?.id) && !domainOpen(actor) && !inBurnout(actor) && !hasKind(actor, "domainAmplification") && actor.items.some((i) => baseName(i) === "Pachinko Manifest");
 export function canUseDomainActivity(actor, activity) {
+  if (manifestsPachinko(actor, activity)) return true;
   if (!actor || !getDomain(actor)?.open || !domainOpen(actor) || inBurnout(actor) || hasKind(actor,"domainAmplification")) return false;
   const state = getDomain(actor);
   if (state.domainItemUuid && activity.item?.uuid !== state.domainItemUuid) return false;

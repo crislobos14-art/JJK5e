@@ -18,6 +18,8 @@ import { SIZES } from "./jjk5e-contests.mjs";
 export function lowered(kind, steps = []) {
   return steps.includes(kind) ? { full: "action", action: "bonus", bonus: "reaction", reaction: "special" }[kind] ?? null : null;
 }
+/** «increase by one dice tier up to d12 (d4<d8<d10<d12)»: the first dice of a formula, so many tiers higher. Pure. */
+export const raisedDie = (part, tiers) => String(part).replace(/(\d*)d(\d+)/, (all, n, faces) => { let f = Number(faces); for (let i = 0; i < tiers && f < 12; i++) f = f < 8 ? 8 : f + 2; return `${n}d${f}`; });
 /** The part with the class die when it is better than its own dice; the same part otherwise. Pure. */
 export function withClassDie(part, die) {
   const own = String(part ?? "").match(/^(\d*)d(\d+)/), n = Number(die?.number) || 1, faces = Number(die?.faces) || 0;
@@ -96,9 +98,10 @@ export function connectQuicken(d) {
     await actor.update({ "system.traits.size": size, "prototypeToken.width": squares, "prototypeToken.height": squares });
     for (const tk of actor.getActiveTokens?.(false, true) ?? []) if (tk.isOwner !== false) await tk.update(look);
   }
-  const others = (item) => [...item.actor.items].some((i) => i.id !== item.id && flags(i).bodySize);
-  Hooks.on("createItem", quiet("body size", (item, _options, userId) => { if (ownsUpdate(userId) && item.actor && flags(item).bodySize && !others(item)) resize(item.actor, 1).catch((err) => reportError("body size", err)); }));
-  Hooks.on("deleteItem", quiet("body size", (item, _options, userId) => { const actor = item.actor ?? item.parent; if (ownsUpdate(userId) && actor?.documentName === "Actor" && flags(item).bodySize && !having(actor, "bodySize").length) resize(actor, -1).catch((err) => reportError("body size", err)); }));
+  // The tiers of Perfect Form share one size; each Size Increase adds its own («with stacking benefits»).
+  const others = (item) => [...item.actor.items].some((i) => i.id !== item.id && flags(i).bodySize && !flags(i).repeat);
+  Hooks.on("createItem", quiet("body size", (item, _options, userId) => { if (ownsUpdate(userId) && item.actor && flags(item).bodySize && (flags(item).repeat || !others(item))) resize(item.actor, 1).catch((err) => reportError("body size", err)); }));
+  Hooks.on("deleteItem", quiet("body size", (item, _options, userId) => { const actor = item.actor ?? item.parent; if (ownsUpdate(userId) && actor?.documentName === "Actor" && flags(item).bodySize && (flags(item).repeat || !having(actor, "bodySize").some((i) => !flags(i).repeat))) resize(actor, -1).catch((err) => reportError("body size", err)); }));
 
   /* ---- «You can roll a d6 in place of the normal damage of your unarmed strike or […] weapon» ---- */
   const fits = (item, rule) => {
@@ -120,9 +123,19 @@ export function connectQuicken(d) {
       roll.parts[0] = withClassDie(roll.parts[0], die);
     }
   }));
+  // Size Increase: the unarmed strikes and the natural weapons of its bearer.
+  const RAISED = new WeakSet();
+  Hooks.on("dnd5e.preRollDamageV2", quiet("size die", (config) => {
+    const activity = config?.subject, item = activity?.item, roll = config?.rolls?.[0], tiers = having(actorOf(activity), "strikeTier").length;
+    if (!tiers || activity?.type !== "attack" || !roll?.parts?.length || RAISED.has(config)) return;
+    if (!(activity.attack?.type?.classification === "unarmed" || item?.type === "weapon" && (item.system?.type?.value === "natural" || flags(item).basicStrike) || flags(item).naturalWeapon)) return;
+    RAISED.add(config);
+    const at = roll.parts.findIndex((p) => /\dd\d|^d\d/.test(String(p)));
+    if (at >= 0) roll.parts[at] = raisedDie(roll.parts[at], tiers);
+  }));
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity), target = activity?.id && flags(activity.item).bonusStrike === activity.id && actor?.isOwner ? docOf([...(game.user?.targets ?? [])][0]) : null;
-    if (target?.actor) await swing(actor, target, { n: 1, unarmed: true });
+    if (target?.actor) await swing(actor, target, { n: Number(flags(activity.item).strikes) || 1, ...(flags(activity.item).anyStrike ? { melee: true } : { unarmed: true }) });
   });
   return { ease, isFree, extraMelee: (actor) => Math.max(0, ...having(actor, "extraMelee").map((i) => Number(flags(i).extraMelee) || 0)), gripsTwice: (actor) => having(actor, "grappleAdvantage").length > 0, esc };
 }

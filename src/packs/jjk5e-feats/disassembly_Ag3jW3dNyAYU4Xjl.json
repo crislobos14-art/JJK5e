@@ -37,9 +37,12 @@
    "forTechniques": [
     "Shrine"
    ],
-   "automationNotes": "Split the Dismantle dice into several attack rolls (roll Dismantle once per slash with fewer dice).",
+   "automationNotes": "When Dismantle spends more than 1 CE, a window asks how many slashes to make: the damage dice are shared among them and each one rolls its own attack. The CE is paid once. Change the target between slashes if you want.",
    "automation": "automated",
-   "rev": "84233c9a16"
+   "rev": "5feab9b9a7",
+   "splits": {
+    "activity": "JFolT83oXSYI2EbK"
+   }
   }
  },
  "folder": "2XiAKaCJUnpH62hA",

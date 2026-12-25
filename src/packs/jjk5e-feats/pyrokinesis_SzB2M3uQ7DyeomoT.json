@@ -22,7 +22,7 @@
   "requirements": "Must have Flames of Disaster",
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   },
   "activities": {
    "PyroSpellsLearn1": {
@@ -74,7 +74,7 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "e8e9f9c27f",
+   "rev": "6975d2a405",
    "automation": "assisted",
    "automationNotes": "Choose one benefit each time you take it. Resistance: enable the effect; the 1s on fire damage of your techniques are rerolled once. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they deal fire damage.",
    "rerollLow": {
@@ -85,7 +85,8 @@
     "activity": "PyroSpellsLearn1",
     "n": 2,
     "max": 4
-   }
+   },
+   "repeat": {}
   }
  },
  "effects": [

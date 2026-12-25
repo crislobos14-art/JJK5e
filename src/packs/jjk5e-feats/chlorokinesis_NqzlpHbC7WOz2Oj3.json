@@ -83,7 +83,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -98,14 +98,15 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "c040b90b8e",
+   "rev": "90f3e1a2a2",
    "automation": "assisted",
    "automationNotes": "Choose one benefit each time you take it. The bonus action turns your root wall into another form. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they are about nature and draws the new form of the wall.",
    "learnSpells": {
     "activity": "ChloroSpellLearn",
     "n": 2,
     "max": 4
-   }
+   },
+   "repeat": {}
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",

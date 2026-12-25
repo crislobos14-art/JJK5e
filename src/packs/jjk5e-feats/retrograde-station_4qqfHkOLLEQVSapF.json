@@ -24,7 +24,7 @@
    "qeHzFKGFnqMXxdju": {
     "_id": "qeHzFKGFnqMXxdju",
     "type": "utility",
-    "name": "Action (2 CE): Retrograde Station",
+    "name": "Repair a destroyed object (2 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,7 +38,8 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "touch",
+     "override": true
     },
     "target": {},
     "duration": {
@@ -66,9 +67,12 @@
    "forTechniques": [
     "Retrograde"
    ],
-   "rev": "e49829bd63",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "6d61386318",
+   "automation": "automated",
+   "automationNotes": "The use and its cost are automatic, and the card says how long ago the object can have been destroyed at your level. The object is narrated.",
+   "tells": {
+    "qeHzFKGFnqMXxdju": "station"
+   }
   }
  },
  "folder": "xdlt8ITade4Eg7u9",

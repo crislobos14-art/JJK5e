@@ -23,8 +23,8 @@
   "activities": {
    "xUvHkR1cgprN3Waq": {
     "_id": "xUvHkR1cgprN3Waq",
-    "type": "damage",
-    "name": "Action (1 CE) — rider",
+    "type": "utility",
+    "name": "Ice weapon (1 CE, 1 minute)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,34 +38,26 @@
      }
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
     },
-    "damage": {
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "cold"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "max(@abilities.wis.mod, @abilities.cha.mod)"
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
+    "effects": [
+     {
+      "_id": "IceshapeWeapon01",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -88,11 +80,40 @@
    "forTechniques": [
     "Ice Formation"
    ],
-   "rev": "b759c0606a",
-   "automation": "automated"
+   "rev": "fe9a54c63c",
+   "automation": "automated",
+   "turnBonus": {
+    "weapon": "Ice weapon",
+    "formula": "max(@abilities.wis.mod, @abilities.cha.mod)",
+    "type": "cold"
+   },
+   "automationNotes": "For 1 minute, the first weapon damage of each of your turns adds your CE modifier as cold. Equip the weapon of ice that you make."
   }
  },
  "folder": "49nTgJGO4NrAusFo",
  "sort": 100,
- "_key": "!items!10OnYOseA0tlFqyA"
+ "_key": "!items!10OnYOseA0tlFqyA",
+ "effects": [
+  {
+   "_id": "IceshapeWeapon01",
+   "name": "Ice weapon",
+   "img": "modules/jjk5e/icons/techniques/ice-formation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Ice Formation"
+    }
+   },
+   "_key": "!items.effects!10OnYOseA0tlFqyA.IceshapeWeapon01"
+  }
+ ]
 }

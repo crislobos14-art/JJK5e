@@ -508,6 +508,8 @@ Version 3.53 adds corrected results after a reroll, reactions offered when their
 Version 3.54 adds undo that survives later damage, rests and reloads; chat buttons that work once; no zones or effects left behind.
 
 Version 3.55 adds a map picker for teleports and short moves, areas that hurt by themselves, a complete Ten Shadows and Limitless, borrowed bodies and spells taught by feats.
+
+Version 3.56 adds feats that check their requirements and repetitions, pacts and constraints chosen from their tables, and nine feats that now work.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

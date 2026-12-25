@@ -226,7 +226,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -245,13 +245,14 @@
     "Disaster Tides"
    ],
    "automation": "automated",
-   "rev": "d364c82833",
+   "rev": "08802b43db",
    "learnSpells": {
     "activity": "HydroSpellLearn1",
     "n": 2,
     "max": 4
    },
-   "automationNotes": "Choose one benefit each time you take it. Piercing Water attacks and, on a hit, asks for the Constitution save. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they are about water."
+   "automationNotes": "Choose one benefit each time you take it. Piercing Water attacks and, on a hit, asks for the Constitution save. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they are about water.",
+   "repeat": {}
   }
  },
  "effects": [

@@ -37,9 +37,9 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "automationNotes": "Pachinko attacks outside the domain: 30 ft, +CE mod damage, −1 CE (Green Balls free). No Expectation.",
+   "automationNotes": "The Pachinko Attacks can be used outside your domain, up to 30 ft, without Expectation. All of them deal your CE modifier as extra damage and cost 1 CE less: the Green Balls are free and the others cost at least 1.",
    "automation": "automated",
-   "rev": "63916841b5"
+   "rev": "a232c265db"
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",

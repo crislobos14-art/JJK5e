@@ -175,7 +175,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -213,7 +213,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "cbb21ef86d"
+   "rev": "6b51c53a1f",
+   "repeat": {}
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

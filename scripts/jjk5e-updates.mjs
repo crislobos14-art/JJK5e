@@ -75,7 +75,10 @@ const KEEP_SYSTEM = ["quantity", "equipped", "attuned", "attunement", "prepared"
 // "copied": a Mimicry copy stays a copy (with its uses) when its source technique is updated from the compendium.
 // The rest is what happened to that item at the table: sealed spirits, days of rest, choices, stolen abilities, its own animation.
 const KEEP_JJK = ["lastScaling", "fractionalSpent", "copied", "originalName", "devouredCopy", "embodied", "extracted", "borrowed", "custom", "sealed", "resting", "lastSlash", "shattered", "foretelling",
-  "elementType", "reflexAbility", "fateExtra", "masteryOriginal", "openTechnique", "techniqueFeat", "autoRCTPool", "rctRegenRound", "ceLedger", "ceHistory", "ceUndo", "expansionReceipt", "personalFor", "anim", "animTheme"];
+  "elementType", "reflexAbility", "fateExtra", "masteryOriginal", "openTechnique", "techniqueFeat", "autoRCTPool", "rctRegenRound", "ceLedger", "ceHistory", "ceUndo", "expansionReceipt", "personalFor", "anim", "animTheme",
+  "learnedFrom", "castAt", "broken", "fromFeat", "chosen", "blocks", "condensed", "usesBase"];
+/** Effects that the module writes on an item from what its owner chose or from its scores: the compendium does not have them. */
+const ownEffect = (e) => !!(e?.flags?.jjk5e?.choice || e?.flags?.jjk5e?.kind === "ceScore");
 /** Items that a feature has turned into something else: an update would undo it, so they wait until they are themselves again. */
 const TRANSFORMED = ["weaponImbued", "armorImbued", "transformed", "transformedFrom", "constructed", "totalityMade"];
 const isTransformed = (item) => TRANSFORMED.some((key) => item?.flags?.jjk5e?.[key]);
@@ -115,6 +118,8 @@ function freshData(item, fresh) {
     const o = old.system.advancement?.[id];
     if (o?.value !== undefined) adv.value = o.value;
   }
+  // An advancement that the compendium no longer has, but that already wrote its points on the sheet: it stays, so removing the item takes them back.
+  for (const [id, o] of Object.entries(old.system.advancement ?? {})) if (!data.system.advancement?.[id] && Object.values(o?.value?.assignments ?? {}).some((n) => Number(n) > 0)) (data.system.advancement ??= {})[id] = o;
   // CE ability swap (chooseCEAbility rewrites @abilities.<old>.mod in item formulas).
   const choice = item.actor?.getFlag(MODULE_ID, "ceAbility");
   if (choice === "wis" || choice === "cha") {
@@ -126,6 +131,8 @@ function freshData(item, fresh) {
   const flags = foundry.utils.deepClone(old.flags ?? {});
   flags.jjk5e = foundry.utils.deepClone(data.flags?.jjk5e ?? {});
   for (const k of KEEP_JJK) if (old.flags?.jjk5e?.[k] !== undefined) flags.jjk5e[k] = old.flags.jjk5e[k];
+  // The CE maximum of a pact comes from what its owner chose.
+  if (flags.jjk5e.chosen && old.flags?.jjk5e?.ceMaxBonus !== undefined) flags.jjk5e.ceMaxBonus = old.flags.jjk5e.ceMaxBonus;
   if (flags.jjk5e.reversal && old.flags?.jjk5e?.reversal && old.flags.jjk5e.gmGranted === true) flags.jjk5e.gmGranted = true;
   return { data, flags, old };
 }
@@ -143,7 +150,7 @@ async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
   const forced = (v) => (R ? R.create(v) : v);
   // Embedded effects: the compendium ones, keeping the on/off state of toggles the player set.
   const keepDisabled = new Map((old.effects ?? []).map((e) => [e._id, e.disabled]));
-  const effects = (data.effects ?? []).map((e) => (keepDisabled.has(e._id) && e.transfer ? { ...e, disabled: keepDisabled.get(e._id) } : e));
+  const effects = [...(data.effects ?? []).map((e) => (keepDisabled.has(e._id) && e.transfer ? { ...e, disabled: keepDisabled.get(e._id) } : e)), ...(old.effects ?? []).filter(ownEffect)];
   try {
     if (!R) throw new Error("ForcedReplacement unavailable");
     await item.update({
@@ -237,7 +244,7 @@ export async function updateAutomation(actor, { prompt = true, allowUndo = true 
     const oldEffects = before.effects ?? [], nextEffects = fresh.effects ?? [];
     // What a new version of the module retired goes away with the update; what the table added asks first.
     const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities) && !RETIRED.has(id)).map(id => oldActivities[id].name ?? id);
-    const extraEffects = oldEffects.filter(e => !nextEffects.some(next => next._id === e._id) && !RETIRED.has(e._id)).map(e => e.name);
+    const extraEffects = oldEffects.filter(e => !ownEffect(e) && !nextEffects.some(next => next._id === e._id) && !RETIRED.has(e._id)).map(e => e.name);
     plans.push({id:item.id, name:item.name, fresh, before, removed, extraEffects});
   }
   let selected = plans;

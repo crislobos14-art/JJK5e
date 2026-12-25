@@ -70,6 +70,9 @@ import { connectOutcomes } from "./jjk5e-outcomes.mjs";
 import { connectSeance } from "./jjk5e-seance.mjs";
 import { connectDamageRules } from "./jjk5e-damage-rules.mjs";
 import { connectSpaceLight } from "./jjk5e-space-light.mjs";
+import { connectFeatGain } from "./jjk5e-feat-gain.mjs";
+import { connectFeatSteps } from "./jjk5e-feat-steps.mjs";
+import { connectFeatChoices } from "./jjk5e-feat-choices.mjs";
 import { connectPlaces } from "./jjk5e-places.mjs";
 import { connectZones } from "./jjk5e-zones.mjs";
 import { connectArcana, spellForEnergy } from "./jjk5e-arcana.mjs";
@@ -592,6 +595,8 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
       && actor.items.some((i) => i.effects?.some((e) => e.flags?.jjk5e?.refinedCostHalf && liveWard(e)))) {
     base = Math.ceil(base / 2);
   }
+  // Pachinko Manifest: 1 CE less for the Pachinko Attacks; only the Green Balls get down to 0.
+  if (base > 0 && actor && Object.hasOwn(PACHINKO_GAIN, activity.id) && hasFeatureNamed(actor, "Pachinko Manifest")) base = PACHINKO_GAIN[activity.id] === 10 ? 0 : Math.max(1, base - 1);
   // 2.88 Master of Receipts (Contractual Recreation): materializing from a receipt costs half, rounded up.
   if (base > 1 && actor && isRecreation(activity) && hasFeatureNamed(actor, "Master of Receipts")) base = Math.ceil(base / 2);
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
@@ -832,7 +837,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const signature = !scaling && !maximumMode && actor?.getFlag?.(MODULE_ID,"signatureMove");
   const freeSignature = signature && signature.itemId === activity.item.id && signature.activityId === activity.id &&
     hasSignature(actor) && eligibleSignature(activity);
-  const domainWaivesCE = freeSignature || QUICKEN?.isFree(actor, activity, usage) || RULES?.freeNow(activity) || MASTERY?.freeSwap(actor, activity) || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = freeSignature || QUICKEN?.isFree(actor, activity, usage) || RULES?.freeNow(activity) || FEAT_STEPS?.free(actor, activity) || MASTERY?.freeSwap(actor, activity) || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
@@ -3544,8 +3549,11 @@ function missingPrereqs(actor, item, context) {
   // Heavenly Restriction (Rules of Thumb): no cursed energy, so no feat that uses or manipulates it.
   const CE_FEATS = ["jjkCursedEnergy", "jjkBarrier", "jjkRCT", "jjkTechnique", "jjkCursedTechnique"];
   if (actor && (context?.heavenly ?? isHeavenlyOnly(actor)) && item.type === "feat" && CE_FEATS.includes(item.system?.type?.subtype)) return [t("Feats.NoCE")];
-  if (!item.flags?.jjk5e?.prereq && !item.flags?.jjk5e?.heavenlyPact && !item.flags?.jjk5e?.profaneCost && !item.flags?.jjk5e?.bodyCost) return [];
-  const missing = [];
+  // «They are ineligible for Cursed Energy, Barrier, or Innate Technique feats» (Reverse Cursed Energy Generation).
+  if (actor && item.type === "feat" && ["jjkCursedEnergy", "jjkBarrier", "jjkTechnique"].includes(item.system?.type?.subtype) && hasReverseEnergyPact(actor)) return [t("Gain.Pact")];
+  const taken = actor ? FEAT_GAIN?.problems(actor, item) ?? [] : [];
+  if (!item.flags?.jjk5e?.prereq && !item.flags?.jjk5e?.heavenlyPact && !item.flags?.jjk5e?.profaneCost && !item.flags?.jjk5e?.bodyCost) return taken;
+  const missing = [...taken];
   const names = context?.names ?? new Set([...actor.items].flatMap((i) => [normName(i.name), normName(baseName(i))]));
   for (const group of pre.features ?? []) {
     if (!group.some((n) => names.has(normName(n)))) missing.push(group.join(t("Feats.Or")));
@@ -3579,12 +3587,12 @@ function missingPrereqs(actor, item, context) {
     const have = breakthroughTotal(actor);
     if (have < pre.breakthroughs) missing.push(t("Feats.Breakthroughs", { need: pre.breakthroughs, have }));
   }
-  const pp = Number(item.flags?.jjk5e?.profaneCost) || 0;
+  const pp = FEAT_GAIN?.price(actor, item) ?? (Number(item.flags?.jjk5e?.profaneCost) || 0);
   if (pp && !actor.getFlag?.(MODULE_ID, "cursedPhysiology") && !actor.items.some((i) => Number(i.flags?.jjk5e?.profaneCost) > 0)) {
     missing.push(t("Feats.NeedPhysiology"));
   }
   if (pp) {
-    const used = actor.items.reduce((s, i) => s + (Number(i.flags?.jjk5e?.profaneCost) || 0), 0);
+    const used = FEAT_GAIN?.spent(actor) ?? actor.items.reduce((s, i) => s + (Number(i.flags?.jjk5e?.profaneCost) || 0), 0);
     const budget = characterLevel(actor) + (Number(actor.getFlag?.(MODULE_ID, "profaneBonus")) || 0);
     if (used + pp > budget) missing.push(t("Feats.Profane", { need: pp, have: budget - used }));
   }
@@ -3645,6 +3653,7 @@ function ceClass(actor) {
 }
 
 /** Value of a class ScaleValue advancement at a given level (number scale). */
+const advancementsOf = (item) => { const adv = item?.system?.advancement; return Array.isArray(adv) ? adv : Object.values(adv?.contents ? Object.fromEntries(adv.contents.map((a) => [a.id, a])) : adv ?? {}); };
 function classScaleAt(cls, identifier, level) {
   const adv = cls?.system?.advancement;
   const list = Array.isArray(adv) ? adv : Object.values(adv?.contents ? Object.fromEntries(adv.contents.map((a) => [a.id, a])) : adv ?? {});
@@ -3675,6 +3684,11 @@ function onPreCreateItem(item, data, options, userId) {
   if (game.user.isGM) {
     if (item.flags?.jjk5e?.reversal && !reversalRequirements(actor, item)) {
       item.updateSource({ "flags.jjk5e.gmGranted": true });
+    }
+    // The GM can give any feat: it only tells what the rules ask for. Its costs, uses and limits stay the same.
+    if (setting("checkPrereqs") && !options?.jjk5eSkipPrereq && !options?.isAdvancement && !options?.jjk5eSync && actor.type === "character" && item.type === "feat" && item.system?.type?.value === "feat") {
+      const list = missingPrereqs(actor, item);
+      if (list.length) ui.notifications.info(t("Gain.ByGM", { name: item.name, list: list.join("; ") }), { permanent: false });
     }
     return;
   }
@@ -4158,7 +4172,9 @@ async function applyCEEffects(actor) {
       }
       if (dirty) await effect.update(fxChanges(changes));
     }
-    const bonus = Number(item.flags?.jjk5e?.ceScoreBonus) || 0;
+    // Taken through dnd5e's advancement before 3.56, the feat already wrote its point on the sheet: it does not count twice.
+    const written = advancementsOf(item).some((a) => a.type === "AbilityScoreImprovement" && Object.values(a.value?.assignments ?? {}).some((n) => Number(n) > 0));
+    const bonus = written ? 0 : Number(item.flags?.jjk5e?.ceScoreBonus) || 0;
     const existing = item.effects?.find((e) => e.flags?.jjk5e?.kind === "ceScore");
     if (!bonus || !Number.isFinite(bonus)) {
       if (existing) await existing.delete();
@@ -4166,11 +4182,13 @@ async function applyCEEffects(actor) {
     }
     const key = `system.abilities.${ab}.value`;
     const data = { name: `${item.name}: CE score +${bonus}`, img: item.img, transfer: true, disabled: false,
-      changes: [{ key, mode: 2, value: String(bonus), priority: null }], flags: { jjk5e: { kind: "ceScore" } } };
+      changes: [{ key, mode: 2, value: String(bonus), priority: null }], flags: { jjk5e: { kind: "ceScore", capAt: { n: bonus, max: 20 } } } };
     if (!existing) await item.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
-    else if (effChanges(existing)[0]?.key !== key || Number(effChanges(existing)[0]?.value) !== bonus)
-      await existing.update({name:data.name,...fxChanges(data.changes)});
+    else if (effChanges(existing)[0]?.key !== key || Number(existing.flags.jjk5e.capAt?.n) !== bonus)
+      await existing.update({name:data.name,...fxChanges(data.changes),"flags.jjk5e.capAt":{ n: bonus, max: 20 }});
   }
+  await FEAT_GAIN?.capScores(actor);
+  await FEAT_GAIN?.raiseUses(actor);
 }
 
 async function chooseCEAbility(actor) {
@@ -8621,7 +8639,7 @@ function registerMidiHooks() {
     if (domainWard(target) || barrierMarkerMeta(target)) return false;
     return !!state && !!target && insideDomain(state, target);
   };
-  INFINITY = connectInfinity({ MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor),
+  INFINITY = connectInfinity({ originItem, MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor),
     feetBetween: (a, b) => tokenFeet(a, b) });
   // Midi decides each target's hit here (after cover, AC bonuses and reactions).
   Hooks.on("midi-qol.premades.checkHitTarget", (hitCheck) => {
@@ -11738,8 +11756,10 @@ async function syncReverseEnergyPact(actor) {
   if (!actor?.isOwner || !hasReverseEnergyPact(actor) || isCursedSpiritPC(actor)) return false;
   const classFeatures = ["Reverse Cursed Technique", "Reverse Cursed Technique (Healing Pool)"];
   const feats = ["Cursed Technique Reversal", "Reverse Cursed Technique Output"];
-  for (const name of classFeatures) await grantByName(actor, "jjk5e-class-features", name);
-  for (const name of feats) await grantByName(actor, "jjk5e-feats", name);
+  // What the pact gives leaves with it: «If the limitations of the Heavenly Pact are superseded, anything gained becomes null».
+  const pact = findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
+  for (const name of classFeatures) await FEAT_GAIN?.own(await grantByName(actor, "jjk5e-class-features", name), pact);
+  for (const name of feats) await FEAT_GAIN?.own(await grantByName(actor, "jjk5e-feats", name), pact);
   if (hasCompleteRCT(actor)) { await syncRCTStrength(actor); await syncReversals(actor); }
   return hasCompleteRCT(actor);
 }
@@ -13789,7 +13809,7 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
     ?.catch?.((err) => reportError("damage reaction", err));
 });
-let CARDS = null, LEFTOVERS = null, PLACES = null, ZONES = null, FEATS = null, ARCANA = null, REALM = null;
+let CARDS = null, LEFTOVERS = null, PLACES = null, ZONES = null, FEATS = null, ARCANA = null, REALM = null, FEAT_GAIN, FEAT_CHOICES, FEAT_STEPS;
 const placesEngine = () => PLACES;
 const resolvingDamage238 = new Set();
 async function useDamageReaction(actorUuid, itemId, lost) {
@@ -14580,7 +14600,8 @@ const CONVERGENCE_CHARGE = "qNvp8X1IeGQJn56M";
 async function paidTechniqueState(actor, activity, usage, trackers) {
   if (!actor?.isOwner) return;
   const serial = trackers?.serializeTracker ?? queueCE;
-  if (pachinkoItem(activity) && Object.hasOwn(PACHINKO_GAIN, activity.id)) {
+  // Pachinko Manifest: «These attacks do not build Expectation» outside the domain.
+  if (pachinkoItem(activity) && Object.hasOwn(PACHINKO_GAIN, activity.id) && (domainOpen(activity.actor ?? activity.item.actor) || !hasFeatureNamed(activity.actor ?? activity.item.actor, "Pachinko Manifest"))) {
     const step = PACHINKO_GAIN[activity.id];
     if (trackers?.act && trackers?.trackersFor && actor.getFlag(MODULE_ID,"technique")==="Pachinko Fever" &&
         trackers.trackersFor(actor).some(def => def.id==="expectation" && def.quick?.includes(step))) {
@@ -16177,7 +16198,15 @@ Hooks.on("dnd5e.preRollFormulaV2", (config) => {
   if (!actor || baseName(activity.item) !== "Cursesight" || !config.rolls?.[0]) return;
   const bonus = (hasFeatureNamed(actor, "Cursed Energy Perception") ? 5 : 0) +
     (hasFeatureNamed(actor, "Greater Cursesight (2 PP)") ? greaterCursesightBonus(characterLevel(actor)) : 0);
-  if (bonus) (config.rolls[0].parts ??= []).push(String(bonus));
+  const parts = config.rolls[0].parts ??= [];
+  if (bonus) parts.push(String(bonus));
+  // Closed Circuit: «creatures have disadvantage on checks to directly detect you through your cursed energy», and −5 while hidden.
+  const target = [...(game.user?.targets ?? [])].map((tk) => tk?.actor ?? tk?.document?.actor).find((a) => a && a !== actor);
+  if (target && [...(target.items ?? [])].some((i) => i.flags?.[MODULE_ID]?.hardToSense)) {
+    const at = parts.findIndex((p) => /\b1d20\b/.test(String(p)));
+    if (at >= 0) parts[at] = String(parts[at]).replace(/\b1d20\b/, "2d20kl");
+    if (featEffects(target, "hiddenCE").length) parts.push(`-${Math.max(...featEffects(target, "hiddenCE").map((e) => Number(e.flags?.[MODULE_ID]?.hiddenCE) || 0))}`);
+  }
 });
 onHook("dnd5e.preUseActivity", (activity, usage) => {
   const item = activity?.item, actor = activity?.actor ?? item?.actor, flags = item?.flags?.[MODULE_ID];
@@ -16480,7 +16509,7 @@ Hooks.once("ready", () => {
       const attackerBlindsight = Number(senses?.ranges?.blindsight ?? senses?.blindsight) || 0;
       const turnActor = game.combat?.combatant?.actor;
       for (const target of targets) {
-        const names = bodyRuleNames(target);
+        const names = [...bodyRuleNames(target), ...(FEAT_CHOICES?.unseen(target) ? [BODY.minorPrecog] : [])];
         if (!names.length) continue;
         const rule = reactionAttackRule({ targetNames: names, isReaction, targetsTurn: !!turnActor && turnActor === target, attackerBlindsight });
         if (rule.block) {
@@ -16798,6 +16827,15 @@ CRAFTS = connectCrafts({ poolValueOf: (actor) => { const pool = findPool(actor);
 CORRECTIONS = connectCorrections({ cards: CARDS, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, rewind: REWIND, midiActive, deciders, offer: OPENINGS.offer,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
 
+// 3.56: what comes and goes with a feat (scripts/jjk5e-feat-gain.mjs) and the tables that a feat makes its owner choose from (scripts/jjk5e-feat-choices.mjs).
+FEAT_GAIN = connectFeatGain({ changesOf: effChanges, fxChanges, MODULE_ID, t, onHook, reportError, baseName, normName, characterLevel, pickFeat, grantByName, reversalOpen: reversalRequirements, keepsRCT: (actor) => !!actor.getFlag(MODULE_ID, "rctUnlocked") || supportSpecialistLevel(actor) > 0 });
+FEAT_CHOICES = connectFeatChoices({ MODULE_ID, t, esc, chat, onHook, reportError, fxData, changesOf: effChanges, baseName, characterLevel, activityCost, gradeLabel, rescale: applyScaling,
+  gives: async (actor, item, name) => FEAT_GAIN.own(await grantByName(actor, "jjk5e-feats", name), item) });
+
+FEAT_STEPS = connectFeatSteps({ MODULE_ID, t, esc, chat, onHook, reportError, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, hasFeatureNamed, updateActivity: updateOutputActivity, aim: aimAt, actorToken, midiActive, reactionSpent, clearReaction,
+  corruptionOf: corruptionTotalOf, spirits: { available: availableUzumakiSpirits }, extract: (actor, list) => UZUMAKI_TAKE.extract(actor, list), domainOpen, pachinko: (id) => Object.hasOwn(PACHINKO_GAIN, id ?? ""),
+  diceOf: (activity) => { const level = technicalLevel(activity.actor ?? activity.item.actor); return 1 + [6, 11, 18].filter((n) => level >= n).length; } });
+
 // 3.55: places chosen on the map (scripts/jjk5e-places.mjs) and areas that stay (scripts/jjk5e-zones.mjs).
 PLACES = connectPlaces({ MODULE_ID, t, esc, chat, vows: (actor) => getVows(actor).filter((v) => v.active && !v.broken).length, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, insideDomain, levelOf: technicalLevel,
   energy: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
@@ -16839,7 +16877,7 @@ connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isAct
 LIMITS = connectLimits({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
   fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction,
   bonusLeft: (actor, state) => !state.bonus || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus,
-  lastAttack: (actor) => lastAttackV6.get(actor)?.act, latestCEUndo, reactionSpent, clearReaction });
+  lastAttack: (actor) => lastAttackV6.get(actor)?.act, latestCEUndo, reactionSpent, clearReaction, ceMod, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
 
 // 3.52: the parts of this file that live in their own modules. They run only after everything here has loaded.
 linkCreator({ ICONS, SUMMON_FOLDER, actorTechniques, canonicalTechnique, chooseCEAbility, chooseTechnique, confirmDialog, docClass, esc, featFitsTechnique, fillHotbar, findPool, isHeavenlyOnly, isMeleeWeapon, jjkPack, missingPrereqs, normName, pickFeat, poolMax, preferredCompendia, promptField, renderSoon, reportError, requireActor, setting, t, ui, viaGM });

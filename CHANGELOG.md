@@ -1,4 +1,31 @@
 # Changelog
+## 3.56.0 - Feats: requirements, repetitions, tables of choices and feats that did nothing
+
+**Taking and removing feats**
+- A feat that the manual lets you take once is refused the second time. The 17 that can be repeated are offered again, with their limits: once for every 3 levels, up to four times, or 2 Profane Points more each time.
+- When the GM gives a feat whose requirements are not met, a notice says what is missing. The feat stays, with its costs and limits.
+- Removing a feat takes away what it put on its owner and what it gave: the feats of a pact or of an understanding, languages, its container if it is empty.
+- The Reverse Cursed Energy pact makes its owner ineligible for the feats that the manual forbids.
+
+**Fixed numbers**
+- Immense Cursed Energy added 2 to the score instead of 1. Old characters are not touched twice.
+- The feats that give +1 to a score never take it over 20.
+- Size Increase now changes the size, the token and the dice of unarmed strikes.
+
+**Tables of choices**
+- Heavenly Pact: Limited Cursed Energy, Limited Physical Potential and Evolutionary Constraint open a window with the table of the manual. The module applies points, hit points, CE maximum, speed, size, AC and what can no longer be used.
+- Linguist chooses its languages. General, Cursed Energy and Technique Understanding give their feat. Greater Affinity replaces the old affinity.
+
+**Feats that said automatic and were not**
+- Pachinko Manifest, Beginner's Luck, Blessing of Fortune, Comet Reactions, Musical Climax, Disassembly, Hands of Madness and Minimum: Uzumaki now do what the manual says. Effective Marking has its additional reactions.
+- Combat IQ gives the reaction back, and Iceshape adds its cold once a turn.
+- Archangel's Present is marked as manual and Gunner as partial.
+
+**Other feats**
+- Alert ignores surprise and unseen attackers. Actor, Keen Mind, Tool Maker, Dual Wielder, Closed Circuit, Retrograde Station and Communication Puppets finish on their own.
+- The simpler Simple Domain, Infinity, Voracity and Falling Blossom Emotion of Creeps and Curses use the engines of the full ones.
+- `docs/inventario-dotes.md` lists the 397 feats with type, source, requirements, cost, activation, duration, frequency and state.
+
 ## 3.55.0 - Innate techniques: places on the map, areas that stay, Ten Shadows and Limitless complete
 
 **On the map**

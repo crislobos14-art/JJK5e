@@ -22,7 +22,7 @@
   "requirements": "An elemental damage attack",
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   },
   "activities": {
    "V73ZYVyEa3v2DyUK": {
@@ -64,10 +64,11 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "413fb1d76f",
+   "rev": "96acc18923",
    "automationNotes": "Use it once to choose the type. Your techniques and spells of that type ignore resistance and count each 1 on a damage die as a 2.",
    "automation": "automated",
-   "elementChoice": "V73ZYVyEa3v2DyUK"
+   "elementChoice": "V73ZYVyEa3v2DyUK",
+   "repeat": {}
   }
  },
  "folder": "EtgHYidIGv42ylfo",

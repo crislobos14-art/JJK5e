@@ -238,3 +238,6 @@ Primera de las cuatro versiones pedidas. Sigue la 3.55.0 con las técnicas innat
 
 ## 3.55.0 · Técnicas innatas
 Segunda de las cuatro versiones pedidas. Sigue la 3.56.0 con las dotes.
+
+## 3.56.0 · Dotes
+Tercera de las cuatro versiones pedidas. Sigue la 3.57.0 con las reacciones.

@@ -65,6 +65,10 @@ jobs:
         run: node tools/audit-techniques.mjs --check
       - name: Automation coverage matrix is up to date (docs/matriz-automatizacion.md)
         run: node tools/coverage-matrix.mjs --check
+      - name: What stays with the table and the inventory of feats are up to date
+        run: |
+          node tools/table-report.mjs --check
+          node tools/feat-inventory.mjs --check
       - name: Static checks of compendium activities and effects
         run: python3 tools/validate-packs.py
       - name: Build Foundry compendium packs

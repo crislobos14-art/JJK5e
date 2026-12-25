@@ -8,8 +8,8 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 |---|---|
 | 3.54.0 Estabilidad y transacciones | hecha: 2204 pruebas, 0 fallan |
 | 3.55.0 Técnicas innatas | hecha: 2224 pruebas, 0 fallan |
-| 3.56.0 Dotes | en curso |
-| 3.57.0 Reacciones | pendiente |
+| 3.56.0 Dotes | hecha · suite completa: 2244 pasan, 0 fallan (emulador) |
+| 3.57.0 Reacciones | en curso |
 
 ## Hallazgos de la 3.54.0
 - Deshacer restaba diferencias. Si algo posterior había topado con 0 o con el máximo de PG, el resultado salía mal. Confirmado en el emulador.
@@ -26,3 +26,14 @@ Línea base en 3.53.0: 2196 pruebas pasan, 0 fallan. Técnicas: 505 rasgos con m
 - Ningún shikigami del compendio tiene fórmulas de daño a medida: el cálculo de dados de Totality los cubre todos.
 - Técnicas: 505 rasgos, 475 automatizados, 16 parciales, 13 asistidos, 1 manual. La razón de cada uno está en `docs/pendientes-mesa.md`.
 - Los 16 parciales siguen así por fichas que el manual no da (Ryu, Ember Insects, lobo de Sgraffito), textos ambiguos (Gavel, Extreme Opposites) o datos que el mapa no tiene (techos, luz, objetos mágicos).
+
+## Hallazgos de la 3.56.0
+- `tools/emulator/feats.mjs` pone y quita las 397 dotes, con y sin usarlas. Ninguna deja rastro, ninguna crece al recalcular la ficha.
+- Immense Cursed Energy sumaba 2: la mejora de dnd5e y el efecto del módulo. Venía de la 1.19.
+- Las dotes repetibles no se volvían a ofrecer: ninguna tenía `prerequisites.repeatable`.
+- Los +1 «hasta 20» pasaban de 20.
+- Size Increase no cambiaba el tamaño ni los dados, aunque decía automática.
+- Una búsqueda de dotes automáticas sin nada en el código encontró nueve que no hacían nada. Están hechas, salvo Archangel's Present (manual) y la competencia de Gunner (parcial).
+- Al quitar una dote quedaban sus efectos: 70 dotes lo hacían en el emulador.
+- El emulador trataba cualquier `options.ignore` como «ignora todo». Ahora distingue tipos y degradaciones, como dnd5e.
+- Dotes: 397, 336 automáticas, 37 parciales, 14 asistidas, 10 manuales.

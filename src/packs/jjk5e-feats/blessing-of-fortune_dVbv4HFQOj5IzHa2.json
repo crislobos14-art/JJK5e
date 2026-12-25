@@ -38,7 +38,8 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "any",
+     "override": true
     },
     "target": {
      "affects": {
@@ -75,7 +76,9 @@
     "dDn14mENHutzpIc0": 1
    },
    "automation": "automated",
-   "rev": "dbe618b50b"
+   "rev": "77438f6e3b",
+   "deathSave": "dDn14mENHutzpIc0",
+   "automationNotes": "Target whoever has just failed a death save, or nobody if it was you: it regains 1 hit point and its death saves start over. It spends 1 Miracle and 1 CE."
   }
  },
  "folder": "Ja2gS6J7aZ9mXHwS",

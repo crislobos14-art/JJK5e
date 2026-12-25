@@ -203,7 +203,7 @@
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -222,7 +222,7 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "069e73f4f6",
+   "rev": "f54fe1b78f",
    "automation": "assisted",
    "automationNotes": "Use the option you chose. Shadow Skulker gives full cover for your CE modifier in rounds; one action moves you to a shadow within 10 ft, and coming out ends the cover. Shadow Envoy charges its CE: you and the GM set the trigger, and then you use Shadow Strike, with advantage if the target is unaware, or read the five words. The two spells are chosen in the compendium browser and cost their level in CE.",
    "goes": {
@@ -242,7 +242,8 @@
     "activity": "ShadowUserSpell2",
     "n": 2,
     "max": 4
-   }
+   },
+   "repeat": {}
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",
