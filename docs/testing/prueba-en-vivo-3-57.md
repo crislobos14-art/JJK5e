@@ -26,3 +26,16 @@ No se ha probado en Foundry: todo lo de abajo se comprobó en el emulador del re
 | Huevo | Parthenogenesis, baja a 0 PG y falla tres salvaciones de muerte. | Una tarjeta ofrece el nuevo cuerpo, con la mitad de los PG y la EM que quedaba. |
 | Regression | En combate, muévete y úsalo. | La ficha vuelve adonde empezó el turno. |
 | Cono desviado | Supera la salvación de un cono con Sky Shape Improvement. | Nadie del área conserva el daño. El DJ decide adónde va. |
+
+## 3.57.1
+
+Con Midi-QOL y con un jugador que ataca desde su cliente mientras el DJ está conectado.
+
+| Qué | Pasos | Debe pasar |
+|---|---|---|
+| Resistencia ignorada | Un personaje con Elemental Adept o garras Pure ataca a alguien resistente a ese daño. | Pierde el daño entero. |
+| Golpes Imparables | Un jugador lo activa e impacta a alguien resistente. | Pierde el daño entero y el efecto se va una sola vez. |
+| Linked Suffering | Un jugador hiere a una de las dos criaturas unidas. | Cada una pierde la mitad. |
+| Take the Hit | Una criatura con el efecto recibe el golpe de un jugador. | Pierde el doble y el efecto se va. |
+| Chanting dos veces | Recita un ataque y úsalo dos veces contra alguien resistente. | Solo el primero pasa la resistencia. |
+| Chanting con concentración | Recita una técnica que necesita concentración y úsala. | Se cobra una vez y no sale el aviso de EM perdida. |

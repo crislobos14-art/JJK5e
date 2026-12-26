@@ -232,7 +232,7 @@ export function connectExtras(d) {
     if (!Array.isArray(damages) || options?.midiUndo || options?.jjk5eReaction || !hasFeatureNamed(actor, NO_HEALING) || !damages.some((x) => x.type === "healing")) return;
     const activity = options?.originatingMessage?.getAssociatedActivity?.(), item = activity?.item, name = baseName(item);
     if (!activity || !(flags(item).technique || /Reverse Cursed|Reverse Technique|Healing Pool/i.test(name ?? ""))) return;
-    const steps = Number(options.originatingMessage.flags?.dnd5e?.scaling) || 0, cost = Math.max(0, Math.floor((Number(activityCost(activity)) || 0) + steps * (Number(flags(item).ceSteps?.[activity.id]) || 0)));
+    const steps = Number(options.originatingMessage.flags?.dnd5e?.scaling ?? options.originatingMessage.system?.scaling) || 0, cost = Math.max(0, Math.floor((Number(activityCost(activity)) || 0) + steps * (Number(flags(item).ceSteps?.[activity.id]) || 0)));
     for (const x of damages) if (x.type === "healing") Object.assign(x, { value: cost, type: "necrotic" });
     if (Number.isFinite(damages.amount)) damages.amount = damages.reduce((sum, x) => sum + (["temphp", "maximum"].includes(x.type) ? 0 : Number(x.value) || 0), 0);
   }));

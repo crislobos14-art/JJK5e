@@ -122,6 +122,19 @@ import { linkCorruption, corruptionDelta, queueCorruption, addMentalCorruption, 
 import { linkSpirits, VENGEFUL_SUMMONS, VENGEFUL_TECHNIQUE, hasStrongerBond, manifestationCEMod, hasManifestedSpirit, strongerBondChoices, chooseStrongerBond, refreshStrongerBond, MIMICRY_REPLICATE, mimicryClawTarget, mimicryPlan, promptMimicry, mimicrySummonCRAllowed, replicateTechnique, copyRefusal, mimicryBaseUseAllowed, spendMimicryUse, availableUzumakiSpirits, validUzumaki, spiritReserveOf, spiritCopyData, deploySpirit277, selectedAbsorptionTarget, absorbTargets, SPIRIT_APP, openSpiritReserve } from "./jjk5e-spirits.mjs";
 import { linkRulings, spendTurnV6, lastAttackV6, ratioV6, esFive, markedV6, beatV6, dancingV6, prepareFiveV6, damageFiveV6, virtualMassV6, massStrikeV6, offBeatV6, limitedBeatV6, refreshBeatTargetsV6, nailGateV6, nailRecordV6, resonanceLossV6, offerMassImpactV6, bloodLimitV6, bloodKnownV6, bloodPlayerV6, firstUse237, infinity237, eventReady237, sixGateV6, sixSelectV6, activityLabel, prepareSixV6, validTravel237, commitSixV6, damageSixV6, timedMindset, mindsetUnavailable, incrementRush, resolveRushWorkflow, mindsetAttack, protectJust, resolveMindsetRoll, MINDSET_BUSY, useMindset, applyBalanced, vengefulLabel, prepareVengeful, consumeVengeful, allyLabel, allyChanges, validAllyForm, confirmAllyForm, chooseAllyForm, sensoryCheck, hasSignature, eligibleSignature, chooseSignatureMove, creativeUsage, creativePlanOf, castDuration, creativePriceLabel, selectedCreativeTargets, chooseCreativeTargets, launchCreativity } from "./jjk5e-rulings.mjs";
 
+/**
+ * Which card a hit comes from, for every damage rule below. dnd5e's card names it; Midi-QOL calculates with `midi.itemCardUuid` alone and only
+ * puts the message on the options when the GM applies them. It goes on here the way Midi does, not enumerable, so nothing more travels.
+ */
+function nameDamageCard(options) {
+  if (!options || typeof options !== "object" || options.originatingMessage || typeof options.midi?.itemCardUuid !== "string") return;
+  let card = null;
+  try { card = fromUuidSync(options.midi.itemCardUuid); } catch { /* a card that is gone */ }
+  if (card?.documentName === "ChatMessage" || card?.getAssociatedActivity) Object.defineProperty(options, "originatingMessage", { value: card, enumerable: false, configurable: true, writable: true });
+}
+// First of all the listeners: the others read the message.
+Hooks.on("dnd5e.preCalculateDamage", (_actor, _damages, options) => { nameDamageCard(options); });
+
 const DATA_VERSION = "1.25.2";
 const FOLDER_NAME = "JJK 5e V.6";
 const ICONS = `modules/${MODULE_ID}/icons`;
@@ -11841,12 +11854,16 @@ function optionalDamage(actor, damages, options) {
     if (Number.isFinite(damages.amount)) damages.amount=Math.trunc(damages.amount+final-original);
     DAMAGE_PENDING.set(actor.uuid,{notes,applied});
   } else DAMAGE_PENDING.delete(actor.uuid);
+  // With Midi-QOL another client applies the damage: what was used up goes on the options, which are copied to it.
+  if (options && (notes.length || options.jjkOptional)) options.jjkOptional = [...(options.jjkOptional ?? []).filter(row => row.of !== actor.uuid), ...(notes.length ? [{ of: actor.uuid, notes, ids: applied.map(e => e.id) }] : [])];
 }
 
 const DAMAGE_PENDING = new Map();
 /** The damage was really applied: use up Critical Saves / Take the Hit / Clash and report them once. */
-async function consumeOptionalDamage(actor) {
-  const pending = DAMAGE_PENDING.get(actor?.uuid);
+async function consumeOptionalDamage(actor, options) {
+  const row = options?.midiUndo ? null : options?.jjkOptional?.find?.(one => one.of === actor?.uuid);
+  const pending = DAMAGE_PENDING.get(actor?.uuid) ?? (row ? { notes: row.notes, applied: row.ids.map(id => actor.effects.get(id)).filter(Boolean) } : null);
+  if (row) options.jjkOptional = options.jjkOptional.filter(one => one !== row);
   if (!pending) return;
   const {notes,applied}=pending;
   DAMAGE_PENDING.delete(actor.uuid);
@@ -12797,7 +12814,7 @@ Hooks.once("ready", () => {
       options.jjk5eDamaged = true;
     }
   });
-  Hooks.on("dnd5e.applyDamage", (actor) => { consumeOptionalDamage(actor).catch((err) => reportError("optional damage", err)); });
+  Hooks.on("dnd5e.applyDamage", (actor, _amount, options) => { consumeOptionalDamage(actor, options).catch((err) => reportError("optional damage", err)); });
   onHook("updateActor", (actor, changes, options, userId) => {
     const b = options?.jjk5eHpBefore;
     if (options?.jjk5eDamaged && userId === game.user.id) consumeOptionalDamage(actor).catch((err) => reportError("optional damage", err));
@@ -15342,6 +15359,8 @@ function killerPainBonus(actor) {
 Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
   if (!Array.isArray(damages) || options?.isHealing) return;
   if (!damages.some((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0)) return;
+  // Midi can calculate each category on its own: the bonus is of the whole hit.
+  if (damages.some((d) => d.midiCategory) && !damages.some((d) => d.midiCategory === "defaultDamage")) return;
   const extra = killerPainBonus(actor);
   if (extra > 0) damages.push({ value: extra, type: "psychic", properties: new Set() });
 });

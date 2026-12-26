@@ -109,12 +109,13 @@ export function connectPayoffs(d) {
   onHook("dnd5e.preUseActivity", (activity, usage) => {
     const actor = actorOf(activity);
     if (!actor?.isOwner) return undefined;
+    CHANTED.delete(actor.uuid);
     if (chantOf(actor)?.released) later("chanting", actor.unsetFlag(ID, "chanting"));
     if (!chanting(actor)) return undefined;
     if (d.maximumMode(activity, usage) || (activity.id && flags(activity.item).domainActivity === activity.id)) return refuse("Payoff.ChantLimit");
     if (!recited(activity)) return undefined;
     const said = chantOf(actor), change = {};
-    CHANTED.set(actor.uuid, { item: activity.item.id, activity: activity.id, option: said.option, at: Date.now(), attack: true, damage: true, taken: new Set() });
+    CHANTED.set(actor.uuid, { item: activity.item.id, activity: activity.id, option: said.option, at: Date.now(), attack: true, damage: true });
     if (!dealsDamage(activity)) {
       const feet = Number(activity.range?.value), count = Number(activity.target?.affects?.count);
       if (said.option === "range" && feet > 0) change["range.value"] = 2 * feet;
@@ -123,6 +124,11 @@ export function connectPayoffs(d) {
     if (Object.keys(change).length) updateActivity(actor, activity, change);
     return undefined;
   }, { priority: -60, label: "chanting" });
+  // A technique with its own concentration ends the chanting's before the use is over: the GM has to know by then that nothing was wasted.
+  Hooks.on("dnd5e.activityConsumption", quiet("chanting", (activity) => {
+    const actor = actorOf(activity);
+    if (actor?.isOwner && nowOf(activity) && chantOf(actor) && !chantOf(actor).released) later("chanting", actor.setFlag(ID, "chanting", { ...chantOf(actor), released: true }));
+  }));
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity), now = CHANTED.get(actor?.uuid);
     if (!actor?.isOwner || !now || now.done || now.activity !== activity.id || now.item !== activity.item.id) return;
@@ -138,7 +144,7 @@ export function connectPayoffs(d) {
     const actor = effect?.parent, said = actor?.documentName === "Actor" ? chantOf(actor) : null;
     if (!said || !isActiveGM() || options?.jjkRewind || !effect.statuses?.has?.("concentrating") || !chantFocus(effect) || said.released) return;
     await actor.unsetFlag(ID, "chanting");
-    if (CHANTED.get(actor.uuid)?.done === false || (game.combat?.started && game.combat.round > (said.round ?? 0) + 1)) return;
+    if (game.combat?.started && game.combat.round > (said.round ?? 0) + 1) return;
     if (said.cost > 0) await d.spendCE(actor, said.cost, effect.name);
     await chat(actor, `<p>${t("Payoff.Wasted", { n: said.cost })}</p>`);
   });
@@ -174,8 +180,8 @@ export function connectPayoffs(d) {
     const activity = sourceOf(options), user = actorOf(activity), now = nowOf(activity);
     if (!user) return;
     const soften = (types) => { if (options.downgrade !== true) options.downgrade = new Set([...(options.downgrade instanceof Set ? options.downgrade : []), ...types]); };
-    // «only the first gains the benefits»: that is the first damage each creature takes from it.
-    if (now && (!now.taken.has(actor.uuid) || now.card === options.originatingMessage?.id)) { now.card ??= options.originatingMessage?.id; soften(damages.map((x) => x.type)); }
+    // «only the first gains the benefits»: the damage of the first card.
+    if (now && (!now.card || now.card === options.originatingMessage?.id)) { now.card ??= options.originatingMessage?.id; soften(damages.map((x) => x.type)); }
     const blow = isMelee(activity) ? live(user, (f) => f.unblockable).sort((a, b) => flags(b).unblockable - flags(a).unblockable)[0] : null;
     if (!blow) return;
     const traits = actor.system?.traits ?? {}, has = (key, type) => ["all", type].some((x) => new Set(traits[key]?.value ?? []).has(x)) && !blessed(traits[key], damages.find((x) => x.type === type));

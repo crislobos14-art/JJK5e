@@ -9,8 +9,8 @@
  *  - targetingComplete, preAttackRoll, preAttackRollConfig, preCheckHits, hitsChecked, AttackRollComplete,
  *    preDamageRoll, DamageRollComplete, preCheckSaves, preTargetSave, postCheckSaves, preTargetDamageApplication,
  *    RollComplete, and preAbort / postCleanup through the generic pre/post hooks.
- * Attack, hit check against AC, damage (critical doubles dice), saves with half damage on a success, damage through
- * actor.applyDamage (so dnd5e's hooks fire as with Midi 14), damageList entries, and the action/reaction flags API.
+ * Attack, hit check against AC, damage (critical doubles dice), saves with half damage on a success, damage calculated once and applied
+ * from a copy of its options, with dnd5e's hooks and without calculating again (as Midi 14 does), damageList entries, and the action/reaction flags API.
  *
  * Settings (MidiQOL.configSettings()) default to a full-automation table; change them in world.midiConfig.
  * Not emulated: OnUse/DamageBonus macros, templates and AoE targeting, reactions prompting, concentration checks,
@@ -84,6 +84,31 @@ export function installMidi(env) {
     "WaitForDamageRoll", "DamageRollComplete", "WaitForSaves", "SavesComplete", "AllRollsComplete", "ApplyDynamicEffects",
     "RollFinished", "Cleanup", "Completed", "Abort", "Cancel", "Suspend"];
   const byUuid = new Map();
+
+  /** What Midi asks dnd5e to calculate, on the client of whoever attacks. */
+  const calculate = (actor, damages, options) => actor.calculateDamage(damages.map((d) => ({ ...d, properties: d.properties instanceof Set ? d.properties : new Set(d.properties ?? []) })), options) || [];
+  /** hpChangeFromDetail: the hit points come from the values of the list. */
+  function hpFromDetail(list, hp) {
+    let amount = 0, temp = 0;
+    for (const d of list) { if (d.type === "temphp") temp += Math.abs(num(d.value)); else if (d.type === "healing") amount -= Math.abs(num(d.value)); else amount += num(d.value); }
+    amount = Math.trunc(amount);
+    const top = Math.max(num(hp.effectiveMax ?? hp.max), 0), oldHP = Math.min(num(hp.value), top), oldTempHP = num(hp.temp), tempDamage = amount > 0 ? Math.min(oldTempHP, amount) : 0;
+    return { amount, temp, oldHP, oldTempHP, tempDamage, hpDamage: Math.max(-(top - oldHP), Math.min(amount - tempDamage, oldHP)) };
+  }
+  /**
+   * createReverseDamageCard (GMAction.ts): the GM gets the list as JSON, does not calculate it again, and fires dnd5e's hooks with the card on
+   * the options, not enumerable.
+   */
+  async function applyDetail(actor, entry, card = null) {
+    const plain = (key, value) => (value instanceof Set ? { __set: [...value] } : value), options = JSON.parse(JSON.stringify(entry.options, plain), (_k, value) => (value?.__set ? new Set(value.__set) : value));
+    const hp = actor.system.attributes.hp, { amount, temp, tempDamage, hpDamage, oldHP, oldTempHP } = hpFromDetail(entry.calculatedDamages, hp);
+    const updates = { "system.attributes.hp.temp": Math.max(oldTempHP - tempDamage, temp), "system.attributes.hp.value": oldHP - hpDamage };
+    Object.defineProperty(options, "midiUndo", { value: false, enumerable: false, configurable: true, writable: true });
+    if (card) for (const key of ["origin", "originatingMessage"]) Object.defineProperty(options, key, { value: card, enumerable: false, configurable: true, writable: true });
+    if (ctx.Hooks.call("dnd5e.preApplyDamage", actor, amount, updates, options) === false) return;
+    await actor.update(updates, { ...options, ...(entry.updateOptions ?? {}) });
+    ctx.Hooks.callAll("dnd5e.applyDamage", actor, amount, options);
+  }
 
   class Workflow {
     setTargets(targets) { this.targets = new TokenDocumentSet([...targets].map((x) => x.document ?? x)); }
@@ -257,29 +282,28 @@ export function installMidi(env) {
         : this.activity.type === "attack" ? this.hitTargets.documents : this.hitTargets.documents;
       const onSave = this.activity.damage?.onSave ?? "half";
       this.damageList = [];
+      // The card of a use keeps every roll of it (Workflow#chatRolls): the attack is there before the damage.
+      if (this.itemCard) this.itemCard.rolls = [this.attackRoll, ...this.damageRolls].filter(Boolean);
       for (const doc of targets) {
         const actor = doc.actor;
         const saved = this.saves.has(doc);
         if (saved && onSave === "none") continue;
         const factor = saved && onSave === "half" ? 0.5 : 1;
         const damages = this.damageDetail.map((d) => ({ ...d, value: Math.floor(d.value * factor) }));
-        const options = { midi: { workflowId: this.id, itemUuid: this.item?.uuid, activityUuid: this.activity?.uuid, saved, isCritical: this.isCritical }, isDelta: false };
-        const calculated = actor.calculateDamage(damages.map((d) => ({ ...d })), { ...options, midiPreview: true }) || [];
-        const hp = actor.system.attributes.hp;
-        const total = calculated.reduce((a, d) => a + (d.type === "healing" ? -d.value : d.type === "temphp" ? 0 : d.value), 0);
-        const tempDamage = total > 0 ? Math.min(num(hp.temp), total) : 0;
+        // processDamageRoll (utils.ts): the options of the calculation name the card and its user, and neither the item nor the activity.
+        const options = { invertHealing: true, multiplier: 1, ignore: Object.fromEntries(["immunity", "resistance", "vulnerability", "modification", "absorption"].map((k) => [k, new Set()])),
+          midi: { isCritical: this.isCritical, isFumble: this.isFumble, isHit: true, saved, save: saved, itemType: this.item?.type, sourceActorUuid: this.actor?.uuid, itemCardUuid: this.itemCardUuid ?? this.itemCard?.uuid, targetUuid: doc.uuid } };
+        const calculated = calculate(actor, damages, options);
+        const { amount: total, hpDamage, tempDamage, oldHP, oldTempHP } = hpFromDetail(calculated, actor.system.attributes.hp);
         const entry = { actorId: actor.id, actorUuid: actor.uuid, tokenId: doc.id, tokenUuid: doc.uuid, targetUuid: doc.uuid, isHit: true, wasHit: true,
-          damages, calculatedDamages: calculated, options, updateOptions: {}, oldHP: hp.value, newHP: Math.max(0, hp.value - (total - tempDamage)),
-          oldTempHP: num(hp.temp), newTempHP: num(hp.temp) - tempDamage, tempDamage, hpDamage: total - tempDamage, totalDamage: total, details: [] };
+          damages, calculatedDamages: calculated, options, updateOptions: {}, oldHP, newHP: oldHP - hpDamage,
+          oldTempHP, newTempHP: oldTempHP - tempDamage, tempDamage, hpDamage, totalDamage: total, details: [] };
         Object.defineProperties(entry, { damageDetail: { get() { return this.calculatedDamages; } }, rawDamageDetail: { get() { return this.damages; } },
           calcDamageOptions: { get() { return this.options; } } });
         this.damageList.push(entry);
         (this.targetDamage[doc.uuid] ??= []).push(entry);
         await asyncHooksCallAll("midi-qol.preTargetDamageApplication", doc.object ?? doc, { item: this.item, workflow: this, damageItem: entry, ditem: entry });
-        // withDamageOrigin (GMAction.ts): dnd5e's damage hooks carry Midi's card, not enumerable.
-        const card = this.itemCard;
-        if (card) for (const key of ["origin", "originatingMessage"]) Object.defineProperty(options, key, { value: card, enumerable: false, configurable: true, writable: true });
-        await actor.applyDamage(damages, options);
+        await applyDetail(actor, entry, this.itemCard);
         entry.newHP = actor.system.attributes.hp.value;
         entry.newTempHP = actor.system.attributes.hp.temp;
       }
@@ -407,7 +431,8 @@ export function installMidi(env) {
       const actor = doc?.actor ?? t?.actor;
       if (!actor) continue;
       const oldHP = actor.system.attributes.hp.value;
-      await actor.applyDamage(damageDetail.map((d) => ({ ...d })), { midi: { itemUuid: item?.uuid, ...(options ?? {}) } });
+      const calc = { invertHealing: true, multiplier: 1, midi: { isHit: true, saved: false, itemType: item?.type, sourceActorUuid: item?.actor?.uuid, targetUuid: doc?.uuid ?? "" } };
+      await applyDetail(actor, { options: calc, calculatedDamages: calculate(actor, damageDetail, calc), updateOptions: options?.updateOptions ?? {} });
       list.push({ actorUuid: actor.uuid, tokenUuid: doc?.uuid, oldHP, newHP: actor.system.attributes.hp.value, totalDamage });
     }
     return list;

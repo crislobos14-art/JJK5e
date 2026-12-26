@@ -31,19 +31,19 @@ export function connectInversion(d) {
     }
     return null;
   }
-  const FRESH = new WeakMap();
   /** Damage in, damage out; or null when Inverse does not touch it. */
   function take(actor, damage, options) {
     const found = rule(actor);
     if (!found) return null;
     const how = hasFeatureNamed(actor, "Extreme Opposites") ? setting("rulingOpposites") : null, next = inverted(damage, found.numbers, how === "gm" ? null : how);
-    if (options && typeof options === "object") FRESH.set(options, { ...(FRESH.get(options) ?? {}), [actor.uuid]: { original: damage, threshold: found.numbers.threshold } });
+    // On the options themselves: with Midi-QOL another client applies the damage, with a copy of them.
+    if (options && typeof options === "object") options.jjkInverted = [...(options.jjkInverted ?? []).filter((r) => r.of !== actor.uuid), { of: actor.uuid, original: damage, threshold: found.numbers.threshold }];
     return { next, threshold: found.numbers.threshold };
   }
   // Kept on the sheet, because the GM who answers may not be who applied the damage.
   onHook("dnd5e.applyDamage", async (actor, amount, options) => {
-    const was = options && FRESH.get(options)?.[actor?.uuid];
-    if (was && Number(amount) > 0 && actor.isOwner && [...actor.items].some((i) => flags(i).antithesis)) await actor.setFlag(ID, "lastInverted", { ...was, taken: Number(amount), by: damageSource(options).actor?.uuid ?? null, at: stamp() });
+    const { of: _of, ...was } = options?.jjkInverted?.find?.((r) => r.of === actor?.uuid) ?? {};
+    if (was.threshold !== undefined && Number(amount) > 0 && actor.isOwner && [...actor.items].some((i) => flags(i).antithesis)) await actor.setFlag(ID, "lastInverted", { ...was, taken: Number(amount), by: damageSource(options).actor?.uuid ?? null, at: stamp() });
   });
 
   /* ---- Maximum: Antithesis ---- */

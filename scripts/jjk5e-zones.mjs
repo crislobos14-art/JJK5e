@@ -162,9 +162,17 @@ export function connectZones(d) {
   }));
   Hooks.on("dnd5e.preCalculateDamage", quiet("objects", (actor, damages, options) => {
     if (actor?.type !== "vehicle" || !Array.isArray(damages)) return;
-    const card = options?.originatingMessage, activity = card?.getAssociatedActivity?.(), rule = objectRule(activity), rolls = [...(card?.rolls ?? [])];
-    if (!rule || !rolls.length) return;
-    damages.forEach((x, i) => { if (rolls[i]) x.value = rule === "double" ? 2 * (Number(rolls[i].total) || 0) : highest(rolls[i]); });
+    const card = options?.originatingMessage, activity = card?.getAssociatedActivity?.(), rule = objectRule(activity);
+    if (!rule) return;
+    // Midi-QOL keeps every roll of the use on one card, the attack and the saves too: a part of the damage is the roll with its type and its total.
+    const rolls = [...(card?.rolls ?? [])].filter((roll) => { const type = roll?.options?.type; return type === undefined ? !options.midi : type in (CONFIG.DND5E?.damageTypes ?? {}); });
+    damages.forEach((x, i) => {
+      if (!(Number(x.value) > 0)) return;
+      const same = (roll) => roll && (roll.options?.type ?? x.type) === x.type, at = same(rolls[i]) && !options.midi ? i : rolls.findIndex((roll) => same(roll) && Number(roll.total) === Number(x.value));
+      if (rule === "double") x.value = 2 * (at >= 0 ? Number(rolls[at].total) || 0 : Number(x.value));
+      else if (at >= 0) x.value = highest(rolls[at]);
+      if (at >= 0) rolls[at] = null;
+    });
   }));
 
   /** What the last line of an activity went through: creatures besides its user, and walls. Null without a line on the map. */
