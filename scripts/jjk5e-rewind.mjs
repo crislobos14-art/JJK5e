@@ -355,6 +355,9 @@ export function connectRewind(d) {
     const actor = effect?.parent;
     if (!listening() || actor?.documentName !== "Actor" || options?.isRest) return;
     if (flags(effect).domainOpen || flags(effect).kind === "domain") shut(actor, effect);
+    // Renewed by another use (jjk5e-renew.mjs): the undo of that one puts this copy back.
+    const renewer = options?.jjkRenewed ? useOfItem(list(), options.jjkRenewed) : null;
+    if (renewer) { drop(`fx:${effect.uuid}`); return row(renewer, `gone:${effect.uuid}`, { kind: "gone", uuid: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), sure: true }); }
     if (list().some((r) => r.rows[`fx:${effect.uuid}`])) return drop(`fx:${effect.uuid}`);
     const near = useNearby(list(), Date.now());
     if (!near || !involved(near, actor) || flags(effect).domainOpen || flags(effect).kind === "domain" || flags(effect).standing) return;

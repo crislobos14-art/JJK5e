@@ -13,7 +13,7 @@ import { turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnerg
 import { limbCause, limbRestriction, causeAfter, limbPrice, rctPlan, touchGap, withinTouch, soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, domainFits, validateDomainProfile, sceneBarriers } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
-import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, moneyChanges, TOOL_MULT, saleQuote, isAbyssFusion, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, SHIKIGAMI_TOKEN_SIZES, isSummonDispelling, itemSeized277, confiscationOf, amberClawDamage, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, massDecrease, offBeatChangesV6, horizonCheckV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
+import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, moneyChanges, TOOL_MULT, saleQuote, isAbyssFusion, summonDispellingCost, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, SHIKIGAMI_TOKEN_SIZES, isSummonDispelling, itemSeized277, confiscationOf, amberClawDamage, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, massDecrease, offBeatChangesV6, horizonCheckV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
 import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blackFlashTarget, blackFlashSucceeds, blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, understandingEfficiency, efficientCost, rctPoolFormula, rctUnitsFor, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, activeBarriers } from "./jjk5e-barrier-engine.mjs";
 import { countWords, activityCECost, ceTransaction, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS, reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
@@ -49,6 +49,7 @@ import { connectEncore } from "./jjk5e-encore.mjs";
 import { connectStanding } from "./jjk5e-standing.mjs";
 import { connectRewind } from "./jjk5e-rewind.mjs";
 import { connectLeftovers } from "./jjk5e-leftovers.mjs";
+import { connectRenewals } from "./jjk5e-renew.mjs";
 import { connectCards } from "./jjk5e-cards.mjs";
 import { connectCorrections } from "./jjk5e-corrections.mjs";
 import { connectCircuits } from "./jjk5e-circuits.mjs";
@@ -2041,6 +2042,8 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   const kind = isFullTurn(activity) ? "full" : isJJKFree(activity) ? "free" :
     type === "action" ? "action" : type === "bonus" ? "bonus" :
     String(type).startsWith("reaction") ? "reaction" : "other";
+  // The price is half the rating of the summon that is selected.
+  if (!scaling && isSummonDispelling(activity) && game.user?.targets?.size === 1) scaling = summonDispellingCost([...game.user.targets][0].actor) ?? 0;
   const usage = modification ? { jjk5eModification:modification, scaling } : { scaling };
   const energy = activityEnergyProfile(actor, activity, usage, {creativity});
   const cost = managedCE(activity) || modification ? energy.cost : null;
@@ -17002,6 +17005,7 @@ CIRCUITS = connectCircuits({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   stepLimit: (actor, activity) => outputScalingLimit(actor, activity, actorOutput(actor)) });
 
 // 3.53: attacks that a moment opens (scripts/jjk5e-openings.mjs) and rolls that change after they were made (scripts/jjk5e-corrections.mjs).
+connectRenewals({ MODULE_ID, onHook, reportError, originItem });
 LEFTOVERS = connectLeftovers({ MODULE_ID, t, reportError, isActiveGM, safeDelete, sweepDomainLeftovers, queueDomainWork, barrierIssues, repairBarriers, summons: SUMMONS, findPool,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
 CARDS = connectCards({ MODULE_ID, t, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS });

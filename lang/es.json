@@ -4644,6 +4644,7 @@
       "NoSun": "el calendario de este mundo no dice cuándo amanece. Pregunta al DJ."
     },
     "Moment": {
+      "Again": "Criatura a {n} pies o menos del objetivo",
       "Window": "Reacciones",
       "None": "No hay nada que responder ahora.",
       "Somebody": "Alguien",
@@ -4705,6 +4706,7 @@
         "ac": "Suma un dado a tu Clase de Armadura contra ese ataque.",
         "armor": "+{n} a la Clase de Armadura.",
         "swing": "Un ataque con arma cuerpo a cuerpo contra esa criatura.",
+        "again": "Repite ese ataque contra una criatura a {n} pies o menos de su objetivo.",
         "beats": "Tu tirada de ataque contra el daño: si es mayor, no hay daño.",
         "adds": "Suma su bono a esa tirada.",
         "next": "Cambia esa tirada.",
@@ -4741,6 +4743,7 @@
         "sees": "no puedes verla",
         "wields": "no llevas lo que necesita",
         "dodging": "no estás esquivando",
+        "ward": "ya está activa",
         "reactionUsed": "tu reacción está gastada",
         "other": "no disponible"
       }

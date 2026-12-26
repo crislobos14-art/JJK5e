@@ -5,7 +5,12 @@
  * This is the repository's emulator, not Foundry.
  */
 import fs from "node:fs";
-import { createWorld, addCharacter, addTarget, ceOf } from "./world.mjs";
+import vm from "node:vm";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+// Without its flag nothing of the module loads and every use looks like one that left no record.
+if (typeof vm.SourceTextModule !== "function") process.exit(spawnSync(process.execPath, ["--experimental-vm-modules", "--no-warnings", fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: "inherit" }).status ?? 1);
+const { createWorld, addCharacter, addTarget, ceOf } = await import("./world.mjs");
 /** Records that stay after an undo on purpose: dismissed summons, the last rolls. */
 const HISTORY = new Set(["f_summonRegistry", "f_lastRolls"]);
 const docs = p => JSON.parse(fs.readFileSync(new URL(`../../data/jjk5e-${p}.json`, import.meta.url))).documents.filter(d => d.system);
@@ -22,7 +27,7 @@ for (const tech of techs.slice(from, to)) {
     w.foundryExtra.placeToken(a, { x: 1000, y: 1000 }); w.foundryExtra.placeToken(e, { x: 1100, y: 1000, disposition: -1 }); w.foundryExtra.openCanvas(); w.foundryExtra.autoDialogs(); w.foundryExtra.target(e);
     const item = a.items.find(i => i.name === doc.name), act = item?.system.activities.get(id); if (!act) continue;
     if (item.flags.jjk5e.domainActivity && item.flags.jjk5e.domainActivity !== id) { await item.system.activities.get(item.flags.jjk5e.domainActivity).use({}, { configure: false }, {}); await calm(); }
-    const snap = () => ({ ce: ceOf(a).value, hpA: a.system.attributes.hp.value, hpE: e.system.attributes.hp.value, tmp: a.system.attributes.hp.temp, fxA: [...a.effects].map(x => x.name).sort().join("|"), fxE: [...e.effects].map(x => x.name).sort().join("|"), dom: JSON.stringify([!!a.flags.jjk5e?.domainState?.open, a.flags.jjk5e?.domainState?.openingId ?? null, a.flags.jjk5e?.domainState?.hp ?? null]), insp: !!a.system.attributes.inspiration, exh: Number(a.system.attributes.exhaustion) || 0, ...Object.fromEntries(Object.entries(a.flags.jjk5e ?? {}).filter(([k, v]) => !/^(ceNow|sessionStats|ceTemp|refinement|domainState|domainReactionWindow|lastDomainBurnout)$/.test(k)).map(([k, v]) => ["f_" + k, JSON.stringify(v)])), eflags: JSON.stringify(e.flags.jjk5e ?? {}), reg: [...w.foundryExtra.scene.regions.values()].filter(x => x.flags?.jjk5e?.domain).length, cet: JSON.stringify(a.flags.jjk5e?.ceTemp ?? {}), refi: a.flags.jjk5e?.refinement ?? 0, tok: [...w.foundryExtra.scene.tokens].map(k => (k[1]??k).name).sort().join("|"), uses: [...a.items].map(i => i.system.uses?.spent && !i.flags?.jjk5e?.cePool ? i.name + i.system.uses.spent : "").filter(Boolean).join("|") });
+    const snap = () => ({ ce: ceOf(a).value, hpA: a.system.attributes.hp.value, hpE: e.system.attributes.hp.value, tmp: a.system.attributes.hp.temp, fxA: [...a.effects].map(x => x.name).sort().join("|"), fxE: [...e.effects].map(x => x.name).sort().join("|"), dom: JSON.stringify([!!a.flags.jjk5e?.domainState?.open, a.flags.jjk5e?.domainState?.openingId ?? null, a.flags.jjk5e?.domainState?.hp ?? null]), insp: !!a.system.attributes.inspiration, exh: Number(a.system.attributes.exhaustion) || 0, ...Object.fromEntries(Object.entries(a.flags.jjk5e ?? {}).filter(([k, v]) => !/^(ceNow|sessionStats|ceTemp|refinement|domainState|domainReactionWindow|lastDomainBurnout)$/.test(k)).map(([k, v]) => ["f_" + k, JSON.stringify(v)])), eflags: JSON.stringify({ ...(e.flags.jjk5e ?? {}), lastRolls: undefined }), reg: [...w.foundryExtra.scene.regions.values()].filter(x => x.flags?.jjk5e?.domain).length, cet: JSON.stringify(a.flags.jjk5e?.ceTemp ?? {}), refi: a.flags.jjk5e?.refinement ?? 0, tok: [...w.foundryExtra.scene.tokens].map(k => (k[1]??k).name).sort().join("|"), uses: [...a.items].map(i => i.system.uses?.spent && !i.flags?.jjk5e?.cePool ? i.name + i.system.uses.spent : "").filter(Boolean).join("|") });
     w.context.__sh += 6000; await calm(4); const before = snap(); w.errors.length = 0; const m0 = new Set([...w.game.messages.values()].map(m => m.id)); let err = null;
     try { if (!await act.use({}, { configure: false }, {})) { w.game.actors.delete(a.id); w.game.actors.delete(e.id); continue; } } catch (x) { err = x.message; }
     await calm(); used++; const mid = snap(); const card = [...w.game.messages.values()].filter(m => !m0.has(m.id) && m.flags?.jjk5e?.use && m.flags.jjk5e.use.item === item.uuid)[0]; const lines = card && api.rewind.lines(card.id);

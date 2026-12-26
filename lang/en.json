@@ -4644,6 +4644,7 @@
       "NoSun": "the calendar of this world does not say when the sun rises. Ask the GM."
     },
     "Moment": {
+      "Again": "Creature up to {n} ft from the target",
       "Window": "Reactions",
       "None": "Nothing to answer now.",
       "Somebody": "Somebody",
@@ -4705,6 +4706,7 @@
         "ac": "Adds a die to your Armor Class against that attack.",
         "armor": "+{n} Armor Class.",
         "swing": "One melee weapon attack against that creature.",
+        "again": "Rolls that attack again against a creature up to {n} ft from its target.",
         "beats": "Your attack roll against the damage: if it is higher, there is no damage.",
         "adds": "Adds its bonus to that roll.",
         "next": "Changes that roll.",
@@ -4741,6 +4743,7 @@
         "sees": "you cannot see it",
         "wields": "you do not hold what it needs",
         "dodging": "you are not dodging",
+        "ward": "it is already up",
         "reactionUsed": "your reaction is spent",
         "other": "not available"
       }

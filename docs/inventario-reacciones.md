@@ -2,7 +2,7 @@
 
 Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jjk5e-moments-data.mjs` y del compendio. No editar a mano.
 
-132 se ofrecen en su momento y 38 se usan solo desde la ficha.
+133 se ofrecen en su momento y 37 se usan solo desde la ficha.
 
 ## Se ofrecen
 
@@ -22,7 +22,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Cadence · Prayer Song | Cadence (5 CE): a creature fails its save | sí | se hace una salvación; en la tirada de un enemigo | tiene que verla | La salvación se falla. |
 | Caesura · Prayer Song | Caesura: force a reroll (while dancing) | sí | un ataque impacta, se hace una salvación; en la tirada de un enemigo | tiene que verla, durante Prayer | Lo que dice la actividad. |
 | Calamity · Miracle | Spend a Calamity Mark (reaction to a success) | sí | un ataque impacta, se hace una salvación; en la tirada de un enemigo | — | Suma -1d10 a esa tirada. |
-| Celestial Raiment · Regalia | Reaction: +prof to AC (or a save) | sí | un ataque se declara, se pide una salvación; undefined | durante Celestial Raiment | Suma competencia a la CA contra ese ataque. |
+| Celestial Raiment · Regalia | Reaction: +prof to AC (or a save) | sí | un ataque se declara, se pide una salvación; contra su dueño o en un ataque suyo | durante Celestial Raiment | Suma competencia a la CA contra ese ataque. |
 | Chainsaw Dismantle · Shrine | Reaction (11th): reduce an attack by your Dismantle damage | sí | se pierde vida, contra su dueño | — | Reduce ese daño. |
 | Chemical Formulae · Cursed Transmutation | Harden (2 CE) | sí | un ataque se declara; contra su dueño | — | Suma 4 a la CA contra ese ataque. |
 | Clash | Reaction: clash the damage | sí | se pierde vida, contra su dueño | — | Tira el daño de un arma contra ese golpe. |
@@ -38,6 +38,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Cursed Fog · Starlight Symphony | Fog reaction (6th): advantage/disadvantage to a roll | sí | un ataque impacta, se hace una salvación; en la tirada de un enemigo | — | Esa tirada tiene desventaja. |
 | Cursed Lover (Stirring) | Reaction (1 CE): Cursed Lover (Stirring) | sí | se hace una salvación; en la salvación de su espíritu vengativo | — | Suma @prof a esa tirada. |
 | Cursed Shield · Cursed Cannon | Reaction: deflect cursed energy | sí | un ataque se declara, se pide una salvación; contra su dueño | con energía maldita | Si lo superas, el efecto se anula y ganas su energía maldita; si fallas, te afecta. |
+| Cursed Shot Ammunition | Reaction: reroll a missed attack vs a target within 15 ft | sí | un ataque falla; en su propia tirada | con esa munición | Repite ese ataque contra una criatura a 15 pies o menos de su objetivo. |
 | Cursed Spirit Absorption · Cursed Spirit Manipulation | Absorb a cursed spirit (1 CE, reaction) | sí | alguien cae a 0 PG; contra otra criatura | 120 pies, tiene que verla | Lo que dice la actividad. |
 | Cursed Tanto | Reaction: add 1d6 to your AC against the attack | sí | un ataque se declara; contra su dueño | — | Suma un dado a tu Clase de Armadura contra ese ataque. |
 | Cursed Weapon: Tail (2 PP) | Tail swipe (reaction): +1d6 AC against this attack | sí | un ataque se declara; contra su dueño | — | Suma un dado a tu Clase de Armadura contra ese ataque. |
@@ -62,7 +63,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Flow Technique | Flow (reaction): −2 × prof damage, + prof to your next damage | sí | se pierde vida, contra su dueño | — | Reduce ese daño. |
 | Forests of Disaster · Disaster Verdure | Wall of Roots (reaction, 1 CE) | sí | un ataque se declara; contra su dueño u otra criatura | tiene que verla | Lo que dice la actividad. |
 | Future and Past · Laplace’s Demon | Replace a roll with a foretelling (1 CE) | sí | se pide una salvación; contra su dueño | antes de tirar | Lo que dice la actividad. |
-| Gradient · Esoteric Art | Reaction: +CE mod to AC (or an attack/save) | sí | un ataque se declara, se pide una salvación, un ataque falla; undefined | durante Gradient (active) | Suma mod. de EM a la CA contra ese ataque. |
+| Gradient · Esoteric Art | Reaction: +CE mod to AC (or an attack/save) | sí | un ataque se declara, se pide una salvación, un ataque falla; contra su dueño o en un ataque suyo | durante Gradient (active) | Suma mod. de EM a la CA contra ese ataque. |
 | Gradient Armor of Curse Resistance | Hit by necrotic or a technique: −4d4 damage (reaction) | sí | se pierde vida, contra su dueño | necrotic | Reduce ese daño. |
 | Gravity System · Antigravity System | Reaction (6 CE): Gravity System | sí | se pierde vida, contra su dueño | acid o bludgeoning o cold o fire o force o lightning o necrotic o piercing o poison o radiant o slashing | Reduce ese daño. |
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Large part (arm, leg) (6 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
@@ -71,7 +72,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Tiny part (tooth, finger, hair) (1 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
 | Heat Extinguishment · Disaster Flames | Extinguish flames / reduce fire 6d8 (2 CE) | sí | se pierde vida, contra su dueño | fire | Reduce ese daño. |
 | Hiten | When hit: attack with advantage (reaction) | sí | un ataque impacta; contra su dueño | 20 pies | Lo que dice la actividad. |
-| Hollow Wicker Basket | Reaction (4 CE): sure-hit or a domain opening | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | golpe asegurado, tiene que verla | Lo que dice la actividad. |
+| Hollow Wicker Basket | Reaction (4 CE): sure-hit or a domain opening | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | golpe asegurado, tiene que verla, si no la tiene ya activa | Lo que dice la actividad. |
 | Hunger of the Accursed · Voracity | Devour a corpse (reaction, 3 CE; 2 at 6th) | sí | alguien cae a 0 PG; por su propio golpe | — | Lo que dice la actividad. |
 | Imaginary Demon Brain · Laplace’s Demon | Add INT to a roll (reaction, 15 ft) | sí | un ataque falla, se hace una salvación; en su tirada o la de un aliado | 15 pies | Suma @abilities.int.mod a esa tirada. |
 | Improved Cursed Energy Output | Reaction (1 CE): reduce the next damage | sí | se pierde vida, contra su dueño | — | Reduce ese daño. |
@@ -113,8 +114,8 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Shadow User · Ten Shadows | Shadow Ridge (1 CE): DEX save, prone and disadvantage | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo, 10 pies | Si falla la salvación: Esa tirada tiene desventaja. |
 | Shadow User · Ten Shadows | Shadow Ridge (3 CE): the save has disadvantage | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo, 10 pies | Si falla la salvación: Esa tirada tiene desventaja. |
 | Shield Master | Interpose shield: no damage on a successful DEX save | sí | se pierde vida; contra su dueño | — | No recibes ese daño. |
-| Simple Domain | Reaction (4 CE): Simple Domain | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | — | Lo que dice la actividad. |
-| Simple Domain (Minor Cursed Technique) | Reaction (4 CE): Simple Domain | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | con energía maldita | Lo que dice la actividad. |
+| Simple Domain | Reaction (4 CE): Simple Domain | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | si no la tiene ya activa | Lo que dice la actividad. |
+| Simple Domain (Minor Cursed Technique) | Reaction (4 CE): Simple Domain | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | con energía maldita, si no la tiene ya activa | Lo que dice la actividad. |
 | Sky Shape · Sky Manipulation | Sky Shape (1 CE): +4 AC | sí | un ataque se declara; contra su dueño | — | Suma 4 a la CA contra ese ataque. |
 | Sky Shape · Sky Manipulation | Sky Shape while dodging (1 CE): +4 AC to an ally | sí | un ataque se declara; contra otra criatura | 5 pies, mientras esquiva | Suma 4 a la CA contra ese ataque. |
 | Sky Shape Improvement · Sky Manipulation | Redirect a cone/line save (3 CE, on success) | sí | se hace una salvación; contra su dueño | — | Lo que dice la actividad. |
@@ -154,7 +155,6 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Chemical Formulae · Cursed Transmutation | Shell (1 CE per 5 temp HP, up to your CE modifier) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Chemical Formulae · Cursed Transmutation | Slick (2 CE) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Curse Restoration · Cursed Spirit Manipulation | Reaction (1+ CE): 5 HP per CE (10 at 11th) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
-| Cursed Shot Ammunition | Reaction: reroll a missed attack vs a target within 15 ft | Depende de la munición disparada. |
 | Cursed Spirit Annihilation · Cursed Spirit Manipulation | Reaction: CON save, Annihilated | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Delayed Purple · Limitless | Reaction: Delayed Purple (100 ft, maximum damage) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Demonic Intellect · Laplace’s Demon | Action as a reaction (2 CE) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
