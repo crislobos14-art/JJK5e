@@ -89,7 +89,7 @@ function watch() {
   const eye = { ...console, log: (...a) => { keep(a); console.log(...a); }, error: (...a) => { keep(a); console.error(...a); }, warn: (...a) => { keep(a); console.warn(...a); } };
   return { eye, caught: row.errors };
 }
-process.on("exit", () => {
+globalThis.process?.on?.("exit", () => {
   const surprises = CAUGHT.flatMap((row) => row.errors.filter((text) => !EXPECTED.some((p) => p.test(text))));
   if (!surprises.length) return;
   console.error(`${surprises.length} error(s) that the module caught and no test expected:\n${surprises.map((x) => x.split("\n").slice(0, 4).join("\n")).join("\n")}`);

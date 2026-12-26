@@ -39,6 +39,8 @@ export async function setup({ lang = "es", settings = {} } = {}) {
   await import("../../scripts/sealed-ink-prefs.mjs");
   await import("../../scripts/sealed-ink-events.mjs");
   await env.boot();
+  // The self-test needs a real world (scripts/jjk5e-selftest.mjs is not part of this page): its button only has to answer.
+  const mod = env.game.modules.get("jjk5e"); if (mod?.api) mod.api.selfTest ??= async () => [];
   return { env, rules: rules.documents ?? rules, techniques: techniques.documents ?? techniques, CharacterActorSheet, NPCActorSheet, registered };
 }
 

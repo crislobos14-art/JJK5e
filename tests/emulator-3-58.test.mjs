@@ -123,3 +123,32 @@ test("Character C from 4 to 20 and back: pool, points per CE, uses of a turn, an
   // Without Midi-QOL what another creature gets is applied from the card.
   assert.deepEqual(run(body, false), rows.map((r) => (r.length > 2 ? [...r.slice(0, 3), 0] : r)));
 });
+
+/* ---- the tests that run inside Foundry ---- */
+test("The self-test of 3.58 runs on real documents of the emulator, with and without Midi-QOL, and leaves no creature behind", { skip }, () => {
+  // `Actor.implementation` is of Foundry: the emulator only has its own way of adding creatures.
+  const out = both(`const make = async (d) => { const x = w.addActor({ system: { abilities: { str: { value: 16 }, dex: { value: 14 }, con: { value: 14 }, int: { value: 10 }, wis: { value: 18 }, cha: { value: 10 } }, attributes: { prof: 3, spellcasting: "wis", hp: { value: 50, max: 50 }, exhaustion: 0 }, details: { level: 8 } }, items: [], ...d }); x.delete ??= async () => { w.game.actors.delete(x.id); return x; }; return x; };
+    w.context.Actor.implementation = { create: make }; const start = [...w.game.actors].length, rows = await api.selfTest(); await calm(20); const mine = rows.filter(r => /combat engine/.test(r.title));
+    return { ran: mine.length, wrong: mine.filter(r => !r.ok).map(r => r.title + ": " + r.error), unknown: rows.filter(r => /is not a function|reading 'UPGRADE'/.test(r.error ?? "")).map(r => r.title), left: [...w.game.actors].length - start };`);
+  assert.deepEqual(out, { ran: 4, wrong: [], unknown: [], left: 0 });
+});
+
+test("The report of the self-test says what the world let it see, and reads only", async () => {
+  globalThis.Hooks ??= { on() {}, once() {} };
+  const { tableFacts } = await import("../scripts/jjk5e-selftest.mjs");
+  const world = { users: [{ active: true, isGM: true }, { active: true, isGM: false }, { active: false, isGM: false }], combats: [{ started: true }, { started: false }], scenes: [1, 2] };
+  Object.freeze(world);
+  assert.equal(tableFacts(world, { grid: { type: 0, distance: 1.5, units: "m" }, tokens: [{ actorLink: true }, { actorLink: false }], levels: [1, 2] }), "GMs 1 · players 1 · combats 1 · scenes 2 · gridless 1.5 m · levels 2 · tokens 1 linked, 1 unlinked");
+  assert.match(tableFacts(world, null), /no scene/);
+});
+
+test("Old characters: Update automations twice gives the same sheet, keeps what was spent and what the table made, and adds nothing", { skip }, () => {
+  const out = run(`${PARTY} const packOf = new Map(Object.entries(ALL).flatMap(([p, l]) => l.map(d => [d._id, "Compendium.jjk5e.jjk5e-" + p + ".Item." + d._id]))), rows = {};
+    for (const letter of Object.keys(HERO)) { const data = sheet(letter, { level: 11, reversals: true, flags: { limbs: { rarm: "lost" }, breakthroughs: 2, partialForms: { any: 1 } } }); const wanted = data.items.filter(d => !["class", "background"].includes(d.type) && d._id);
+      for (const d of wanted) { d._stats = { compendiumSource: packOf.get(d._id) }; d.flags.jjk5e.rev = "old"; if (d.system.uses?.max) d.system.uses.spent = 1; } data.items.push({ name: "Table item", type: "feat", system: { description: { value: "Mine" } }, flags: { mine: { yes: true } }, effects: [{ name: "Mine", changes: [] }] });
+      const a = addCharacter(w, data); await calm(10); const shape = () => JSON.stringify([a.items.map(i => [i.id, i.name, i.system.uses?.spent ?? null, i.flags.jjk5e?.rev ?? null, [...(i.system.activities?.keys?.() ?? [])], i.effects.map(e => e.name)]), a.flags.jjk5e, a.effects.map(e => e.name)]);
+      const spent = () => a.items.map(i => i.system.uses?.spent ?? 0).join(), before = [a.items.size ?? [...a.items].length, spent()], first = await api.updateAutomation(a, { prompt: false }); await calm(12); const one = shape(), second = await api.updateAutomation(a, { prompt: false }); await calm(12);
+      const mine = a.items.find(i => i.name === "Table item"); rows[letter] = [first === wanted.length, second, one === shape(), before[0] === (a.items.size ?? [...a.items].length), before[1] === spent(), mine?.flags.mine.yes && mine.effects.map(e => e.name).join(), a.flags.jjk5e.limbs.rarm, a.flags.jjk5e.breakthroughs, first, wanted.length]; }
+    return rows;`);
+  for (const [letter, row] of Object.entries(out)) assert.deepEqual(row.slice(0, 8), [true, 0, true, true, true, "Mine", "lost", 2], `${letter}: ${JSON.stringify(row)}`);
+});

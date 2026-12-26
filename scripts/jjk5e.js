@@ -14335,7 +14335,7 @@ async function syncWingsAC(actor) {
     if (high && !mine.length) {
       await actor.createEmbeddedDocuments("ActiveEffect", [{ name: qol("Wings: aloft (+2 AC)", "Alas: en el aire (+2 CA)"),
         img: "icons/creatures/abilities/wing-batlike-white-blue.webp", transfer: false,
-        changes: [{ key: "system.attributes.ac.bonus", mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: "+2" }],
+        changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+2" }],
         flags: { [MODULE_ID]: { wingsAloft: true } } }]);
     } else if (!high && mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map((e) => e.id));
   } catch (err) { reportError("Wings AC", err); }

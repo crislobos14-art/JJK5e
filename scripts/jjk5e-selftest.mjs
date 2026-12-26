@@ -24,6 +24,7 @@ const IDS = {
   lightConstructs: "XX6Rnw19OtQjYBnb", lightBeam: "LightBeamAct0001",
   frostbite: "zliBMhDvTF5VnDGP", tonfa: "yYIdNAPlc2dcgiJe",
   objectTransfig: "xfJBKbdNqyCjifVU", lightTechniques: "HTujAuWtwUzZQr2G", rainOfLightRadius: "DoKKYxnV31QiXUSk",
+  formulae: "EK3gaDikW90ogzkX", acceleration: "sbId7whXWQQyGwaz", rct: "BeVLJ5BkBoixGBRJ", rctPool: "SOknojCOGZUNpqj8",
   rainOfLightCone: "OtKbgunrTjifi2uE", club: "SZFGRhQ6CbVYZrlo"
 };
 
@@ -257,7 +258,8 @@ export const BATCHES = {
         });
 
         it("Light Beam has its own choreography when Sequencer is active", async function () {
-          if (!game.modules.get("sequencer")?.active) { this?.skip?.(); return; }
+          // Automated Animations draws it instead when it is active: the module steps aside.
+          if (!game.modules.get("sequencer")?.active || game.modules.get("autoanimations")?.active) { this?.skip?.(); return; }
           const [item] = await actor.createEmbeddedDocuments("Item", [await packItem("techniques", IDS.lightConstructs)]);
           const act = item.system.activities.get(IDS.lightBeam);
           assert.ok(act, "Light Beam activity");
@@ -266,6 +268,48 @@ export const BATCHES = {
       });
     }
   },
+  "jjk5e.combat": {
+    name: "JJK5e: combat engine (3.58)",
+    run({ describe, it, assert, before, after }) {
+      describe("Effects that a second use renews", () => {
+        let caster, target;
+        const from = (itemName, effectName) => { const item = caster.items.find((i) => i.name === itemName), effect = [...(item?.effects ?? [])].find((e) => e.name === effectName), activity = [...(item?.system.activities ?? [])].find((a) => (a.effects ?? []).some((x) => x._id === effect?.id)); return appliedEffectData(item, effect.id, activity?.id); };
+        const apply = async (itemName, effectName) => { const [made] = await target.createEmbeddedDocuments("ActiveEffect", [from(itemName, effectName)]); await sleep(300); return made; };
+        const copies = (name) => target.effects.filter((e) => e.name === name);
+        before(async () => {
+          caster = await makeActor("Renewer", [await packItem("techniques", IDS.formulae), await packItem("techniques", IDS.acceleration)]);
+          target = await makeActor("Renewed");
+        });
+        after(async () => { for (const a of [caster, target]) await a?.delete().catch(() => null); });
+
+        it("two uses of «+4 AC» leave one effect: the last one", async () => {
+          const armor = () => Number(target.system.attributes.ac.bonus) || 0, start = armor();
+          await apply("Chemical Formulae", "Harden"); const last = await apply("Chemical Formulae", "Harden");
+          assert.ok(await waitFor(() => copies("Harden").length === 1), `${copies("Harden").length} copies`);
+          assert.ok(target.effects.has(last.id), "the last one stays");
+          assert.equal(armor() - start, 4, "Armor Class");
+          await last.delete();
+        });
+        it("what the manual makes cumulative still adds up", async () => {
+          for (let i = 0; i < 2; i++) await apply("Acceleration", "Acceleration +10 ft");
+          assert.equal(copies("Acceleration +10 ft").length, 2);
+          await target.deleteEmbeddedDocuments("ActiveEffect", copies("Acceleration +10 ft").map((e) => e.id));
+        });
+      });
+      describe("Reverse Cursed Technique", () => {
+        let healer;
+        before(async () => { healer = await makeActor("Healer", [await packItem("class-features", IDS.rct), await packItem("class-features", IDS.rctPool)]); });
+        after(async () => { await healer?.delete().catch(() => null); });
+        it("outside a combat it takes no use of the turn", () => { assert.equal(api().rct?.how?.(healer), "none"); });
+        it("asking how it would be used writes nothing", async () => {
+          const before = JSON.stringify(healer.toObject());
+          api().rct?.how?.(healer); await sleep(100);
+          assert.equal(JSON.stringify(healer.toObject()), before);
+        });
+      });
+    }
+  },
+
   "jjk5e.live": {
     name: "JJK5e: checks that need a real Foundry world",
     run({ describe, it, assert, before, after }) {
@@ -300,7 +344,7 @@ export const BATCHES = {
 
         it("an effect on system.attributes.senses.ranges.darkvision reaches prepared data", async () => {
           const [eff] = await actor.createEmbeddedDocuments("ActiveEffect", [{ name: `${PREFIX} darkvision`, img: "icons/svg/eye.svg",
-            changes: [{ key: "system.attributes.senses.ranges.darkvision", mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE, value: "60" }] }]);
+            changes: [{ key: "system.attributes.senses.ranges.darkvision", mode: 4, value: "60" }] }]);
           const ranges = actor.system.attributes.senses?.ranges ?? actor.system.attributes.senses;
           assert.equal(Number(ranges?.darkvision), 60);
           await eff.delete();
@@ -357,6 +401,7 @@ export const miniAssert = {
   notOk: (v, m) => { if (v) fail(m ?? `expected falsy, got ${v}`); },
   equal: (a, b, m) => { if (a != b) fail(`${m ? `${m}: ` : ""}${a} ≠ ${b}`); },
   isAtLeast: (a, b, m) => { if (!(a >= b)) fail(`${m ? `${m}: ` : ""}${a} < ${b}`); },
+  deepEqual: (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) fail(`${m ? `${m}: ` : ""}${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`); },
   include: (h, n, m) => { if (!h?.includes?.(n)) fail(m ?? `${n} not in ${h}`); }
 };
 
@@ -403,11 +448,19 @@ export function testEnvironment(world) {
   });
   return ["Foundry "+(world.version??"?"),(world.system?.id??"?")+" "+(world.system?.version??"?"),...versions].join(" · ");
 }
+/** What this world let the run see: a pass here says nothing about what is missing from this line. Reads only. */
+export function tableFacts(world, scene = globalThis.canvas?.scene) {
+  if (!world?.users) return "";
+  const on = [...world.users].filter((u) => u.active), grid = scene?.grid, tokens = [...(scene?.tokens ?? [])], levels = [...(scene?.levels ?? [])].length;
+  const kind = !scene ? "no scene" : `${Number(grid?.type) === 0 ? "gridless" : Number(grid?.type) === 1 ? "square" : "hex"} ${grid?.distance ?? "?"} ${grid?.units ?? ""}`.trim();
+  return [`GMs ${on.filter((u) => u.isGM).length}`, `players ${on.filter((u) => !u.isGM).length}`, `combats ${[...(world.combats ?? [])].filter((c) => c.started).length}`, `scenes ${[...(world.scenes ?? [])].length}`, kind,
+    `levels ${levels}`, `tokens ${tokens.filter((x) => x.actorLink).length} linked, ${tokens.filter((x) => !x.actorLink).length} unlinked`].join(" · ");
+}
 export function reportHtml(results) {
   const {passed,failed,skipped} = testCounts(results);
   const rows = results.map((r) => `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? (r.skipped ? "–" : "✔") : "✘"} ${escHtml(r.title)}`
     + `${r.ok ? "" : `<br><small>${escHtml(r.error)}</small>`}</li>`).join("");
-  return `<h3>JJK5e self-test: ${passed}/${results.length}</h3><p>${failed} failed · ${skipped} skipped</p><p>${escHtml(testEnvironment(globalThis.game))}</p><ul class="jjk5e-selftest">${rows}</ul>`;
+  return `<h3>JJK5e self-test: ${passed}/${results.length}</h3><p>${failed} failed · ${skipped} skipped</p><p>${escHtml(testEnvironment(globalThis.game))}</p><p>${escHtml(tableFacts(globalThis.game))}</p><ul class="jjk5e-selftest">${rows}</ul>`;
 }
 
 /** GM entry point: runs every batch in this world and whispers the report to the GMs. */
