@@ -515,6 +515,10 @@ Version 3.57 adds reactions offered at their moment in one card and one window, 
 
 Version 3.57.1 makes the damage rules work with Midi-QOL: ignored resistances, doubled blows, shared damage and the rest that depend on what the hit comes from.
 
+Version 3.57.2 gives every treatment of Reverse Cursed Technique the same actions, measures the touch, and keeps what took each limb.
+
+Version 3.58 renews the effect of a feature that is used again instead of adding a second one with Midi-QOL, offers one more reaction, and adds live tests for the combat engine.
+
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

@@ -56,7 +56,7 @@ test("What cannot be taken back stays in the record, and the rest does not come 
   const [fx] = await e.createEmbeddedDocuments("ActiveEffect", [{ name: "Curse", origin: sw.item.uuid }]); await calm(); const h0 = hp(e); await blow(e, 7, c);
   const live = e.effects.get(fx.id), real = live.delete; live.delete = async () => { throw new Error("no permission"); };
   const first = await undo(c); const h1 = hp(e); res.first = [first, h1 >= h0, api.rewind.lines(c.id).map(l => l.key.split(":")[0]), !!w.game.messages.get(c.id).flags.jjk5e.undone, [...w.game.messages].at(-1).content.includes("data-jjk5e-rewind")];
-  live.delete = real; w.errors.length = 0; res.second = [await undo(c), hp(e) === h1, names(e), !!w.game.messages.get(c.id).flags.jjk5e.undone, api.rewind.lines(c.id)]; return res;`);
+  live.delete = real; w.errors.length = 0; res.second = [await undo(c), hp(e) === h1, names(e), !!w.game.messages.get(c.id).flags.jjk5e.undone, api.rewind.lines(c.id)]; return res;`, true, false, { expect: /no permission/ });
   assert.deepEqual(out, { first: [false, true, ["fx"], false, true], second: [true, true, [], true, null] });
 });
 

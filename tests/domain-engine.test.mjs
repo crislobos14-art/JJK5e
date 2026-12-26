@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createEnv } from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
+// Failures that this file makes on purpose.
+expectErrors(/chat unavailable/, /region could not resize/);
 
 const POOL = { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "40", spent: 0 } } };
 

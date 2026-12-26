@@ -444,7 +444,7 @@
       "Awareness": "Soul Awareness",
       "HealRCT": "Heal Soul Damage (RCT)",
       "HealRCTUnavailable": "Needs Soul Damage, Reverse Cursed Technique, 6+ levels of Soul Awareness and healing left in the RCT pool.",
-      "HealRCTPrompt": "CE to spend (1 CE = 10 HP from the RCT pool, max {max}). Soul Damage: −{sd}.",
+      "HealRCTPrompt": "CE to spend (1 CE = {per} HP from the RCT pool, max {max}). Soul Damage: −{sd}.",
       "HealRCTDone": "{name} restores {healed} maximum HP with RCT (Soul Damage left: −{rest})."
     },
     "Limb": {
@@ -487,7 +487,16 @@
           "broken": "The target is unconscious.",
           "lost": "The target dies unless it can live without a head."
         }
-      }
+      },
+      "SoulLost": "Soul Damage took it: neither RCT nor any regeneration brings it back, not even with Soul Awareness 6.",
+      "CauseTitle": "{name}: what took it?",
+      "CauseHint": "Nobody recorded what caused this injury. Say it once and the sheet keeps it.",
+      "CausePick": "Choose a cause for each limb.",
+      "Physical": "Physical damage",
+      "PhysicalNote": "RCT can regrow it for 20 HP.",
+      "Soul": "Soul Damage",
+      "SoulNote": "Nothing heals or regrows it.",
+      "Unknown": "Not recorded"
     },
     "Summon": {
       "Title": "Summons",
@@ -2011,7 +2020,25 @@
       "Receipt": "{healer} heals {target}: +{hp} HP · {cost} {unit} · {source}: {left} of {max} left",
       "ReceiptSelf": "{healer} heals itself: +{hp} HP · {cost} {unit} · {source}: {left} of {max} left",
       "UnitCE": "CE",
-      "UnitReverse": "reverse CE"
+      "UnitReverse": "reverse CE",
+      "NoAction": "You cannot use RCT now: it takes the bonus action of your turn, a free use, or the reaction to a hit of this turn.",
+      "Treat": "Regrow",
+      "PoolHP": "{n} HP",
+      "PickOne": "Choose at least one limb.",
+      "TooMuch": "Needs {units} CE and {hp} HP of the pool. One use reaches {top} CE and {left} HP are left.",
+      "Quote": "{cost} CE · {hp} HP of the pool: {left} left.",
+      "LimbReceipt": "{name} regrows with RCT: {limbs} · {cost} CE · {origin} · {how} · pool −{hp}: {left} of {max} left",
+      "How": {
+        "none": "out of combat",
+        "free": "free use",
+        "bonus": "bonus action",
+        "reaction": "reaction to damage"
+      },
+      "TouchTitle": "Healing by touch",
+      "TouchPrompt": "The distance between {healer} and {name} cannot be measured. Can they touch?",
+      "TouchAsked": "The distance to {name} cannot be measured. Asking the GM.",
+      "TouchYes": "The GM allows the touch on {name}. Use the healing again.",
+      "TouchNo": "Without the GM's leave {name} is not healed. Nothing was spent."
     },
     "GMRequest": {
       "Title": "JJK 5e: player request",
@@ -4616,6 +4643,7 @@
       "NoSun": "the calendar of this world does not say when the sun rises. Ask the GM."
     },
     "Moment": {
+      "Again": "Creature up to {n} ft from the target",
       "Window": "Reactions",
       "None": "Nothing to answer now.",
       "Somebody": "Somebody",
@@ -4677,6 +4705,7 @@
         "ac": "Adds a die to your Armor Class against that attack.",
         "armor": "+{n} Armor Class.",
         "swing": "One melee weapon attack against that creature.",
+        "again": "Rolls that attack again against a creature up to {n} ft from its target.",
         "beats": "Your attack roll against the damage: if it is higher, there is no damage.",
         "adds": "Adds its bonus to that roll.",
         "next": "Changes that roll.",
@@ -4713,6 +4742,7 @@
         "sees": "you cannot see it",
         "wields": "you do not hold what it needs",
         "dodging": "you are not dodging",
+        "ward": "it is already up",
         "reactionUsed": "your reaction is spent",
         "other": "not available"
       }

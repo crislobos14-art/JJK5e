@@ -75,8 +75,9 @@ export function connectOpenings(d) {
   const weaponAttacks = (actor, { melee, wielded, unarmed }) => [...(actor.items ?? [])].filter((i) => i.type === "weapon" && i.system?.equipped !== false && !(wielded && (flags(i).basicStrike || i.system?.type?.value === "natural")) && !(unarmed && !flags(i).basicStrike && i.system?.type?.value !== "natural"))
     .map((i) => [...(i.system?.activities?.values?.() ?? [])].find((a) => a.type === "attack" && (!melee || isMelee(a)))).filter(Boolean);
   const SWING = new Map();
+  /** `with`: the activity of that same attack; `ammo`: the piece that is still in the air, which is not taken from the quiver again. */
   async function swing(actor, token, rule) {
-    const list = weaponAttacks(actor, rule);
+    const list = rule.with ? [get(rule.with)].filter((a) => a?.item?.actor === actor) : weaponAttacks(actor, rule);
     if (!list.length) return refuse(rule.unarmed ? "Opening.NoUnarmed" : rule.melee ? "Opening.NoMelee" : "Opening.NoWeapon");
     const id = list.length === 1 ? list[0].item.id : await askInk({ title: t("Opening.Title"), width: 420, action: t("Opening.Attack"), icon: "fas fa-khanda", cancel: t("Common.Cancel"),
       content: inkGroup(t("Opening.Which"), list.map((a, i) => inkCard({ type: "radio", name: "weapon", value: a.item.id, label: a.item.name, checked: !i })).join("")),
@@ -84,14 +85,20 @@ export function connectOpenings(d) {
     const activity = list.find((a) => a.item.id === id);
     if (!activity) return false;
     for (let i = 0; i < (rule.n ?? 1); i++) {
-      if (rule.advantage || rule.critical || rule.type) SWING.set(activity.uuid, { ...rule, at: Date.now() });
+      if (rule.advantage || rule.critical || rule.type || rule.ammo) SWING.set(activity.uuid, { ...rule, at: Date.now() });
       await aim([token.id]);
       await activity.use({ consume: { action: false } }, { configure: false }, {});
     }
     return true;
   }
   const swinging = (activity) => { const rule = SWING.get(activity?.uuid); return rule && Date.now() - rule.at < 120000 ? rule : null; };
-  Hooks.on("dnd5e.preRollAttackV2", quiet("opening", (config) => { if (swinging(config?.subject)?.advantage) config.advantage = true; }));
+  // What it gives is for that attack alone: another use of the same weapon ends it, hit or miss.
+  onHook("dnd5e.preUseActivity", quiet("opening", (activity) => { const rule = SWING.get(activity?.uuid); if (rule?.used) SWING.delete(activity.uuid); else if (rule) rule.used = true; }), { label: "opening used" });
+  Hooks.on("dnd5e.preRollAttackV2", quiet("opening", (config) => { const rule = swinging(config?.subject); if (rule?.advantage) config.advantage = true; if (rule?.ammo) config.ammunition = rule.ammo; }));
+  Hooks.on("dnd5e.rollAttackV2", quiet("opening", (_rolls, data) => {
+    const rule = swinging(data?.subject), piece = rule?.ammo && data?.ammoUpdate?.id === rule.ammo ? data.subject.actor?.items?.get(rule.ammo) : null;
+    if (piece) Object.assign(data.ammoUpdate, { quantity: piece.system.quantity, destroy: !!flags(piece).fired && !(Number(piece.system.quantity) > 0) });
+  }));
   Hooks.on("dnd5e.preRollDamageV2", quiet("opening", (config) => {
     const rule = swinging(config?.subject);
     if (!rule) return;

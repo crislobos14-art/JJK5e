@@ -181,9 +181,10 @@ export function connectGear(d) {
       await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Gear.Parry", { n: roll.total, ac: Number(actor.system?.attributes?.ac?.value) || 0 })}</p>`, { rolls: [roll] });
     }
     if (f.zipLimb === id && usage?.jjkLimb) {
-      const limb = String(usage.jjkLimb);
+      // Reattached for a while: when the zipper goes, the limb is lost for the same reason as before.
+      const limb = String(usage.jjkLimb), was = flags(actor).limbCauses?.[limb] ?? null;
       await setLimb(actor, limb, "ok");
-      await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${item.name}: ${t(`Limb.${limb}`)}`, img: item.img, origin: item.uuid, transfer: false, flags: { [ID]: { zipped: limb } } })]);
+      await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${item.name}: ${t(`Limb.${limb}`)}`, img: item.img, origin: item.uuid, transfer: false, flags: { [ID]: { zipped: limb, zippedCause: was } } })]);
     }
     if (f.honorable === id && usage?.jjkSure) await viaTech("honorableDeath", { actorUuid: actor.uuid, itemUuid: item.uuid });
     if (f.jar?.seal === id && marks()[0]) await viaTech("jarSeal", { actorUuid: actor.uuid, itemUuid: item.uuid, tokenUuid: marks()[0].uuid });
@@ -194,7 +195,7 @@ export function connectGear(d) {
   // The undo of a use deletes with jjkRewind: what the end of the effect would bring never happens.
   onHook("deleteActiveEffect", async (effect, options) => {
     const actor = effect?.parent, limb = flags(effect).zipped;
-    if (limb && !options?.jjkRewind && isActiveGM() && actor?.documentName === "Actor") await setLimb(actor, limb, "lost");
+    if (limb && !options?.jjkRewind && isActiveGM() && actor?.documentName === "Actor") await setLimb(actor, limb, "lost", flags(effect).zippedCause ?? null);
   });
   const onScene = (actor) => [...(docOf(actorToken(actor))?.parent?.tokens ?? canvas?.scene?.tokens ?? [])];
   GM_EXTRA.gearRelease = async ({ itemUuid, actorUuid }) => {

@@ -380,13 +380,20 @@ export function installDnd5e(env) {
     async rollAttack(config = {}, dialog = {}, message = {}) {
       const cfg = { advantage: false, disadvantage: false, ...config, subject: this };
       cfg.rolls = [{ parts: [String(this.attackBonus)], data: this.getRollData(), options: { criticalSuccess: Number(this.attack?.critical?.threshold) || 20 } }];
+      if (cfg.ammunition === undefined) cfg.ammunition = this.item.flags?.dnd5e?.last?.[this.id]?.ammunition;
       if (!preRoll("Attack", cfg, dialog, message)) return null;
       const [first] = cfg.rolls, threshold = Number(first.options?.criticalSuccess) || 20;
       const roll = await d20(first.parts.join(" + "), { ...cfg, target: config.target, data: first.data, elvenAccuracy: first.options?.elvenAccuracy === true, minimum: first.options?.minimum, maximum: first.options?.maximum });
       Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result >= threshold); }, configurable: true });
       await toChat(roll, this.actor, `${this.item.name} — Attack`, message.create);
-      Hooks.callAll("dnd5e.rollAttack", [roll], { subject: this, ammoUpdate: null });
-      Hooks.callAll("dnd5e.rollAttackV2", [roll], { subject: this, ammoUpdate: null });
+      // As dnd5e 6.1: the piece that is fired leaves the quiver after the hooks, which can change that.
+      const ammo = cfg.ammunition ? this.actor?.items.get(cfg.ammunition) : null;
+      if (ammo) roll.options = { ...(roll.options ?? {}), ammunition: ammo.id };
+      const quantity = ammo ? Math.max(0, num(ammo.system.quantity) - 1) : 0, ammoUpdate = ammo ? { id: ammo.id, quantity, destroy: !!ammo.system.uses?.autoDestroy && quantity === 0 } : null;
+      Hooks.callAll("dnd5e.rollAttack", [roll], { subject: this, ammoUpdate });
+      Hooks.callAll("dnd5e.rollAttackV2", [roll], { subject: this, ammoUpdate });
+      if (ammoUpdate?.destroy) await this.actor.deleteEmbeddedDocuments("Item", [ammoUpdate.id]);
+      else if (ammoUpdate) await this.actor.updateEmbeddedDocuments("Item", [{ _id: ammoUpdate.id, "system.quantity": ammoUpdate.quantity }]);
       return [roll];
     }
   }

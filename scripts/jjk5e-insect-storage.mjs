@@ -130,7 +130,7 @@ export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead,
       if (!stored(activity?.item)) return;
       ui.notifications.warn(label(...blocked));
       return false;
-    });
+    }, { anyUse: true });
     Hooks.on("preCreateItem", (item, data, options) => {
       if (!options?.jjk5eInsectStorage && isStorageDestination(item.actor, data?.system?.container)) return false;
     });

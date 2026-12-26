@@ -43,6 +43,65 @@ export function rctHealingItem(item) {
   return /^(Reverse Cursed Technique(?: \(Healing Pool\))?|Positive Energy Master)$/.test(baseName(item));
 }
 
+/**
+ * The gap between two tokens in the units of the scene, from edge to edge: 0 when they are side by side, also in diagonal. `a` and `b`:
+ * { x, y, w, h, elevation } in pixels; `size` pixels are `distance` units. Null when a number is missing. Pure.
+ */
+export function touchGap(a, b, { size, distance, square = true }) {
+  const all = [a?.x, a?.y, a?.w, a?.h, b?.x, b?.y, b?.w, b?.h, size, distance].map(Number);
+  if (!all.every(Number.isFinite) || !(size > 0) || !(distance > 0) || !(a.w > 0) || !(b.w > 0)) return null;
+  const gap = (p, l, q, m) => Math.max(0, p > q ? p - (q + m) : q - (p + l)), x = gap(a.x, a.w, b.x, b.w), y = gap(a.y, a.h, b.y, b.h);
+  const flat = (square ? Math.max(x, y) : Math.hypot(x, y)) / size * distance;
+  // One space up or down is still beside it.
+  return Math.max(flat, Math.max(0, Math.abs((Number(a.elevation) || 0) - (Number(b.elevation) || 0)) - distance));
+}
+/** Within 5 feet: a reach of 5 ends where the next space begins. Half a pixel of rounding is forgiven. Pure. */
+export const withinTouch = (gap, metric) => gap !== null && gap < (metric ? 1.5 : 5) - 0.02;
+
+/* ---- What broke or took each limb (3.57.2): flags.jjk5e.limbCauses = { [limb]: { cause, source, item, status, at } } ---- */
+export const LIMB_CAUSES = ["physical", "soul"];
+
+/** What is known of an injured limb: "physical", "soul" or null (nobody has said it, or a source of V.6 that does not). Pure. */
+export function limbCause(flags, key) {
+  const row = flags?.limbCauses?.[key];
+  return LIMB_CAUSES.includes(row?.cause) ? row.cause : null;
+}
+
+/**
+ * V.6, Soul Damage: «If Soul Damage removes a limb, it cannot be healed or regenerated». Soul Awareness 6 gives back maximum hit
+ * points, never a limb. Returns null when it can be treated, "soul" when nothing regrows it and "ask" when the GM has to say it. Pure.
+ */
+export function limbRestriction(flags, key) {
+  if (flags?.limbs?.[key] !== "lost") return null;
+  const cause = limbCause(flags, key);
+  return cause === "physical" ? null : cause ?? "ask";
+}
+
+/** The causes after a limb changes: forgotten when it is well, kept while the state is the same, replaced otherwise. Pure. */
+export function causeAfter(causes, key, before, status, why = null) {
+  const out = { ...(causes ?? {}) };
+  if (status === "ok") { delete out[key]; return out; }
+  if (why) out[key] = { cause: LIMB_CAUSES.includes(why.cause) ? why.cause : null, source: String(why.source ?? "").slice(0, 120), item: why.item ?? null, status, at: Number(why.at) || 0 };
+  else if (before !== status) delete out[key];
+  else if (out[key]) out[key] = { ...out[key], status };
+  return out;
+}
+
+export const limbPrice = (status) => (status === "lost" ? 20 : status === "broken" ? 10 : 0);
+
+/**
+ * One use of RCT: hit points (in CE), limbs and Soul Damage (in CE) paid together. V.6: up to the Cursed Energy modifier in each use, and
+ * «Limbs can be regenerated for 20 hit points» of that same use. Null when it is empty or malformed. Pure.
+ */
+export function rctPlan({ hp = 0, limbs = [], soul = 0 } = {}, { per, status = {}, soulDamage = 0 }) {
+  const whole = (n) => Number.isSafeInteger(n) && n >= 0, keys = [...new Set(limbs)];
+  if (!whole(hp) || !whole(soul) || !(per > 0) || keys.length !== limbs.length || keys.some((key) => !limbPrice(status[key]))) return null;
+  const limbHP = keys.reduce((n, key) => n + limbPrice(status[key]), 0), soulHP = Math.min(Math.max(0, soulDamage), soul * per);
+  if (soul > 0 && soul > Math.ceil(soulDamage / per)) return null;
+  const units = hp + Math.ceil((limbHP + soulHP) / per);
+  return units > 0 ? { hp, limbs: keys, soul, units, limbHP, soulHP, used: hp * per + limbHP + soulHP } : null;
+}
+
 // V.6 RCT. Only the active GM decides which injuries are physical. Limb and soul treatment have their own prices.
 export function rctPhysicalCandidates(actor) {
   return [...(actor.effects??[])].filter(e=>{

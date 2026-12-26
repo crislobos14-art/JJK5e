@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createEnv} from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
+// Failures that this file makes on purpose.
+expectErrors(/domain Error: test/);
 
 async function setup(){
   const env=createEnv();await env.boot();

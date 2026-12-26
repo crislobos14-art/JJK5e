@@ -42,6 +42,29 @@ Qué hace JJK 5e con cada módulo y qué pasa sin él. **Nada de esto se ha prob
 
 El informe de integración del DJ dice qué módulos están activos y si falta alguna función que JJK necesita.
 
+**Qué cambió en la 3.58.0**
+
+- DAE añade otra copia de un efecto cada vez que se aplica, salvo que el efecto diga cómo se acumula. JJK renueva el efecto que ya está y no deja crear la copia, como hace dnd5e, cuando las dos contarían dos veces. Si un efecto trae su propia opción de DAE («stackable»), JJK la respeta.
+- Los efectos ligados a concentración no se renuevan: la anterior termina al empezar la nueva.
+- JJK no toca los efectos de otros módulos ni los que añade la mesa.
+
+| Estado de la comprobación | Módulos |
+|---|---|
+| Verificada en Foundry real | Ninguno |
+| Simulada en el emulador o con pruebas de Node | libWrapper, Midi-QOL, DAE, Monk's TokenBar, Multilevel Tokens, Sequencer, socketlib, Splatter, Token Magic FX, Vision 5e, Automated Animations, BG3 Inspired HUD (Core y D&D5e), Calendaria, Carousel Combat Tracker, FXMaster, JB2A |
+| Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
+| Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
+
+## Migrar a 3.58.0
+
+1. Haz una copia del mundo.
+2. Instala la versión y recarga con F5 en todos los navegadores.
+3. Abre el asistente JJK de cada personaje y pulsa **Actualizar automatizaciones**. Repetirlo no cambia nada: una prueba lo hace dos veces con seis personajes.
+4. Si una criatura lleva dos copias del mismo efecto de una sesión anterior, borra una a mano. El siguiente uso deja solo la última.
+5. Una extremidad perdida antes de la 3.57.2 no tiene causa anotada. Al tratarla, el DJ recibe la pregunta una vez.
+
+No hay cambio de datos del mundo: se puede volver a la 3.57.1 con `rollback-v3.57.1.zip`. Esa versión ignora las causas anotadas.
+
 ## Migrar a 3.57.0
 
 1. Haz una copia del mundo.

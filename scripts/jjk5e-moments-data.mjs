@@ -22,10 +22,13 @@
  *             worse / better  that roll is made with disadvantage or advantage      miss / win / fail   its result
  *             add             a formula added to it                                 less                damage that does not happen
  *             swing           one weapon attack against whoever called it           beats               an attack roll against the damage
+ *             again           the attack that missed, made again against somebody that many feet from its target
  *             negate          the save that the module asks for decides it (Cursed Shield)
  *             next            what its effect would do to the next roll, on this one when it is already made
  *             fails           { … } the same, when the target fails the save of the activity
  *   adds    against a save or an attack of its owner it gives that formula to the roll, and not the Armor Class of its effect
+ *   ammo    that attack was made with the item of the activity as its ammunition
+ *   ward    the defence that it raises: while it stands there is nothing to offer
  *   stands  its owner has to be in one of its places: the row says it, because the module does not follow them
  *   before  it has to be chosen before the roll
  *   once    its effect is only for that roll: when the roll is already made, the effect is not left waiting for the next one
@@ -96,8 +99,8 @@ export const MOMENTS = Object.freeze({
   "9RB9GWZCe7RgRGt9": self(ATTACKED, { melee: true, feet: 10, ...FOE, then: { fails: { miss: true } }, once: true }),
   /* ---- feats ---- */
   OzAsTpmgXLCCfngk: self([ATTACKED, "saving"], { sure: true }), IEzwtJesWIj39TzJ: self([ATTACKED, "saving"], { sure: true }),
-  XOSfycPUVPyc96rl: self([ATTACKED, "saving", "domain"], { sure: true, sees: true }),
-  tHOSbbzwvdYegJ6X: self([ATTACKED, "saving", "domain"]), wwjUOeAohIbRQrMH: self([ATTACKED, "saving", "domain"], { technique: true }),
+  XOSfycPUVPyc96rl: self([ATTACKED, "saving", "domain"], { sure: true, sees: true, ward: "hollowWickerProtection" }),
+  tHOSbbzwvdYegJ6X: self([ATTACKED, "saving", "domain"], { ward: "simpleDomainBarrier" }), wwjUOeAohIbRQrMH: self([ATTACKED, "saving", "domain"], { technique: true, ward: "simpleDomainBarrier" }),
   P9Zs4Ivxat1VaafR: self("saving", { ability: ["str", "dex", "con"], then: { next: true } }),
   "4QRGT4GbewQF1Xwt": self(ATTACKED), sUe5ynj33eA6bhwN: self(ATTACKED), m8yLfY2XwWJwr41w: self(ATTACKED),
   "68pMhkYT3BamKJYG": self("hit", { melee: true, wields: "fin", once: true }),
@@ -151,7 +154,7 @@ export const MOMENTS = Object.freeze({
   CFKsJsRLJxkGgtY4: self(ATTACKED, { then: { ac: "parry" } }),
   lcujxNIodYoHszUf: self("hit", { feet: 20, ...FOE }),
   eYHaeArGgNPGancy: self("focus"),
-  JJKrCKMg9LPOlguH: free("ammo"),
+  JJKrCKMg9LPOlguH: self("missed", { who: "roll", ammo: true, then: { again: 15 } }),
   "9kDVMwHhVoxkAnBH": self("hurt", { types: ["piercing", "slashing"], feet: 5, ...FOE })
 });
 /** Everything that calls something: what the rows above name, for the filters and the tests. Pure. */

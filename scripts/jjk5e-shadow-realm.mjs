@@ -28,7 +28,7 @@ export const breathMinutes = (con) => Math.max(1, Math.floor(Number(con) || 0));
 export const holdsDeathSaves = (others) => others.length > 0 && others.some((hp) => Number(hp) > 0);
 
 export function connectShadowRealm(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, actorToken, feetBetween, tokenCenter, squareFeet, ftToPx, getDomain, domainOpen, insideDomain, aim, docClass, fxData, summons, activeEntries, draftOf, registerTokens, originItem } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, actorToken, feetBetween, tokenCenter, squareFeet, ftToPx, getDomain, domainOpen, insideDomain, aim, fxData, summons, activeEntries, draftOf, registerTokens, originItem } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, now = () => Number(game.time?.worldTime) || 0;
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const gms = () => [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id), hpOf = (actor) => Number(actor?.system?.attributes?.hp?.value) || 0;

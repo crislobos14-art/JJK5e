@@ -33,7 +33,7 @@ export function workspaceModel(actor,engine){
    speed:at.movement?.speeds?.walk??at.movement?.walk??null,initiative:at.init?.total??at.init?.mod??null,
    level:actor?.system?.details?.level??null,cr:actor?.system?.details?.cr??null,
    breakthroughs:engine?.breakthroughs?.total?.(actor)??null,
-   technique:flag(actor,"technique"),ceAbility:flag(actor,"ceAbility"),limbs:flag(actor,"limbs")??{},soul:flag(actor,"soulAwareness")??0,
+   technique:flag(actor,"technique"),ceAbility:flag(actor,"ceAbility"),limbs:flag(actor,"limbs")??{},limbCauses:flag(actor,"limbCauses")??{},soul:flag(actor,"soulAwareness")??0,
    abilities:Object.entries(actor?.system?.abilities??{}).filter(([k])=>["str","dex","con","int","wis","cha"].includes(k)).map(([key,a])=>({key,score:a.value??null,mod:a.mod??null,save:a.save??null})),
    effects:effects.map(e=>({id:e.id,name:e.name})),
    items:docs(actor?.items).map(i=>({id:i.id,name:i.name,type:i.type,technique:!!i.flags?.jjk5e?.technique||!!i.flags?.jjk5e?.techniqueRoot,container:i.type==="container"}))};
@@ -1038,7 +1038,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
    drawItems(content,app,actor,m.items.filter(i=>["class","race","background","feat"].includes(i.type)));
   }
   else if(shown==="body"){content.append(el("p","",tr("Soul awareness: ","Percepción del alma: ")+m.soul));const injured=Object.entries(m.limbs).filter(([,status])=>status&&status!=="ok");
-  for(const [limb,status] of injured)content.append(el("p","",game.i18n.localize("JJK5E.Limb."+limb)+" · "+game.i18n.localize("JJK5E.Limb."+status)));
+  for(const [limb,status] of injured)content.append(el("p","",game.i18n.localize("JJK5E.Limb."+limb)+" · "+game.i18n.localize("JJK5E.Limb."+status)+(m.limbCauses[limb]?.cause==="soul"?" · "+game.i18n.localize("JJK5E.Limb.Soul"):"")));
   if(!injured.length)content.append(el("p","jjk-workspace-muted",tr("No limb damage.","Sin daño en extremidades.")));addCommands(content,app,actor.uuid,[[tr("Body / RCT controls","Controles cuerpo / RCT"),"openPanel",["body"]]]);}
   else if(shown==="inventory")drawItems(content,app,actor,m.items.filter(i=>["weapon","equipment","consumable","tool","loot","container"].includes(i.type)));
   else if(shown==="vows")addCommands(content,app,actor.uuid,[[tr("Binding vows","Votos vinculantes"),"openVows"]]);

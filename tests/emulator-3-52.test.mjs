@@ -5,10 +5,6 @@ import { takenBack, lossChange, hpChange, hpUndone, hpSum, useOfItem, useNearby,
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { stepDice, wholeSteps, standingFor } from "../scripts/jjk5e-standing.mjs";
-import { endsBy, spentAfterTemp, sameDice, quicker } from "../scripts/jjk5e-details.mjs";
-import { extraReactionsOf, EXTRA_REACTIONS } from "../scripts/jjk5e-limit-rules.mjs";
-import { saveEdges } from "../scripts/jjk5e-save-edges.mjs";
 
 const hasJsdom = (() => { try { createRequire(import.meta.url).resolve("jsdom"); return true; } catch { return false; } })();
 const skip = !hasJsdom && "jsdom not installed";

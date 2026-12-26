@@ -11,6 +11,7 @@
  * Hooks.callAll("jjk5e.moment", { kind, … }) says every moment to the macros of the table, with uuids and never with numbers of the sheet.
  */
 import { MOMENTS } from "./jjk5e-moments-data.mjs";
+import { askInk, inkPick } from "./jjk5e-ink-forms.mjs";
 
 /** What disadvantage (−1) or advantage (+1) does to a d20 that is already on the table. `dice`: its d20s in the order they fell. Pure. */
 export function tilted({ dice = [], advantage = false, disadvantage = false, natural = null }, side, fresh) {
@@ -32,7 +33,7 @@ export function shortName(label, item) {
 }
 
 export function connectReactions(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, deciders, actorToken, tokenDocs, feetBetween, liveWard, baseName, originActor, cards, rewind, midiActive } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, deciders, actorToken, tokenDocs, feetBetween, liveWard, baseName, originActor, cards, rewind } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor ?? null, docOf = (token) => token?.document ?? token;
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
@@ -82,6 +83,7 @@ export function connectReactions(d) {
     if (game.combat?.started && spends(actor, activity, rule) && d.reactionSpent(actor) && !(d.extraLeft(actor, activity) > 0)) return "reactionUsed";
     if (rule.ok !== undefined && ev.kind === "saved" && !!ev.ok !== rule.ok) return "result";
     if (rule.melee && ev.range !== "melee" || rule.ranged && ev.range !== "ranged" || rule.weapon && !ev.weapon || rule.technique && !ev.technique || rule.attack && !ev.attack || rule.sure && ev.kind !== "domain" && !ev.sure) return "moment";
+    if (rule.ammo && ev.ammo !== activity.item.id) return "moment";
     if (rule.types && !ev.types?.some((x) => rule.types.includes(x)) || rule.shape && !rule.shape.includes(ev.shape) || rule.ability && !rule.ability.includes(ev.ability) || rule.saved && !(ev.saved?.ability === rule.saved && ev.saved.ok)) return "moment";
     if (rule.being && !(rule.being === "spirit" ? d.isSpirit(subject) : d.isSpirit(subject) || !!summonedBy(subject) || /cursed corpse|shikigami/i.test(subject.system?.details?.type?.subtype ?? ""))) return "who";
     if (rule.marked && !live(rule.who === "roller" ? rolls : subject, (e) => (e.name?.startsWith(rule.marked) || flags(e).technique === rule.marked) && originActor(e)?.uuid === actor.uuid)) return "marked";
@@ -91,6 +93,8 @@ export function connectReactions(d) {
     if (rule.during && !live(actor, (e) => starts(rule.during, e))) return "effect";
     if (rule.dodging && !d.dodging(actor)) return "dodging";
     if (rule.domain && !d.domainOpen(actor)) return "domain";
+    // A defence that already stands gives nothing more; a barrier with no hit points left can be raised again.
+    if (rule.ward && live(actor, (e) => flags(e).kind === rule.ward && flags(e).hp !== 0)) return "ward";
     if (rule.wields && !OPTIONAL[rule.wields]?.(actor)) return "wields";
     if (rule.stored && !flags(actor).storedDie) return "effect";
     if (rule.stored && flags(actor).storedDie.target && get(flags(actor).storedDie.target)?.actor !== get(ev.roll?.actor) && flags(actor).storedDie.target !== ev.roll?.actor) return "who";
@@ -112,7 +116,7 @@ export function connectReactions(d) {
   const cycleOf = (actor) => d.reactionStamp(actor) ?? null;
   const nameOf = (uuid) => { const actor = get(uuid), token = tokenOf(actor); return token?.hidden ? t("Moment.Somebody") : token?.name ?? actor?.name ?? t("Moment.Somebody"); };
   const titleOf = (ev, me) => t(`Moment.On.${ev.kind}${ev.kind === "saved" ? (ev.ok ? "Yes" : "No") : ""}${ev.subject === me && ["aimed", "hit", "missed", "hurt"].includes(ev.kind) ? "You" : ""}`, { source: esc(nameOf(ev.source)), subject: esc(nameOf(ev.subject)), n: ev.loss ? ev.loss.hp + ev.loss.temp : 0 });
-  const says = (rule) => { const then = rule.then ?? {}, f = then.fails; return Object.entries(f ?? then).map(([k, v]) => t(`Moment.Does.${k}${k === "less" && ["half", "all"].includes(v) ? `.${v}` : k === "less" ? ".roll" : ""}`, { n: esc(typeof v === "string" ? v : "") })).map((x) => (f ? t("Moment.IfFails", { text: x }) : x)); };
+  const says = (rule) => { const then = rule.then ?? {}, f = then.fails; return Object.entries(f ?? then).map(([k, v]) => t(`Moment.Does.${k}${k === "less" && ["half", "all"].includes(v) ? `.${v}` : k === "less" ? ".roll" : ""}`, { n: esc(["string", "number"].includes(typeof v) ? String(v) : "") })).map((x) => (f ? t("Moment.IfFails", { text: x }) : x)); };
   const armorGiven = (activity) => { const n = d.armorOf(activity, actorOf(activity)); return n > 0 ? [t("Moment.Does.armor", { n })] : []; };
   const lasting = (activity) => { const e = (activity.effects ?? []).map((x) => activity.item.effects?.get?.(x._id)).find(Boolean), u = e?.duration ?? {}; if (!e) return "";
     const n = Number(u.value ?? u.rounds ?? u.seconds) || 0, unit = u.units ?? (u.rounds ? "rounds" : u.seconds ? "seconds" : "");
@@ -212,11 +216,28 @@ export function connectReactions(d) {
     const info = about(activity), kept = d.atOf(roll), natural = roll.dice?.find?.((x) => x.faces === 20)?.total ?? null, threshold = Number(roll.options?.criticalSuccess) || 20;
     const events = targets.filter((tk) => tk.actor.uuid !== actor.uuid).map((tk) => {
       const ac = Number(tk.actor.system?.attributes?.ac?.value), hit = roll.isCritical || natural === 20 || (natural !== 1 && !(Number(roll.total) < ac));
-      return { ...info, kind: hit ? "hit" : "missed", crit: !!roll.isCritical || natural >= threshold, subject: tk.actor.uuid, root: null, sure: d.sureAgainst(actor, activity, tk), roll: { actor: actor.uuid, type: "attack", at: kept } };
+      return { ...info, kind: hit ? "hit" : "missed", crit: !!roll.isCritical || natural >= threshold, subject: tk.actor.uuid, root: null, ammo: roll.options?.ammunition || null, sure: d.sureAgainst(actor, activity, tk), roll: { actor: actor.uuid, type: "attack", at: kept } };
     });
+    if (events.some((ev) => ev.kind === "missed")) lastPiece(actor, data.ammoUpdate);
     // The first roll of an attack belongs to the card that declared it; the GM knows which one.
     raise(actor, events.flatMap((ev) => [{ ...ev, kind: "aimed" }, ev]).map((ev) => ({ ...ev, root: `roll|${actor.uuid}|${kept}`, by: activity.id })));
   }, { priority: 60, label: "reactions" });
+  /** The last piece of an ammunition that answers its own miss: dnd5e would throw it away before anybody can answer. It goes when the turn does. */
+  function lastPiece(actor, update) {
+    const item = update?.destroy && game.combat?.started ? actor.items?.get?.(update.id) : null;
+    if (!item || !activitiesOf(item).some((a) => MOMENTS[a.id]?.ammo)) return;
+    update.destroy = false;
+    item.setFlag(ID, "fired", true).catch((err) => reportError("last piece", err));
+  }
+  const spentPieces = (combat) => {
+    if (!isActiveGM()) return;
+    for (const actor of new Set([...(combat?.combatants ?? [])].map((c) => c.actor).filter(Boolean))) {
+      const ids = [...actor.items].filter((i) => flags(i).fired && !(Number(i.system?.quantity) > 0)).map((i) => i.id);
+      if (ids.length) actor.deleteEmbeddedDocuments("Item", ids).catch((err) => reportError("last piece", err));
+    }
+  };
+  onHook("updateCombat", (combat, changes) => (changes?.turn !== undefined || changes?.round !== undefined ? spentPieces(combat) : undefined), { priority: 90, label: "last piece" });
+  onHook("deleteCombat", spentPieces, { priority: 90, label: "last piece" });
   const rolledRoot = (ev) => { const record = ev.roll && ev.by ? rewind.useOfRoll({ type: ev.roll.type, at: ev.roll.at, activity: ev.by }, ev.roll.actor) : null; return record ? rewind.cards(record)[0]?.id ?? ev.root : ev.root; };
 
   const ASKED = new WeakMap(), SAVED = new Map();
@@ -332,7 +353,7 @@ export function connectReactions(d) {
       return true;
     } finally { if (done) ANSWER.delete(`${actor.uuid}|${id}`); }
   }
-  const whyText = (why, actor, activity) => { const own = ["who", "moment", "result", "marked", "used", "gone", "late", "down", "range", "sees", "wields", "dodging", "reactionUsed"]; return why === "tracker" ? d.trackerWhy(actor, activity) || t("Moment.Why.other") : own.includes(why) ? t(`Moment.Why.${why}`) : d.explain(d.preflight(actor, activity) ?? {}, null) || t("Moment.Why.other"); };
+  const whyText = (why, actor, activity) => { const own = ["who", "moment", "result", "marked", "used", "gone", "late", "down", "range", "sees", "wields", "dodging", "ward", "reactionUsed"]; return why === "tracker" ? d.trackerWhy(actor, activity) || t("Moment.Why.other") : own.includes(why) ? t(`Moment.Why.${why}`) : d.explain(d.preflight(actor, activity) ?? {}, null) || t("Moment.Why.other"); };
   /** What the last answer of a creature refers to, for the corrections and for the shield that reads the energy that comes. */
   const eventOf = (activity) => { const actor = actorOf(activity), held = ANSWER.get(`${actor?.uuid}|${activity?.id}`); return held?.ev ?? flags(actor && latest(actor, activity.id)).moment?.options?.[activity.id] ?? null; };
   const eventFor = (actor, id) => ANSWER.get(`${actor?.uuid}|${id}`)?.ev ?? null;
@@ -366,8 +387,18 @@ export function connectReactions(d) {
     if (then.next && ev.roll) await viaTech("nextIsThis", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, id: activity.id, ev });
     if (then.less) await lessen(actor, activity, ev, then.less);
     if (then.swing && ev.source) await d.swing(actor, tokenOf(get(ev.source)), { n: 1, melee: true });
+    if (then.again && ev.subject) await again(actor, activity, ev, then.again);
     if (then.beats) BEATS.set(actor.uuid, { ev, item: activity.item.uuid, activity: activity.uuid, id: activity.id });
     if (card) await viaTech("answered", { actorUuid: actor.uuid, cardId: card, to: { root: ev.root, kind: ev.kind, source: ev.source, subject: ev.subject } });
+  }
+  /** The attack that missed, made again against somebody that near its target. */
+  async function again(actor, activity, ev, feet) {
+    const missed = tokenOf(get(ev.subject)), near = missed ? tokenDocs().filter((tk) => tk.actor && tk.actor !== actor && !tk.hidden && (tk === missed || feetBetween(missed, tk) <= feet)) : [];
+    if (!near.length) return null;
+    const id = near.length === 1 ? near[0].id : await askInk({ title: activity.item.name, width: 420, action: t("Opening.Attack"), icon: "fas fa-crosshairs", cancel: t("Common.Cancel"),
+      content: inkPick("who", t("Moment.Again", { n: feet }), near.map((tk) => [tk.id, tk.name]), near.find((tk) => tk !== missed && hostile(actor, tk.actor))?.id ?? missed.id), read: (form) => form.elements.who.value });
+    const token = near.find((tk) => tk.id === id);
+    return token ? d.swing(actor, token, { n: 1, with: ev.activity, ammo: activity.item.id }) : null;
   }
   const lateRoll = (ev) => { const roll = ev?.roll ? flags(get(ev.roll.actor)).lastRolls?.attack : null; return roll && roll.at === ev.roll.at ? { ...roll, actor: ev.roll.actor } : null; };
   /** Judges the attack again with that much more Armor Class; false when it has not been rolled. */

@@ -8,7 +8,8 @@ const hasJsdom = (() => { try { createRequire(import.meta.url).resolve("jsdom");
 export const skip = !hasJsdom && "jsdom not installed";
 const root = new URL("../../", import.meta.url);
 /** The emulator links ES modules through node:vm, which needs its flag: each scenario runs in its own process. */
-export function run(body, midi = true, player = false) {
+/** `expect`: a pattern for the errors that a scenario makes on purpose and the module catches. */
+export function run(body, midi = true, player = false, { expect = null } = {}) {
   const code = `import fs from "node:fs";
     import { createWorld, addCharacter, addTarget, ceOf } from ${JSON.stringify(new URL("tools/emulator/world.mjs", root).href)};
     const docs = pack => JSON.parse(fs.readFileSync(new URL("data/jjk5e-" + pack + ".json", ${JSON.stringify(root.href)}))).documents;
@@ -39,10 +40,12 @@ export function run(body, midi = true, player = false) {
     const undo = async (c, keys = sure(c)) => { const r = await api.rewind.apply(c.id, keys); await calm(); return r; };
     const dice = (...n) => { w.dice.length = 0; w.dice.push(...n); };
     const out = await (async () => { ${body} })();
-    console.log("RESULT" + JSON.stringify({ out, errors: w.errors.map(e => String(e?.stack ?? e)) }));`;
+    console.log("RESULT" + JSON.stringify({ out, errors: w.errors.map(e => String(e?.stack ?? e)), caught: w.log.filter(l => l.level === "error").map(l => l.text) }));`;
   const text = execFileSync(process.execPath, ["--experimental-vm-modules", "--no-warnings", "--input-type=module", "-e", code],
     { cwd: fileURLToPath(root), encoding: "utf8" });
-  const { out, errors } = JSON.parse(text.split("RESULT").at(-1));
+  const { out, errors, caught } = JSON.parse(text.split("RESULT").at(-1));
   assert.deepEqual(errors, []);
+  // What the module catches and writes to the console counts too.
+  assert.deepEqual(caught.filter((x) => !expect?.test(x)).map((x) => x.split("\n").slice(0, 4).join("\n")), []);
   return out;
 }

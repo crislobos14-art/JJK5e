@@ -16,6 +16,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const deepClone = (v) => (v === undefined ? v : structuredClone(v));
+/** What toObject answers: data, without the methods and the documents that a test hangs on it. */
+const dataOf = (v) => (typeof v?.toObject === "function" ? undefined : Array.isArray(v) ? v.map(dataOf) : Object.prototype.toString.call(v) === "[object Map]" ? new Map([...Map.prototype.entries.call(v)].map(([k, x]) => [k, dataOf(x)])) : isObj(v) && ["Object", undefined].includes(v.constructor?.name) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x !== "function").map(([k, x]) => [k, dataOf(x)])) : deepClone(v));
 function getProperty(o, k) { return String(k).split(".").reduce((a, p) => (a == null ? undefined : a[p]), o); }
 function setProperty(o, k, v) {
   const parts = String(k).split(".");
@@ -55,8 +57,45 @@ class Collection extends Map {
   reduce(fn, init) { return [...this.values()].reduce(fn, init); }
   get size() { return super.size; }
 }
+/** A scene of the tests is a plain object: like Foundry's, it can hold embedded documents unless the test brings its own way. */
+class Scenes extends Collection {
+  set(id, scene) {
+    if (scene && typeof scene === "object" && !scene.createEmbeddedDocuments) Object.defineProperty(scene, "createEmbeddedDocuments", { configurable: true, writable: true, enumerable: false, value: async (type, rows) => {
+      const key = `${type.toLowerCase()}s`, made = rows.map((row) => ({ ...deepClone(row), id: row._id ?? randomID(), parent: scene }));
+      if (!scene[key]) Object.defineProperty(scene, key, { configurable: true, writable: true, enumerable: false, value: [] });
+      const store = scene[key];
+      for (const doc of made) {
+        doc.update = async (changes) => mergeInto(doc, expandObject(changes));
+        doc.delete = async () => { if (typeof store.delete === "function") store.delete(doc.id); else if (store.includes(doc)) store.splice(store.indexOf(doc), 1); return doc; };
+        if (typeof store.set === "function") store.set(doc.id, doc); else store.push?.(doc);
+      }
+      return made;
+    } });
+    return super.set(id, scene);
+  }
+}
 
 // `load: false` builds the world without running scripts/jjk5e.js (tools/emulator loads every esmodule itself).
+/**
+ * Errors that the module caught and wrote to the console. A file that makes one on purpose says so with `expectErrors(/text/)`; any
+ * other one fails the file, even when every assertion passed.
+ */
+const CAUGHT = [], EXPECTED = [];
+export const expectErrors = (...patterns) => { EXPECTED.push(...patterns); };
+function watch() {
+  const row = { errors: [] };
+  CAUGHT.push(row);
+  const keep = (args) => { if (/^jjk5e \|/.test(String(args[0] ?? "")) && args.some((a) => a && typeof a === "object" && "stack" in a)) row.errors.push(args.map((a) => a?.stack ?? String(a)).join(" ")); };
+  const eye = { ...console, log: (...a) => { keep(a); console.log(...a); }, error: (...a) => { keep(a); console.error(...a); }, warn: (...a) => { keep(a); console.warn(...a); } };
+  return { eye, caught: row.errors };
+}
+globalThis.process?.on?.("exit", () => {
+  const surprises = CAUGHT.flatMap((row) => row.errors.filter((text) => !EXPECTED.some((p) => p.test(text))));
+  if (!surprises.length) return;
+  console.error(`${surprises.length} error(s) that the module caught and no test expected:\n${surprises.map((x) => x.split("\n").slice(0, 4).join("\n")).join("\n")}`);
+  process.exitCode = 1;
+});
+
 export function createEnv({ settings: overrides = {}, load = true } = {}) {
   const hooks = new Map();
   const Hooks = {
@@ -98,7 +137,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
     unsetFlag(s, k) { const parts = k.split("."), last = parts.pop(); return this.update({ [["flags", s, ...parts, `-=${last}`].join(".")]: null }); }
     toObject() {
       const o = {};
-      for (const [k, v] of Object.entries(this)) if (k !== "parent" && !(v instanceof Collection) && !k.startsWith("_jjk")) o[k] = deepClone(v);
+      for (const [k, v] of Object.entries(this)) if (k !== "parent" && !(v instanceof Collection) && typeof v !== "function" && !k.startsWith("_jjk")) o[k] = dataOf(v);
       if (this.effects instanceof Collection) o.effects = this.effects.map((e) => e.toObject());
       return o;
     }
@@ -311,7 +350,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
     system: { id: "dnd5e", version: "5.3.3" },
     release: { generation: 13 },
     user, users: Object.assign(new Collection([[user.id, user]]), { activeGM: user }),
-    settings, actors, scenes: new Collection(), combats: new Collection(), packs: new Collection(), items: new Collection(), folders: new Collection(),
+    settings, actors, scenes: new Scenes(), combats: new Collection(), packs: new Collection(), items: new Collection(), folders: new Collection(),
     i18n: { lang: "en", has: () => false, localize: (k) => k, format: (k) => k },
     modules: new Map([["jjk5e", moduleEntry], ["midi-qol", { id: "midi-qol", active: true }], ["dae", { id: "dae", active: true }]]),
     combat: null, socket: { on() {}, emit() {} }, keybindings: { register() {} }
@@ -329,8 +368,9 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
   const CONFIG = { queries: {}, Folder: { documentClass: null }, ActiveEffect: { documentClass: ActiveEffect }, Item: { documentClass: Item },
     Actor: { documentClass: Actor }, ChatMessage: { documentClass: ChatMessage }, statusEffects: [], DND5E: {} };
 
+  const { eye, caught } = watch();
   const context = {
-    console, setTimeout: (fn) => { track(Promise.resolve().then(fn)); return 0; }, clearTimeout() {}, setInterval() { return 0; }, clearInterval() {},
+    console: eye, setTimeout: (fn) => { track(Promise.resolve().then(fn)); return 0; }, clearTimeout() {}, setInterval() { return 0; }, clearInterval() {},
     structuredClone, Hooks, game, ui, foundry, CONFIG, Roll, ChatMessage, Actor, Item, ActiveEffect,
     canvas: null, document: { createElement: () => ({ addEventListener() {}, classList: { add() {} } }), querySelector: () => null },
     fromUuid: async (u) => findByUuid(u), fromUuidSync: (u) => findByUuid(u),
@@ -362,7 +402,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
     return null;
   }
 
-  const env = { context, game, Hooks, hooks, chat, dice, notes, prompts, errors: [], Actor, Item, ActiveEffect, fire,
+  const env = { caught, context, game, Hooks, hooks, chat, dice, notes, prompts, errors: [], Actor, Item, ActiveEffect, fire,
     /** `inside`: called from work that a hook may itself be waiting for, so it does not wait for that hook for ever. */
     async settle(inside = false) {
       const tick = () => new Promise((r) => setImmediate(r)), some = async () => { for (let n = 0; n < 20; n++) await tick(); };
@@ -396,7 +436,7 @@ function compileModule() {
   const main = src;
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${[...new Set([names, ...PART_RULES].join(",").split(",").map((n) => n.trim()).filter(Boolean))].join(", ")}} = __rules;`);
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk-technique-names-es\.mjs";\r?$/m, (_, names) => `const {${names}} = __namesEs;`);
-  src = src.replace(/^import (?:\{[^}]+\} from )?"(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|payoffs|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|minions|damage-rules|seance|outcomes|contests|mastery|centipede|finishers|ink-forms|shade|gravity|reversals|followups|inversion|grit|gear|encore|standing|details|retired|rewind|cards|leftovers|feat-gain|feat-choices|feat-steps|reactions|moments-data|places|zones|arcana|oddities|minds|shadow-realm|corrections|openings|circuits|quicken|crafts|creator|table-tools|updates|animations|vow-desk|domain-field|domain-desk|managers|transfigured|shadows-trials|clash-offer|content-tables|corruption|spirits|rulings|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
+  src = src.replace(/^import (?:\{[^}]+\} from )?"(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|payoffs|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|minions|damage-rules|seance|outcomes|contests|mastery|centipede|finishers|ink-forms|shade|gravity|reversals|followups|inversion|grit|gear|encore|standing|details|retired|rewind|cards|leftovers|renew|feat-gain|feat-choices|feat-steps|reactions|moments-data|places|zones|arcana|oddities|minds|shadow-realm|corrections|openings|circuits|quicken|crafts|creator|table-tools|updates|animations|vow-desk|domain-field|domain-desk|managers|transfigured|shadows-trials|clash-offer|content-tables|corruption|spirits|rulings|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "(\.\/jjk5e-[\w-]+\.mjs)";\n/gm, (_line, inner) =>
       // A module used only by another module comes in with it; the ones jjk5e.js also imports are already there.
       (main.includes(`"${inner}";`) ? "" : `${fs.readFileSync(path.join(ROOT, "scripts", inner), "utf8")}\n`)).replace(/^export /gm, "")

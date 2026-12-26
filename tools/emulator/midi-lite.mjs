@@ -316,6 +316,8 @@ export function installMidi(env) {
       for (const doc of to) for (const e of effects) {
         const data = e.toObject(); delete data._id;
         data.origin = this.item.uuid; data.transfer = false;
+        // DAE keeps every copy unless the effect says how it stacks (lib/stackingPolicy.ts).
+        if (data.flags?.dae?.stackable === "noneName") { const old = [...doc.actor.effects].filter((x) => x.origin === data.origin && x.name === data.name).map((x) => x.id); if (old.length) await doc.actor.deleteEmbeddedDocuments("ActiveEffect", old, { existing: "effect-stacking" }); }
         await doc.actor.createEmbeddedDocuments("ActiveEffect", [data], { midi: { workflowId: this.id } });
       }
       this.effectTargets = new TokenDocumentSet(to);

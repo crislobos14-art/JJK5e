@@ -66,7 +66,7 @@ export function connectDetails(d) {
     SEEN.add(config);
     const technique = flags(activity.item).technique, bonus = technique ? total(actor, "techniqueBonus") : 0, list = marked();
     if (bonus) (rolls[0].parts ??= []).push(String(bonus));
-    for (const effect of live(actor, (f) => f.boosts?.activity === activity.id)) { rolls[0].parts.push(flags(effect).boosts.dice); if (effect.isOwner) effect.delete().catch((err) => reportError("technique details", err)); }
+    for (const effect of live(actor, (f) => !!f.boosts?.activity && f.boosts.activity === activity.id)) { rolls[0].parts.push(flags(effect).boosts.dice); if (effect.isOwner) effect.delete().catch((err) => reportError("technique details", err)); }
     const shot = flags(activity.item).redirects?.[activity.id] ? shotOf(actor, list[0]?.actor) : null, theirs = shot?.getDamageConfig?.({})?.rolls;
     if (theirs?.length) config.rolls = theirs.map((roll) => ({ ...roll, options: { ...(roll.options ?? {}), isCritical: false } }));
     if (activity.type !== "attack") return;

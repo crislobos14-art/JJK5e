@@ -197,7 +197,7 @@ export function connectEncore(d) {
     return true;
   };
   GM_EXTRA.projectileHit = async ({ itemUuid }) => { const item = await fromUuid(itemUuid).catch(() => null); if (!isActiveGM() || !flags(item).floats) return false; await item.update({ "system.uses.spent": Math.min(Number(item.system.uses?.max) || 0, (Number(item.system.uses?.spent) || 0) + 1) }); return true; };
-  GM_EXTRA.bombLimb = async ({ actorUuid, tokenUuid, limb }) => { const actor = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(tokenUuid).catch(() => null))?.actor; if (!isActiveGM() || !target || flags(actor).bombed?.token !== tokenUuid || !["rarm", "larm", "rleg", "lleg"].includes(limb)) return false; await setLimb(target, limb, "lost"); return true; };
+  GM_EXTRA.bombLimb = async ({ actorUuid, tokenUuid, limb }) => { const actor = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(tokenUuid).catch(() => null))?.actor; if (!isActiveGM() || !target || flags(actor).bombed?.token !== tokenUuid || !["rarm", "larm", "rleg", "lleg"].includes(limb)) return false; await setLimb(target, limb, "lost", { cause: "physical", source: actor?.items?.get?.(flags(actor).bombed?.item)?.name ?? actor.name }); return true; };
   for (const key of ["vibeSave", "bombed", "projectileHit", "bombLimb"]) TECH_ACTIONS.add(key);
   onHook("updateActor", async (actor, changes) => {
     const mark = foundry.utils.getProperty(changes ?? {}, `flags.${ID}.bombed`);

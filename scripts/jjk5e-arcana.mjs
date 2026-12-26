@@ -18,7 +18,7 @@ import { turnStep } from "./jjk5e-base.mjs";
 export const isFirstGrade = (item) => { const grade = String(item?.flags?.jjk5e?.grade ?? ""); return grade ? /^(1|special|especial)/i.test(grade) : ["veryRare", "legendary", "artifact"].includes(item?.system?.rarity); };
 /** What a spell needs to be a use of cursed energy: no slot, no scaling, its level in CE. Pure over plain data. */
 export function spellForEnergy(data, { cost = null, uses = null, technique = null, from = null, castAt = null } = {}) {
-  const { _id, _stats, folder, sort, ...rest } = structuredClone(data), level = Number(rest.system?.level) || 0, price = cost === "level" ? level : Number(cost) || 0;
+  const { _id, _stats, folder: _folder, sort: _sort, ...rest } = structuredClone(data), level = Number(rest.system?.level) || 0, price = cost === "level" ? level : Number(cost) || 0;
   const activities = Object.fromEntries(Object.entries(rest.system.activities ?? {}).map(([id, a]) => [id, { ...a, consumption: { ...(a.consumption ?? {}), spellSlot: false, scaling: { allowed: false, max: "" }, targets: uses && level > 0 ? [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }] : [] } }]));
   rest.system = { ...rest.system, activities, method: "technique", prepared: 2, ...(uses && level > 0 ? { uses: { spent: 0, max: String(uses), recovery: [{ period: "lr", type: "recoverAll" }] } } : {}) };
   rest.flags = { ...(rest.flags ?? {}), jjk5e: { ...(rest.flags?.jjk5e ?? {}), ...(technique ? { technique } : {}), learnedFrom: from, ...(castAt && level > 0 && castAt > level ? { castAt } : {}), ...(price > 0 ? { ceCosts: Object.fromEntries(Object.keys(activities).map((id) => [id, price])) } : {}) } };

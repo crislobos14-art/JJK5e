@@ -132,6 +132,7 @@ return res;`, true, player);
   }
 });
 
+// Until 3.58 the second Rain of Light left another copy of the same condition; now it renews the one that is there.
 test("Light Ridge loses the attack, Judgeman lowers the DC and the reverse pact pays its strike", { skip }, () => {
   for (const player of [false, true]) {
     const out = run(HELP + SWORD + WORLD + `const res = {};
@@ -139,7 +140,7 @@ test("Light Ridge loses the attack, Judgeman lowers the DC and the reverse pact 
 { const j = addCharacter(w, { name: "Judge", ce: 50, level: 11, items: ["Judgeman Release"] }); w.foundryExtra.placeToken(j, { x: 1000, y: 1200 }); await use(act(j, "Judgeman Release", "Bonus")); await calm(8); const [c] = kit("Dark and Light", undefined, { level: 11 }); const s = [...c.items].flatMap(i => [...(i.system.activities?.values?.() ?? [])]).find(x => x.type === "save" && x.activation?.type === "action"); w.foundryExtra.target(j); const seen = []; w.Hooks.on("dnd5e.preActivityConsumption", x => { if (x.save?.dc) seen.push([x.name, x.save.dc.value]); }); await use(s); await calm(16); await use(s); await calm(16); res.judge = [names(j), names(c), seen]; }
 { const p = addCharacter(w, { name: "Pact", ce: 50, level: 11, items: ["Heavenly Pact: Reverse Cursed Energy Generation"] }); await calm(20); const st = act(p, "Heavenly Pact: Reverse Cursed Energy Generation", "Reverse"); const ce = ceOf(p).value; const e = addTarget(w, { name: "X" }); w.foundryExtra.target(e); const f = await rolled(() => use(st, { scaling: 2 })); res.pact = [ce - ceOf(p).value, f, p.items.map(i => i.name).filter(n => /Reverse|Reversal/.test(n))]; }
 return res;`, true, player);
-    assert.deepEqual(out, {ridge: ["Blinded (Light Ridge)","Attack lost (Light Ridge)"],lost: false,left: ["Blinded (Light Ridge)"],judge: [["Judgeman","Restrained (Light Techniques)","Restrained (Light Techniques)"],["Judgeman: assault (−1 save DC)","Judgeman: assault (−1 save DC)"],[["Rain of Light (3 CE): 10-ft radius",17],["Rain of Light (3 CE): 10-ft radius",16]]],pact: [3,[["6d6","radiant"]],["Heavenly Pact: Reverse Cursed Energy Generation"]]}, `player: ${player}`);
+    assert.deepEqual(out, {ridge: ["Blinded (Light Ridge)","Attack lost (Light Ridge)"],lost: false,left: ["Blinded (Light Ridge)"],judge: [["Judgeman","Restrained (Light Techniques)"],["Judgeman: assault (−1 save DC)","Judgeman: assault (−1 save DC)"],[["Rain of Light (3 CE): 10-ft radius",17],["Rain of Light (3 CE): 10-ft radius",16]]],pact: [3,[["6d6","radiant"]],["Heavenly Pact: Reverse Cursed Energy Generation"]]}, `player: ${player}`);
   }
 });
 

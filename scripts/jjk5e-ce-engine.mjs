@@ -163,7 +163,7 @@ export function createCEEngine({
     const actor=await domainActor(d.actorUuid);
     if (!canDirectDomain(user,actor)) return false;
     if (operation==="settle"&&!user.isGM) return false;
-    if (operation === "bodyTreatment") return commitBodyTreatment(actor, d.treatment, d.units, { free: d.free === true });
+    if (operation === "bodyTreatment") return commitBodyTreatment(actor, d.treatment, d.units, { free: d.free === true, how: typeof d.how === "string" ? d.how : d.free === true ? "free" : null, plan: d.plan ?? null });
     if(operation==="restExchange")return commitRestExchange(actor,d.restId,d.amount,{requester:user});
     if (operation==="adjust") {
       if (!Number.isFinite(d.amount) || Math.abs(d.amount)>100000) return false;
