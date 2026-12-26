@@ -907,3 +907,16 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Lo que da una apertura (`SWING`) dura un uso de esa arma.
 - Los personajes de `tests/harness/heroes.mjs` solo existen en las pruebas. El módulo no los nombra.
 - La autoprueba dice qué había en el mundo. Un resultado correcto no dice nada de lo que no aparece en esa línea.
+
+## 3.59.0 · Things on the map and uses that only left a mark
+- Un objeto con CA y PG es una ficha sin vincular con `flags.jjk5e.prop` (`scripts/jjk5e-props.mjs`). Hay un actor base por tipo (`flags.jjk5e.propBase`), en la carpeta «JJK: Objects». `isProp` (jjk5e-base.mjs) la excluye de todo lo que cuenta criaturas: dominios, zonas, reacciones y salpicaduras.
+- A 0 PG no baja a 0: `preUpdateActor` cancela el cambio y el objeto se rompe. Así no dispara lo que espera una muerte.
+- El DJ activo crea, mueve y borra esas fichas. Los números salen de `PROP_STATS` en su cliente, no de lo que manda el jugador.
+- Los PG de la Regalia que flota son su reserva: los dos números se escriben juntos.
+- Los orbes de Supernova son áreas, no objetos: el manual no les da CA ni PG. Se pagan al hacerlos; `prepaid` deja su explosión a 0 EM. La tarjeta por acercarse solo sale con criaturas de otro bando, para no ofrecer una a cada paso de un aliado.
+- Al dividir el Aether, las dos mitades conservan los PG que tenía el cubo. El manual no lo dice: el DJ puede cambiarlos en la ficha.
+- Sunder no trae tabla de dureza ni de PG: los escribe el DJ en una ventana y quedan en el objeto (`objectHP`). El −3 usa `toolWorn`, que ya cuenta en ataque, daño y armadura.
+- Maximum: Backup despierta con todos los PG. El conjuro Clone no da un número; la nota lo dice.
+- Air Brush solo anota el ataque guardado. El manual no dice cómo sale.
+- `OPENINGS.offer` admite `run`: una tarjeta que llama a una función registrada en `OPENINGS.runners`, para lo que no es ni una actividad ni un ataque.
+- Antes de crear un módulo en `scripts/`, comprueba que el nombre no exista.

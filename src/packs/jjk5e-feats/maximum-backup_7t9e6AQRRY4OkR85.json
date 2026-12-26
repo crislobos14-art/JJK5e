@@ -63,9 +63,12 @@
    "forTechniques": [
     "Body Manipulation"
    ],
-   "rev": "753c08fd0e",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "953ffc83e8",
+   "automation": "automated",
+   "automationNotes": "Target the dead body you have prepared, or stand where it lies: a mark stays on your sheet until you need it. When you die, a card lets you wake up in that body with all your hit points and without your equipment, as with the Clone spell. The GM may change those hit points: the manual does not give them.",
+   "backup": {
+    "activity": "7VDt5qW3AcW2Piep"
+   }
   }
  },
  "folder": "XJZyFbzkyclVqRZa",

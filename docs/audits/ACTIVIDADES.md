@@ -19,7 +19,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | dcd7e0e08a34 |
 | Clone | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | frames | 3d40a51a0ec8 |
 | Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | 7f271af12135 |
-| Construction | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | crack | eb9165eb1491 |
+| Construction | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | crack | dee4c43432cf |
 | Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 0e964d41f835 |
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 28d628cd7a4c |
 | Cursed Circuitry | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | arcs | 214d102a0a89 |
@@ -39,7 +39,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Dragon Vein | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | crack | 81450d01d49f |
 | Earth Manipulation | 5 | 14 | 0 | 1 | 0 | 1 | 0 | 13 | 0 | 5 | crack | b7cbdc2c69b8 |
 | Eight Heads | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 1 | 0 | smoke | 91badcfdb748 |
-| Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 2 | 7 | petals | 01073f614bc0 |
+| Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 2 | 7 | petals | 988645cd934a |
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 89540680df22 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 076974d2c49f |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | 3ae1995e4372 |
@@ -67,7 +67,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Projection Sorcery | 3 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 1 | frames | 27844b620747 |
 | Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 4 | 0 | frames | b3dd81420d1f |
 | Ratio | 3 | 3 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 1 | slash | ed24809e1dd5 |
-| Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | bc0fe16d3cf6 |
+| Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 482830b52a36 |
 | Retrograde | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 1 | vortex | a085af346632 |
 | Rockstar | 5 | 9 | 0 | 1 | 2 | 0 | 0 | 6 | 0 | 3 | ring | e5e67fb50df5 |
 | Rot | 6 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 3 | drops | 9f6dd9697277 |

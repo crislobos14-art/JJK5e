@@ -24,7 +24,7 @@
    "a879YbtIkbWAYARV": {
     "_id": "a879YbtIkbWAYARV",
     "type": "utility",
-    "name": "Bonus Action: Living Prison (Stirring)",
+    "name": "Bonus Action: Dash",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -40,10 +40,52 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "PrisonDashStir01",
+      "onSave": false
+     }
+    ]
+   },
+   "PrisonResistBody": {
+    "_id": "PrisonResistBody",
+    "type": "utility",
+    "name": "Ultimate Prison: resist being taken over",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -56,9 +98,12 @@
    "prereq": {
     "level": 6
    },
-   "rev": "9c5adec4ce",
-   "automation": "partial",
-   "automationNotes": "The hit points, the speed and the resistances are automatic. The activity tracks its use; its result is resolved at the table."
+   "rev": "86bd8ef699",
+   "automation": "automated",
+   "automationNotes": "The hit points, the speed, the resistances and the Dash as a bonus action are automatic. Ultimate Prison asks for the roll and its DC and adds your proficiency bonus + Constitution modifier; against the possession of another character of this module it counts by itself. What tries to take over your body adds the same to its DC: the roll shows it.",
+   "prison": {
+    "PrisonResistBody": "resist"
+   }
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -129,6 +174,38 @@
    "description": "",
    "flags": {},
    "_key": "!items.effects!yIhIhHe6weCTDEVf.ZtxUtWn4RvwoI8SM"
+  },
+  {
+   "_id": "PrisonDashStir01",
+   "name": "Dash (Living Prison)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!yIhIhHe6weCTDEVf.PrisonDashStir01"
   }
  ],
  "sort": 1100,

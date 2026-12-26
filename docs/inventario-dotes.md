@@ -2,7 +2,7 @@
 
 Las 397 dotes del compendio, una por una. Se genera con `node tools/feat-inventory.mjs --write` a partir de los datos: no se escribe a mano.
 
-Automáticas: 335. Parciales: 38. Asistidas: 14. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
+Automáticas: 343. Parciales: 30. Asistidas: 14. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
 
 Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo dice el texto de la dote. «+» en el coste quiere decir que se puede gastar más. PP son Puntos Profanos.
 
@@ -60,7 +60,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Cursed Energy Trait Mastery |  | EM, reacción, activación, movimiento | V.6 | Cursed Energy Trait | 1 EM | reacción, libre o parte de otra | 1 as. | una vez por turno |  | Automática |
 | Cursed Enhancement |  | EM, activación | V.6 |  | 1+ EM | adicional |  |  |  | Automática |
 | Cursed Imbuement |  | EM, activación | V.6 |  | 1 EM | acción |  |  |  | Automática |
-| Cursed Projectiles |  | EM, activación, recursos | V.6 |  |  | acción, adicional |  | max(1, @abilities.wis.mod, @abilities.cha.mod) por descanso largo |  | Parcial |
+| Cursed Projectiles |  | EM, activación, recursos | V.6 |  |  | acción, adicional, libre o parte de otra |  | max(1, @abilities.wis.mod, @abilities.cha.mod) por descanso largo |  | Automática |
 | Immense Cursed Energy |  | EM, recursos | V.6 | 15+ de EM |  |  |  |  |  | Automática |
 | Improved Cursed Energy Output |  | EM, reacción, activación | V.6 | 18+ de EM | 1 EM | reacción | 1 as. |  |  | Automática |
 | Malevolent Cursed Energy |  | EM, activación | V.6 | 20+ de EM |  | acción | 1 min |  |  | Automática |
@@ -94,9 +94,9 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Greater Flight Improvement (4 PP) |  | Fisiología maldita, pasiva, movimiento | V.6 | Cursed Spirit; 4 PP |  |  |  |  |  | Automática |
 | Horrifying Form (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  |  | Automática |
 | Increased Speed (1 PP) |  | Fisiología maldita, pasiva, movimiento | V.6 | Cursed Spirit; 1 PP |  |  |  |  |  | Automática |
-| Living Prison (Awakened) |  | Fisiología maldita, activación, movimiento | Creeps and Curses | nivel 14 |  | adicional |  |  |  | Parcial |
-| Living Prison (Dormant) |  | Fisiología maldita, activación, movimiento | Creeps and Curses | nivel 1 |  | libre o parte de otra |  |  |  | Parcial |
-| Living Prison (Stirring) |  | Fisiología maldita, activación, movimiento | Creeps and Curses | nivel 6 |  | adicional |  |  |  | Parcial |
+| Living Prison (Awakened) |  | Fisiología maldita, activación, movimiento | Creeps and Curses | nivel 14 |  | adicional | 1 as. |  |  | Parcial |
+| Living Prison (Dormant) |  | Fisiología maldita, activación, movimiento | Creeps and Curses | nivel 1 |  | libre o parte de otra |  |  |  | Automática |
+| Living Prison (Stirring) |  | Fisiología maldita, activación, movimiento | Creeps and Curses | nivel 6 |  | adicional, libre o parte de otra | 1 as. |  |  | Automática |
 | Multiple Eyes (3 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 3 PP |  |  |  |  |  | Automática |
 | Offensive Output (4 PP) |  | Fisiología maldita | V.6 | Cursed Spirit; 4 PP |  |  |  |  |  | Automática |
 | Perfect Form (Awakened) |  | Fisiología maldita, activación | Creeps and Curses | nivel 14 |  | acción |  |  |  | Parcial |
@@ -120,7 +120,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Inspiring Leader |  | General, activación | V.6 | 13+ CHA |  | libre o parte de otra |  |  |  | Automática |
 | Keen Mind |  | General, activación | V.6 |  |  | libre o parte de otra |  |  |  | Automática |
 | Linguist |  | General, activación | V.6 |  |  | libre o parte de otra |  |  |  | Automática |
-| Mounted Combatant |  | General, activación | V.6 |  |  | libre o parte de otra |  |  |  | Parcial |
+| Mounted Combatant |  | General, activación | V.6 |  |  | libre o parte de otra |  |  |  | Automática |
 | Observer |  | General, pasiva | V.6 |  |  |  |  |  |  | Automática |
 | Poisoner |  | General, activación, recursos | V.6 |  |  | adicional, libre o parte de otra | 2 as. | @prof por total |  | Automática |
 | Sentinel |  | General, reacción, activación | V.6 |  |  | reacción, libre o parte de otra | 1 as. |  |  | Automática |
@@ -161,10 +161,10 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Blood Production | Blood Manipulation | Técnica, activación | V.6 | Blood Manipulation | 1 EM | acción |  |  |  | Automática |
 | Flowing Red Scale: Stack | Blood Manipulation | Técnica, activación, movimiento | V.6 | Flowing Red Scale | 6 / 3 EM | adicional | 1 min |  |  | Automática |
 | Poisonous Blood | Blood Manipulation | Técnica, activación | V.6 | Blood Manipulation |  | libre o parte de otra | 1 min |  |  | Automática |
-| Supernova | Blood Manipulation | Técnica, reacción, activación | V.6 | Piercing Blood | 5 EM | reacción, acción |  |  |  | Automática |
+| Supernova | Blood Manipulation | Técnica, reacción, activación | V.6 | Piercing Blood | 5 / 5+ EM | reacción, acción |  |  |  | Automática |
 | Wing King Imitation | Blood Manipulation | Técnica, activación, movimiento | V.6 | Piercing Blood | 10 EM | adicional, libre o parte de otra | 1 min | 3 veces por turno |  | Automática |
 | Flawless Acting | Body Manipulation | Técnica | V.6 | Graverobber |  |  |  |  |  | Manual |
-| Maximum: Backup | Body Manipulation | Técnica, activación | V.6 | Immortality |  | acción |  |  |  | Parcial |
+| Maximum: Backup | Body Manipulation | Técnica, activación | V.6 | Immortality |  | acción |  |  |  | Automática |
 | Memory Bank | Body Manipulation | Técnica | V.6 | Skill Theft |  |  |  |  |  | Manual |
 | Beguiling Tactics | Boogie Woogie | Técnica, activación | V.6 | Woogie |  | acción, libre o parte de otra | 1 as., 1 min | una vez por asalto y criatura |  | Automática |
 | Boogie Down | Boogie Woogie | Técnica, activación | V.6 | Boogie |  | libre o parte de otra | 1 as. |  |  | Automática |
@@ -203,7 +203,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Minimum: Uzumaki | Cursed Spirit Manipulation | Técnica, reacción, activación | V.6 | Maximum: Uzumaki | 5 EM | reacción, acción, adicional |  |  |  | Automática |
 | Additional Formulae | Cursed Transmutation | Técnica, activación, movimiento | V.6 | Chemical Formulae | 3 / 2 / 1 EM | acción, adicional, libre o parte de otra | concentración, 1 min |  | sí | Automática |
 | Amplified Transmute | Cursed Transmutation | Técnica | V.6 | Basic Transmutation |  |  |  |  |  | Automática |
-| Transmute Aether | Cursed Transmutation | Técnica, activación | V.6 | Maximum: Railgun | 10 EM | acción, libre o parte de otra |  | una vez por turno y criatura |  | Parcial |
+| Transmute Aether | Cursed Transmutation | Técnica, activación | V.6 | Maximum: Railgun | 10 EM | acción, libre o parte de otra |  | una vez por turno y criatura |  | Automática |
 | Dazzling Glare | Dark and Light | Técnica, reacción, activación | Creeps and Curses | Light Constructs | 2 EM | reacción | 1 as. |  |  | Automática |
 | Defensive Constructs | Dark and Light | Técnica, activación | Creeps and Curses | Hyperspeed | 2 EM | adicional | 1 min |  |  | Automática |
 | Irradiated Light | Dark and Light | Técnica, activación | Creeps and Curses | Light Techniques | 1 EM | libre o parte de otra | 1 as. |  |  | Automática |
@@ -243,7 +243,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Incarnation | Eight Heads | Técnica, activación, invocación | V.6 | Maximum: Sacrifice | 3 EM | acción, adicional, libre o parte de otra |  |  |  | Automática |
 | Snake Scales | Eight Heads | Técnica, activación, invocación | V.6 | Eight Lives | 4 EM | acción |  |  |  | Automática |
 | Air Brush | Esoteric Art | Técnica, reacción, activación, invocación | V.6 | Impasto Canvas | 1 EM | reacción, libre o parte de otra | 1 as. | una vez por turno |  | Parcial |
-| Diptych | Esoteric Art | Técnica, activación | V.6 | Cursed Painting | 4 EM | acción |  |  |  | Parcial |
+| Diptych | Esoteric Art | Técnica, activación | V.6 | Cursed Painting | 4 EM | acción, libre o parte de otra |  |  |  | Automática |
 | Gradient | Esoteric Art | Técnica, reacción, activación | V.6 | Sgraffito | 5 EM | acción, reacción | 1 as., 1 min |  |  | Automática |
 | Elemental Bomb | Explosive Flesh | Técnica, activación | V.6 | Guerilla Tactics |  | libre o parte de otra | 1 as. |  |  | Automática |
 | Maximum: Bites the Dust | Explosive Flesh | Técnica, activación | V.6 | Stronger Explosions | 1 EM | libre o parte de otra, acción |  |  |  | Automática |
@@ -275,7 +275,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Awakening | Idle Transfiguration | Técnica, activación | V.6 | Alteration | 10 EM | acción |  |  |  | Parcial |
 | Maximum: Instant Spirit Body of Distorted Killing | Idle Transfiguration | Técnica, activación | V.6 | Domain Expansion: Self Embodiment of Perfection | 8 / 1 EM | acción | 1 h, 1 as. |  |  | Automática |
 | Soul Alteration | Idle Transfiguration | Técnica, reacción, activación | V.6 | Body Clone | 1+ EM | reacción, libre o parte de otra |  |  |  | Automática |
-| Transfiguration Adept | Idle Transfiguration | Técnica, activación | V.6 | Transfiguration |  | acción |  |  |  | Parcial |
+| Transfiguration Adept | Idle Transfiguration | Técnica, activación | V.6 | Transfiguration |  | acción, adicional, libre o parte de otra |  |  |  | Automática |
 | Cursed Tracking | Illusive Mirage | Técnica, activación | V.6 | Self Distortion | 5 / 3 EM | libre o parte de otra |  |  |  | Automática |
 | Funny Faces | Illusive Mirage | Técnica, activación | V.6 | Cursed Illusion | 2 / 1 EM | libre o parte de otra | 2 as. |  |  | Automática |
 | Maximum: Absolute Perspective | Illusive Mirage | Técnica, activación | V.6 | Illusive Terrain | 10 EM | acción, libre o parte de otra | 1 min | una vez por turno |  | Parcial |

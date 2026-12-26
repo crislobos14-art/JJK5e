@@ -2,9 +2,10 @@
  * JJK5e — areas that stay and hurt, creatures in the air, and what a use does to objects (3.55). jjk5e.js calls connectZones once.
  *
  * On an item, flags.jjk5e:
- *   zones      { [activityId]: { when: ["enter" | "start" | "path"], roll: activityId, who?: "others" | "foes", while?: effect name, minutes?, ground?, high?: [from, to], ignores? } }
+ *   zones      { [activityId]: { when: ["enter" | "start" | "path"], roll: activityId, who?: "others" | "foes", while?: effect name, minutes?, ground?, high?: [from, to], ignores?, offers? } }
  *              the area of that use keeps hurting: whoever goes into it, starts its turn in it, or (path) for each square walked, gets the
- *              damage and the save of `roll`. It lasts while its user has that effect, or so many minutes, and then the area goes
+ *              damage and the save of `roll`. It lasts while its user has that effect, or so many minutes, and then the area goes. `offers`: the
+ *              name of a runner of jjk5e-openings.mjs: nobody is hurt by going in, its user is offered to set it off, and it goes off when its time ends
  *   groundOnly [activityId]                          nobody in the air is reached by it
  *   objects    { [activityId]: "max" | "double" | "maxOutput" }   says what objects and structures take (the most, twice, or the most only at
  *              Maximum Output); a vehicle takes it by itself
@@ -13,7 +14,7 @@
  *   endsIncapacitated true it ends when its bearer cannot act
  *   slowFall 60            its bearer comes down that many feet at the end of each of its turns
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isProp, turnStep } from "./jjk5e-base.mjs";
 import { insideArea } from "./jjk5e-places.mjs";
 import { highest, lineOf } from "./jjk5e-space-light.mjs";
 
@@ -29,7 +30,7 @@ export function wayBetween(from, to, size) {
 }
 
 export function connectZones(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC, rollData, docClass, areasOf, damageSource, maximumOutput, feetBetween } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC, rollData, docClass, areasOf, damageSource, maximumOutput, feetBetween, offer } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const now = () => Number(game.time?.worldTime) || 0, here = () => [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor);
@@ -46,7 +47,7 @@ export function connectZones(d) {
       let activity = null;
       try { activity = fromUuidSync(uuid); } catch { continue; }
       const item = activity?.item, rule = flags(item).zones?.[activity?.id], caster = item?.actor;
-      if (rule && caster && !over(caster, area, rule)) out.push({ caster, item, rule, activity: item.system.activities.get(rule.roll) ?? activity, area });
+      if (rule && caster && !over(caster, area, rule)) out.push({ caster, item, rule, activity: item.system.activities.get(flags(area).zoneRoll ?? rule.roll) ?? activity, area });
     }
     return out;
   }
@@ -60,6 +61,8 @@ export function connectZones(d) {
   }));
   /** The damage and the save of an activity on one creature. Its user makes no save against its own area. */
   async function strike({ caster, item, activity, rule }, token, times = 1) {
+    // The Aether cut in two hurts half as much: 10d4 for each piece.
+    const cut = times === 0.5;
     const parts = [...(activity.damage?.parts ?? [])], data = { ...rollData(caster), scaling: 1 }, target = token.actor;
     let saved = null;
     if (activity.type === "save") {
@@ -69,10 +72,12 @@ export function connectZones(d) {
     }
     const share = !saved ? 1 : activity.damage?.onSave === "half" ? 0.5 : 0, rolls = [];
     for (const p of parts) {
-      const formula = p.custom?.enabled ? p.custom.formula : [`${(p.number || 1) * times}d${p.denomination}`, p.bonus].filter(Boolean).join(" + ");
+      const formula = p.custom?.enabled ? p.custom.formula : [`${cut ? Math.max(1, Math.floor((p.number || 1) / 2)) : (p.number || 1) * times}d${p.denomination}`, p.bonus].filter(Boolean).join(" + ");
       rolls.push([await new Roll(String(formula), data).evaluate(), [...(p.types ?? [])][0] ?? "none"]);
     }
     for (const [roll, type] of rolls) await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor: caster }), flavor: `<strong>${esc(item.name)}</strong>: ${esc(token.name)} (${esc(type)})${saved === null ? "" : ` · ${t(saved ? "Detail.Saved" : "Detail.Failed")}`}` });
+    // What a failed save leaves behind (prone…), as in a use of that activity.
+    if (rule.offers && saved === false) for (const row of activity.effects ?? []) { const data = item.effects?.get?.(row._id)?.toObject?.(); if (data && ![...target.effects].some((e) => e.name === data.name)) { delete data._id; await target.createEmbeddedDocuments("ActiveEffect", [d.fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]); } }
     if (!share) return;
     const list = rolls.map(([roll, type]) => ({ value: Math.floor(roll.total * share), type, properties: new Set(["mgc"]) }));
     // «Ignores immunity and resistances»: the amount goes in as it is.
@@ -80,7 +85,7 @@ export function connectZones(d) {
   }
   const reached = (zone, token) => {
     const mine = zone.caster.uuid === token.actor?.uuid, side = Number(docOf(actorToken(zone.caster))?.disposition);
-    return !mine && Number(token.actor?.system?.attributes?.hp?.value) > 0 && !(zone.rule.who === "foes" && Number(token.disposition) === side) && !(zone.rule.ground && Number(token.elevation) > 0)
+    return !mine && !isProp(token) && Number(token.actor?.system?.attributes?.hp?.value) > 0 && !(zone.rule.who === "foes" && Number(token.disposition) === side) && !(zone.rule.ground && Number(token.elevation) > 0)
       && !(zone.rule.high && (Number(token.elevation) < zone.rule.high[0] || Number(token.elevation) > zone.rule.high[1]));
   };
   const within = (area, token, at = token) => { const scene = token.parent, size = Number(scene.grid?.size) || 100, raw = area.toObject?.() ?? area, px = ftToPx(scene, 1); return filledSquares({ x: at.x, y: at.y, width: token.width, height: token.height }, size).some((p) => insideArea(raw, p, px)); };
@@ -93,21 +98,30 @@ export function connectZones(d) {
     if (!game.user?.isGM || !("x" in (changes ?? {}) || "y" in (changes ?? {}))) return;
     const before = SPOT.get(doc.uuid);
     remember(doc);
-    if (!isActiveGM() || !before || !doc.actor) return;
+    if (!isActiveGM() || !before || !doc.actor || isProp(doc)) return;
+    const waiting = new Map();
     const size = Number(doc.parent?.grid?.size) || 100, jump = !!options?.teleport || options?.animate === false;
     for (const zone of zonesOn(doc.parent)) {
       const when = [zone.rule.when].flat();
       if (!reached(zone, doc) || !(when.includes("enter") || when.includes("path"))) continue;
-      const was = within(zone.area, doc, before), way = (jump ? [{ x: doc.x, y: doc.y }] : wayBetween(before, doc, size)).filter((at) => within(zone.area, doc, at));
-      if (when.includes("path") && way.length && !jump) await strike(zone, doc, way.length);
-      else if (when.includes("enter") && !was && way.length && once(`zone:${zone.area.uuid}:${doc.uuid}:${turnKey()}`)) await strike(zone, doc);
+      const inside = within(zone.area, doc, before), way = (jump ? [{ x: doc.x, y: doc.y }] : wayBetween(before, doc, size)).filter((at) => within(zone.area, doc, at));
+      if (zone.rule.offers) { if (!inside && way.length) waiting.set(zone.caster, [...(waiting.get(zone.caster) ?? []), zone]); }
+      else if (when.includes("path") && way.length && !jump) await strike(zone, doc, way.length);
+      else if (when.includes("enter") && !inside && way.length && once(`zone:${zone.area.uuid}:${doc.uuid}:${turnKey()}`)) await strike(zone, doc);
     }
+    // «Manually as a reaction to a creature entering the range»: one card for all that it has just entered. Not for its user's own side.
+    for (const [caster, list] of waiting) if (Number(doc.disposition) !== Number(docOf(actorToken(caster))?.disposition)) await offer(caster, null, { against: doc.uuid, run: { name: list[0].rule.offers, areas: list.map((z) => z.area.uuid) }, label: t("Prop.Explode"), text: t("Prop.Enters", { name: esc(doc.name), item: esc(list[0].item.name) }) });
   });
   onHook("updateCombat", async (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const token = docOf(combat.combatant?.token);
-    if (token?.actor) for (const zone of zonesOn(token.parent)) if ([zone.rule.when].flat().includes("start") && reached(zone, token) && within(zone.area, token) && once(`zone:${zone.area.uuid}:${token.uuid}:${turnKey()}`)) await strike(zone, token);
+    if (token?.actor) for (const zone of zonesOn(token.parent)) if (!zone.rule.offers && [zone.rule.when].flat().includes("start") && reached(zone, token) && within(zone.area, token) && once(`zone:${zone.area.uuid}:${token.uuid}:${turnKey()}`)) await strike(zone, token);
   });
+  /** The creatures of an area, whoever they are; without `but` its user counts too. */
+  const bodiesIn = (area, but = null) => [...(area.parent?.tokens ?? [])].filter((tk) => tk.actor && !isProp(tk) && tk.actor.uuid !== but?.uuid && Number(tk.actor.system?.attributes?.hp?.value) > 0 && within(area, tk));
+  async function burst(zone) { for (const token of bodiesIn(zone.area)) await strike(zone, token); }
+  /** Once per turn for each creature and area, whatever the way it touched it. */
+  const firstTime = (area, token) => once(`zone:${area}:${docOf(token).uuid}:${turnKey()}`);
   /** A zone whose time or whose effect ended leaves the map. */
   async function sweep() {
     if (!isActiveGM()) return;
@@ -116,7 +130,9 @@ export function connectZones(d) {
       let activity = null;
       try { activity = fromUuidSync(area.flags?.dnd5e?.activity ?? area.flags?.dnd5e?.origin ?? ""); } catch { continue; }
       const rule = flags(activity?.item).zones?.[activity?.id], caster = actorOf(activity);
-      if (rule && caster && over(caster, area, rule)) await area.delete();
+      if (!rule || !caster || !over(caster, area, rule)) continue;
+      if (rule.offers) await burst({ caster, item: activity.item, rule, activity: activity.item.system.activities.get(rule.roll) ?? activity, area });
+      await area.delete();
     }
   }
   onHook("updateWorldTime", sweep);
@@ -193,5 +209,5 @@ export function connectZones(d) {
     }
   });
 
-  return { zonesOn, strike, sweep, worth, crossed };
+  return { zonesOn, strike, sweep, worth, crossed, bodiesIn, firstTime };
 }

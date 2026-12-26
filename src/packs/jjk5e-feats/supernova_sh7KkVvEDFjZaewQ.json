@@ -24,7 +24,7 @@
    "wFXXw8tjAvu2ji9m": {
     "_id": "wFXXw8tjAvu2ji9m",
     "type": "save",
-    "name": "Reaction (5 CE): DEX save, 8d8 piercing, prone",
+    "name": "Reaction (5 CE, 5 HP): DEX save, 8d8 piercing, prone",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -32,7 +32,13 @@
      "condition": ""
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "5"
+      }
+     ],
      "scaling": {
       "allowed": false
      }
@@ -109,7 +115,13 @@
      "override": true
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "5"
+      }
+     ],
      "scaling": {
       "allowed": false
      }
@@ -173,6 +185,67 @@
      }
     ],
     "useConditionText": "false"
+   },
+   "SupernovaCondens": {
+    "_id": "SupernovaCondens",
+    "type": "utility",
+    "name": "Action (5 CE, 5 HP per orb): condense orbs",
+    "sort": 1,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "scaling": {
+      "allowed": true,
+      "max": "@prof"
+     },
+     "spellSlot": false,
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "5",
+       "scaling": {
+        "mode": "amount",
+        "formula": "5"
+       }
+      }
+     ]
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": ""
+     },
+     "template": {
+      "type": "radius",
+      "size": "10",
+      "units": "ft",
+      "count": "max(1, @scaling)",
+      "contiguous": false
+     },
+     "override": true,
+     "prompt": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "effects": [],
+    "useConditionText": "false",
+    "roll": {
+     "prompt": false,
+     "visible": false,
+     "formula": "",
+     "name": ""
+    }
    }
   },
   "prerequisites": {
@@ -184,7 +257,8 @@
   "jjk5e": {
    "ceCosts": {
     "wFXXw8tjAvu2ji9m": 5,
-    "KDgjTQgWMXvfGu2A": 5
+    "KDgjTQgWMXvfGu2A": 5,
+    "SupernovaCondens": 5
    },
    "prereq": {
     "features": [
@@ -196,9 +270,26 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "automationNotes": "Each orb costs 5 CE and 5 HP (up to prof orbs); use once per orb.",
+   "automationNotes": "Condense up to your proficiency bonus in orbs, 5 CE and 5 HP each: place the area of each one. A card explodes them at once. If you leave them, a creature of another side that comes within 10 ft gives you a card to explode them with your reaction, already paid; after 1 minute they explode by themselves. Each orb is its own save. For an ally that comes close, tell the table.",
    "automation": "automated",
-   "rev": "00c12ad590"
+   "rev": "61a4a2e4ed",
+   "ceSteps": {
+    "SupernovaCondens": 5
+   },
+   "orbs": {
+    "condense": "SupernovaCondens",
+    "burst": "wFXXw8tjAvu2ji9m"
+   },
+   "zones": {
+    "SupernovaCondens": {
+     "when": [
+      "enter"
+     ],
+     "roll": "KDgjTQgWMXvfGu2A",
+     "minutes": 1,
+     "offers": "orbs"
+    }
+   }
   }
  },
  "effects": [

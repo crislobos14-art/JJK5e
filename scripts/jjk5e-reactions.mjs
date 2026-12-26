@@ -10,6 +10,7 @@
  * On the card: flags.jjk5e.moment = { root, actor, kind, cycle, options: { [activityId]: event }, ignored? }.
  * Hooks.callAll("jjk5e.moment", { kind, … }) says every moment to the macros of the table, with uuids and never with numbers of the sheet.
  */
+import { isProp } from "./jjk5e-base.mjs";
 import { MOMENTS } from "./jjk5e-moments-data.mjs";
 import { askInk, inkPick } from "./jjk5e-ink-forms.mjs";
 
@@ -65,6 +66,7 @@ export function connectReactions(d) {
       case "any": return own || !hostile(me, subject);
       case "roll": return roller === me || (!!rule.orHit && ev.kind === "hit" && own);
       case "ally": return !!roller && (roller === me || !hostile(me, roller));
+      case "mount": return !own && [...(subject.effects ?? [])].some((e) => flags(e).riddenBy === me.uuid);
       case "own": return ev.kind === "missed" ? source === me : own;
       case "roller": return !!roller && roller !== me && hostile(me, roller);
       case "killer": return source === me && !own;
@@ -164,7 +166,8 @@ export function connectReactions(d) {
   /** `ev`: { kind, source, subject, root, … } with uuids. Tells everybody who can answer. */
   async function tell(ev) {
     Hooks.callAll("jjk5e.moment", { kind: ev.kind, source: ev.source, subject: ev.subject, activity: ev.activity ?? null, root: ev.root, ...(ev.kind === "hit" ? { critical: !!ev.crit } : {}), ...(ev.kind === "saved" ? { ok: !!ev.ok } : {}) });
-    if (!on()) return [];
+    // An object with hit points is not a creature: nobody protects it with a reaction.
+    if (!on() || isProp(tokenOf(get(ev.subject)))) return [];
     const out = [];
     for (const actor of mine()) {
       if (!answersOf(actor).some((r) => r.rule.on.includes(ev.kind)) || !actor.isOwner) continue;
@@ -291,7 +294,7 @@ export function connectReactions(d) {
   Hooks.on("canvasReady", () => { PLACE.clear(); });
   Hooks.on("preUpdateToken", (doc, changes) => { if ("x" in changes || "y" in changes) spot(doc); });
   onHook("updateToken", async (doc, changes, options) => {
-    if (!isActiveGM() || !doc.actor || options?.isUndo || options?.jjkRewind || !("x" in (changes ?? {}) || "y" in (changes ?? {}))) return;
+    if (!isActiveGM() || !doc.actor || isProp(doc) || options?.isUndo || options?.jjkRewind || !("x" in (changes ?? {}) || "y" in (changes ?? {}))) return;
     const jump = !!options?.teleport || ["blink", "teleport", "displace"].includes(doc.movement?.action), kind = jump ? "teleport" : options?.jjk5eForcedMove ? "pushed" : "near", from = PLACE.get(doc.uuid);
     Hooks.callAll("jjk5e.moment", { kind: jump ? "teleport" : options?.jjk5eForcedMove ? "pushed" : "moved", source: doc.actor.uuid, subject: doc.actor.uuid, activity: null, root: null });
     if (kind === "pushed" || !wants(kind) || (kind === "near" && !from)) return;
@@ -387,6 +390,7 @@ export function connectReactions(d) {
     if (then.next && ev.roll) await viaTech("nextIsThis", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, id: activity.id, ev });
     if (then.less) await lessen(actor, activity, ev, then.less);
     if (then.swing && ev.source) await d.swing(actor, tokenOf(get(ev.source)), { n: 1, melee: true });
+    if (then.redirect) await viaTech("redirectRoll", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, ev });
     if (then.again && ev.subject) await again(actor, activity, ev, then.again);
     if (then.beats) BEATS.set(actor.uuid, { ev, item: activity.item.uuid, activity: activity.uuid, id: activity.id });
     if (card) await viaTech("answered", { actorUuid: actor.uuid, cardId: card, to: { root: ev.root, kind: ev.kind, source: ev.source, subject: ev.subject } });

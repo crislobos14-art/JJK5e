@@ -238,9 +238,37 @@
    "technique": "Regalia",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "1dfed252ce",
-   "automationNotes": "The button charges the energy and keeps the minute. Move the weapon and attack from it yourself; its armor class is 12 + CE modifier + proficiency, and its hit points are its pool."
+   "automation": "automated",
+   "rev": "690dc75441",
+   "automationNotes": "Your Regalia appears on the map with armor class 12 + CE modifier + proficiency and the hit points of its pool; at 0 it breaks. The attack asks where it moves (up to 100 ft) and strikes from there with your weapon's damage and your CE modifier. After the line it stays at its end. When the minute is up it comes back, or falls to the ground 100 ft closer. Inside your domain nothing hurts it and one of its actions is free each turn. You and your GM decide the ability of this special grade tool.",
+   "hover": {
+    "start": "xnni6zG7OVk4esQS",
+    "strike": "Ahk1ixdUOAeiRefq",
+    "line": "GSvAwjMEvRKGbmGw",
+    "effect": "Regalia hovering"
+   },
+   "weaponDamage": {
+    "Ahk1ixdUOAeiRefq": {
+     "mode": "only",
+     "kind": "melee",
+     "spell": true,
+     "magic": true
+    },
+    "GSvAwjMEvRKGbmGw": {
+     "mode": "only",
+     "kind": "melee",
+     "spell": true
+    }
+   },
+   "needsEffect": {
+    "names": [
+     "Regalia hovering"
+    ],
+    "activities": [
+     "Ahk1ixdUOAeiRefq",
+     "GSvAwjMEvRKGbmGw"
+    ]
+   }
   }
  },
  "folder": "jfP5e1LgOxgMmS1g",

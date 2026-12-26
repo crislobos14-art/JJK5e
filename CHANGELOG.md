@@ -1,4 +1,34 @@
 # Changelog
+## 3.59.0 - What the last partial features left to the table
+
+**Things on the map.** Some features make an object with armor class and hit points. Now it is a token that anybody can attack. At 0 hit points it breaks. It is never a creature: it takes no conditions, no domain strikes it and no reaction protects it.
+- Soul Bound Treasure: the Regalia hovers with the hit points of its pool. Its attack asks where it moves, up to 100 ft, and strikes from there with your weapon's damage. After its line it stays at the end. When the minute is up it comes back, or falls 100 ft closer. Inside your domain nothing hurts it.
+- Transmute Aether: the cube has 100 hit points. A melee hit against it hurts whoever made it. New actions move it onto a creature, split it in two, and jump from one cube to another.
+- Transfiguration Adept: Wall of Flesh, Human Weapon and Remote Transfiguration are new actions that spend the transfigured humans of your reserve.
+- Cursed Projectiles: a new action shoots one with the range and the damage of your weapon. A miss stays in the air as a target with 1 hit point, and the bonus action attacks with each one that is there.
+- Cursed Rope: while it holds somebody its token can be attacked. It keeps its wounds and mends 1 hit point every 5 minutes.
+- Impasto Canvas: the Exit Painting has its place and moves up to 80 ft. The difficult terrain slows by itself. Each section of a structure has its hit points.
+
+**Supernova**
+- A new action condenses up to your proficiency bonus in orbs. They wait on the map for a minute, explode by themselves at its end, or give you a card when a foe comes within 10 ft.
+- Its 5 hit points for each orb are now paid. Before, only the energy was.
+
+**What was only marked**
+- Swift Escape: after the reaction you choose where you appear, within the speed of your companion, and it goes with you.
+- Mounted Combatant: the module knows your mount. It dodges areas while you can act, and a card lets you take an attack aimed at it with your own armor class.
+- Sunder: you choose the item and make the attack. The GM sees a window with its hardness and hit points. At half it is broken (−3), and under 0 it is destroyed or left with 1.
+- Maximum: Backup: when you die, a card wakes you up in the body you had prepared.
+- Diptych: you mark where your physical paintings hang, and come out of one of them for 4 CE.
+- Living Prison: it lowers the DC to consume a cursed object, adds its bonus against possession, and Dash is an effect until the end of the turn.
+- Air Brush: when it makes an attack miss, your sheet keeps which one it stored. The manual does not say how it comes out, so the GM decides.
+- Liquid Metal already changed the reach and the die of the chosen weapon. Its note said that it did not.
+
+**After updating**
+- Press **Update automations** on each character: these features have new actions. A sheet that is not updated keeps the old ones.
+
+**Tests**
+- 25 new tests, with Midi-QOL, with dnd5e alone, as GM and as player. The emulator now keeps the other flags of a token when one of them changes, and finds the areas of a scene by their uuid, as Foundry does.
+
 ## 3.58.0 - Combat engine: effects that renew, domains, reactions and live tests
 
 **Effects**

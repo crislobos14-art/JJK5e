@@ -342,13 +342,17 @@ export function connectPayoffs(d) {
   });
   onHook("dnd5e.preUseActivity", (activity) => { const rule = activity?.id && flags(activity.item).egg, actor = actorOf(activity); return rule?.birth === activity?.id && rule && !(eggOf(actor) && isDead(actor)) ? refuse("Payoff.NoEgg") : undefined; }, { priority: -91, label: "insect egg" });
   const isDead = (actor) => Number(actor?.system?.attributes?.hp?.value) <= 0 && (actor.type !== "character" || Number(actor.system.attributes.death?.failure) >= 3 || !!actor.statuses?.has?.("dead"));
+  /** Alive again in another body: that share of its hit points, and nothing of what it wore. */
+  async function rise(actor, effectIds, share) {
+    const gone = [...actor.effects].filter((e) => !e.transfer && ["dead", "unconscious"].some((s) => e.statuses?.has?.(s))).map((e) => e.id), gear = [...actor.items].filter((i) => ["weapon", "equipment"].includes(i.type) && i.system.equipped && i.system.type?.value !== "natural").map((i) => i.id);
+    await actor.deleteEmbeddedDocuments("ActiveEffect", [...new Set([...gone, ...effectIds])]);
+    await actor.update({ "system.attributes.hp.value": Math.floor((Number(actor.system.attributes.hp.max) || 0) * share), ...(actor.type === "character" ? { "system.attributes.death.success": 0, "system.attributes.death.failure": 0 } : {}) });
+    if (gear.length) await actor.updateEmbeddedDocuments("Item", gear.map((_id) => ({ _id, "system.equipped": false })));
+  }
   GM_EXTRA.eggBirth = async ({ actorUuid }) => {
     const actor = await fromUuid(actorUuid).catch(() => null), egg = eggOf(actor);
     if (!egg || !isDead(actor)) return false;
-    const gone = [...actor.effects].filter((e) => !e.transfer && ["dead", "unconscious"].some((s) => e.statuses?.has?.(s))).map((e) => e.id), gear = [...actor.items].filter((i) => ["weapon", "equipment"].includes(i.type) && i.system.equipped && i.system.type?.value !== "natural").map((i) => i.id);
-    await actor.deleteEmbeddedDocuments("ActiveEffect", [...new Set([...gone, egg.id])]);
-    await actor.update({ "system.attributes.hp.value": Math.floor((Number(actor.system.attributes.hp.max) || 0) / 2), ...(actor.type === "character" ? { "system.attributes.death.success": 0, "system.attributes.death.failure": 0 } : {}) });
-    if (gear.length) await actor.updateEmbeddedDocuments("Item", gear.map((_id) => ({ _id, "system.equipped": false })));
+    await rise(actor, [egg.id], 0.5);
     await chat(actor, `<p>${t("Payoff.Born", { name: esc(actor.name) })}</p>`);
     return true;
   };
@@ -463,6 +467,7 @@ export function connectPayoffs(d) {
   }));
 
   return {
+    isDead, rise, crumble,
     /** Parthenogenesis: what its cost loses for the creatures devoured. */
     lessCost: (activity, usage) => (activity?.id && flags(activity.item).egg?.lay === activity.id ? Math.min(7, Math.max(0, Number(usage?.jjkDevoured) || 0)) : 0),
     /** The save of a chanted technique is made at disadvantage. Every client reads it from the sheet of its user. */

@@ -547,8 +547,8 @@
    "ceSteps": {
     "U2P7BTV8Ey6KHkeh": 1
    },
-   "automation": "partial",
-   "rev": "601b59abe4",
+   "automation": "automated",
+   "rev": "07c6178c3f",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [
@@ -598,7 +598,16 @@
      "name": "Ink Wolf"
     }
    },
-   "automationNotes": "The wolves and the traps are automatic. Move the exit of the painting and place the terrain and the structures by hand."
+   "automationNotes": "The wolves and the traps are automatic. Exit Shift places the Exit Painting the first time and then moves it up to 80 ft: a creature inside your painting that steps on it goes out. The difficult terrain slows by itself and there is only one. Each section of a structure is placed with its armor class and hit points. The GM says who falls when a section breaks. Delete the exit and the sections when the painting ends.",
+   "painting": {
+    "exit": "QPLJl0OXoy9LFcOr",
+    "structure": "Thd38HRhxvSFDvVD"
+   },
+   "terrain": {
+    "QPAVOztx1gMeUXal": {
+     "single": true
+    }
+   }
   }
  },
  "effects": [

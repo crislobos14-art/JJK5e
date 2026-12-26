@@ -35,11 +35,13 @@ export function connectOpenings(d) {
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return false; };
 
   /* ---- the card that offers it, for whoever decides for that creature ---- */
-  /** `against` is an actor or a token uuid; `swing`: { n, melee, wielded, advantage, critical, type } makes weapon attacks after the activity. */
-  async function offer(actor, activity, { against, text, swing = null, blossom = null }) {
-    if (!activity && !blossom && !swing) return null;
-    return chat(actor, `<section class="jjk-moment is-opening"><header><i class="fas fa-bolt" inert></i><b>${esc(actor.name)}</b><span>${text}</span></header><footer><span></span><button type="button" data-jjk5e-opening>${esc(blossom ? t("Opening.Counter") : activity?.item.name ?? t("Opening.Attack"))}</button></footer></section>`,
-      { whisper: [...new Set([...[...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id), ...deciders(actor)])], flags: { [ID]: { opening: { actor: actor.uuid, activity: activity?.uuid ?? null, against, swing, blossom, at: stamp() } } } });
+  /** What a card can set off besides an activity or an attack, by name: jjk5e-props.mjs adds its own. */
+  const RUNNERS = {};
+  /** `run`: { name, … } calls one of them. `against` is an actor or a token uuid; `swing`: { n, melee, wielded, advantage, critical, type } makes weapon attacks after the activity. */
+  async function offer(actor, activity, { against, text, swing = null, blossom = null, run = null, label = null }) {
+    if (!activity && !blossom && !swing && !run) return null;
+    return chat(actor, `<section class="jjk-moment is-opening"><header><i class="fas fa-bolt" inert></i><b>${esc(actor.name)}</b><span>${text}</span></header><footer><span></span><button type="button" data-jjk5e-opening>${esc(label ?? (blossom ? t("Opening.Counter") : null) ?? activity?.item.name ?? t("Opening.Attack"))}</button></footer></section>`,
+      { whisper: [...new Set([...[...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id), ...deciders(actor)])], flags: { [ID]: { opening: { actor: actor.uuid, activity: activity?.uuid ?? null, against, swing, blossom, ...(run ? { run } : {}), at: stamp() } } } });
   }
   const tokenFor = (uuid) => { const doc = get(uuid); return doc?.documentName === "Token" ? doc : doc ? docOf(actorToken(doc)) : null; };
   async function take(message) {
@@ -47,6 +49,7 @@ export function connectOpenings(d) {
     if (!actor?.isOwner || flags(message).taken) return false;
     if (!token) return refuse("Opening.Gone");
     await aim([token.id]);
+    if (o.run && !await RUNNERS[o.run.name]?.(actor, o.run, token)) return false;
     if (o.blossom && !await viaTech("counterBlossom", { actorUuid: actor.uuid, effectUuid: o.blossom })) return refuse("Opening.Gone");
     if (activity && !await activity.use({}, {}, {})) return false;
     if (o.swing) await swing(actor, token, o.swing);
@@ -75,7 +78,7 @@ export function connectOpenings(d) {
   const weaponAttacks = (actor, { melee, wielded, unarmed }) => [...(actor.items ?? [])].filter((i) => i.type === "weapon" && i.system?.equipped !== false && !(wielded && (flags(i).basicStrike || i.system?.type?.value === "natural")) && !(unarmed && !flags(i).basicStrike && i.system?.type?.value !== "natural"))
     .map((i) => [...(i.system?.activities?.values?.() ?? [])].find((a) => a.type === "attack" && (!melee || isMelee(a)))).filter(Boolean);
   const SWING = new Map();
-  /** `with`: the activity of that same attack; `ammo`: the piece that is still in the air, which is not taken from the quiver again. */
+  /** `with`: the activity of that same attack; `ammo`: the piece that is still in the air, which is not taken from the quiver again; `paid`: it is one of the attacks of its turn. */
   async function swing(actor, token, rule) {
     const list = rule.with ? [get(rule.with)].filter((a) => a?.item?.actor === actor) : weaponAttacks(actor, rule);
     if (!list.length) return refuse(rule.unarmed ? "Opening.NoUnarmed" : rule.melee ? "Opening.NoMelee" : "Opening.NoWeapon");
@@ -87,7 +90,7 @@ export function connectOpenings(d) {
     for (let i = 0; i < (rule.n ?? 1); i++) {
       if (rule.advantage || rule.critical || rule.type || rule.ammo) SWING.set(activity.uuid, { ...rule, at: Date.now() });
       await aim([token.id]);
-      await activity.use({ consume: { action: false } }, { configure: false }, {});
+      await activity.use(rule.paid ? {} : { consume: { action: false } }, { configure: false }, {});
     }
     return true;
   }
@@ -245,5 +248,5 @@ export function connectOpenings(d) {
     // It is spent on this technique: everybody it asks for a save fails, and a later attack does not find it.
     if (effect && !flags(effect).sureFor) await effect.update({ [`flags.${ID}.sureFor`]: activity.uuid, [`flags.${ID}.nextD20`]: null });
   });
-  return { offer, swing, bind, waiting, dodging: d.dodging };
+  return { offer, swing, bind, waiting, runners: RUNNERS, dodging: d.dodging };
 }

@@ -250,6 +250,17 @@ export function connectTableRules(d) {
     }
   }));
 
+  /* ---- the ground that a use makes difficult: flags.jjk5e.terrain = { [activityId]: { single?: true } }; `single`: the new one takes the place of the old one ---- */
+  Hooks.on("createRegion", async (region) => {
+    const uuid = region?.flags?.dnd5e?.activity ?? region?.flags?.dnd5e?.origin;
+    if (!isActiveGM() || typeof uuid !== "string" || !uuid.includes(".Activity.")) return;
+    try {
+      const activity = await fromUuid(uuid).catch(() => null), rule = activity?.id && activity.item?.flags?.[ID]?.terrain?.[activity.id];
+      if (!rule) return;
+      if (rule.single) for (const old of [...(region.parent?.regions ?? [])].filter((r) => r.id !== region.id && (r.flags?.dnd5e?.activity ?? r.flags?.dnd5e?.origin) === uuid)) await old.delete();
+      if (typeof region.createEmbeddedDocuments === "function" && CONFIG.RegionBehavior?.dataModels?.["dnd5e.difficultTerrain"]) await region.createEmbeddedDocuments("RegionBehavior", [{ type: "dnd5e.difficultTerrain", name: t("Board.Terrain"), system: { magical: true, types: [], ignoredDispositions: [] } }]);
+    } catch (err) { reportError("terrain", err); }
+  });
   /* ---- a domain whose ground is difficult: flags.jjk5e.domainTerrain = { allies: true } leaves the user's side out ---- */
   Hooks.on("createRegion", async (region) => {
     const owner = region?.flags?.[ID]?.domain;

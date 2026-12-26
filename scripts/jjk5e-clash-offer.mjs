@@ -49,7 +49,7 @@ function clashCandidates(opener) {
     const a = tk.actor;
     const level = typeof tk.level === "string" ? tk.level : tk.level?.id;
     if (state.levelId && level !== state.levelId) continue;
-    if (!a || a.flags?.jjk5e?.barrierMarker || seen.has(a.uuid)) continue;
+    if (!a || a.flags?.jjk5e?.barrierMarker || tk.flags?.jjk5e?.prop || seen.has(a.uuid)) continue;
     seen.add(a.uuid);
     if (!clashBlocker(a, opener)) out.push(a);
   }

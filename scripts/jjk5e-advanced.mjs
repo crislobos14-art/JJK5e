@@ -486,5 +486,5 @@ export function connectAdvanced(d) {
     if (before?.actor) frame(before, `${combat.id}:${combat.round}:${combat.turn}`).catch((err) => reportError("projection frame", err));
   });
 
-  return { pulse, straightFeet, cannotMiss, prepareReaction, reactionReady, seesAhead, midi: midiActive };
+  return { weaponRows, pulse, straightFeet, cannotMiss, prepareReaction, reactionReady, seesAhead, midi: midiActive };
 }

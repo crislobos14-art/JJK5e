@@ -201,12 +201,16 @@
    "domainActivity": "MKRy88DiVcjJL2hJ",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5fc65ebd94",
+   "rev": "6bcce092be",
    "domainSign": true,
    "domainPulse": {
     "e2jFI68e746zTO4m": {
      "who": "foes"
     }
+   },
+   "hover": {
+    "start": "M1S8tPimSEOTeQAG",
+    "of": "Soul Bound Treasure"
    }
   }
  },

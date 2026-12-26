@@ -10,7 +10,7 @@
  *             turn     the turn of somebody starts                  near           somebody moves next to its owner
  *             teleport somebody is moved by a teleport              focus          its owner fails a save to concentrate
  *   who     whose moment it is: "self" (as when nothing is said), "other", "any", "mine" (its owner is who acts), "roller" (another
- *           creature has made that roll) "own" (what is done to its owner, and the attacks of its owner) or "killer" (its owner took the last hit points)
+ *           creature has made that roll) "own" (what is done to its owner, and the attacks of its owner) or "killer" (its owner took the last hit points), or "mount" (what its owner rides)
  *   feet    how far; `to: "subject"` measures to whoever suffers it instead of to whoever does it
  *   sees    its owner has to see that creature
  *   melee, ranged, weapon, technique, attack, types, shape, ability, ok, sure     what the moment has to be like
@@ -23,6 +23,7 @@
  *             add             a formula added to it                                 less                damage that does not happen
  *             swing           one weapon attack against whoever called it           beats               an attack roll against the damage
  *             again           the attack that missed, made again against somebody that many feet from its target
+ *             redirect        the attack is against its owner instead (Mounted Combatant)
  *             negate          the save that the module asks for decides it (Cursed Shield)
  *             next            what its effect would do to the next roll, on this one when it is already made
  *             fails           { … } the same, when the target fails the save of the activity
@@ -109,9 +110,10 @@ export const MOMENTS = Object.freeze({
   "9q8TUJUvLGGIw2R3": self("energy", { who: "other", feet: 5, foe: true, technique: true, ...FOE, then: { swing: true } }),
   IFXp8uqTP12H8U9q: self(ATTACKED, { who: "other", feet: 5, foe: true, notWith: "Sentinel", ...FOE }),
   CF1p2QLls1qVEIHf: self("hurt"),
+  MountedTakesHit1: self(ATTACKED, { who: "mount", then: { redirect: true } }),
   F5sEdjcffnNMW06B: self("hurt", { attack: true, melee: true, during: ["Kirin"], ...FOE, loss: true, costs: "nothing" }),
   yzFqzQj7oTE8XuQg: self(ATTACKED, { during: ["Blood Crystallization"], once: true }),
-  wFXXw8tjAvu2ji9m: free("place"),
+  wFXXw8tjAvu2ji9m: free("open"),
   VEM2rDGIcThDiozK: self([ATTACKED, "saving"], { foe: true, ...FOE }),
   LgfKAKNtRpT2rQAi: free("open"), bjQNjov0ucG06ILz: free("open"),
   "6myPwHvhmbp9J5bi": free("chain"),

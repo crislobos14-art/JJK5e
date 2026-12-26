@@ -233,6 +233,144 @@
       }
      ]
     }
+   },
+   "AetherMoveCube01": {
+    "_id": "AetherMoveCube01",
+    "type": "utility",
+    "name": "Action: move the Aether up to 30 ft",
+    "sort": 100001,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "concentration": false,
+     "override": true
+    },
+    "effects": []
+   },
+   "AetherSplitMake1": {
+    "_id": "AetherSplitMake1",
+    "type": "utility",
+    "name": "Action: split a cube in two",
+    "sort": 100002,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "concentration": false,
+     "override": true
+    },
+    "effects": []
+   },
+   "AetherCubeJump01": {
+    "_id": "AetherCubeJump01",
+    "type": "utility",
+    "name": "Jump from one cube to another (half your movement)",
+    "sort": 100003,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "concentration": false,
+     "override": true
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -255,9 +393,9 @@
    "forTechniques": [
     "Cursed Transmutation"
    ],
-   "rev": "64ced092ec",
-   "automation": "partial",
-   "automationNotes": "Place the cube: for 1 minute, whoever goes into it or starts its turn in it takes 20d4 necrotic by itself, once per turn, without resistances or immunity; never you. Moving it with your action is a Dexterity save: drag the area. For a melee hit against it, use the damage. The split cubes (10d4), its 100 hit points and the jump between two cubes are up to the table.",
+   "rev": "6bb573f694",
+   "automation": "automated",
+   "automationNotes": "Place the cube: for 1 minute it stands on the map with armor class 1 and 100 hit points. Whoever goes into it, starts its turn in it or hits it in melee within 5 ft takes 20d4 necrotic by itself, once per turn, without resistances or immunity; never you. Move it with your action: a creature in its new space makes the save. Split it in two smaller cubes of 10d4, or jump from one cube to another: you spend half your movement. The manual does not say how many hit points each half keeps: both keep the ones the cube had, and the GM can change them.",
    "zones": {
     "YfvTDAvlmnAmYiQd": {
      "when": [
@@ -268,6 +406,15 @@
      "minutes": 1,
      "ignores": true
     }
+   },
+   "aether": {
+    "cube": "YfvTDAvlmnAmYiQd",
+    "move": "AetherMoveCube01",
+    "split": "AetherSplitMake1",
+    "jump": "AetherCubeJump01",
+    "push": "VDxsevdc9gN9npym",
+    "small": "AetherSplitCube1",
+    "touch": "AetherTouchDmg01"
    }
   }
  },

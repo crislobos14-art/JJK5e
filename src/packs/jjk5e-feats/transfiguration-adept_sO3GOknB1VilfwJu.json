@@ -113,6 +113,206 @@
      "override": true
     },
     "effects": []
+   },
+   "WallOfFleshMake1": {
+    "_id": "WallOfFleshMake1",
+    "type": "utility",
+    "name": "Wall of Flesh: raise the wall (action)",
+    "sort": 100001,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false,
+     "targets": []
+    },
+    "range": {
+     "units": "self",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "count": "",
+      "type": "self",
+      "choice": false,
+      "special": ""
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "WallOfFleshMove1": {
+    "_id": "WallOfFleshMove1",
+    "type": "utility",
+    "name": "Wall of Flesh: move it 5 ft (bonus action)",
+    "sort": 100002,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false,
+     "targets": []
+    },
+    "range": {
+     "units": "self",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "count": "",
+      "type": "self",
+      "choice": false,
+      "special": ""
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "HumanWeaponMake1": {
+    "_id": "HumanWeaponMake1",
+    "type": "utility",
+    "name": "Human Weapon: shape a creature (bonus action)",
+    "sort": 100003,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false,
+     "targets": []
+    },
+    "range": {
+     "units": "self",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "count": "",
+      "type": "self",
+      "choice": false,
+      "special": ""
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "RemoteImprint001": {
+    "_id": "RemoteImprint001",
+    "type": "utility",
+    "name": "Remote Transfiguration: imprint a soul by touch",
+    "sort": 100004,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false,
+     "targets": []
+    },
+    "range": {
+     "units": "touch",
+     "special": "",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "count": "",
+      "contiguous": false,
+      "type": "",
+      "size": "",
+      "width": "",
+      "height": "",
+      "units": "ft"
+     },
+     "affects": {
+      "count": "1",
+      "type": "creature",
+      "choice": false,
+      "special": ""
+     },
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "LatentEnergyFx01"
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -132,9 +332,9 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "rev": "871e827beb",
-   "automation": "partial",
-   "automationNotes": "People Spikes: place one 5-ft area for each human, and whoever walks through them takes 2d8 for each square by itself; delete the areas when the spikes are gone. Remote Transfiguration, Wall of Flesh and Human Weapon are resolved at the table: the wall has your CE save DC as AC and 5 × the combined CR in hit points, and the weapon gets +1 for each 5 CR, up to +4.",
+   "rev": "98f85c1403",
+   "automation": "automated",
+   "automationNotes": "Use the two ways you have learned. Remote Transfiguration: imprint a soul by touch, once for each creature, and Transfiguration reaches it at any distance. Wall of Flesh: choose the transfigured humans from your reserve; the wall stands on the map with your CE save DC as armor class and 5 × their combined CR in hit points, and moves 5 ft with a bonus action. Human Weapon: choose the creature and the weapon, with +1 for each 5 CR up to +4; ammunition is made by the table. People Spikes: place one 5-ft area for each human, and whoever walks through them takes 2d8 for each square. The table decides how long an imprint lasts.",
    "zones": {
     "PeopleSpikesCov1": {
      "when": [
@@ -143,10 +343,43 @@
      "roll": "BRAjjurH92eMbIxw",
      "ground": true
     }
+   },
+   "humans": {
+    "wall": "WallOfFleshMake1",
+    "moveWall": "WallOfFleshMove1",
+    "weapon": "HumanWeaponMake1",
+    "spikes": "PeopleSpikesCov1",
+    "imprint": "RemoteImprint001",
+    "reaches": [
+     "PDD97g8ETyVvBxYc"
+    ]
    }
   }
  },
  "folder": "AzMxVgHP2Otjp6Ju",
  "sort": 100,
- "_key": "!items!sO3GOknB1VilfwJu"
+ "_key": "!items!sO3GOknB1VilfwJu",
+ "effects": [
+  {
+   "_id": "LatentEnergyFx01",
+   "name": "Latent energy (Remote Transfiguration)",
+   "img": "modules/jjk5e/icons/techniques/idle-transfiguration.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Its soul holds a little of your cursed energy: you can use Transfiguration on it from any distance.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "imprint": true
+    }
+   },
+   "_key": "!items.effects!sO3GOknB1VilfwJu.LatentEnergyFx01"
+  }
+ ]
 }

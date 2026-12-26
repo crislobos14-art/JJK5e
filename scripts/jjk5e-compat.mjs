@@ -41,7 +41,7 @@ export const SPLATTER_COLORS = { none: "#00000000", curse: "#3b0f63d8", shikigam
  */
 export function splatterColor({ tokenFlags = {}, actorFlags = {}, creatureType = "", itemNames = [] } = {}) {
   if (tokenFlags.splatter?.bloodColor) return null;
-  if (actorFlags.jjk5e?.barrierMarker || tokenFlags.jjk5e?.barrierMarker) return SPLATTER_COLORS.none;
+  if (actorFlags.jjk5e?.barrierMarker || tokenFlags.jjk5e?.barrierMarker || tokenFlags.jjk5e?.prop) return SPLATTER_COLORS.none;
   if (actorFlags.jjk5e?.curse || itemNames.includes("Spiritual Nature") || itemNames.includes("Naturaleza espiritual")) return SPLATTER_COLORS.curse;
   if (tokenFlags.jjk5e?.summonedBy || tokenFlags.jjk5e?.summon || actorFlags.jjk5e?.personalFor || actorFlags.jjk5e?.shikigami) return SPLATTER_COLORS.shikigami;
   return null;

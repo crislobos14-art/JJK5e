@@ -202,7 +202,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     get texture() { return { src: this.actor?.img ?? "" }; }
     getFlag(s, k) { return this.flags?.[s]?.[k]; }
     async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; }
-    async update(changes = {}, options = {}) { if (env.Hooks.call?.("preUpdateToken", this, changes, options, game.user.id) === false) return undefined; Object.assign(this, ctx.foundry.utils.expandObject(changes)); env.Hooks.callAll("updateToken", this, changes, options, game.user.id); return this; }
+    async update(changes = {}, options = {}) { if (env.Hooks.call?.("preUpdateToken", this, changes, options, game.user.id) === false) return undefined; const { flags, ...rest } = ctx.foundry.utils.expandObject(changes); Object.assign(this, rest); if (flags) ctx.foundry.utils.mergeObject(this.flags ??= {}, flags); env.Hooks.callAll("updateToken", this, changes, options, game.user.id); return this; }
     async delete() { scene.tokens.delete(this.id); env.Hooks.callAll("deleteToken", this, {}, game.user.id); return this; }
     toObject() { const o = { ...this }; delete o.object; delete o.baseActor; return structuredClone(o); }
   }
@@ -292,7 +292,9 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
   }
   function openCanvas() {
     const fromUuidBase = ctx.fromUuid, fromUuidSyncBase = ctx.fromUuidSync;
-    const synthetic = (uuid) => { for (const t of scene.tokens.values()) { const a = t.actor; if (!a?.isToken) continue;
+    // As Foundry: the areas of a scene answer by their uuid too.
+    const area = (uuid) => (/\.(Region|MeasuredTemplate)\.[^.]+$/.test(String(uuid)) ? [...(scene.regions ?? []), ...(scene.templates ?? [])].find((r) => r.uuid === uuid) : undefined);
+    const synthetic = (uuid) => { const found = area(uuid); if (found) return found; for (const t of scene.tokens.values()) { const a = t.actor; if (!a?.isToken) continue;
       if (a.uuid === uuid) return a;
       for (const d of [...a.items, ...a.effects]) if (d.uuid === uuid) return d; } };
     ctx.fromUuid = async (uuid, o) => synthetic(uuid) ?? fromUuidBase(uuid, o);

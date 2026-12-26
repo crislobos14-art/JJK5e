@@ -2,7 +2,7 @@
  * JJK5e — a domain on the map: zone, wards, barrier, weak points, clashes. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainField at the end of its own file and hands over what these functions share with the rest.
  */
-import { MODULE_ID, clamp, ceMod, hasFeatureNamed, liveWard, baseName, characterLevel, findItemByName } from "./jjk5e-base.mjs";
+import { isProp, MODULE_ID, clamp, ceMod, hasFeatureNamed, liveWard, baseName, characterLevel, findItemByName } from "./jjk5e-base.mjs";
 import { simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { regionShape, clippedDomainPolygon, sceneRectOf, clashPeers256, domainFits, CLASH_ZONE_COLOR } from "./jjk5e-areas.mjs";
 import { reinforcementCap } from "./jjk5e-technique-passives.mjs";
@@ -532,7 +532,7 @@ function afterDomainMove278(token,changes) {
   if (!token?.parent || !["x","y","width","height","level","elevation","hidden"].some(k=>k in (changes??{}))) return;
   const before=movement278.get(token);
   rememberPosition278(token);
-  if (barrierMarkerMeta(token)) return;
+  if (barrierMarkerMeta(token) || isProp(token)) return;
   const track=before && game.user?.isGM && setting("domainCrossings");
   for (const app of DOMAIN_APPS.values()) {
     if (app.rendered && app.actor?.flags?.jjk5e?.domainState?.sceneId===token.parent.id) renderSoon(app);
@@ -894,7 +894,7 @@ export const canResolveOutsideBlast = state => !!(state?.open && !state.noBarrie
   (state.openingRadius == null || state.radius === state.openingRadius));
 
 function outsideBlastTarget(caster, state, token) {
-  return !!(token?.actor && token.actor.uuid !== caster.uuid && !barrierMarkerMeta(token) &&
+  return !!(token?.actor && token.actor.uuid !== caster.uuid && !barrierMarkerMeta(token) && !isProp(token) &&
     !state.blastTargets?.includes(token.uuid) && insideDomain(state, token));
 }
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="thing regalia">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#d4af37" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#d4af37"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M52 196Q28 128 64 66M204 196Q228 128 192 66" fill="none" stroke="#d4af37" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 14"/><path d="M128 10L148 42V166H108V42Z" fill="#efe6d6"/><path d="M128 10L148 42V166H128Z" fill="#b9ab96"/><path d="M76 160H180L168 180H88Z" fill="#d4af37"/><path d="M118 180H138V226H118Z" fill="#3a3340"/><circle cx="128" cy="234" r="11" fill="#c8243f"/><path d="M128 52V150" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

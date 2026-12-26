@@ -12,7 +12,7 @@
  *   undoSummons  true                its bearer loses its summons
  *   veil         true                −1 to every roll for every 10% of corruption
  * On an item, flags.jjk5e:
- *   weaponDamage { [activityId]: { mode: "slash" | "add" | "only", type?, kind?: "melee" | "ranged" | "slashing", effect?: name } }
+ *   weaponDamage { [activityId]: { mode: "slash" | "add" | "only", type?, kind?: "melee" | "ranged" | "slashing", effect?: name, range?: true (how far that weapon reaches), magic?: true (its bonus counts for the attack roll too) } }
  *   hitDieCE     [activityId]        spends a hit die of the sheet and gives back the CE modifier
  */
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
@@ -119,6 +119,15 @@ export function connectExtras(d) {
     })().catch((err) => reportError("weapon", err)).finally(() => ASKING.delete(key));
     return false;
   }, { priority: -55, label: "weapon damage" });
+  const heldOf = (activity, rule) => { const actor = actorOf(activity), rows = weaponsOf(actor, rule); return rows.find((w) => w.id === WEAPON.get(`${actor?.uuid}|${activity.id}`)) ?? rows[0] ?? null; };
+  onHook("dnd5e.preUseActivity", (activity) => {
+    const rule = ruleOf(activity), range = rule?.range ? heldOf(activity, rule)?.system?.range : null;
+    if (Number(range?.value) > 0) d.updateOutputActivity(actorOf(activity), activity, { "range.value": String(range.value), "range.long": range.long ? String(range.long) : "", "range.units": range.units || "ft", "range.override": true });
+  }, { priority: -56, label: "weapon range" });
+  Hooks.on("dnd5e.preRollAttackV2", quiet("weapon bonus", (config) => {
+    const rule = ruleOf(config?.subject), magic = rule?.magic ? Number(heldOf(config.subject, rule)?.system?.magicalBonus) || 0 : 0;
+    if (magic && config.rolls?.[0]) (config.rolls[0].parts ??= []).push(String(magic));
+  }));
   const moreDice = (part, extra) => String(part).replace(/(\d*)d(\d+)/, (_m, n, faces) => `${(Number(n) || 1) + extra}d${faces}`);
   const TURNED = new WeakSet(), PAID = new WeakMap();
   Hooks.on("dnd5e.preRollDamageV2", quiet("extra damage", (config) => {
