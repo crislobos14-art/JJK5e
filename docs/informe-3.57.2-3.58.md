@@ -149,6 +149,18 @@ Otro revisor leyó los cambios sin dar por hecho que funcionaban. Reprodujo esto
 | Personajes | Seis personajes con lo que da su clase, su técnica y sus dotes a cada nivel, con Midi-QOL, con dnd5e solo, como DJ y como jugador. |
 | Actualización | Seis personajes antiguos actualizados dos veces: misma ficha, mismos usos gastados y objetos de la mesa intactos. |
 
+## Controles
+
+| Control | Resultado |
+|---|---|
+| `node --test tests/*.test.mjs` | 2345 aprobadas, 0 fallidas, 0 omitidas. En la 3.57.1 eran 2284. |
+| Errores que el módulo captura durante la suite | Solo los fallos provocados por sus pruebas: 13 líneas de 10 clases. |
+| ESLint | 0 errores y 0 avisos. En la 3.57.1 había 20 avisos. |
+| Resto de controles de `validate.yml` | Todos pasan. |
+| Paquete | 951 archivos, sin errores en `tools/check-package.py`. La prueba de rollback pasa. |
+| Chrome, `tools/ui-qa/run.mjs` | 183 casos, 0 hallazgos y 0 errores, con un clic en cada botón. No es Foundry. |
+| Chrome, `technique-sizes.cjs` | 0 problemas en las tablas de técnica. |
+
 ## Rendimiento
 
 Tiempos del emulador en Node, sin mapa ni red. Mediana de dos pasadas con `bench.mjs --load`: dos dominios en choque, invocaciones y un efecto en cada criatura.
