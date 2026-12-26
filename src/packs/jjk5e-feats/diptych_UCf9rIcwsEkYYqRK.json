@@ -44,6 +44,31 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "DiptychPainting1": {
+    "_id": "DiptychPainting1",
+    "type": "utility",
+    "name": "Mark one of your physical paintings here",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {},
+    "duration": {
+     "units": "inst"
+    }
    }
   },
   "prerequisites": {
@@ -66,9 +91,14 @@
    "forTechniques": [
     "Esoteric Art"
    ],
-   "rev": "c938ea47cf",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "d8f3d477ae",
+   "automation": "automated",
+   "automationNotes": "Mark where each of your physical paintings hangs: as many as your paintings, with your proficiency bonus more. For 4 CE choose one and you come out there, in this map or in another. It needs you to be inside one of your paintings, and its subspace has double the area: the table keeps both.",
+   "circles": {
+    "prepare": "DiptychPainting1",
+    "use": "ehCW5uRuORIepfxY",
+    "per": "painting"
+   }
   }
  },
  "folder": "0WVL6in6ehAyEIQ5",

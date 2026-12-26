@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="thing structure">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#d9cdb8"/>
+<circle cx="128" cy="128" r="84" fill="#efe6d6" fill-opacity="1"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#121015"/>
+<g stroke="#efe6d6" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M56 228V92H48V48H72V66H92V48H116V66H140V48H164V66H184V48H208V92H200V228Z" fill="#121015"/><path d="M112 228V178Q112 156 128 156Q144 156 144 178V228Z" fill="#efe6d6"/><path d="M80 108H98V140H80ZM158 108H176V140H158Z" fill="#efe6d6"/><path d="M62 92H194M62 150H100M156 150H194M62 192H102M154 192H194" fill="none" stroke="#4a4450" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="222" cy="212" r="6" fill="#121015"/><circle cx="34" cy="200" r="5" fill="#121015"/></g>
+</svg>

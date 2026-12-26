@@ -2,7 +2,7 @@
 
 Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jjk5e-moments-data.mjs` y del compendio. No editar a mano.
 
-133 se ofrecen en su momento y 37 se usan solo desde la ficha.
+134 se ofrecen en su momento y 37 se usan solo desde la ficha.
 
 ## Se ofrecen
 
@@ -99,6 +99,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Meant to be Expendable · Clone | Reaction (4 CE): Meant to be Expendable | sí | se pierde vida, contra su dueño | — | No recibes ese daño. |
 | Mind Sharpener Ring | Reaction (1 CE): succeed on the concentration save | sí | falla su concentración; contra su dueño | — | Lo que dice la actividad. |
 | Miraculous Outcome · Miracle | Add a die to a failed roll (Miracle + 1 CE) | sí | un ataque falla, se hace una salvación; en su propia tirada | — | Lo que dice la actividad. |
+| Mounted Combatant | Take the attack aimed at your mount | no | un ataque se declara; undefined | — | El ataque va contra ti. |
 | Paper Fan | Retribution (reaction, 2 CE) | sí | se pierde vida; contra su dueño | 30 pies | Lo que dice la actividad. |
 | Poisonous Blood | Poison the creature: poison damage and DC 10 CON | sí | se pierde vida; contra su dueño | piercing o slashing, 5 pies | Lo que dice la actividad. |
 | Protection | Reaction: target the attacker | sí | un ataque se declara; contra otra criatura | 5 pies, tiene que verla | Esa tirada tiene desventaja. |
@@ -177,7 +178,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Rock Burst · Earth Manipulation | Reaction (free; +1d12 per CE, up to half prof) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Slicing and Severing · Shrine | Dismantle as a reaction | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Slow Dance · Boogie Woogie | Reaction (2 CE): stunned | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
-| Supernova · Blood Manipulation | Reaction (5 CE): DEX save, 8d8 piercing, prone | Depende de un punto del mapa que el módulo no sigue. |
+| Supernova · Blood Manipulation | Reaction (5 CE, 5 HP): DEX save, 8d8 piercing, prone | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Supersonic Reflexes | Reaction: Supersonic Reflexes | Es una prueba de característica: se elige antes de tirar. |
 | Virtual Mass Decrease · Star Rage | Virtual Mass Decrease as a reaction (X CE) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |
 | Warstaff · G Warstaff | Foresight 1 s: its attacks vs you at disadvantage (1 CE, reaction) | El manual no nombra ningún momento: se usa cuando su dueño quiera. |

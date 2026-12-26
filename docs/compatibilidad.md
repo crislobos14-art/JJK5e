@@ -55,6 +55,15 @@ El informe de integración del DJ dice qué módulos están activos y si falta a
 | Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
 | Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
 
+## Migrar a 3.59.0
+
+1. Haz una copia del mundo.
+2. Instala la versión y recarga con F5 en todos los navegadores.
+3. Abre el asistente JJK de cada personaje y pulsa **Actualizar automatizaciones**: estos rasgos traen acciones nuevas. Una ficha sin actualizar conserva las de antes.
+4. La primera vez que un rasgo crea un objeto en el mapa, el módulo hace un actor en la carpeta «JJK: Objects». Es la plantilla de esas fichas: no lo borres mientras haya alguna en una escena.
+
+No hay cambio de datos del mundo: se puede volver a la 3.58.0 con `rollback-v3.58.0.zip`. Borra antes las fichas de objetos que queden en el mapa: esa versión las trata como criaturas.
+
 ## Migrar a 3.58.0
 
 1. Haz una copia del mundo.

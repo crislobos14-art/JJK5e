@@ -18,11 +18,13 @@
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
 
+/** Things that nobody bumps into: the way out of a painting, a rope, an arrow in the air. */
+const THIN_THINGS = new Set(["exit", "rope", "projectile"]);
 /** Whether a visible token at about the same height already stands where this one would be centred. */
 export function spaceTaken(scene, token, center, tokenCenter, foot = 5) {
   const size = Number(scene.grid?.size) || 100, w = Number(token.width) || 1, h = Number(token.height) || 1;
   return [...scene.tokens].some((o) => {
-    if (o.id === token.id || o.hidden || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false;
+    if (o.id === token.id || o.hidden || THIN_THINGS.has(o.flags?.jjk5e?.prop?.kind) || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false;
     const m = tokenCenter(o);
     return Math.abs(m.x - center.x) / size < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y - center.y) / size < (h + (Number(o.height) || 1)) / 2 - 0.01;
   });

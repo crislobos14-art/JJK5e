@@ -24,7 +24,7 @@
    "cMNNNJM3Ilm2PwPF": {
     "_id": "cMNNNJM3Ilm2PwPF",
     "type": "utility",
-    "name": "Special: Living Prison (Dormant)",
+    "name": "Prison: consume or absorb a cursed object",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -56,9 +56,12 @@
    "prereq": {
     "level": 1
    },
-   "rev": "4d78099deb",
-   "automation": "partial",
-   "automationNotes": "The hit points, the speed and the resistances are automatic. The activity tracks its use; its result is resolved at the table."
+   "rev": "b5b2a33fc4",
+   "automation": "automated",
+   "automationNotes": "The hit points, the speed and the resistances are automatic. Prison asks for the roll and its DC, lowers the DC by your proficiency bonus + Constitution modifier and rolls: on a failure you spit the object out harmlessly. The GM says what the object asks for.",
+   "prison": {
+    "cMNNNJM3Ilm2PwPF": "consume"
+   }
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

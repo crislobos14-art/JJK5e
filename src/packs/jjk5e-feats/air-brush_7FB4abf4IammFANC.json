@@ -181,7 +181,7 @@
    "forTechniques": [
     "Esoteric Art"
    ],
-   "rev": "870abd2909",
+   "rev": "1f6a49c18a",
    "dmgScale": {
     "ahsdDDLy7vI1nanY": [
      [
@@ -199,10 +199,14 @@
     ]
    },
    "automation": "partial",
-   "automationNotes": "The bonus to AC and the attack are automatic. The attack kept in the painting is resolved at the table.",
+   "automationNotes": "The bonus to AC and the attack are automatic. When it makes the attack miss, your sheet keeps which attack is in your subspace and whose it was. The manual does not say how it comes out: the GM decides it.",
    "turnsMiss": {
-    "jXUdq5w2P1V5iiIg": {},
-    "UyLHpBbkuG7vJWqm": {}
+    "jXUdq5w2P1V5iiIg": {
+     "stores": true
+    },
+    "UyLHpBbkuG7vJWqm": {
+     "stores": true
+    }
    },
    "whileDodging": [
     "UyLHpBbkuG7vJWqm"

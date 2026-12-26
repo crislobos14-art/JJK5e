@@ -6,7 +6,8 @@
  *   goes  { [activityId]: { feet, who?: "self" | "target", inside?: "area" | "domain", of?: [activityIds], needs?: effect name, level? } }
  *         after that use its user chooses where to appear, within so many feet (a number or a formula; @scaling is what was paid) or inside
  *         the area of one of those activities or its own domain
- *   circles { prepare, use, per: "vow" }   places prepared beforehand: `prepare` marks one, `use` takes its creature there; one for each binding vow
+ *   circles { prepare, use, per: "vow" | "painting" }   places prepared beforehand: `prepare` marks one, `use` takes its creature there; one for each
+ *           binding vow, or as many as the paintings of Esoteric Art
  *   endsOnMove { [activityId]: effect name }   that effect of the user ends once it has moved there
  * pick() draws the reach on the canvas and waits for a click; Escape or the right button cancel. Without a canvas it asks for a direction.
  */
@@ -61,12 +62,12 @@ export function connectPlaces(d) {
     return { x: to.x, y: to.y, centre: { x: to.x + w / 2, y: to.y + h / 2 } };
   }
   /** Why a token cannot go to a place, or null. */
-  function problem(token, to, { feet = Infinity, test = null } = {}) {
+  function problem(token, to, { feet = Infinity, test = null, taken = false } = {}) {
     const scene = token.parent, { w, h } = sizeOf(token), map = scene.dimensions?.sceneRect ?? { x: 0, y: 0, width: Number(scene.dimensions?.width ?? scene.width) || Infinity, height: Number(scene.dimensions?.height ?? scene.height) || Infinity };
     if (to.x < map.x - 1 || to.y < map.y - 1 || to.x + w > map.x + map.width + 1 || to.y + h > map.y + map.height + 1) return "Place.Outside";
     if (feetTo(token, to.centre) > feet + 0.01) return "Place.TooFar";
     if (test && !test(to.centre)) return "Place.NotThere";
-    return spaceTaken(scene, token, to.centre, tokenCenter, squareFeet(scene)) ? "Place.Taken" : null;
+    return !taken && spaceTaken(scene, token, to.centre, tokenCenter, squareFeet(scene)) ? "Place.Taken" : null;
   }
 
   /* ---- the choice ---- */
@@ -123,11 +124,11 @@ export function connectPlaces(d) {
     return why ? refuse(why, { feet: options.feet }) : to;
   }
   const HANDS = { pick: null };
-  /** A free place for a token: { x, y, centre }, or null when nobody chose one. `test(centre)` adds a condition. */
-  async function pick(token, { feet = Infinity, test = null, title = "", label = null } = {}) {
+  /** A free place for a token: { x, y, centre }, or null when nobody chose one. `test(centre)` adds a condition; `taken`: it may be the place of somebody. */
+  async function pick(token, { feet = Infinity, test = null, title = "", label = null, taken = false } = {}) {
     const doc = docOf(token);
     if (!doc?.parent) return null;
-    const options = { feet, test, label: label ?? t(Number.isFinite(feet) ? "Place.Choose" : "Place.ChooseInside", { name: doc.name, feet }) };
+    const options = { feet, test, taken, label: label ?? t(Number.isFinite(feet) ? "Place.Choose" : "Place.ChooseInside", { name: doc.name, feet }) };
     if (HANDS.pick) return HANDS.pick(doc, options);
     return board() && canvas.scene?.id === doc.parent.id ? onCanvas(doc, options, options.label) : byCompass(doc, options, title);
   }
@@ -190,11 +191,13 @@ export function connectPlaces(d) {
 
   /* ---- prepared circles ---- */
   const circlesOf = (actor) => [...(actor?.getFlag?.(ID, "circles") ?? [])];
+  /** V.6, Cursed Painting: the CE modifier in paintings, twice from 11th level; Diptych: the proficiency bonus more. */
+  const mostOf = (actor, rule) => (rule.per === "painting" ? Math.max(0, d.ceMod(actor)) * (levelOf(actor) >= 11 ? 2 : 1) + (Number(actor.system?.attributes?.prof) || 0) : d.vows(actor));
   const circleRule = (activity) => (activity?.id ? flags(activity.item).circles ?? null : null);
   onHook("dnd5e.preUseActivity", (activity, usage) => {
     const rule = circleRule(activity), actor = actorOf(activity);
     if (!rule || !actor?.isOwner) return;
-    if (activity.id === rule.prepare) { if (d.vows(actor) < 1) { refuse("Place.NoVow"); return false; } if (!actorToken(actor)) { refuse("Shadow.NoPlace"); return false; } return; }
+    if (activity.id === rule.prepare) { if (mostOf(actor, rule) < 1) { refuse("Place.NoVow"); return false; } if (!actorToken(actor)) { refuse("Shadow.NoPlace"); return false; } return; }
     if (activity.id !== rule.use || usage?.jjkCircle !== undefined) return;
     const list = circlesOf(actor);
     // Without a circle on record the GM resolves it, as before.
@@ -225,10 +228,10 @@ export function connectPlaces(d) {
       if (!token || !await viaTech("circleTravel", { actorUuid: actor.uuid, activityUuid: activity.uuid, tokenUuid: token.uuid, index: usage.jjkCircle })) refuse("Place.NotThere");
     }
     if (activity.id !== rule.prepare) return;
-    const token = docOf(actorToken(actor)), at = tokenCenter(token), most = Math.max(1, d.vows(actor)), list = circlesOf(actor), next = { scene: token.parent.id, x: at.x, y: at.y, name: t("Place.Circle", { n: (list.at(-1)?.n ?? 0) + 1 }), n: (list.at(-1)?.n ?? 0) + 1 };
+    const token = docOf(actorToken(actor)), at = tokenCenter(token), most = Math.max(1, mostOf(actor, rule)), list = circlesOf(actor), next = { scene: token.parent.id, x: at.x, y: at.y, name: t(rule.per === "painting" ? "Place.Painting" : "Place.Circle", { n: (list.at(-1)?.n ?? 0) + 1 }), n: (list.at(-1)?.n ?? 0) + 1 };
     // «You can only have one circle per binding vow»: the oldest one goes.
     await actor.setFlag(ID, "circles", [...list, next].slice(-most));
-    await d.chat(actor, `<p>${t("Place.Prepared", { name: esc(next.name), scene: esc(token.parent.name), n: Math.min(list.length + 1, most), max: most })}</p>`);
+    await d.chat(actor, `<p>${t(rule.per === "painting" ? "Place.PreparedPainting" : "Place.Prepared", { name: esc(next.name), scene: esc(token.parent.name), n: Math.min(list.length + 1, most), max: most })}</p>`);
   });
 
   return { pick, landing, problem, feetTo, areasOf, go, energy: (actor) => d.energy(actor), hands: HANDS, ready: () => !!board() || !!HANDS.pick };

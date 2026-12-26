@@ -7,6 +7,9 @@ export const MODULE_ID = "jjk5e";
 
 export const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
+/** A thing on the map with its own hit points (scripts/jjk5e-props.mjs): a cube, a wall, a hovering weapon… It is not a creature. */
+export const isProp = (token) => !!(token?.document ?? token)?.flags?.[MODULE_ID]?.prop;
+
 /** English name of an item, whatever language the compendium was imported in. */
 export function baseName(item) { return item?.flags?.jjk5e?.originalName ?? item?.name ?? ""; }
 

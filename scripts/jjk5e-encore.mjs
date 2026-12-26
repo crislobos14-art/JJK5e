@@ -12,7 +12,8 @@
  *   bombs        { [activityId]: { feet, splash, limbs? } }         a failed save explodes: whoever is near saves against `splash`
  *   shapes       { activity, effects: { melee, ranged, shield }, needs }
  *   objects      { [activityId]: "excavation" | "wall" | "arms" | "transmute" }   says the AC and hit points of what appears
- *   floats       { imbue, attack }                                  projectiles: spent when they hit, not when they miss
+ *   floats       { imbue, shoot, attack }                           projectiles: `shoot` sends one, and a miss leaves it in the air as a thing with
+ *                                                                   1 hit point (jjk5e-props.mjs); `attack` is each of those again. Spent when they hit
  *   receipts     [activityIds]                                      asks which creation is used and counts its uses
  * On an effect: vibe { key, item }, vibeFrom uuid, extraTurn { at }, limbCount { arms, legs }.
  * On an actor: collide { at, bodies }, bombed { token, activity, at }.
@@ -81,7 +82,11 @@ export function connectEncore(d) {
       return ask(activity, usage, "jjkLimbs", { action: t("Encore.Grow"), icon: "fas fa-hand", content: inkGroup(t("Encore.Limbs", { n: most }), step("arms") + step("legs"), { wide: true }), check: (form) => { const n = num(form, "arms") + num(form, "legs"); return { blocked: n !== most, text: t("Encore.LimbsLeft", { n, max: most }) }; }, read: (form) => ({ arms: num(form, "arms"), legs: num(form, "legs") }) });
     }
     if (f.objects?.[id] === "transmute" && !usage?.jjkMaterial) return ask(activity, usage, "jjkMaterial", { action: t("Encore.Transmute"), icon: "fas fa-cube", content: inkGroup(t("Encore.Material"), cards("material", Object.keys(MATERIALS).map((key) => [key, t(`Encore.Mat.${key}`), key === "metal" ? t("Encore.MetalCost") : ""]))), read: (form) => picked(form, "material") });
-    if (f.floats?.attack === id && !(Number(item.system.uses?.value) > 0)) return refuse("Encore.NoProjectiles", { name: item.name });
+    if ([f.floats?.attack, f.floats?.shoot].includes(id) && !(Number(item.system.uses?.value) > 0)) return refuse("Encore.NoProjectiles", { name: item.name });
+    // The ones in the air are not in the quiver, and the bonus action is only for the ones in the air.
+    const flying = f.floats?.shoot && actorToken(actor) ? d.props().propsOf(actor, "projectile") : null;
+    if (flying && f.floats.shoot === id && !(Number(item.system.uses.value) - flying.length > 0)) return refuse("Encore.AllInAir", { name: item.name });
+    if (flying && f.floats.attack === id && !flying.length) return refuse("Encore.NoneInAir", { name: item.name });
     const borrow = f.borrows?.[id];
     if (borrow) {
       const source = [...actor.items].find((i) => baseName(i) === borrow.item);
@@ -118,6 +123,9 @@ export function connectEncore(d) {
     }
     if (f.endsTurn?.activity === id) await actor.deleteEmbeddedDocuments("ActiveEffect", live(actor, (x) => x.extraTurn).map((e) => e.id));
     if (f.floats?.imbue === id) await item.update({ "system.uses.spent": 0 });
+    // «Each active Cursed Projectile makes another ranged Cursed Energy attack»: one card for the ones that are left.
+    const others = f.floats?.attack === id && usage?.consume?.action !== false && actorToken(actor) ? d.props().propsOf(actor, "projectile").length - 1 : 0, foe = others > 0 ? marks()[0] : null;
+    if (foe) await d.offer(actor, null, { against: foe.uuid, swing: { n: others, with: item.system.activities.get(id).uuid }, text: t("Encore.MoreInAir", { n: others }) });
     if (f.receipts?.includes(id) && usage?.jjkReceipt) {
       const out = useReceipt(flags(actor).receipts, String(usage.jjkReceipt), prof(actor));
       if (out) { await actor.setFlag(ID, "receipts", out.list); await chat(actor, `<p><strong>${esc(usage.jjkReceipt)}</strong>: ${t(out.left ? "Encore.UsesLeft" : "Encore.Ash", { n: out.left })}</p>`); }
@@ -147,7 +155,8 @@ export function connectEncore(d) {
     const vibe = live(actor, (x) => x.vibe)[0], bomb = flags(item).bombs, activity = options?.originatingMessage?.getAssociatedActivity?.()?.id ?? String(options?.midi?.activityUuid ?? "").split(".").at(-1);
     if (vibe && flags(vibe).vibe.on === activity) await viaTech("vibeSave", { actorUuid: target.uuid, effectUuid: vibe.uuid });
     if (bomb?.[activity]) await viaTech("bombed", { actorUuid: target.uuid, itemUuid: item.uuid, activity });
-    if (flags(item).floats && activity === flags(item).floats.attack) await viaTech("projectileHit", { actorUuid: target.uuid, itemUuid: item.uuid });
+    const floats = flags(item).floats;
+    if (floats && [floats.attack, floats.shoot].includes(activity)) await viaTech("projectileHit", { actorUuid: target.uuid, itemUuid: item.uuid, flying: activity === floats.attack });
   });
   GM_EXTRA.vibeSave = async ({ actorUuid, effectUuid }) => {
     const target = await fromUuid(actorUuid).catch(() => null), vibe = await fromUuid(effectUuid).catch(() => null), rule = flags(vibe).vibe, caster = vibe?.parent, item = rule ? await fromUuid(rule.item).catch(() => null) : null, save = item?.system?.activities?.get?.(flags(item).vibes?.saves?.[rule.key]);
@@ -196,7 +205,30 @@ export function connectEncore(d) {
     await item.actor.setFlag(ID, "bombed", { token: token.uuid, item: item.id, activity, at: Date.now() });
     return true;
   };
-  GM_EXTRA.projectileHit = async ({ itemUuid }) => { const item = await fromUuid(itemUuid).catch(() => null); if (!isActiveGM() || !flags(item).floats) return false; await item.update({ "system.uses.spent": Math.min(Number(item.system.uses?.max) || 0, (Number(item.system.uses?.spent) || 0) + 1) }); return true; };
+  const projectileSpent = async (item) => { if (item) await item.update({ "system.uses.spent": Math.min(Number(item.system.uses?.max) || 0, (Number(item.system.uses?.spent) || 0) + 1) }); };
+  GM_EXTRA.projectileHit = async ({ itemUuid, flying }) => {
+    const item = await fromUuid(itemUuid).catch(() => null);
+    if (!isActiveGM() || !flags(item).floats) return false;
+    if (flying) await d.props().drop(d.props().propsOf(item.actor, "projectile").slice(0, 1));
+    await projectileSpent(item);
+    return true;
+  };
+  // «On a miss they will stay in the air floating for a number of rounds equal to your Cursed Energy modifier.»
+  onHook("dnd5e.rollAttackV2", async (rolls, data) => {
+    const activity = data?.subject, floats = flags(activity?.item).floats, actor = actorOf(activity), roll = [rolls].flat()[0], target = marks()[0];
+    if (!floats || floats.shoot !== activity.id || !actor?.isOwner || !target || !roll) return;
+    const natural = Number(roll.d20?.total ?? roll.dice?.find?.((x) => x.faces === 20)?.total), ac = Number(target.actor.system?.attributes?.ac?.value) || 10;
+    if (natural !== 20 && (natural === 1 || Number(roll.total) < ac)) await viaTech("projectileMissed", { actorUuid: actor.uuid, itemId: activity.item.id, targetUuid: target.uuid });
+  });
+  GM_EXTRA.projectileMissed = async ({ actorUuid, itemId, targetUuid }) => {
+    const actor = await fromUuid(actorUuid).catch(() => null), item = actor?.items?.get(itemId), target = await fromUuid(targetUuid).catch(() => null);
+    if (!isActiveGM() || !flags(item).floats || !target) return false;
+    const rounds = Math.max(1, ceMod(actor));
+    if (!await d.props().float(item, target, rounds)) return false;
+    await chat(actor, `<p>${t("Encore.InAir", { item: esc(item.name), n: rounds })}</p>`);
+    return true;
+  };
+  TECH_ACTIONS.add("projectileMissed");
   GM_EXTRA.bombLimb = async ({ actorUuid, tokenUuid, limb }) => { const actor = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(tokenUuid).catch(() => null))?.actor; if (!isActiveGM() || !target || flags(actor).bombed?.token !== tokenUuid || !["rarm", "larm", "rleg", "lleg"].includes(limb)) return false; await setLimb(target, limb, "lost", { cause: "physical", source: actor?.items?.get?.(flags(actor).bombed?.item)?.name ?? actor.name }); return true; };
   for (const key of ["vibeSave", "bombed", "projectileHit", "bombLimb"]) TECH_ACTIONS.add(key);
   onHook("updateActor", async (actor, changes) => {
@@ -212,5 +244,5 @@ export function connectEncore(d) {
     if (out.ids.length) { await aim(out.ids); await item.system.activities.get(rule.splash)?.use({}, { configure: false }, {}); }
   });
 
-  return { limbsOf };
+  return { limbsOf, projectileSpent };
 }

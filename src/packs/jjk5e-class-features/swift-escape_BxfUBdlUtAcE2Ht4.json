@@ -72,15 +72,19 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "a17a375f9a",
+   "rev": "62cca8566c",
    "damageReaction": {
     "activity": "q9SlLM8CvWlHCKnt",
     "formula": "half",
     "label": "Swift Escape",
     "uses": true
    },
-   "automation": "partial",
-   "automationNotes": "The reaction appears when you take damage and gives back half of it. Move your token and the companion's by hand."
+   "automation": "automated",
+   "automationNotes": "The reaction appears when you take damage and gives back half of it. Then choose where to appear, within the speed of your companion: it goes with you, beside you.",
+   "escapes": {
+    "activity": "q9SlLM8CvWlHCKnt",
+    "ally": 1
+   }
   }
  },
  "folder": "69XiiJo14iwd80Zo",

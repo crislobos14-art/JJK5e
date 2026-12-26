@@ -387,7 +387,7 @@ export function connectRewind(d) {
     if (!listening()) return;
     // A clone names only its creator.
     const f = flags(token), summon = f.summon, maker = f.cloneOrigin ?? f.shadowClone?.origin ?? f.loveHand?.origin ?? f.summonedBy;
-    const record = useOfItem(list(), summon?.itemUuid ?? get(token.flags?.dnd5e?.summon?.origin)?.uuid) ?? (maker ? list().find((x) => x.actor === maker && Date.now() - x.at <= REWIND_NEAR_MS) : null);
+    const record = useOfItem(list(), summon?.itemUuid ?? f.prop?.item ?? get(token.flags?.dnd5e?.summon?.origin)?.uuid) ?? (maker ? list().find((x) => x.actor === maker && Date.now() - x.at <= REWIND_NEAR_MS) : null);
     if (record) row(record, `tk:${token.uuid}`, { kind: "token", uuid: token.uuid, name: token.name, sure: true, ...(summon?.id ? { by: summon.summonerUuid, summon: summon.id } : {}) });
   }));
   Hooks.on("deleteToken", (token) => { if (listening()) drop(`tk:${token.uuid}`); });

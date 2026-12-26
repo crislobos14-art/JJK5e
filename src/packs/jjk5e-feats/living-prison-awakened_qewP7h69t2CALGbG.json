@@ -24,7 +24,7 @@
    "a4vIFvbKAFdBYJbF": {
     "_id": "a4vIFvbKAFdBYJbF",
     "type": "utility",
-    "name": "Bonus Action: Living Prison (Awakened)",
+    "name": "Bonus Action: Dash",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -40,10 +40,21 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "PrisonDashAwak01",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -56,9 +67,9 @@
    "prereq": {
     "level": 14
    },
-   "rev": "639d2e067f",
+   "rev": "a79af8445c",
    "automation": "partial",
-   "automationNotes": "The hit points, the speed and the resistances are automatic. The activity tracks its use; its result is resolved at the table."
+   "automationNotes": "The hit points, the speed, the resistances and the Dash as a bonus action are automatic. Carved Technique takes 6 months as a vessel: when the GM says so, add that innate feature to the sheet."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -87,6 +98,38 @@
    "description": "",
    "flags": {},
    "_key": "!items.effects!qewP7h69t2CALGbG.tEOI1yckqJhc70hi"
+  },
+  {
+   "_id": "PrisonDashAwak01",
+   "name": "Dash (Living Prison)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!qewP7h69t2CALGbG.PrisonDashAwak01"
   }
  ],
  "sort": 1200,

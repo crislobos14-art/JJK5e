@@ -101,9 +101,9 @@
    "ceSteps": {
     "QAL2FXDt3LBc2P1d": 1
    },
-   "automation": "partial",
-   "rev": "8b3e273fc2",
-   "automationNotes": "The button charges the energy and keeps the minute. Apply the extra 10 ft of reach and the higher die for each CE yourself: the module does not know which weapon is fluid."
+   "automation": "automated",
+   "rev": "170a0da706",
+   "automationNotes": "Choose the weapon and how much energy: for 1 minute it reaches 10 ft farther for each CE, and its damage die goes up one step for each CE."
   }
  },
  "folder": "dT7FkGZ40euglS6C",

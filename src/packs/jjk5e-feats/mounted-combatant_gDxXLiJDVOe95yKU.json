@@ -147,14 +147,55 @@
       "onSave": false
      }
     ]
+   },
+   "MountedTakesHit1": {
+    "_id": "MountedTakesHit1",
+    "type": "utility",
+    "name": "Take the attack aimed at your mount",
+    "sort": 1,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "An attack is aimed at your mount",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "automationNotes": "Use the size of your mount and remove the effect when you dismount. Melee attacks against smaller unmounted creatures have advantage. Redirecting attacks and the mount's Dexterity saves are resolved at the table.",
-   "automation": "partial",
-   "rev": "9cf992623f"
+   "automationNotes": "Target your mount and use its size; remove the effect when you dismount. Melee attacks against smaller unmounted creatures have advantage. Your mount takes no damage from a Dexterity save for half that it makes, and half if it fails, while you can act. When somebody attacks your mount, a card lets you take that attack with your own armor class.",
+   "automation": "automated",
+   "rev": "bbe5a57550",
+   "mounts": [
+    "bYeGa6KdUrsztLHV",
+    "9njZhuL9P9teqvw4",
+    "WtCi4zA3YAwQbgHH"
+   ]
   }
  },
  "folder": "EtgHYidIGv42ylfo",

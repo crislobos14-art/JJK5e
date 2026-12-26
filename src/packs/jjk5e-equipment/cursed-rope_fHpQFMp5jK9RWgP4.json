@@ -115,10 +115,16 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "d126552d23",
-   "automation": "partial",
-   "automationNotes": "The target rolls the DC 15 save and can use its action to escape. The bonus action frees it. The rope has AC 20 and 20 hit points: the table counts them if somebody attacks it.",
-   "releases": "LUpZDYnwAjmEfevd"
+   "rev": "084c21b1a0",
+   "automation": "automated",
+   "automationNotes": "The target rolls the DC 15 save and can use its action to escape. The bonus action frees it. While it holds somebody the rope is on the map with armor class 20 and its hit points: attack its token. It regains 1 hit point every 5 minutes, and at 0 it is destroyed and the creature is free.",
+   "releases": "LUpZDYnwAjmEfevd",
+   "rope": {
+    "bind": "cukzhLcdNGfaX0P7",
+    "release": "LUpZDYnwAjmEfevd",
+    "hp": 20,
+    "every": 300
+   }
   }
  },
  "_key": "!items!fHpQFMp5jK9RWgP4",

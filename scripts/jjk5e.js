@@ -9,7 +9,7 @@
  * - JJK panel on character sheets, Spanish / English UI, effect expiry (unless Times Up is active).
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
-import { turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
+import { isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
 import { limbCause, limbRestriction, causeAfter, limbPrice, rctPlan, touchGap, withinTouch, soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, domainFits, validateDomainProfile, sceneBarriers } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
@@ -77,6 +77,8 @@ import { connectFeatSteps } from "./jjk5e-feat-steps.mjs";
 import { connectFeatChoices } from "./jjk5e-feat-choices.mjs";
 import { connectPlaces } from "./jjk5e-places.mjs";
 import { connectZones } from "./jjk5e-zones.mjs";
+import { connectProps } from "./jjk5e-props.mjs";
+import { connectRescues } from "./jjk5e-rescues.mjs";
 import { connectArcana, spellForEnergy } from "./jjk5e-arcana.mjs";
 import { connectOddities } from "./jjk5e-oddities.mjs";
 import { connectPayoffs } from "./jjk5e-payoffs.mjs";
@@ -841,7 +843,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const positive = rct || flags?.reversal === true || flags?.heavenlyPact === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
-  const cheaper = PAYOFFS?.lessCost(activity, usage) ?? 0, plain = activityCost(activity, actor, { outsideDomain }), base = cheaper ? Math.max(1, plain - cheaper) : plain;
+  const cheaper = PAYOFFS?.lessCost(activity, usage) ?? 0, plain = activityCost(activity, actor, { outsideDomain }), base = PROPS?.prepaid(activity, usage) ? 0 : cheaper ? Math.max(1, plain - cheaper) : plain;
   let step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
   if (step && flags?.technique === "Limitless" && SIX_EYES_DOUBLE_COST.has(name)) {
     step = optionalCost(activity, step, actor, { ignoreNext: true });
@@ -1605,7 +1607,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null;
+let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -8521,7 +8523,7 @@ function applySureHit(actor, config) {
   // Vanilla attack-roll hooks are not target-specific. Do not grant an unconditional
   // sure hit when the targeted set contains mixed or unknown locations.
   if (!state || targets.length !== 1 || !insideDomain(state, targets[0])) return;
-  if (domainWard(targets[0]) || barrierMarkerMeta(targets[0])) return;
+  if (domainWard(targets[0]) || barrierMarkerMeta(targets[0]) || isProp(targets[0])) return;
   const roll = config?.rolls?.[0];
   if (!roll) return;
   roll.options ??= {};
@@ -8793,7 +8795,7 @@ function registerMidiHooks() {
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
       && (foe ?? (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity))) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
-    if (domainWard(target) || barrierMarkerMeta(target)) return false;
+    if (domainWard(target) || barrierMarkerMeta(target) || isProp(target)) return false;
     return !!state && !!target && insideDomain(state, target);
   };
   INFINITY = connectInfinity({ originItem, MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor),
@@ -12751,7 +12753,7 @@ async function onOptionalAction(activity) {
         description: `<p>${t("Opt.Action.DistractedHint", { n: next })}</p>`, flags: { jjk5e: { stacks: next } } });
     }
   } else if (key === "sunder") {
-    await chat(actor, `<p><strong>${t("Opt.Action.Sunder")}</strong>: ${t("Opt.Action.SunderHint")}</p>`);
+    await RESCUES?.sunder(activity);
   } else if (key === "coup") {
     const down = targets.filter((tg) => tg.statuses?.has?.("unconscious") || (Number(tg.system.attributes?.hp?.value) || 0) <= 0);
     await chat(actor, `<p><strong>${t("Opt.Action.Coup")}</strong>: ${down.length ? t("Opt.Action.CoupHint") : t("Opt.Action.CoupNone")}</p>`);
@@ -13998,6 +14000,8 @@ async function useDamageReaction(actorUuid, itemId, lost) {
   try { return await settleDamage238(actorUuid,itemId,lost); }
   finally { resolvingDamage238.delete(actorUuid); }
 }
+/** Swift Escape: the damage is already settled while its user chooses where to go. */
+const escapeLater = (actor, item) => { Promise.resolve(RESCUES?.escape(actor, item)).catch((err) => reportError("swift escape", err)); };
 async function settleDamage238(actorUuid,itemId,lost) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   const item = actor?.items?.get(itemId);
@@ -14044,6 +14048,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   if (asked.after) await asked.after(back);
   await CRAFTS?.cube(actor, item, whole);
   await ARCANA?.absorbed(actor, item, { whole, back, from: lost.from });
+  if (item.flags[MODULE_ID].escapes) escapeLater(actor, item);
   if (stamp && !r.free && stamp===reactionStamp252(actor)) {
     recordReaction(actor,secondReaction);
     if (midiActive()) await Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err=>reportError("reaction sync",err));
@@ -16932,7 +16937,7 @@ SHADOWS = connectShadows({ MODULE_ID, t, esc, chat, onHook, reportError, isActiv
 UZUMAKI_TAKE = connectUzumaki({ MODULE_ID, t, esc, chat, onHook, spendCE, poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
 // 3.46: the spirit of Vengeful Spirit Manipulation (scripts/jjk5e-vengeful.mjs).
 VENGEFUL = connectVengeful({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, midiActive, summons: SUMMONS, activeEntries, present: summonPresent277, manifested: hasManifestedSpirit, characterLevel, ceMod, actorToken, fxData, gmSummon,
-  feetBetween: tokenFeet, isBarrier: (token) => !!barrierMarkerMeta(token) });
+  feetBetween: tokenFeet, isBarrier: (token) => !!barrierMarkerMeta(token) || isProp(token) });
 
 // 3.46: Limitless and Dark and Light (scripts/jjk5e-space-light.mjs).
 SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, actorToken, updateOutputActivity, concentrating: concentrating237,
@@ -16998,7 +17003,7 @@ connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech,
 // 3.50: what a technique does after its first roll (scripts/jjk5e-encore.mjs).
 /** The activity that asks for a save, with Midi-QOL or from the card. */
 const savingActivity = (config, message) => (config?.workflow ?? config?.midiOptions?.workflow)?.activity ?? originatingActivityCard(message)?.getAssociatedActivity?.() ?? null;
-ENCORE = connectEncore({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: (actor) => technicalLevel(actor), hasFeatureNamed, actorToken, feetBetween: tokenFeet, damageSource: damageSourceOf, originItem, deciders, aim: aimAt, saveActivity: savingActivity, cardTargets: saveTargets, activityStatuses, setLimb });
+ENCORE = connectEncore({ props: () => PROPS, offer: (...args) => OPENINGS.offer(...args), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: (actor) => technicalLevel(actor), hasFeatureNamed, actorToken, feetBetween: tokenFeet, damageSource: damageSourceOf, originItem, deciders, aim: aimAt, saveActivity: savingActivity, cardTargets: saveTargets, activityStatuses, setLimb });
 
 // 3.50: cursed tools and cursed items that act by themselves (scripts/jjk5e-gear.mjs).
 connectGear({ eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, raised: (activity, ev, n) => REACTIONS?.raised(activity, ev, n) ?? false, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, damageSource: damageSourceOf, originItem, actorToken, feetBetween: tokenFeet, spendCE,
@@ -17009,7 +17014,7 @@ connectGear({ eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, raise
 connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });
 
 // 3.51: what a domain does while it is open (scripts/jjk5e-standing.mjs).
-STANDING = connectStanding({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, getDomain, domainOpen, insideDomain, domainWard, sureHitBlocked, isBarrier: (token) => !!barrierMarkerMeta(token),
+STANDING = connectStanding({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, getDomain, domainOpen, insideDomain, domainWard, sureHitBlocked, isBarrier: (token) => !!barrierMarkerMeta(token) || isProp(token),
   actorToken, tokenCenter, squareFeet, docClass, ceDC: ceSaveDCOf, checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), originActor, levelOf: technicalLevel, aim: aimAt, updateActivity: updateOutputActivity,
   summonerOf: (token) => token?.flags?.[MODULE_ID]?.summon?.summonerUuid ?? token?.flags?.[MODULE_ID]?.summonedBy ?? token?.flags?.[MODULE_ID]?.cloneOrigin ?? null });
 
@@ -17059,10 +17064,17 @@ FEAT_STEPS = connectFeatSteps({ MODULE_ID, t, esc, chat, onHook, reportError, vi
   diceOf: (activity) => { const level = technicalLevel(activity.actor ?? activity.item.actor); return 1 + [6, 11, 18].filter((n) => level >= n).length; } });
 
 // 3.55: places chosen on the map (scripts/jjk5e-places.mjs) and areas that stay (scripts/jjk5e-zones.mjs).
-PLACES = connectPlaces({ MODULE_ID, t, esc, chat, vows: (actor) => getVows(actor).filter((v) => v.active && !v.broken).length, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, insideDomain, levelOf: technicalLevel,
+PLACES = connectPlaces({ ceMod, MODULE_ID, t, esc, chat, vows: (actor) => getVows(actor).filter((v) => v.active && !v.broken).length, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, insideDomain, levelOf: technicalLevel,
   energy: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
-ZONES = connectZones({ areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
+ZONES = connectZones({ fxData, offer: OPENINGS.offer, areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
   rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), maximumOutput: (activity) => !!FEATS?.atMaximum(activity) });
+
+// 3.59: things on the map with armor class and hit points (scripts/jjk5e-props.mjs).
+PROPS = connectProps({ MODULE_ID, ICONS, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, ceMod, ceDC: ceSaveDCOf, actorToken, tokenCenter, squareFeet, ftToPx, feetBetween: tokenFeet, docClass, updateActivity: updateOutputActivity, places: placesEngine, zones: () => ZONES,
+  offer: OPENINGS.offer, runners: OPENINGS.runners, aim: aimAt, originItem, stamp: () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : null), extraAttacks, humans: (actor) => transfigReserveOf(actor), projectileSpent: (item) => ENCORE.projectileSpent(item),
+  weaponRows: () => ADVANCED.weaponRows(),
+  sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
+  insideOwnDomain: (actor) => { const state = actor && domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state, tk)) : null; } });
 
 // 3.55: spells, offers at the start of a turn, walls and weapons (scripts/jjk5e-arcana.mjs); Ten Shadows, second part (scripts/jjk5e-shadow-realm.mjs).
 ARCANA = connectArcana({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, actorToken, tokenCenter, ftToPx, offer: OPENINGS.offer, concentrating: concentrating237, atMaximum: (activity) => !!activity && !!FEATS?.atMaximum(activity), confirm: confirmDialog, saveActivity: savingActivity });
@@ -17076,8 +17088,13 @@ connectOddities({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaT
 PAYOFFS = connectPayoffs({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, updateActivity: updateOutputActivity, offer: OPENINGS.offer, hasFeatureNamed, ceMod, ceDC: ceSaveDCOf, characterLevel, originItem, originActor,
   midiActive, activityCost, activityLabel, spendCE, receiptPace: (activity) => (isRecreation(activity) ? QUICKEN?.receiptPace(activity) ?? null : null), rewind: REWIND, eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, maximumMode: (activity, usage) => maximumModeFor(activity, usage),
   sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
-  insideOwnDomain: (actor) => { const state = domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !tk.flags?.["multilevel-tokens"]?.stoken && !barrierMarkerMeta(tk) && insideDomain(state, tk)) : null; },
+  insideOwnDomain: (actor) => { const state = domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !tk.flags?.["multilevel-tokens"]?.stoken && !barrierMarkerMeta(tk) && !isProp(tk) && insideDomain(state, tk)) : null; },
   energyOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : null; }, setCE: (actor, value) => setExactCE(actor, value) });
+
+// 3.59: uses that only left a mark (scripts/jjk5e-rescues.mjs).
+RESCUES = connectRescues({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, actorToken, feetBetween: tokenFeet, places: placesEngine, summonTokens, offer: OPENINGS.offer, runners: OPENINGS.runners, swing: OPENINGS.swing, aim: aimAt, payoffs: () => PAYOFFS,
+  saveActivity: savingActivity, damageSource: damageSourceOf, midiActive, reactionSpent: (actor) => reactionSpent(actor), spendReaction: async (actor) => { recordReaction(actor); if (midiActive()) await Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch((err) => reportError("reaction sync", err)); },
+  sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } } });
 
 // 3.55: Mental Corruption at each turn and the bodies that a brain wears (scripts/jjk5e-minds.mjs).
 connectMinds({ MODULE_ID, t, esc, chat, onHook, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, actorToken, feetBetween: tokenFeet, tokenCenter, offer: OPENINGS.offer, levelOf: technicalLevel, madness: (actor) => !!activeMadnessInducement(actor),

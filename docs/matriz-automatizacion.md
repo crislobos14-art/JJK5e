@@ -18,10 +18,10 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 455 | 0 | 28 | 21 | 1 | 0 | 81 | 90 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 335 | 0 | 38 | 14 | 10 | 0 | 0 | 84 % automatizado, 97 % con ayuda |
-| Rasgos de clase | 142 | 110 | 0 | 10 | 1 | 2 | 0 | 19 | 89 % automatizado, 98 % con ayuda |
-| Equipo | 150 | 73 | 35 | 10 | 0 | 5 | 0 | 27 | 88 % automatizado, 96 % con ayuda |
+| Técnicas innatas | 586 | 458 | 0 | 25 | 21 | 1 | 0 | 81 | 91 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 343 | 0 | 30 | 14 | 10 | 0 | 0 | 86 % automatizado, 97 % con ayuda |
+| Rasgos de clase | 142 | 112 | 0 | 8 | 1 | 2 | 0 | 19 | 91 % automatizado, 98 % con ayuda |
+| Equipo | 150 | 74 | 35 | 9 | 0 | 5 | 0 | 27 | 89 % automatizado, 96 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
@@ -42,7 +42,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Centipede Shroud | 6 | 13 | 5 | 0 | 1 | 0 | 1 | 0 | 1 |
 | Clone | 6 | 10 | 5 | 0 | 1 | 0 | 1 | 0 | 1 |
 | Comedian | 7 | 18 | 6 | 0 | 1 | 0 | 2 | 1 | 1 |
-| Construction | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Construction | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Contractual Recreation | 6 | 20 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Cannon | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Cursed Circuitry | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -62,7 +62,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Dragon Vein | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Earth Manipulation | 8 | 21 | 7 | 1 | 0 | 0 | 3 | 0 | 1 |
 | Eight Heads | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Esoteric Art | 7 | 18 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
+| Esoteric Art | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Explosive Flesh | 6 | 20 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 4 | 0 | 2 | 0 | 1 | 1 | 1 |
@@ -90,7 +90,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Projection Sorcery | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Puppet Manipulation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ratio | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Regalia | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Regalia | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Retrograde | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Rot | 7 | 22 | 7 | 0 | 0 | 0 | 1 | 1 | 1 |
@@ -126,7 +126,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Centipede Shroud**: Insect Storage (asistido).
 - **Clone**: Object Cloning (asistido).
 - **Comedian**: Domain Expansion: Stand Up Comedy (asistido).
-- **Construction**: Deconstruction (parcial), Liquid Metal (parcial).
+- **Construction**: Deconstruction (parcial).
 - **Contractual Recreation**: Contractual Transformation (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Perfect Creations (asistido).
 - **Cursed Transmutation**: Cursed Immutation (asistido).
@@ -134,7 +134,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Disaster Flames**: Ember Insects (parcial).
 - **Disaster Verdure**: Flower Field (asistido).
 - **Earth Manipulation**: Dustify (parcial).
-- **Esoteric Art**: Impasto Canvas (parcial), Sgraffito (parcial).
+- **Esoteric Art**: Sgraffito (parcial).
 - **Faceless God**: Madness Inducement (asistido), Obsession and Insanity (asistido).
 - **Fate**: Freedom (asistido), Karmic Entanglement (asistido).
 - **G Warstaff**: Backstory Flashback (asistido).
@@ -142,7 +142,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
 - **Love Rendezvous**: Hate Separation (asistido), Love Rendezvous (parcial).
 - **Pachinko Fever**: Joint Bankruptcy (parcial).
-- **Regalia**: Soul Bound Treasure (parcial).
 - **Retrograde**: Domain Expansion: Requiem of Retrograde (parcial).
 - **Seance**: Blessing of the Grateful Dead (asistido).
 - **Shadow Killer**: Void Steps (parcial).

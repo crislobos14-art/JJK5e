@@ -119,6 +119,75 @@
       }
      ]
     }
+   },
+   "CursedShotFirst1": {
+    "_id": "CursedShotFirst1",
+    "type": "attack",
+    "name": "Shoot an imbued projectile (replaces a weapon attack)",
+    "sort": 1,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "In place of a ranged weapon attack",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "ranged",
+      "classification": "spell"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 4,
+       "bonus": "",
+       "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    }
    }
   },
   "prerequisites": {
@@ -138,18 +207,27 @@
  },
  "flags": {
   "jjk5e": {
-   "automationNotes": "Imbue them with your action: its uses are the projectiles you have, up to your CE modifier. Choose the ranged or thrown weapon: the attack rolls its damage with your CE modifier. One is spent when it hits; on a miss it stays in the air. Ignore half and three-quarters cover. The table counts the rounds that a missed one floats.",
-   "automation": "partial",
-   "rev": "f4d73fec65",
+   "automationNotes": "Imbue them with your action: its uses are the projectiles you have, up to your CE modifier. Shoot one in place of a weapon attack: it uses the range and the damage of your ranged or thrown weapon with your CE modifier. One is spent when it hits; on a miss it stays in the air as a target with 1 hit point and your CE save DC as armor class, for as many rounds as your CE modifier. The bonus action attacks once with each one in the air. Ignore half and three-quarters cover.",
+   "automation": "automated",
+   "rev": "a97654e066",
    "weaponDamage": {
     "MsiIoWehYSKqCOom": {
      "mode": "only",
      "kind": "ranged",
-     "spell": true
+     "spell": true,
+     "magic": true
+    },
+    "CursedShotFirst1": {
+     "mode": "only",
+     "kind": "ranged",
+     "spell": true,
+     "range": true,
+     "magic": true
     }
    },
    "floats": {
     "imbue": "hR28AIOLDMaVNRec",
+    "shoot": "CursedShotFirst1",
     "attack": "MsiIoWehYSKqCOom"
    }
   }

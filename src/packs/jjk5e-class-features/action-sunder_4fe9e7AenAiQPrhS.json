@@ -71,9 +71,10 @@
  "flags": {
   "jjk5e": {
    "optAction": "sunder",
-   "automation": "partial",
-   "rev": "15f14adb94",
-   "automationNotes": "Make a melee attack and use this instead of one of your attacks. The table applies the damage to the object, its hardness, the broken condition and the opportunity attack."
+   "automation": "automated",
+   "rev": "f58ec1bbf1",
+   "automationNotes": "Choose the item and make the attack: it is one of the attacks of your turn, and the target gets a card for its opportunity attack. If it hits, the creature takes nothing and the GM sees a window with the hardness and the hit points of the item, which the manual leaves to them: at half or less it is broken (−3), and under 0 it is destroyed or stays with 1, as you chose.",
+   "sunder": "fqpBEXirvYSPM3Cv"
   }
  },
  "_key": "!items!4fe9e7AenAiQPrhS"

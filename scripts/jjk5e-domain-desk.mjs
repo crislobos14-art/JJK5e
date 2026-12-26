@@ -2,7 +2,7 @@
  * JJK5e — the domain window and what single domains do when they are used. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainDesk at the end of its own file and hands over what these functions share with the rest.
  */
-import { MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
+import { isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
 import { validateDomainProfile } from "./jjk5e-areas.mjs";
 import { ignitionDie, PACHINKO_GAIN } from "./jjk5e-technique-passives.mjs";
 import { chaosEffect, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY, chaosActivity } from "./jjk5e-chaos.mjs";
@@ -98,7 +98,7 @@ export function domainProfileTargets(actor, targets) {
   const list=[...targets];
   const sources=list.length>1?wardSources279(game.scenes?.get?.(state.sceneId)):null;
   return [...new Map(list.filter((tk) => insideDomain(state,tk) && !domainWard(tk,sources) &&
-    (tk?.actor ?? tk?.document?.actor)?.uuid && !barrierMarkerMeta(tk)).map((tk) => [(tk?.actor ?? tk?.document?.actor).uuid, tk])).values()];
+    (tk?.actor ?? tk?.document?.actor)?.uuid && !barrierMarkerMeta(tk) && !isProp(tk)).map((tk) => [(tk?.actor ?? tk?.document?.actor).uuid, tk])).values()];
 }
 
 function domainPulseStamp(actor) {
@@ -737,7 +737,7 @@ export function amberDomainTick(actor, activity) {
   const tick = combat?.started ? `${combat.id}:${combat.round}` : Math.floor((Number(game.time?.worldTime) || 0) / 6);
   const sources=wardSources279(scene);
   return { key: `${state.openingId}:${tick}`,
-    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token,sources) && !barrierMarkerMeta(token))) };
+    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token,sources) && !barrierMarkerMeta(token) && !isProp(token))) };
 }
 export function shadowTrapDomainAllowed(actor, activity) {
   if (!activity?.id || activity.item?.flags?.jjk5e?.shadowTrapDomain !== activity.id) return true;
@@ -755,7 +755,7 @@ function domainHudDetails(actor, state) {
   const visible = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state,tk) &&
     (game.user.isGM || (!tk.hidden && tk.actor.isOwner)));
   const sources=visible.length>1?wardSources279(scene):null;
-  const rows = visible.filter(tk=>!barrierMarkerMeta(tk)).map(tk=>{
+  const rows = visible.filter(tk=>!barrierMarkerMeta(tk)&&!isProp(tk)).map(tk=>{
     const ward=domainWard(tk,sources);
     const simple=!ward && game.user.isGM ? simpleDomainAt(tk,sources) : null;
     const status=ward ?? (simple ? "Simple Domain · "+simple.flags.jjk5e.hp+" HP" : t("Domain.ProfileInside"));

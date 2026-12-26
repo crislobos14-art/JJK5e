@@ -97,6 +97,24 @@ export function connectCorrections(d) {
     return { missed, kind: roll.kind ?? null, weapon: !!roll.weapon, activity: roll.uuid ?? null };
   };
   TECH_ACTIONS.add("settleRoll");
+  /** Mounted Combatant: «you can force an attack targeted at your mount to target you instead». The same roll, against the armor of the rider. */
+  GM_EXTRA.redirectRoll = async ({ actorUuid, itemUuid, ev }) => {
+    const item = get(itemUuid), rider = get(actorUuid), attacker = get(ev?.source), roll = flags(attacker).lastRolls?.attack, now = !!ev?.roll && roll?.at === ev.roll.at;
+    if (!isActiveGM() || item?.actor?.uuid !== actorUuid || !flags(item).mounts || !attacker) return false;
+    if (!now) {
+      // It has not been rolled: whoever controls that creature aims at the rider.
+      await chat(rider, `<p>${t(ev?.roll ? "Moment.Late" : "Settle.Redirect", { name: esc(ev?.roll ? item.name : rider.name), who: esc(attacker.name) })}</p>`);
+      return !ev?.roll;
+    }
+    const natural = roll.crit ? 20 : roll.natural, record = rewind.useOfRoll(roll, attacker.uuid);
+    await GM_EXTRA.settleRoll({ actorUuid, itemUuid, rollerUuid: attacker.uuid, type: "attack", at: roll.at, total: roll.total, natural: null, raised: { target: ev.subject, bonus: 999 } });
+    const ac = Number(rider.system?.attributes?.ac?.value) || 10, hit = attackResult(roll.total, natural, ac, roll.threshold), kept = flags(attacker).lastRolls.attack;
+    await attacker.update({ [`flags.${ID}.lastRolls.attack`]: { ...kept, natural: roll.natural, targets: [...(kept.targets ?? []), { actor: rider.uuid, name: rider.name, ac }] } }, { jjkRewind: true });
+    await chat(rider, `<p>${t(hit.hit ? "Settle.RiderHit" : "Settle.RiderMissed", { name: esc(rider.name), n: roll.total, ac })}</p>`);
+    if (hit.hit) await askDamage(attacker, roll, record, { crit: hit.crit, targets: [rider.uuid] });
+    return true;
+  };
+  TECH_ACTIONS.add("redirectRoll");
   /** Whoever changed the roll says it: { roll } is what that creature kept. */
   const settleRoll = (item, roll, result) => viaTech("settleRoll", { actorUuid: item.actor.uuid, itemUuid: item.uuid, rollerUuid: roll.actor, type: roll.type, at: roll.at, ...result });
 
@@ -154,6 +172,8 @@ export function connectCorrections(d) {
     const out = await settleRoll(activity.item, roll, { total: roll.total, natural: roll.crit ? 20 : roll.natural, raised: { target: guarded.uuid, bonus } });
     await d.forgets?.(activity, guarded);
     if (!out?.missed?.includes?.(guarded.uuid)) return;
+    // Air Brush: «storing the attack in your subspace on a miss». The manual says nothing else of it: the sheet remembers which one it is.
+    if (rule.stores) await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Settle.Stored", { name: get(roll.uuid)?.item?.name ?? activity.item.name, who: nameOf(roll.actor) }), img: activity.item.img, origin: activity.item.uuid, transfer: false, flags: { [ID]: { storedAttack: { from: roll.actor, activity: roll.uuid ?? null, total: roll.total }, technique: "Esoteric Art" } } })]);
     if (rule.ranged && out.kind === "ranged") await offer(actor, activity.item.system.activities.get(rule.ranged), { against: roll.actor, text: t("Settle.MissedRanged", { name: esc(nameOf(roll.actor)) }) });
     if (rule.melee && out.kind === "melee" && out.weapon) await viaTech("giveEffect", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, effectId: rule.melee, targetUuid: roll.actor });
   });
