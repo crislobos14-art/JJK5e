@@ -26,9 +26,10 @@
    "modifies": [
     "Focus"
    ],
-   "rev": "e07e42163e",
-   "automation": "partial",
-   "automationNotes": "Advantage on initiative is automatic. If you are surprised, enter your focus first and act normally: the GM removes the surprise."
+   "rev": "1064da5939",
+   "automation": "automated",
+   "automationNotes": "Advantage on initiative is automatic. If you are surprised, a card offers your focus at the start of your first turn: entering it takes the surprise off.",
+   "breaksSurprise": true
   }
  },
  "folder": "1ipDZJ01igqpFdub",

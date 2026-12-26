@@ -94,10 +94,10 @@
    "forTechniques": [
     "Ratio"
    ],
-   "automation": "partial",
-   "rev": "df89fbe20e",
+   "automation": "automated",
+   "rev": "dcae76e27d",
    "breaksWeapon": "mO03FVBZbC4mtnDz",
-   "automationNotes": "On a failed save the weapon of that attack is destroyed; a cursed tool needs one of its grade in your hand. Against an unarmed strike, roll the critical damage and the limb at the table."
+   "automationNotes": "On a failed save the weapon of that attack is destroyed; a cursed tool needs one of its grade in your hand. Against an unarmed strike the module rolls the limb and the critical damage of your best weapon: if it is enough, the limb breaks. It is never removed, and the target takes no damage."
   }
  },
  "folder": "b0K9kretIN46uAAM",

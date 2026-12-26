@@ -19,14 +19,54 @@
    "value": "class",
    "subtype": ""
   },
-  "requirements": "Heavenly Restriction 3"
+  "requirements": "Heavenly Restriction 3",
+  "activities": {
+   "IdealChooseWay01": {
+    "_id": "IdealChooseWay01",
+    "type": "utility",
+    "name": "Choose your ideal",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "95edf7f259",
-   "automation": "manual",
-   "automationNotes": "Choose Prideful or Vengeful and add its features at 3rd, 9th, 13th and 17th level.",
-   "ruleHeader": true
+   "rev": "0f71635a2c",
+   "automation": "automated",
+   "automationNotes": "When you reach 3rd level the sheet asks for Prideful or Vengeful and adds its features at each level. If you closed that window, its button asks again.",
+   "ruleHeader": true,
+   "gives": {
+    "subclass": "heavenly-restriction",
+    "activity": "IdealChooseWay01"
+   }
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

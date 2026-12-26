@@ -108,9 +108,15 @@
    "ceSteps": {
     "mhfBeFLgedquCkLf": 1
    },
-   "automationNotes": "Use its stat block (keep mental scores, CE, HP); enter its HP as the temp HP.",
+   "automationNotes": "Choose one of the creatures you have devoured: the module charges twice its CR or level, gives you its scores, armor class, speeds, senses, size, defences, features and attacks, and its hit points as temporary ones. You keep your mental scores, CE and hit points. It ends when those temporary hit points run out or its time does. Mark whether that body can form hand signs and chant: if not, your techniques wait. Its attacks use your proficiency bonus, and its spells are not copied.",
    "automation": "partial",
-   "rev": "2e73df8a13"
+   "rev": "10a27c3995",
+   "wearsDevoured": {
+    "activity": "mhfBeFLgedquCkLf",
+    "blocks": [
+     "Ve8rA5LYWi4pxv0v"
+    ]
+   }
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

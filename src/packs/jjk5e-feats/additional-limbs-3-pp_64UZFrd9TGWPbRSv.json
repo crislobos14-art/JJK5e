@@ -50,6 +50,40 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "LimbsDashWithLeg": {
+    "_id": "LimbsDashWithLeg",
+    "type": "utility",
+    "name": "Dash with your additional legs",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "When you take the Dash action",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -67,12 +101,16 @@
      ]
     ]
    },
-   "rev": "83a6afb101",
-   "automation": "partial",
-   "automationNotes": "Choose how many are arms and how many are legs. Each arm adds 2 to the grapples that the module rolls. Each leg adds 2 to contests and saves against being knocked prone or moved. When you dash, count 5 ft more for each leg.",
+   "rev": "43238796b3",
+   "automation": "automated",
+   "automationNotes": "Choose how many are arms and how many are legs. Each arm adds 2 to the grapples that the module rolls. Each leg adds 2 to contests and saves against being knocked prone or moved. When you take the Dash action, use its button: 5 ft more of walking speed for each leg until the end of your turn.",
    "extraLimbs": "yORThY1HOT0aWGOY",
    "repeat": {
     "max": 4
+   },
+   "legsDash": {
+    "activity": "LimbsDashWithLeg",
+    "feet": 5
    }
   }
  },

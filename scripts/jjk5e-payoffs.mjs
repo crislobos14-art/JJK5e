@@ -6,7 +6,7 @@
  *   chant         activityId                      Chanting: asks which activity is recited, and boosts its next use
  *   sealsTool     activityId                      its save is for one cursed tool of the target: −2 for each grade under Special
  *   dusts         { [activityId]: 1-5 }           each touch takes 1 from a cursed tool, up to that grade; at −3 it crumbles
- *   breaksWeapon  activityId                      a failed save breaks the weapon of the attack that it answers
+ *   breaksWeapon  activityId                      a failed save breaks the weapon of the attack that it answers, or a limb when it was an unarmed strike
  *   egg           { lay, birth }                  the egg costs 1 less for each creature devoured; `birth` is offered when its owner dies
  *   writesReceipt { [activityId]: size key }      asks the name of the object and leaves its receipt on the sheet
  *   burnsReceipt  { [activityId]: size key }      asks which receipt of that size is burnt, if there is one
@@ -26,6 +26,7 @@
  *   turnsInto     damage type                     written by turnsDamage
  */
 import { askInk, inkGroup, inkCard, inkPick, inkStepper, inkTable } from "./jjk5e-ink-forms.mjs";
+import { pachinkoEvent, pachinkoMultiplier, jackpotTriple } from "./jjk5e-technique-passives.mjs";
 
 const TOOL_GRADES = { "4th Grade": 1, "3rd Grade": 2, "Grade 3": 2, "2nd Grade": 3, "1st Grade": 4, "Special Grade": 5 };
 /** 1 (4th) to 5 (Special); 0 when it is not a graded cursed tool. Pure. */
@@ -246,7 +247,7 @@ export function connectPayoffs(d) {
     const caster = originActor(effect), pick = flags(caster).toolPick, mine = pick?.target === actor.uuid ? actor.items.get(pick.item) : null;
     if (f.sealsTools && !hasFeatureNamed(caster, f.sealsTools)) return;
     const list = f.sealsTools ? toolsOf(actor) : mine ? [mine] : [];
-    if (f.breaksOne) { if (mine) await crumble(mine, caster, originItem(effect)?.uuid); return; }
+    if (f.breaksOne) { if (mine && flags(mine).basicStrike) await breakLimb(actor, caster, effect, pick.with); else if (mine) await crumble(mine, caster, originItem(effect)?.uuid); return; }
     for (const item of list) if (!flags(item).sealedTool) await seal(item, effect, !!f.sealsOne);
     if (list.length) await chat(actor, `<p>${t("Payoff.Sealed", { name: esc(actor.name), list: esc(list.map((i) => i.name).join(", ")) })}</p>`);
   });
@@ -293,14 +294,28 @@ export function connectPayoffs(d) {
     return true;
   };
   TECH_ACTIONS.add("wearTool");
+  /**
+   * Weapon Breaker against an unarmed strike: «it is treated as a limb damaging effect using the Limb Damage table. Roll critical damage with your
+   * weapon. If you deal the required damage, you break the limb. Either way, the target takes no damage and this feature cannot remove a limb».
+   */
+  async function breakLimb(target, caster, effect, weaponId) {
+    const weapon = caster?.items?.get?.(weaponId), attack = [...(weapon?.system?.activities ?? [])].find((a) => a.type === "attack"), item = originItem(effect);
+    await target.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
+    const rolls = await attack?.rollDamage?.({ isCritical: true }, { configure: false }, { create: false });
+    if (!rolls?.length) return void await chat(caster, `<p>${t("Payoff.NoCritical", { name: esc(target.name) })}</p>`);
+    const die = await new Roll("1d6").evaluate(), limb = d.limbs.find((l) => l.roll === die.total) ?? d.limbs[0], total = rolls.reduce((n, r) => n + (Number(r.total) || 0), 0), needs = d.limbThreshold(target, limb), state = flags(target).limbs?.[limb.key] ?? "ok", breaks = needs > 0 && total >= needs && state === "ok";
+    if (breaks) await d.setLimb(target, limb.key, "broken", { cause: "physical", source: item?.name ?? effect.name, item: item?.uuid ?? null });
+    await chat(caster, `<p><strong>${esc(item?.name ?? effect.name)}</strong>: ${t(breaks ? "Payoff.LimbBroken" : "Payoff.LimbHolds", { name: esc(target.name), limb: t(`Limb.${limb.key}`), n: total, needs })}</p>`, { rolls: [die, ...rolls] });
+  }
   /** Weapon Breaker: the weapon of the attack that it answers; a cursed tool needs one of its grade in the hand of who breaks it. */
   onHook("dnd5e.preUseActivity", (activity) => {
     const actor = own(activity, "breaksWeapon");
     if (!actor?.isOwner) return undefined;
-    const weapon = get(d.eventOf(activity)?.activity)?.item, best = Math.max(0, ...[...actor.items].filter((i) => i.type === "weapon" && i.system.equipped).map(toolGrade));
+    const weapon = get(d.eventOf(activity)?.activity)?.item, held = [...actor.items].filter((i) => i.type === "weapon" && i.system.equipped && !flags(i).basicStrike && [...(i.system.activities ?? [])].some((a) => a.type === "attack")), best = Math.max(0, ...[...actor.items].filter((i) => i.type === "weapon" && i.system.equipped).map(toolGrade));
     if (weapon?.type !== "weapon" || !weapon.actor) { later("tool", actor.unsetFlag(ID, "toolPick")); return undefined; }
     if (toolGrade(weapon) > best) return refuse("Payoff.TooGood", { item: weapon.name });
-    later("tool", actor.setFlag(ID, "toolPick", { target: weapon.actor.uuid, item: weapon.id }));
+    // The best tool in hand: the one whose critical damage a limb takes.
+    later("tool", actor.setFlag(ID, "toolPick", { target: weapon.actor.uuid, item: weapon.id, with: held.sort((a, b) => toolGrade(b) - toolGrade(a))[0]?.id ?? null }));
     return undefined;
   }, { priority: -57, label: "weapon breaker" });
 
@@ -442,20 +457,29 @@ export function connectPayoffs(d) {
     const list = d.insideOwnDomain(actor);
     if (!list) return void refuse("Payoff.NoDomain");
     if (!list.length) return void refuse("Payoff.Nobody");
-    const states = [["0", t("Payoff.Out")], ["1", t("Payoff.Jackpot")], ["2", t("Payoff.Bankrupt")]];
-    return ask(activity, { width: 560, content: `<p>${esc(t("Payoff.EachRolls"))}</p>${inkTable(t("Payoff.Creature"), states, list.map((tk) => ({ key: tk.id, label: tk.name, state: 0 })))}`, read: (form) => Object.fromEntries(list.map((tk) => [tk.id, Number(checked(form, tk.id)) || 0])) });
+    const states = [["3", t("Payoff.Rolls")], ["1", t("Payoff.Jackpot")], ["2", t("Payoff.Bankrupt")], ["0", t("Payoff.Out")]], step = t("Payoff.Expectation");
+    return ask(activity, { width: 560, content: `<p>${esc(t("Payoff.EachRolls"))}</p>${inkTable(t("Payoff.Creature"), states, list.map((tk) => ({ key: tk.id, label: tk.name, state: Number(tk.actor.system?.attributes?.hp?.value) > 0 ? 3 : 0 })))}${inkGroup(t("Payoff.EachBet"), inkStepper({ name: "bonus", label: step, value: 0, max: 19, less: t("Ink.Less", { name: step }), more: t("Ink.More", { name: step }) }), { wide: true })}`, read: (form) => ({ ...Object.fromEntries(list.map((tk) => [tk.id, Number(checked(form, tk.id)) || 0])), bonus: Number(form.querySelector('input[name="bonus"]')?.value) || 0 }) });
   });
   onHook("dnd5e.postUseActivity", async (activity, usage) => { const actor = own(activity, "bankrupts"); if (actor?.isOwner && usage?.jjkBankrupt) await viaTech("bankrupt", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, results: usage.jjkBankrupt }); });
+  /** One creature plays: the event, the multiplier and its Jackpot dice, with the rules of Idle Death Gamble. */
+  async function gamble(bonus) {
+    const bet = await new Roll(`1d20 + ${bonus}`).evaluate(), event = pachinkoEvent(bet.total), end = await new Roll(`1d20 + ${bonus}`).evaluate(), x = pachinkoMultiplier(end.total), rolls = [bet, end];
+    let won = x.rainbow, last = null;
+    for (let i = 0; !won && i <= x.multiplier; i++) { const dice = await new Roll(`3d${event.die}`).evaluate(); rolls.push(dice); last = dice.dice[0].results.map((r) => r.result); won = jackpotTriple(last); }
+    return { won, rolls, text: x.rainbow ? t("Payoff.Rainbow") : t("Payoff.Played", { die: event.die, n: rolls.length - 2, last: (last ?? []).join("-") }) };
+  }
   GM_EXTRA.bankrupt = async ({ actorUuid, itemUuid, results = {} }) => {
-    const actor = await fromUuid(actorUuid).catch(() => null), item = await fromUuid(itemUuid).catch(() => null), list = flags(item).bankrupts && item.actor?.uuid === actorUuid ? d.insideOwnDomain(actor) : null, lines = [];
+    const actor = await fromUuid(actorUuid).catch(() => null), item = await fromUuid(itemUuid).catch(() => null), list = flags(item).bankrupts && item.actor?.uuid === actorUuid ? d.insideOwnDomain(actor) : null, lines = [], rolls = [], bonus = Math.max(0, Math.min(19, Math.floor(Number(results.bonus) || 0)));
     for (const tk of list ?? []) {
-      const how = Number(results[tk.id]) || 0, value = d.energyOf(tk.actor);
+      let how = Number(results[tk.id]) || 0, played = null;
+      const value = d.energyOf(tk.actor);
       if (!how) continue;
+      if (how === 3) { played = await gamble(bonus); rolls.push(...played.rolls); how = played.won ? 1 : 2; }
       if (value !== null) await d.setCE(tk.actor, how === 1 ? value + 10 : 0);
       if (how === 2) await tk.actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Finish.NoRegainName"), img: item.img, origin: itemUuid, transfer: false, duration: { rounds: 10, seconds: 60 }, flags: { [ID]: { noRegain: true } } })]);
-      lines.push(t(how === 1 ? "Payoff.Won" : "Payoff.Lost", { name: esc(tk.name) }));
+      lines.push(`${t(how === 1 ? "Payoff.Won" : "Payoff.Lost", { name: esc(tk.name) })}${played ? ` <small>${played.text}</small>` : ""}`);
     }
-    if (lines.length) await chat(actor, `<ul>${lines.map((x) => `<li>${x}</li>`).join("")}</ul>`);
+    if (lines.length) await chat(actor, `<ul>${lines.map((x) => `<li>${x}</li>`).join("")}</ul>`, rolls.length ? { rolls } : {});
     return lines.length > 0;
   };
   TECH_ACTIONS.add("bankrupt");
@@ -469,7 +493,7 @@ export function connectPayoffs(d) {
   return {
     isDead, rise, crumble,
     /** Parthenogenesis: what its cost loses for the creatures devoured. */
-    lessCost: (activity, usage) => (activity?.id && flags(activity.item).egg?.lay === activity.id ? Math.min(7, Math.max(0, Number(usage?.jjkDevoured) || 0)) : 0),
+    lessCost: (activity, usage) => (usage?.jjkForm?.cost === 1 && flags(activity?.item).wearsDevoured?.activity === activity?.id ? 1 : activity?.id && flags(activity.item).egg?.lay === activity.id ? Math.min(7, Math.max(0, Number(usage?.jjkDevoured) || 0)) : 0),
     /** The save of a chanted technique is made at disadvantage. Every client reads it from the sheet of its user. */
     chanted: (source, item, activityId) => { const c = chantOf(source); return !!c && !!activityId && c.item === item?.id && c.activity === activityId && (c.released || live(source, (f) => f.chantMark).length > 0); }
   };

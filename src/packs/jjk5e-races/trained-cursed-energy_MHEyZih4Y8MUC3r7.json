@@ -19,14 +19,56 @@
    "value": "race",
    "subtype": ""
   },
-  "requirements": "Human (Jujutsu Sorcerer)"
+  "requirements": "Human (Jujutsu Sorcerer)",
+  "activities": {
+   "RaceCursedEnergy": {
+    "_id": "RaceCursedEnergy",
+    "type": "utility",
+    "name": "Choose your Cursed Energy feat",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "bbf9150133",
-   "automation": "manual",
-   "automationNotes": "Choose one Cursed Energy feat and add it to the sheet.",
-   "ruleHeader": true
+   "rev": "1b633743ba",
+   "automation": "automated",
+   "automationNotes": "When you get it, a window asks for your Cursed Energy feat. Its button opens it again if you closed it.",
+   "ruleHeader": true,
+   "gives": {
+    "subtypes": [
+     "jjkCursedEnergy"
+    ],
+    "activity": "RaceCursedEnergy"
+   }
   }
  },
  "folder": "FDVrGmw22BclKBnR",

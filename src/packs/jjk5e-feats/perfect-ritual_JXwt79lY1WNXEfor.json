@@ -37,9 +37,13 @@
    "forTechniques": [
     "Seance"
    ],
-   "automationNotes": "Advantage on concentration saves (meant for Seance). The DC of the dead goes down by your CE modifier. The table counts the 3 rounds of the ritual.",
-   "automation": "partial",
-   "rev": "63c6b6778a"
+   "automationNotes": "Advantage on concentration saves (meant for Seance). The DC of the dead goes down by your CE modifier. The ritual lasts 3 rounds, and when it is over a card offers you Seance.",
+   "automation": "automated",
+   "rev": "d232aa437b",
+   "ritualRounds": {
+    "effect": "Resurrection ritual",
+    "rounds": 3
+   }
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

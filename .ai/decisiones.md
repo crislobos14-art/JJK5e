@@ -920,3 +920,15 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Air Brush solo anota el ataque guardado. El manual no dice cómo sale.
 - `OPENINGS.offer` admite `run`: una tarjeta que llama a una función registrada en `OPENINGS.runners`, para lo que no es ni una actividad ni un ataque.
 - Antes de crear un módulo en `scripts/`, comprueba que el nombre no exista.
+
+## 3.60.0 · The order of the stars, companions and the last uses
+- Quién rompe el orden de las estrellas lo decide el lanzador con una tarjeta. El módulo solo mira si alguien se acercó a una estrella que no toca y no a la siguiente (`starMove`). Si no hay siguiente estrella en el mapa no hay camino, y el manual dice que la técnica no afecta. Si el camino estaba tapado, el lanzador ignora la tarjeta.
+- En un choque, cada criatura lanzada tira sus dados: quien recibe el golpe suma todos y cada una recibe la mitad de los suyos. El manual habla de una criatura; con una sola da lo mismo.
+- «Lowest cursed energy» en Hate Separation se busca entre las criaturas marcadas por ese lanzador. Las salvaciones repelidas quedan para el DJ: el manual no dice qué efecto tienen después de la tirada.
+- El antidominio vive en el área (`flags.jjk5e.antiDomain`) y vale mientras su dueño tenga un efecto `antiDomain`. `domainWard` lo consulta, así que cubre todo lo que ya preguntaba por protecciones.
+- Weapon Breaker: solo un golpe desarmado (`basicStrike`) va a la tabla de extremidades. Un arma natural se sigue tratando como arma.
+- Joint Bankruptcy: la expectativa empieza en 0 porque el manual lo hace «whenever you expand your domain». La ventana deja cambiarla. La duración del evento no se espera.
+- Body of the Devourer no usa `transformInto` de dnd5e: ese cambio crea otro actor, y la EM, los votos y los límites viven en el del personaje. Es un efecto con prioridad 50 y copias de rasgos (`formOf`) que se van con él. Por eso los ataques usan la competencia del personaje.
+- Lo elegido para el compañero vive en el rasgo (`formChoice`), no en la ficha invocada, y se aplica al invocar.
+- Las maniobras de Martial Adept no están en los manuales del módulo. No se añaden.
+- Siguen sin decidir, porque el manual calla: Stone Cutting Style, Gavel Improvements, Air Brush, Inverted Field, Extreme Opposites, y las criaturas sin bloque de estadísticas (Ryu, Shoal, Ember Insects).

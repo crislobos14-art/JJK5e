@@ -71,14 +71,53 @@
       }
      ]
     }
+   },
+   "CompanionForm007": {
+    "_id": "CompanionForm007",
+    "type": "utility",
+    "name": "Choose the form of your companion",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "96f60f80c5",
+   "rev": "3ee890503f",
    "automation": "partial",
-   "automationNotes": "The module gives the summoned companion its hover speed and the extra 1d6 necrotic damage. Choose its size or weapon form on its sheet."
+   "automationNotes": "The module gives the summoned companion its hover speed and the extra 1d6 necrotic damage. Choose its form: Medium size, which it takes on the map, or a weapon, whose extra 1d6 has its own button. Whoever wields it attacks from their own sheet.",
+   "companionForm": {
+    "activity": "CompanionForm007",
+    "size": "med",
+    "weapon": "EABrXqzQOyoSE0lY"
+   }
   }
  },
  "folder": "69XiiJo14iwd80Zo",

@@ -363,30 +363,32 @@ export function connectLimits(d) {
   });
 
   /* ---- Lapse Blue, Maximum Output: the sphere moves with whoever is stuck in it ---- */
+  /** Lapse Blue moves its sphere 30 ft; flags.jjk5e.movesArea { [activityId]: { of, feet } } moves the area of another use of the same item (Hellscape). */
+  const movedArea = (item, id) => { const f = item?.flags?.[ID] ?? {}; return id && f.lapseBlue?.move === id ? { of: f.lapseBlue.maximum, feet: 30, blue: true } : (id && f.movesArea?.[id]) || null; };
   const COMPASS = ["nw", "n", "ne", "w", "e", "sw", "s", "se"];
   onHook("dnd5e.postUseActivity", async (activity) => {
-    const blue = activity?.item?.flags?.[ID]?.lapseBlue, actor = actorOf(activity);
-    if (!blue?.move || blue.move !== activity.id || !actor?.isOwner) return;
+    const rule = movedArea(activity?.item, activity?.id), actor = actorOf(activity);
+    if (!rule || !actor?.isOwner) return;
     const answer = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog", "jjk-compass"], window: { resizable: true, title: activity.item.name }, position: { width: 420 }, rejectClose: false,
-      content: `<label>${t("Limit.Feet")} <input type="number" name="feet" min="5" max="30" step="5" value="30"></label><p>${t("Limit.Direction")}</p>`,
+      content: `<label>${t("Limit.Feet")} <input type="number" name="feet" min="5" max="${rule.feet}" step="5" value="${rule.feet}"></label><p>${t("Limit.Direction")}</p>`,
       buttons: COMPASS.map((dir) => ({ action: dir, label: t(`Limit.Compass.${dir}`), icon: `fas fa-arrow-up jjk-dir-${dir}`,
-        callback: (_event, button) => ({ dir, feet: Number(button.form?.querySelector?.('[name="feet"]')?.value) || 30 }) })) });
+        callback: (_event, button) => ({ dir, feet: Number(button.form?.querySelector?.('[name="feet"]')?.value) || rule.feet }) })) });
     const dir = answer?.dir ?? (COMPASS.includes(answer) ? answer : null);
-    if (dir) await viaTech("moveSphere", { actorUuid: actor.uuid, itemId: activity.item.id, dir, feet: Math.min(30, Math.max(5, Number(answer.feet) || 30)) });
+    if (dir) await viaTech("moveSphere", { actorUuid: actor.uuid, itemId: activity.item.id, activityId: activity.id, dir, feet: Math.min(rule.feet, Math.max(5, Number(answer.feet) || rule.feet)) });
   });
-  GM_EXTRA.moveSphere = async ({ actorUuid, itemId, dir, feet }) => {
-    const actor = await fromUuid(actorUuid).catch(() => null), item = actor?.items?.get?.(itemId), blue = item?.flags?.[ID]?.lapseBlue, scene = docOf(actorToken(actor))?.parent;
-    if (!isActiveGM() || !blue || !scene || !COMPASS.includes(dir)) return false;
-    const uuid = item.system.activities.get(blue.maximum)?.uuid, mine = (a) => [a.flags?.dnd5e?.activity, a.flags?.dnd5e?.origin].includes(uuid);
+  GM_EXTRA.moveSphere = async ({ actorUuid, itemId, activityId, dir, feet }) => {
+    const actor = await fromUuid(actorUuid).catch(() => null), item = actor?.items?.get?.(itemId), rule = movedArea(item, activityId ?? item?.flags?.[ID]?.lapseBlue?.move), scene = docOf(actorToken(actor))?.parent;
+    if (!isActiveGM() || !rule || !scene || !COMPASS.includes(dir)) return false;
+    const uuid = item.system.activities.get(rule.of)?.uuid, mine = (a) => [a.flags?.dnd5e?.activity, a.flags?.dnd5e?.origin].includes(uuid);
     const region = [...(scene.regions ?? [])].filter(mine).at(-1), template = region ? null : [...(scene.templates ?? [])].filter(mine).at(-1);
-    if (!region && !template) { ui.notifications.warn(t("Limit.NoSphere")); return false; }
-    const size = Number(scene.grid?.size) || 100, step = compassStep(dir, Math.min(30, Number(feet) || 0), size / (Number(squareFeet(scene)) || 5));
+    if (!region && !template) { ui.notifications.warn(t(rule.blue ? "Limit.NoSphere" : "Limit.NoArea", { name: item.name })); return false; }
+    const size = Number(scene.grid?.size) || 100, step = compassStep(dir, Math.min(rule.feet, Number(feet) || 0), size / (Number(squareFeet(scene)) || 5));
     if (region) await region.update({ shapes: region.toObject().shapes.map((s) => (Number.isFinite(s.x) && Number.isFinite(s.y) ? { ...s, x: s.x + step.x, y: s.y + step.y } : s)) });
     else await template.update({ x: template.x + step.x, y: template.y + step.y });
     const own = docOf(actorToken(actor))?.id;
-    const stuck = [...scene.tokens].filter((tk) => tk.id !== own && [...(tk.actor?.effects ?? [])].some((e) => liveWard(e) && e.statuses?.has?.("grappled") && originItem(e)?.uuid === item.uuid));
+    const stuck = !rule.blue ? [] : [...scene.tokens].filter((tk) => tk.id !== own && [...(tk.actor?.effects ?? [])].some((e) => liveWard(e) && e.statuses?.has?.("grappled") && originItem(e)?.uuid === item.uuid));
     if (stuck.length) await scene.updateEmbeddedDocuments("Token", stuck.map((tk) => ({ _id: tk.id, x: tk.x + step.x, y: tk.y + step.y })), { jjk5eForcedMove: true });
-    await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Limit.SphereMoved", { feet: Math.min(30, Number(feet) || 0), names: esc(stuck.map((tk) => tk.name).join(", ")) || "—" })}</p>`);
+    await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t(rule.blue ? "Limit.SphereMoved" : "Limit.AreaMoved", { feet: Math.min(rule.feet, Number(feet) || 0), names: esc(stuck.map((tk) => tk.name).join(", ")) || "—" })}</p>`);
     return true;
   };
   TECH_ACTIONS.add("moveSphere");

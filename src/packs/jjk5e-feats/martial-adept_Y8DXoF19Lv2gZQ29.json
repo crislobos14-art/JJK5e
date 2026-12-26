@@ -65,9 +65,12 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "40a71fa2a5",
+   "rev": "e56dbe348a",
    "automation": "partial",
-   "automationNotes": "The activity rolls the superiority die. Choose the maneuvers and resolve them at the table."
+   "automationNotes": "Write your two maneuvers once. Each use rolls the superiority die, says which maneuver it is and its DC, and spends the die until you rest. The manuals of the module do not bring the text of the maneuvers: their effect is resolved at the table.",
+   "maneuvers": {
+    "activity": "RQ1uFumGChB2UnqW"
+   }
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

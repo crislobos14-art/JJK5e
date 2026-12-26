@@ -48,15 +48,12 @@
      "concentration": true
     },
     "range": {
-     "value": "30",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
@@ -74,7 +71,7 @@
    "technique": "Seance",
    "level": 6,
    "automation": "automated",
-   "rev": "22207b7ef3"
+   "rev": "1075d8bd34"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

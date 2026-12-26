@@ -59,7 +59,11 @@
      },
      "override": true
     },
-    "effects": []
+    "effects": [
+     {
+      "_id": "FlashRegressEff1"
+     }
+    ]
    }
   }
  },
@@ -75,9 +79,9 @@
    "forTechniques": [
     "Retrograde"
    ],
-   "automationNotes": "Regression: no opportunity attacks; spend up to proficiency CE for +1 DC per CE.",
+   "automationNotes": "Use it before Regression: with more than 1 CE, the DC of its save goes up by 1 for each CE until the end of the turn. Nobody makes opportunity attacks against that movement, and from 11th level it also pushes Huge creatures: the table applies both.",
    "automation": "partial",
-   "rev": "8e98c84fff",
+   "rev": "e34bca1ed4",
    "ceCosts": {
     "qleuHgOhgPd0Sus5": 1
    },
@@ -88,5 +92,34 @@
  },
  "folder": "xdlt8ITade4Eg7u9",
  "sort": 200,
- "_key": "!items!yo0JVtjDuc8iwO5r"
+ "_key": "!items!yo0JVtjDuc8iwO5r",
+ "effects": [
+  {
+   "_id": "FlashRegressEff1",
+   "name": "Flash Regress",
+   "img": "modules/jjk5e/icons/techniques/retrograde.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>+1 to the DC of Regression for each CE when more than 1 was spent, until the end of the turn. No opportunity attacks during that movement.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Retrograde",
+     "steps": true,
+     "flashRegress": true
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!yo0JVtjDuc8iwO5r.FlashRegressEff1"
+  }
+ ]
 }

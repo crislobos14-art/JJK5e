@@ -186,6 +186,40 @@
       "classification": "spell"
      }
     }
+   },
+   "HellscapeMoveLav": {
+    "_id": "HellscapeMoveLav",
+    "type": "utility",
+    "name": "Move the lava 10 ft (action)",
+    "sort": 100001,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -208,9 +242,9 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "507d964e1d",
-   "automation": "assisted",
-   "automationNotes": "Place the 100-ft lava. For 10 minutes, whoever goes into it or starts its turn touching it saves and takes the damage by itself. The action makes two cursed energy attacks against a creature within 60 ft of it. The table decides what melts and moves the lava 10 ft: drag its area.",
+   "rev": "4917a63c4d",
+   "automation": "partial",
+   "automationNotes": "Place the 100-ft lava. For 10 minutes, whoever goes into it or starts its turn touching it saves and takes the damage by itself. With an action you move it 10 ft in one direction, or make two cursed energy attacks against a creature within 60 ft of it. The GM decides what melts and if there is room to spread.",
    "zones": {
     "IEN7JyEj9hDNJAgs": {
      "when": [
@@ -220,6 +254,12 @@
      "roll": "JGTPSWbBbVbL0qXu",
      "minutes": 10,
      "ground": true
+    }
+   },
+   "movesArea": {
+    "HellscapeMoveLav": {
+     "of": "IEN7JyEj9hDNJAgs",
+     "feet": 10
     }
    }
   }

@@ -3427,7 +3427,8 @@
       "Price": "Costs {n} CE. You keep {left}. Then 1 CE per turn.",
       "Take": "Take features",
       "TakeReady": "They leave when the seance ends.",
-      "TakeOne": "Choose at least one feature."
+      "TakeOne": "Choose at least one feature.",
+      "CostumeNeeded": "{name}: its costume costs ${cost} and takes {hp} damage before it is ruined."
     },
     "Outcome": {
       "Immune": "{name} is immune to {item} for now.",
@@ -4213,7 +4214,9 @@
       },
       "NoSphere": "There is no Lapse Blue: Maximum Output area on this scene.",
       "SphereMoved": "the sphere moves {feet} ft. Moved with it: {names}.",
-      "Busy": "{item}: this use is still being resolved."
+      "Busy": "{item}: this use is still being resolved.",
+      "NoArea": "{name}: its area is not on this map.",
+      "AreaMoved": "it moves {feet} ft."
     },
     "Undo": {
       "Limit": "its use this turn or round",
@@ -4474,7 +4477,9 @@
       "Breaks": "{name}, of {who}, is not a Grade 1 cursed tool or higher: the vortex destroys it.",
       "Break": "Destroy the weapon",
       "Broken": "{name} (destroyed)",
-      "IsBroken": "{name} cannot be used."
+      "IsBroken": "{name} cannot be used.",
+      "PickCantrip": "Choose one cantrip that fits your technique.",
+      "Ability": "Your spellcasting ability"
     },
     "Realm": {
       "Title": "Ten Shadows: {name}",
@@ -4582,7 +4587,10 @@
       "Has": "{name} already gave {feat}. Remove that feat to choose another.",
       "Gone": "{name} is gone and takes with it: {list}.",
       "GoneKept": "{name} is gone and takes with it: {list}. It keeps: {kept}.",
-      "Replaced": "{name} was replaced by {by}."
+      "Replaced": "{name} was replaced by {by}.",
+      "NoClass": "{name}: you do not have that class.",
+      "Choose": "Choose one",
+      "HasSubclass": "{name}: you already chose {one}."
     },
     "FeatPick": {
       "Take": "Apply",
@@ -4806,7 +4814,7 @@
       "ChooseOne": "Choose one.",
       "NoDomain": "Your domain is not open.",
       "Nobody": "There is nobody inside your domain.",
-      "EachRolls": "Each creature rolls for a Jackpot with the usual rules of the domain. Write down how each one ended.",
+      "EachRolls": "Everybody inside the domain rolls for a Jackpot. Leave out whoever does not play, or write the result.",
       "Creature": "Creature",
       "Out": "Does not roll",
       "Jackpot": "Jackpot",
@@ -4839,7 +4847,15 @@
         "range": "Cosmic Genesis now reaches {feet} feet.",
         "rule": "Minor rule {n} of 3: {text}.",
         "round": "Cosmic Genesis lasts one more round."
-      }
+      },
+      "Rolls": "Rolls",
+      "EachBet": "Their bet",
+      "Expectation": "Expectation bonus",
+      "Rainbow": "Rainbow: automatic Jackpot",
+      "Played": "3d{die}, {n} rolls, the last one {last}",
+      "NoCritical": "{name}: you have no weapon in hand to roll the critical damage.",
+      "LimbBroken": "{limb} of {name} breaks ({n} of {needs}).",
+      "LimbHolds": "{limb} of {name} holds ({n} of {needs})."
     },
     "Prop": {
       "regalia": "Soul Regalia",
@@ -4944,6 +4960,85 @@
       "WillHold": "It loses {n} HP: {left} left.",
       "Broken": "{item} of {name} loses {n} HP ({left} of {max}) and is broken: −3.",
       "Damaged": "{item} of {name} loses {n} HP ({left} of {max})."
+    },
+    "Star": {
+      "TooMany": "{star} is already on {n} creatures, as many as you can.",
+      "Attract": "Attract them",
+      "Repel": "Repel them",
+      "Wrong": "{name} ({star}) moves towards {other} ({to}), and its next star is {next}.",
+      "Touched": "{name} touches {star}.",
+      "TouchedGone": "{name} touches {star}, which disappears.",
+      "Held": "{name} breaks the order and is restrained until its next turn.",
+      "Stopped": "{name} breaks the order and cannot get any closer.",
+      "Alone": "Nobody else is thrown with {star}.",
+      "Anchor": "{name} takes the crash: {n} bludgeoning.",
+      "Thrown": "{name} is thrown {feet} ft: {n} bludgeoning.",
+      "NobodyElse": "There is no other marked creature to send the attack to.",
+      "Guardian": "Star Guardian anti-domain",
+      "Reverse": "Reverse it",
+      "WhichArea": "Which pseudo-domain",
+      "Area": "Pseudo-domain",
+      "NoArea": "There is no pseudo-domain of yours on this map: place its area and use it again.",
+      "Cuts": "{name} hits a star and takes {n} slashing."
+    },
+    "Ally": {
+      "Becomes": "What it becomes",
+      "size": "{size} size",
+      "weapon": "A weapon",
+      "Size": {
+        "med": "Medium",
+        "lg": "Large"
+      },
+      "Note": {
+        "size": "Its token takes that size.",
+        "weapon": "Its extra damage has its own button."
+      },
+      "Points": "Share out {n} points",
+      "PointsLeft": "Points: {n} of {max}",
+      "NotWeapon": "{name}: you chose its size, not the weapon form.",
+      "NoCompanion": "You have no companion on this map.",
+      "Strike": "Strike",
+      "Commanded": "{name}: move, and then attack.",
+      "Pull": "Pull it in",
+      "CanPull": "{item}: {name} can be pulled into the swarm.",
+      "NoNear": "You need a Large swarm within {n} ft.",
+      "NoFar": "You need a second Large swarm.",
+      "From": "You go in through",
+      "To": "You come out beside",
+      "Two": "Choose two different swarms.",
+      "Link": "Link them",
+      "Linked": "{from} and {to} are linked until the end of your turn.",
+      "Cross": "Cross (5 ft)",
+      "LinkGone": "That link is no longer there.",
+      "WalkFirst": "Move within 5 ft of {name} first.",
+      "ChooseSpot": "Choose where you come out, beside {name}."
+    },
+    "Last": {
+      "NobodyDevoured": "There is nobody you have devoured. Target its body, or devour it first.",
+      "Become": "Transform",
+      "Which": "Whom you have devoured",
+      "FormHP": "{n} temporary HP",
+      "Anatomy": "Its anatomy",
+      "Hands": "It can form hand signs and chant",
+      "HandsNote": "Without them your techniques wait.",
+      "FormTime": "It lasts {n} minutes.",
+      "FormOf": "Body of the Devourer: {name}",
+      "Became": "{name} becomes {body}: {hp} temporary HP, {n} minutes.",
+      "NotNow": "{name}: not while you have this body.",
+      "NoHands": "{name}: this body cannot form hand signs or chant.",
+      "RitualDone": "The ritual is complete.",
+      "Surprised": "You are surprised. Enter your focus first and you act normally.",
+      "ActsNormally": "{name} is no longer surprised and acts normally.",
+      "Maneuver": "Maneuver {n}",
+      "WhichManeuver": "Which one you use",
+      "YourManeuvers": "Your two maneuvers",
+      "UseManeuver": "Use it",
+      "ManeuverDC": "DC {n} if it asks for a save",
+      "NameIt": "Write its name.",
+      "NoLegs": "Choose your additional legs first.",
+      "Dash": "Additional legs: +{n} ft",
+      "Benefit": "Your benefit",
+      "Costume": "The costume of {name} is ruined and the beast leaves."
     }
   }
 }
