@@ -282,13 +282,13 @@ export const BATCHES = {
         });
         after(async () => { for (const a of [caster, target]) await a?.delete().catch(() => null); });
 
-        it("two uses of «+4 AC» leave one effect: the last one", async () => {
+        it("two uses of «+4 AC» leave one effect, which starts over", async () => {
           const armor = () => Number(target.system.attributes.ac.bonus) || 0, start = armor();
-          await apply("Chemical Formulae", "Harden"); const last = await apply("Chemical Formulae", "Harden");
+          const first = await apply("Chemical Formulae", "Harden"); await apply("Chemical Formulae", "Harden");
           assert.ok(await waitFor(() => copies("Harden").length === 1), `${copies("Harden").length} copies`);
-          assert.ok(target.effects.has(last.id), "the last one stays");
+          assert.ok(target.effects.has(first.id), "the one that was there stays");
           assert.equal(armor() - start, 4, "Armor Class");
-          await last.delete();
+          await first.delete();
         });
         it("what the manual makes cumulative still adds up", async () => {
           for (let i = 0; i < 2; i++) await apply("Acceleration", "Acceleration +10 ft");

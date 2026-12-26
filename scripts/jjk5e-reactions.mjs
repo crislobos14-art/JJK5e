@@ -218,9 +218,26 @@ export function connectReactions(d) {
       const ac = Number(tk.actor.system?.attributes?.ac?.value), hit = roll.isCritical || natural === 20 || (natural !== 1 && !(Number(roll.total) < ac));
       return { ...info, kind: hit ? "hit" : "missed", crit: !!roll.isCritical || natural >= threshold, subject: tk.actor.uuid, root: null, ammo: roll.options?.ammunition || null, sure: d.sureAgainst(actor, activity, tk), roll: { actor: actor.uuid, type: "attack", at: kept } };
     });
+    if (events.some((ev) => ev.kind === "missed")) lastPiece(actor, data.ammoUpdate);
     // The first roll of an attack belongs to the card that declared it; the GM knows which one.
     raise(actor, events.flatMap((ev) => [{ ...ev, kind: "aimed" }, ev]).map((ev) => ({ ...ev, root: `roll|${actor.uuid}|${kept}`, by: activity.id })));
   }, { priority: 60, label: "reactions" });
+  /** The last piece of an ammunition that answers its own miss: dnd5e would throw it away before anybody can answer. It goes when the turn does. */
+  function lastPiece(actor, update) {
+    const item = update?.destroy && game.combat?.started ? actor.items?.get?.(update.id) : null;
+    if (!item || !activitiesOf(item).some((a) => MOMENTS[a.id]?.ammo)) return;
+    update.destroy = false;
+    item.setFlag(ID, "fired", true).catch((err) => reportError("last piece", err));
+  }
+  const spentPieces = (combat) => {
+    if (!isActiveGM()) return;
+    for (const actor of new Set([...(combat?.combatants ?? [])].map((c) => c.actor).filter(Boolean))) {
+      const ids = [...actor.items].filter((i) => flags(i).fired && !(Number(i.system?.quantity) > 0)).map((i) => i.id);
+      if (ids.length) actor.deleteEmbeddedDocuments("Item", ids).catch((err) => reportError("last piece", err));
+    }
+  };
+  onHook("updateCombat", (combat, changes) => (changes?.turn !== undefined || changes?.round !== undefined ? spentPieces(combat) : undefined), { priority: 90, label: "last piece" });
+  onHook("deleteCombat", spentPieces, { priority: 90, label: "last piece" });
   const rolledRoot = (ev) => { const record = ev.roll && ev.by ? rewind.useOfRoll({ type: ev.roll.type, at: ev.roll.at, activity: ev.by }, ev.roll.actor) : null; return record ? rewind.cards(record)[0]?.id ?? ev.root : ev.root; };
 
   const ASKED = new WeakMap(), SAVED = new Map();

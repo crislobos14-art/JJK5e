@@ -49,7 +49,7 @@ import { connectEncore } from "./jjk5e-encore.mjs";
 import { connectStanding } from "./jjk5e-standing.mjs";
 import { connectRewind } from "./jjk5e-rewind.mjs";
 import { connectLeftovers } from "./jjk5e-leftovers.mjs";
-import { connectRenewals } from "./jjk5e-renew.mjs";
+import { connectRenewals, ADDS_UP } from "./jjk5e-renew.mjs";
 import { connectCards } from "./jjk5e-cards.mjs";
 import { connectCorrections } from "./jjk5e-corrections.mjs";
 import { connectCircuits } from "./jjk5e-circuits.mjs";
@@ -4942,7 +4942,7 @@ function jjkConsumptionGate(activity, usageConfig) {
     askTouch(actor,patient.actor).catch(err=>reportError("RCT touch",err));
     return false;
   }
-  if (actor && poolHealActivity(activity) && activity.id===RCT_POOL_ACTIVITIES[0] && !rctHow(actor)) {
+  if (actor && poolHealActivity(activity) && activity.id===RCT_POOL_ACTIVITIES[0] && [null,"reaction"].includes(rctHow(actor))) {
     ui.notifications.warn(t("RCT.NoAction"));
     return false;
   }
@@ -5540,6 +5540,8 @@ async function handleTechQuery(msg, { user } = {}) {
 /** Reserve actions that still make sense later: with no GM online they wait on the actor and run when one connects. */
 const DEFERRABLE_TECH = new Set(["deployTransfigured", "storeTransfigured", "releaseTransfigured", "deploySpirit", "storeSpirit", "releaseSpirits"]);
 const GM_QUEUE_MAX = 20;
+/** Requests that wait for a person at the other end, not only for its client. */
+const ASKS_A_PERSON = new Set(["rctTouch", "limbCause"]);
 function viaTech(action, payload, { deferrable = false, refund = 0, label = "" } = {}) {
   const gm = game.users.activeGM;
   // A second GM asks the active one, like a player: most of these actions only run on the active GM's client.
@@ -5547,7 +5549,7 @@ function viaTech(action, payload, { deferrable = false, refund = 0, label = "" }
   if ((!gm || typeof gm.query !== "function") && deferrable && DEFERRABLE_TECH.has(action) && setting("queueWithoutGM"))
     return queueGMRequest(action, payload, { refund, label });
   if (!gm || typeof gm.query !== "function") return ui.notifications.warn(t("Notify.NoGM"));
-  return gm.query(TECH_QUERY, { action, payload }, { timeout: 30000 }).catch((err) => { console.warn(`${MODULE_ID} | technique query`, err); return false; });
+  return gm.query(TECH_QUERY, { action, payload }, { timeout: ASKS_A_PERSON.has(action) ? 300000 : 30000 }).catch((err) => { console.warn(`${MODULE_ID} | technique query`, err); return false; });
 }
 
 /** Store a reserve action on the actor until a GM is online. Truthy result: the panel treats it as accepted. */
@@ -6647,11 +6649,16 @@ function rctHow(actor) {
     if (turn?.ownTurn && !turn.bonus && actionGate(actor, rctUse(actor, "bonus"))) return "bonus";
   } else if (fight.combatant?.actor?.uuid === actor.uuid) {
     // The GM is looking at another fight: what the owner's client saved of this turn.
-    const key = [fight.id, fight.round, fight.turn, fight.combatant.id].join(":"), saved = actor.getFlag(MODULE_ID, "turnState"), turn = saved?.key === key ? saved : {};
+    const turn = savedTurn(actor, fight);
     if (rctFreeUses(actor) > (turn.rctFree || 0)) return "free";
     if (!turn.bonus && !turn.full) return "bonus";
   }
   return rctCanReact(actor) ? "reaction" : null;
+}
+/** What an actor keeps of its turn in a fight that is not on screen. */
+function savedTurn(actor, fight) {
+  const key = [fight.id, fight.round, fight.turn, fight.combatant.id].join(":"), saved = actor.getFlag(MODULE_ID, "turnState");
+  return saved?.key === key ? saved : { key };
 }
 /** The started fight that an actor is in: the one on screen first. Null when it fights nowhere. */
 function fightOf(actor) {
@@ -6670,11 +6677,17 @@ function rctCanReact(actor) {
 async function spendRCTUse(actor, how, { mirror = false } = {}) {
   if (how === "free") spendRCTFree(actor);
   if (how === "bonus") recordTurnActivity(rctUse(actor, how), {});
-  if (how === "reaction") { RCT_HURT.delete(actor.uuid); recordReaction(actor); }
+  // The hit stays known: the reaction and its limit already say that it was answered, and an undo gives those two back.
+  if (how === "reaction") recordReaction(actor);
   if (mirror) return;
   if (how === "reaction") await LIMITS?.count?.(actor, rctUse(actor, how));
-  const state = fightOf(actor) === game.combat ? actionTurn(actor) : null;
+  const fight = fightOf(actor), state = fight === game.combat ? actionTurn(actor) : null;
   if (state && ["free", "bonus"].includes(how)) await actor.setFlag(MODULE_ID, "turnState", { ...state });
+  // Its fight is not the one on screen: the turn is only known by what the actor keeps.
+  if (fight && fight !== game.combat && fight.combatant?.actor?.uuid === actor.uuid && ["free", "bonus"].includes(how)) {
+    const saved = savedTurn(actor, fight);
+    await actor.setFlag(MODULE_ID, "turnState", { ...saved, ...(how === "bonus" ? { bonus: true } : { rctFree: (saved.rctFree || 0) + 1 }) });
+  }
   if (!midiActive() || !game.combat?.started) return;
   try { if (how === "bonus") await globalThis.MidiQOL?.setBonusActionUsed?.(actor); if (how === "reaction") await globalThis.MidiQOL?.setReactionUsed?.(actor); }
   catch (err) { reportError("RCT action", err); }
@@ -6923,7 +6936,8 @@ function treatmentPlan(actor, treatment, units, plan) {
  */
 async function commitBodyTreatment(actor, treatment, units, { free = false, how = free ? "free" : null, plan = null } = {}) {
   if (!actor?.isOwner || (treatment !== "plan" && (!Number.isSafeInteger(units) || units < 1))) return false;
-  return queueCE(actor, async () => {
+  // It has its own record (`operations`): the card of whatever the actor used just before must not take it back too.
+  return queueCE(actor, () => REWIND.apart(actor, async () => {
     const pool = rctPoolOf(actor);
     if (!pool || healingProhibited(actor) || isCursedSpiritBeing(actor) || cePending(findPool(actor))) return false;
     const use = treatmentPlan(actor, treatment, units, plan), per = rctHealPerCE(actor), injury = soulInjury(actor);
@@ -6952,8 +6966,8 @@ async function commitBodyTreatment(actor, treatment, units, { free = false, how 
         await setSoulInjury(actor, Math.max(0, injury.total - use.soulHP), Math.max(0, injury.lasting - use.soulHP), cause);
       }
       if (use.limbs.length) {
-        const { limbs, causes } = was;
-        back.push(() => writeLimbs(actor, limbs, causes));
+        const { limbs, causes } = was, marks = use.limbs.map((key) => kindEffect(actor, "limb:" + key)?.toObject()).filter(Boolean);
+        back.push(async () => { await writeLimbs(actor, limbs, causes); const gone = marks.filter((e) => !actor.effects.get(e._id)); if (gone.length) await actor.createEmbeddedDocuments("ActiveEffect", gone, { keepId: true, jjkRewind: true }); });
         await writeLimbs(actor, { ...limbs, ...Object.fromEntries(use.limbs.map((key) => [key, "ok"])) }, Object.fromEntries(Object.entries(causes).filter(([key]) => !use.limbs.includes(key))), ...use.limbs);
         for (const key of use.limbs) await kindEffect(actor, "limb:" + key)?.delete();
       }
@@ -6969,15 +6983,15 @@ async function commitBodyTreatment(actor, treatment, units, { free = false, how 
     }
     await spendRCTUse(actor, now);
     // One record for the whole use: undoing its energy also takes back what it healed, its pool and its action.
-    const state = actionTurn(actor), limitAt = now === "reaction" ? (actor.getFlag(MODULE_ID, "useLimits") ?? []).filter((row) => String(row.key).includes(activity.id)).map(({ key, at }) => ({ key, at })) : [];
+    const state = actionTurn(actor), fight = fightOf(actor), elsewhere = fight && fight !== game.combat && ["free", "bonus"].includes(now) ? { key: actor.getFlag(MODULE_ID, "turnState")?.key ?? null, how: now } : null, limitAt = now === "reaction" ? (actor.getFlag(MODULE_ID, "useLimits") ?? []).filter((row) => String(row.key).includes(activity.id)).map(({ key, at }) => ({ key, at })) : [];
     if (paid) await actor.setFlag(MODULE_ID, "operations", operationAdd(actor.getFlag(MODULE_ID, "operations"), { ce: paid, item: pool.id, activity: activity.id, message: null, at: Date.now(), limits: limitAt, extra: null, trackers: [],
       acted: turnDelta(before.turn, state), reaction: now === "reaction",
-      rct: { pool: use.used, hp: Math.max(0, (Number(actor.system?.attributes?.hp?.value) || 0) - hpBefore), soul: Math.min(injury.total, use.soulHP), lasting: Math.min(injury.lasting, use.soulHP), cause,
+      rct: { ...(elsewhere ? { elsewhere } : {}), pool: use.used, hp: Math.max(0, (Number(actor.system?.attributes?.hp?.value) || 0) - hpBefore), soul: Math.min(injury.total, use.soulHP), lasting: Math.min(injury.lasting, use.soulHP), cause,
         limbs: use.limbs.map((key) => ({ key, status: was.limbs[key], why: was.causes[key] ?? null })) } }));
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
     if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
     return restored + use.limbHP + use.soulHP;
-  });
+  }));
 }
 
 /**
@@ -6987,14 +7001,16 @@ async function commitBodyTreatment(actor, treatment, units, { free = false, how 
 async function undoBodyTreatment(actor, ceId) {
   const done = operationOf(actor?.getFlag?.(MODULE_ID, "operations"), ceId)?.rct, pool = rctPoolOf(actor);
   if (!done || !actor.isOwner) return;
-  return queueCE(actor, async () => {
+  return queueCE(actor, () => REWIND.apart(actor, async () => {
     if (pool) await pool.update({ "system.uses.spent": Math.max(0, (Number(pool.system.uses.spent) || 0) - done.pool) });
     for (const { key, status, why } of done.limbs ?? []) if ((actor.getFlag(MODULE_ID, "limbs")?.[key] ?? "ok") === "ok") await setLimb(actor, key, status, why);
     const injury = soulInjury(actor);
     if (done.soul) await setSoulInjury(actor, injury.total + done.soul, injury.lasting + (done.lasting || 0), done.cause ?? null);
     const hp = Number(actor.system?.attributes?.hp?.value) || 0;
     if (done.hp) await actor.update({ "system.attributes.hp.value": Math.max(0, hp - done.hp) }, { jjkRewind: true });
-  });
+    const turn = actor.getFlag(MODULE_ID, "turnState");
+    if (done.elsewhere && turn?.key === done.elsewhere.key) await actor.setFlag(MODULE_ID, "turnState", { ...turn, ...(done.elsewhere.how === "bonus" ? { bonus: false } : { rctFree: Math.max(0, (turn.rctFree || 0) - 1) }) });
+  }));
 }
 Hooks.on("jjk5e.ceUndone", (actor, ceId, jobs) => { const job = undoBodyTreatment(actor, ceId).catch((err) => reportError("undo of RCT", err)); jobs?.push?.(job); });
 
@@ -14335,7 +14351,7 @@ async function syncWingsAC(actor) {
     if (high && !mine.length) {
       await actor.createEmbeddedDocuments("ActiveEffect", [{ name: qol("Wings: aloft (+2 AC)", "Alas: en el aire (+2 CA)"),
         img: "icons/creatures/abilities/wing-batlike-white-blue.webp", transfer: false,
-        changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+2" }],
+        changes: [{ key: "system.attributes.ac.bonus", mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: "+2" }],
         flags: { [MODULE_ID]: { wingsAloft: true } } }]);
     } else if (!high && mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map((e) => e.id));
   } catch (err) { reportError("Wings AC", err); }
@@ -15678,13 +15694,15 @@ async function applyAutoSelfEffects(activity, message) {
   // dnd5e's own tray logic (concentration link, scaling, duration from the activity) when it is available.
   const Tray = globalThis.customElements?.get?.("effect-application");
   for (const effect of effects) {
-    if (Tray && message && typeof Tray.prototype?._applyEffectToActor==="function") {
+    // dnd5e starts an effect over when it is already there; these add up (jjk5e-renew.mjs), so they are always a new one.
+    const adds = ADDS_UP.has(effect.name);
+    if (!adds && Tray && message && typeof Tray.prototype?._applyEffectToActor==="function") {
       const tray = new Tray();
       tray.chatMessage = message;
       await tray._applyEffectToActor(effect, actor);
       continue;
     }
-    const existing = actor.effects.find((e) => e.origin === activity.item.uuid && e.name === effect.name);
+    const existing = adds ? null : actor.effects.find((e) => e.origin === activity.item.uuid && e.name === effect.name);
     if (existing) {
       await existing.update(renewSelf237(effect));
       continue;
@@ -17005,7 +17023,7 @@ CIRCUITS = connectCircuits({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   stepLimit: (actor, activity) => outputScalingLimit(actor, activity, actorOutput(actor)) });
 
 // 3.53: attacks that a moment opens (scripts/jjk5e-openings.mjs) and rolls that change after they were made (scripts/jjk5e-corrections.mjs).
-connectRenewals({ MODULE_ID, onHook, reportError, originItem });
+connectRenewals({ MODULE_ID, reportError, originItem });
 LEFTOVERS = connectLeftovers({ MODULE_ID, t, reportError, isActiveGM, safeDelete, sweepDomainLeftovers, queueDomainWork, barrierIssues, repairBarriers, summons: SUMMONS, findPool,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
 CARDS = connectCards({ MODULE_ID, t, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS });

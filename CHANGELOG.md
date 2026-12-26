@@ -1,4 +1,34 @@
 # Changelog
+## 3.58.0 - Combat engine: effects that renew, domains, reactions and live tests
+
+**Effects**
+- The same feature used again renews its effect. With Midi-QOL and DAE it added a second copy: two uses of a +4 AC formula gave +8, a slowed creature was slowed twice, and a repeated condition asked for two saves each turn. dnd5e alone already renewed them.
+- What the manual makes cumulative still adds up: Laplace Threshold, Elemental Mastery, Acceleration, Jin charges, Negative Jin, twisted limbs and Judgeman's penalty. Charges and Acceleration now add up without Midi-QOL too.
+- Renewing is not ending: nothing that waits for the end of the effect happens. The effect goes when every use that gave it is undone.
+
+**Reverse Cursed Technique**
+- A hit opens the reaction of RCT, and no longer lets the bonus action be used again and again from the sheet.
+- A use of RCT also takes its action when the fight on screen is another one.
+- Undoing the technique used just before no longer takes back the healing twice. Undoing a reaction of RCT lets it be used again.
+- If the healing is refused, a limb that was going to grow back keeps its effect too.
+- The GM has five minutes to answer a question about touch or about what took a limb. It was 30 seconds.
+
+**Reactions**
+- Cursed Shot Ammunition is offered when an attack with it misses. The attack is made again against a creature within 15 ft of the target, with the same piece of ammunition, also when it was the last one. 133 reactions now have their moment.
+- A Simple Domain or Hollow Wicker Basket that is already up is not offered again.
+- The advantage or critical that an opening gives belongs to that attack. After a miss it stayed for the next one.
+
+**Corrections**
+- A sealed tool cannot be used through an activity without an id.
+- Summon Dispelling shows the energy that it is going to take from the selected summon.
+- The self-test works without Quench again: two of its tests always failed there. It gains four tests of the combat engine, and its report says what the world let it see.
+
+**Reviewed without changes**
+- Domains: double click, two that open at once, two and three in a clash, closing in a clash, old initiative 20 cards and burnout. Shown and charged energy of the 81 techniques. Undo of every activity of the 81 techniques.
+
+**Tests**
+- Six characters are played with what a real sheet has at each level: with Midi-QOL, with dnd5e alone, as GM and as player. A test updates old characters twice. `bench.mjs --load` measures combats of 5, 10, 20 and 40 creatures with two domains in a clash.
+
 ## 3.57.2 - Reverse Cursed Technique: actions, touch and injuries
 
 **Reverse Cursed Technique**

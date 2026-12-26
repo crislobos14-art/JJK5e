@@ -163,6 +163,12 @@ export function connectRewind(d) {
   const recordOfCard = (id) => { const card = id && game.messages?.get?.(id); return recordOf(id) ?? recordOf(card?.getOriginatingMessage?.()?.id) ?? recordOf(card?.flags?.dnd5e?.originatingMessage); };
   const involved = (record, actor) => !!actor && (record.actor === actor.uuid || record.targets.includes(actor.uuid) || !!record.rows[`hp:${actor.uuid}`]);
   const listening = () => !undoing && isActiveGM();
+  /** Actors whose changes belong to an operation that keeps its own record, and to no card. */
+  const APART = new Map();
+  async function apart(actor, fn) {
+    APART.set(actor.uuid, (APART.get(actor.uuid) ?? 0) + 1);
+    try { return await fn(); } finally { const n = APART.get(actor.uuid) - 1; if (n > 0) APART.set(actor.uuid, n); else APART.delete(actor.uuid); }
+  }
 
   Hooks.on("dnd5e.preCreateUsageMessage", quiet("undo", (activity, message) => {
     const actor = actorOf(activity);
@@ -204,7 +210,7 @@ export function connectRewind(d) {
     for (const id of WAS.keys()) if (!list().some((r) => r.id === id)) WAS.delete(id);
   }
   Hooks.on("updateActor", quiet("undo", (actor, changes, options) => {
-    if (options?.jjkRewind || options?.isRest || !listening()) return;
+    if (options?.jjkRewind || options?.isRest || !listening() || APART.has(actor.uuid)) return;
     const at = changes?.system?.attributes ?? {}, keys = [...new Set(Object.keys(changes?.flags?.[ID] ?? {}).map((k) => k.replace(/^[-=]=/, "")))].filter((k) => !REWIND_LEAVES.has(k));
     if (!keys.length && at.inspiration === undefined && at.exhaustion === undefined) return;
     const record = list().find((r) => Date.now() - r.at <= REWIND_NEAR_MS && WAS.get(r.id)?.[actor.uuid]), was = record && WAS.get(record.id)[actor.uuid];
@@ -228,7 +234,7 @@ export function connectRewind(d) {
   }));
   Hooks.on("updateItem", quiet("undo", (item, _changes, options) => {
     const said = options?.jjkMarks?.[item?.uuid], actor = item?.parent;
-    if (!said || !listening()) return;
+    if (!said || !listening() || APART.has(actor?.uuid)) return;
     const record = list().find((r) => r.actor === actor.uuid && Date.now() - r.at <= REWIND_NEAR_MS);
     if (!record) return;
     const sure = Date.now() - record.at <= REWIND_AT_ONCE_MS, key = `${sure ? "state" : "state?"}:${item.uuid}`, marks = { ...record.rows[key]?.marks };
@@ -266,7 +272,7 @@ export function connectRewind(d) {
     // The whole amount counts only when nothing else (a feature that leaves 1 hit point) decided the result.
     if (!options.isRest && said.amount && alike(hpRedo(said.before, { ...entry, amount: said.amount, max: topOf(actor) }), after)) entry.amount = said.amount;
     if (options.isRest) return logHP(actor, entry);
-    const change = hpChange(said.before, after), named = recordOfCard(said.card), record = named ?? useNearby(list(), Date.now());
+    const change = hpChange(said.before, after), own = APART.has(actor.uuid), named = own ? null : recordOfCard(said.card), record = own ? null : named ?? useNearby(list(), Date.now());
     if (!change || !record) { if (change || entry.amount) logHP(actor, entry); return; }
     // What its user loses at that very moment without a card is the price that the module took.
     // Losing maximum hit points because of an effect of this use lowers the current ones without a card.
@@ -309,9 +315,15 @@ export function connectRewind(d) {
     options.jjkLoss = { ...options.jjkLoss, [effect.uuid]: Object.fromEntries(REWIND_LOSSES.map((k) => [k, hpNum(flags(effect)[k])])) };
   }));
   Hooks.on("updateActiveEffect", quiet("undo", (effect, _changes, options) => { const before = options?.jjkLoss?.[effect?.uuid]; if (before && listening()) lost(effect, before); }));
+  // Another use renewed an effect that is there (jjk5e-renew.mjs): it stays until both are undone.
+  Hooks.on("updateActiveEffect", quiet("undo", (effect, _changes, options) => {
+    if (!options?.jjkRenewed || !listening() || effect?.parent?.documentName !== "Actor") return;
+    const data = { kind: "renew", uuid: effect.uuid, at: Date.now() }, record = useOfItem(list(), options.jjkRenewed);
+    if (record && !record.rows[`fx:${effect.uuid}`]) row(record, `renew:${effect.uuid}`, data);
+  }));
   Hooks.on("createActiveEffect", quiet("undo", (effect) => {
     const actor = effect?.parent;
-    if (!listening() || actor?.documentName !== "Actor") return;
+    if (!listening() || actor?.documentName !== "Actor" || APART.has(actor.uuid)) return;
     if (isLoss(effect)) return lost(effect, null);
     const item = sourceItem(effect), known = useOfItem(list(), item?.uuid), named = known && !(list()[0] !== known && Date.now() - known.at > REWIND_NEAR_MS) ? known : null, near = named ?? useNearby(list(), Date.now());
     const data = { kind: "fx", uuid: effect.uuid, actor: actor.uuid, on: actor.name, name: effect.name, at: Date.now(), lowers: [...(effect.changes ?? []), ...(effect.system?.changes ?? [])].some((c) => /attributes\.hp\./.test(c?.key)) };
@@ -355,12 +367,9 @@ export function connectRewind(d) {
     const actor = effect?.parent;
     if (!listening() || actor?.documentName !== "Actor" || options?.isRest) return;
     if (flags(effect).domainOpen || flags(effect).kind === "domain") shut(actor, effect);
-    // Renewed by another use (jjk5e-renew.mjs): the undo of that one puts this copy back.
-    const renewer = options?.jjkRenewed ? useOfItem(list(), options.jjkRenewed) : null;
-    if (renewer) { drop(`fx:${effect.uuid}`); return row(renewer, `gone:${effect.uuid}`, { kind: "gone", uuid: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), sure: true }); }
     if (list().some((r) => r.rows[`fx:${effect.uuid}`])) return drop(`fx:${effect.uuid}`);
     const near = useNearby(list(), Date.now());
-    if (!near || !involved(near, actor) || flags(effect).domainOpen || flags(effect).kind === "domain" || flags(effect).standing) return;
+    if (!near || APART.has(actor.uuid) || !involved(near, actor) || flags(effect).domainOpen || flags(effect).kind === "domain" || flags(effect).standing) return;
     row(near, `gone:${effect.uuid}`, { kind: "gone", uuid: actor.uuid, on: actor.name, name: effect.name, data: effect.toObject(), sure: false });
   }));
 
@@ -398,7 +407,7 @@ export function connectRewind(d) {
   }));
   Hooks.on("updateItem", quiet("undo", (item, changes, options) => {
     const before = options?.jjkSpent?.[item?.uuid], actor = item?.parent;
-    if (before === undefined || !listening()) return;
+    if (before === undefined || !listening() || APART.has(actor?.uuid)) return;
     const amount = Math.round((spentOf(item) - before) * 1000) / 1000, near = list().find((r) => r.actor === actor.uuid && Date.now() - r.at <= REWIND_NEAR_MS), paid = changes?.flags?.[ID]?.ceUndo;
     if (!near || !amount) return;
     const label = String(paid?.label ?? ""), sure = atOnce(near, actor) || (!!label && near.cards.some((c) => label.startsWith(get(c.item)?.name ?? "\u0000")));
@@ -467,6 +476,8 @@ export function connectRewind(d) {
       } else if (r.kind === "state") {
         const holder = get(r.uuid), what = holder && [marksBack(r).length && t("Rewind.Marks"), r.inspired && !holder.system.attributes?.inspiration && t("Rewind.Inspiration"), r.tired && t("Rewind.Exhaustion", { n: signed(-r.tired) })].filter(Boolean);
         if (what?.length) out.push({ key, sure: r.sure, label: what.join(" · "), note: r.on });
+      } else if (r.kind === "renew") {
+        // Nothing to take back: the use before this one gave the effect.
       } else if (r.kind === "use") {
         if (r.amount && get(r.uuid)) out.push({ key, sure: r.sure, label: t("Rewind.Uses"), note: `${r.name} ${signed(-r.amount)}` });
       } else if (r.kind === "ce") r.amount && out.push({ key, sure: r.sure, label: `${signed(r.amount)} ${t("CE.Short")}`, note: r.name });
@@ -552,7 +563,11 @@ export function connectRewind(d) {
       const lowered = new Set(picked.filter(([, r]) => r.lowers).map(([, r]) => r.actor));
       await each(["loss"], async (r) => { if (get(r.uuid)) await takeBackLoss(get(r.actor), r.change); });
       await each(["token"], async (r) => { const by = get(r.by), ended = by && await summons.dismiss(by, r.summon); if (!ended) await get(r.uuid)?.delete?.(options); });
-      await each(["area", "fx"], async (r) => { await get(r.uuid)?.delete?.(options); });
+      await each(["area", "fx"], async (r) => {
+        // A later use renewed it: it is that use's now.
+        const heir = r.kind === "fx" ? list().find((x) => x !== record && x.rows[`renew:${r.uuid}`]) : null;
+        if (heir) { delete heir.rows[`renew:${r.uuid}`]; heir.rows[`fx:${r.uuid}`] = r; } else await get(r.uuid)?.delete?.(options);
+      });
       for (const [key, r] of picked) if (r.kind === "hp") await step(key, async () => {
         const target = get(r.uuid);
         if (!hpOf(target)) return false;
@@ -699,5 +714,5 @@ export function connectRewind(d) {
   }));
   /** The newest use of an actor that can be undone, for its undo menu. */
   const lastOf = (actor) => { const r = isActiveGM() ? list().find((x) => x.actor === actor?.uuid) : null; return r ? { id: r.id, name: r.name } : null; };
-  return { useOfRoll, record: recordOf, rolledAt, dealtTo, hurtBy, settle, cards: (record) => record.cards, ask, lastOf, lines: (id) => { const r = recordOf(id); return r ? lines(r) : null; }, apply: (id, keys) => { const r = recordOf(id); return r ? apply(r, keys) : false; } };
+  return { apart, useOfRoll, record: recordOf, rolledAt, dealtTo, hurtBy, settle, cards: (record) => record.cards, ask, lastOf, lines: (id) => { const r = recordOf(id); return r ? lines(r) : null; }, apply: (id, keys) => { const r = recordOf(id); return r ? apply(r, keys) : false; } };
 }

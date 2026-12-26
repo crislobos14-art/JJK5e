@@ -896,3 +896,14 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `rctReach` tiene tres respuestas. «unknown» no cura: pregunta al DJ.
 - El bus de hooks no pasa a las reglas un uso cuya actividad no tiene id, salvo a quien pide `anyUse`.
 - Las pruebas vigilan lo que el módulo captura y escribe en la consola. Un fallo provocado se declara con `expectErrors` o `{ expect }`.
+
+## 3.58.0 · Effects that renew, openings and live tests
+- Un segundo uso del mismo rasgo renueva su efecto. dnd5e lo hace solo; DAE no, salvo que el efecto traiga `flags.dae.stackable`. `scripts/jjk5e-renew.mjs` actualiza el que hay y cancela la creación, solo si los dos contarían dos veces. No se borra nada: borrar el anterior disparaba las reglas que esperan su final (Prime Time, Overclock, herramientas selladas, sombras).
+- Se compara por el nombre del efecto y por quién lo aplicó, no por la actividad: dos actividades del mismo rasgo dan el mismo efecto.
+- Lo que el manual acumula va en `ADDS_UP`, con la frase que lo dice. Un efecto que lleva su propia cuenta en `flags.jjk5e` (Fate, aplastado, agotamiento temporal…) no se toca.
+- La actualización lleva `{ jjkRenewed }`. El deshacer anota ahí qué usos comparten un efecto, y solo lo borra con el último.
+- Su hook va el último de `preCreateActiveEffect`, porque los que ponen los números del lanzador se registran al estar listo el juego.
+- Un uso de RCT tiene su propio registro (`operations`). `REWIND.apart(actor, fn)` impide que además se anote en la tarjeta anterior.
+- Lo que da una apertura (`SWING`) dura un uso de esa arma.
+- Los personajes de `tests/harness/heroes.mjs` solo existen en las pruebas. El módulo no los nombra.
+- La autoprueba dice qué había en el mundo. Un resultado correcto no dice nada de lo que no aparece en esa línea.

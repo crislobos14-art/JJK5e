@@ -97,7 +97,7 @@ export function connectOpenings(d) {
   Hooks.on("dnd5e.preRollAttackV2", quiet("opening", (config) => { const rule = swinging(config?.subject); if (rule?.advantage) config.advantage = true; if (rule?.ammo) config.ammunition = rule.ammo; }));
   Hooks.on("dnd5e.rollAttackV2", quiet("opening", (_rolls, data) => {
     const rule = swinging(data?.subject), piece = rule?.ammo && data?.ammoUpdate?.id === rule.ammo ? data.subject.actor?.items?.get(rule.ammo) : null;
-    if (piece) Object.assign(data.ammoUpdate, { quantity: piece.system.quantity, destroy: false });
+    if (piece) Object.assign(data.ammoUpdate, { quantity: piece.system.quantity, destroy: !!flags(piece).fired && !(Number(piece.system.quantity) > 0) });
   }));
   Hooks.on("dnd5e.preRollDamageV2", quiet("opening", (config) => {
     const rule = swinging(config?.subject);

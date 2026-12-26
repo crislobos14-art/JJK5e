@@ -2,7 +2,8 @@
  * JJK5e — the same feature used again renews its effect instead of adding a second one (3.58). jjk5e.js calls connectRenewals once.
  *
  * dnd5e does it by itself: applied again, an effect starts over. Midi-QOL hands the effects to DAE, which adds another copy unless the effect
- * says how it stacks, so two uses of «+4 AC for 1 minute» gave +8. Here the copy that was there goes when the new one arrives.
+ * says how it stacks, so two uses of «+4 AC for 1 minute» gave +8. Here, as in dnd5e, the effect that is there starts over with what the new one
+ * brings and no copy is made: nothing ends, so nothing that waits for its end happens.
  * Only effects that an activity of the item applies, and only those that add up: a number that is added or multiplied, a speed
  * that is cut, or what happens each turn (two copies would roll the damage and the save twice).
  */
@@ -30,20 +31,28 @@ export function countsTwice(effect, own = effect?.flags?.jjk5e ?? {}) {
     || !/\.traits\.(ci|di|dr|dv|dm\.bypasses|languages)/.test(c.key) && !/(advantage|disadvantage|grants|\.fail\.)/.test(c.key) && ADDS.has(c.type ?? c.mode));
 }
 
-export function connectRenewals({ MODULE_ID: ID, onHook, reportError, originItem }) {
-  /** The effect of the item that an activity applies, or null: what the module itself puts on a creature keeps its own rules. */
+/** What the effect that stays takes from the one that would have been added (pure on data). */
+const TAKEN = ["system", "changes", "duration", "start", "statuses", "origin", "img", "tint", "description", "flags"];
+export const renewed = (data) => ({ ...Object.fromEntries(TAKEN.filter((key) => data[key] !== undefined && data[key] !== null).map((key) => [key, data[key]])), disabled: false });
+
+export function connectRenewals({ MODULE_ID: ID, reportError, originItem }) {
+  /** Whether an activity of the item applies an effect of that name: what the module itself puts on a creature keeps its own rules. */
   const applied = (item, name) => {
     const own = [...(item?.effects ?? [])].find((e) => !e.transfer && e.name === name);
-    return own && [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))].some((a) => (a.effects ?? []).some((x) => (x._id ?? x.effect?.id) === own.id)) ? own : null;
+    return !!own && [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))].some((a) => (a.effects ?? []).some((x) => (x._id ?? x.effect?.id) === own.id));
   };
-  onHook("createActiveEffect", async (effect, options, userId) => {
+  /** An effect held by concentration goes with it: the old one may already be on its way out. */
+  const held = (effect) => !!(effect.system?.origin?.effect || effect.flags?.dnd5e?.dependentOn || /\.ActiveEffect\.[^.]+$/.test(String(effect.origin ?? "")));
+  function renew(effect, _data, options) {
     const actor = effect?.parent;
-    if (userId !== game.user?.id || actor?.documentName !== "Actor" || effect.transfer || options?.jjkRewind || options?.isUndo) return;
+    if (actor?.documentName !== "Actor" || effect.transfer || options?.jjkRewind || options?.isUndo || options?.keepId || held(effect)) return true;
     const item = originItem(effect);
-    if (!item?.flags?.[ID] || !countsTwice(effect) || !applied(item, effect.name)) return;
-    const before = [...actor.effects].filter((e) => e.id !== effect.id && !e.transfer && e.name === effect.name && originItem(e)?.actor === item.actor && originItem(e)?.flags?.[ID]);
-    if (!before.length) return;
-    try { await actor.deleteEmbeddedDocuments("ActiveEffect", before.map((e) => e.id), { existing: "effect-stacking", jjkRenewed: item.uuid }); }
-    catch (err) { reportError("renew effect", err); }
-  }, { priority: 40, label: "renew effect" });
+    if (!item?.flags?.[ID] || !countsTwice(effect) || !applied(item, effect.name)) return true;
+    const there = [...actor.effects].find((e) => !e.transfer && !held(e) && e.name === effect.name && originItem(e)?.actor === item.actor && originItem(e)?.flags?.[ID]);
+    if (!there) return true;
+    there.update(renewed(effect.toObject()), { jjkRenewed: item.uuid }).catch((err) => reportError("renew effect", err));
+    return false;
+  }
+  // Last of all: the hooks that fill in the numbers of its caster are registered when the game is ready.
+  Hooks.once("ready", () => setTimeout(() => Hooks.on("preCreateActiveEffect", (...args) => { try { return renew(...args); } catch (err) { reportError("renew effect", err); return true; } }), 0));
 }

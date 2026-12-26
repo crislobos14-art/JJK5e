@@ -35,9 +35,8 @@ test("Two activities that give the same effect, and two rounds of the same condi
 });
 
 test("What the manual says that adds up still does", { skip }, () => {
-  const out = go(`const count = (x, n) => x.effects.filter(f => f.name === n).length; const [a, e] = kit("Projection Sorcery"); for (let i = 0; i < 3; i++) { await use(act(a, "Acceleration", "Consecutive")); await later(3000); }
-    const [b, f] = kit("Fa Jin"); for (let i = 0; i < 2; i++) { await use(act(b, "Store and Release", "Spend charges: +1 damage")); await later(3000); }
-    const [c, g] = kit("Fate"); const h = addTarget(w, { name: "Other", hp: 100 }); w.foundryExtra.placeToken(h, { x: 1200, y: 1000, disposition: -1 }); return { speed: count(a, "Acceleration +10 ft"), dice: count(b, "+1 damage die each") };`);
+  const out = both(`const count = (x, n) => x.effects.filter(f => f.name === n).length; const [a, e] = kit("Projection Sorcery"); for (let i = 0; i < 3; i++) { await use(act(a, "Acceleration", "Consecutive")); await later(3000); }
+    const [b, f] = kit("Fa Jin"); for (let i = 0; i < 2; i++) { await use(act(b, "Store and Release", "Spend charges: +1 damage")); await later(3000); } return { speed: count(a, "Acceleration +10 ft"), dice: count(b, "+1 damage die each") };`);
   assert.deepEqual(out, { speed: 3, dice: 2 });
 });
 
@@ -151,4 +150,55 @@ test("Old characters: Update automations twice gives the same sheet, keeps what 
       const mine = a.items.find(i => i.name === "Table item"); rows[letter] = [first === wanted.length, second, one === shape(), before[0] === (a.items.size ?? [...a.items].length), before[1] === spent(), mine?.flags.mine.yes && mine.effects.map(e => e.name).join(), a.flags.jjk5e.limbs.rarm, a.flags.jjk5e.breakthroughs, first, wanted.length]; }
     return rows;`);
   for (const [letter, row] of Object.entries(out)) assert.deepEqual(row.slice(0, 8), [true, 0, true, true, true, "Mine", "lost", 2], `${letter}: ${JSON.stringify(row)}`);
+});
+
+/* ---- what the independent review of 3.58 found ---- */
+test("Two uses that share an effect: undone in either order, the effect stays until both are", { skip }, () => {
+  const out = go(`const [a] = kit("Cursed Transmutation", [], { ce: 60 }), at = act(a, "Chemical Formulae", "Harden"), n = () => a.effects.filter(x => x.name === "Harden").length, res = {};
+    for (const order of ["newest", "oldest"]) { await use(at); await calm(10); await later(4000); await use(at); await calm(10); let c = cards(a).slice(-2); if (order === "newest") c = c.reverse(); const seen = [n()]; for (const x of c) { await undo(x); await calm(10); seen.push(n()); } res[order] = seen; await later(30000); } return { ...res, ce: ce(a) };`);
+  assert.deepEqual(out, { newest: [1, 1, 0], oldest: [1, 1, 0], ce: 60 });
+});
+
+test("Renewing an effect is not its end: no lethargy, no broken circuit, no unsealed tool, nobody thrown out of a shadow", { skip }, () => {
+  const out = go(`const res = {}; const twice = async (at, first = []) => { dice(...first); await use(at); await calm(15); await later(4000); dice(...first); await use(at); await calm(20); };
+    { const [a] = kit("", ["Prime Time"]); await twice([...a.items.find(i => i.name === "Prime Time").system.activities.values()].find(x => x.name.startsWith("Extra"))); res.prime = names(a); }
+    { const [a] = kit("Cursed Circuitry", ["Maximum: Overclock"]); w.foundryExtra.target(a); await use(act(a, "Circuit", "Circuit on yourself")); await calm(10); await twice(act(a, "Maximum: Overclock", "Overclock")); res.circuit = names(a); }
+    { const [a, e] = kit("Technique Extermination", undefined, { level: 18 }); const [tool] = await e.createEmbeddedDocuments("Item", [structuredClone(docs("equipment").find(d => d.type === "weapon" && d.flags?.jjk5e?.grade))]); await twice(act(a, "Extinguishment", "Action (2 CE)"), [1, 1, 1, 1, 1, 1]); res.sealed = [names(e), !!tool.flags.jjk5e.sealedTool]; }
+    { const [a, e] = kit("Ten Shadows"); await twice(act(a, "Shadow Manipulation", "Trap in your shadow (2 CE): Acro"), [1, 1, 1, 1]); res.trap = [names(e), tokenOf(e).x, tokenOf(e).y]; } return res;`);
+  assert.deepEqual(out, { prime: ["Prime Time"], circuit: ["Circuit", "Overclock"], sealed: [["Extinguished"], true], trap: [["Trapped in a shadow"], 1100, 1000] });
+});
+
+const RCT = '["Reverse Cursed Technique", "Reverse Cursed Technique (Healing Pool)"]';
+test("A use of RCT belongs to no other card: undoing the technique before it leaves the healing, the limb and the pool", { skip }, () => {
+  const out = both(`const res = []; for (const wait of [0, 5000]) { const [a] = kit("Shrine", ${RCT}, { level: 6, hp: 300 }), pool = a.items.find(i => /Healing Pool/.test(i.name)); await a.update({ "system.attributes.hp.value": 60 }); await pool.update({ "system.uses.spent": 50 }); await api.setLimb(a, "rarm", "lost", { cause: "physical" });
+    await use(act(a, "Dismantle", "")); await calm(4); await later(wait); await api.rct.treat(a, { hp: 1, limbs: ["rarm"] }); await calm(6); const c = cards(a)[0]; await undo(c, api.rewind.lines(c.id).filter(l => !l.key.includes("hp")).map(l => l.key)); await calm(10); res.push([hp(a), pool.system.uses.spent, a.flags.jjk5e.limbs.rarm]); } return res;`);
+  assert.deepEqual(out, [[70, 80, "ok"], [70, 80, "ok"]]);
+});
+
+test("RCT in a fight that is not on screen still takes the bonus action, once, and its undo gives it back", { skip }, () => {
+  for (const player of [false, true]) assert.deepEqual(go(`const [a, e] = kit("Shrine", ${RCT}, { level: 6, hp: 300 }); await a.update({ "system.attributes.hp.value": 60 }); const c1 = await w.startCombat(a, e), [x, y] = ["X", "Y"].map(name => addTarget(w, { name, hp: 50 })), c2 = await w.startCombat(x, y); await calm(8); w.context.game.combats = [c1, c2]; const s = [api.rct.how(a)];
+    for (let i = 0; i < 3; i++) { s.push(await api.rct.treat(a, { hp: 1 })); await calm(8); } s.push(ce(a), hp(a), api.rct.how(a)); await api.undoLastCE(a); await calm(10); s.push(hp(a), api.rct.how(a)); return s;`, true, player), ["bonus", 10, false, false, 499, 70, null, 60, "bonus"], `player: ${player}`);
+});
+
+test("A hit opens the reaction of RCT, never another bonus action from the sheet; an undone reaction can be used again", { skip }, () => {
+  const out = both(`const [a, e] = kit("Shrine", ${RCT}, { level: 6, hp: 300 }); await a.update({ "system.attributes.hp.value": 100 }); const c = await w.startCombat(e, a); await calm(); const [bonus, reaction] = [...a.items.find(i => /Healing Pool/.test(i.name)).system.activities.values()], s = [], hit = async () => { await a.applyDamage([{ value: 20, type: "fire" }]); await calm(6); }; w.foundryExtra.target();
+    await hit(); s.push(!!(await use(bonus)), await api.rct.treat(a, { hp: 1 })); await calm(6); s.push(api.rct.how(a)); await api.undoLastCE(a); await calm(10); s.push(api.rct.how(a), !!(await use(reaction)), api.rct.how(a));
+    await c.next(); await calm(8); s.push(!!(await use(bonus))); await hit(); s.push(!!(await use(bonus))); return s;`);
+  assert.deepEqual(out, [false, 10, null, "reaction", true, null, true, false]);
+});
+
+test("When the healing of a use of RCT is refused, the limb keeps its effect as well as its state", { skip }, () => {
+  const out = both(`const [a] = kit("Shrine", ${RCT}, { level: 10 }); await api.setLimb(a, "rarm", "lost", { cause: "physical" }); await a.update({ "system.attributes.hp.value": 50 }); await calm(); w.Hooks.on("dnd5e.preApplyDamage", () => false);
+    const r = await api.rct.treat(a, { hp: 1, limbs: ["rarm"] }); await calm(10); return [r, a.flags.jjk5e.limbs.rarm, names(a), ce(a), hp(a)];`);
+  assert.deepEqual(out, [false, "lost", ["Right Arm: Lost"], 500, 50]);
+});
+
+test("The last piece of Cursed Shot Ammunition waits for its reaction, and goes with the turn or with the second attack", { skip }, () => {
+  const out = go(`const res = []; for (const answers of [true, false]) { const [a, e] = kit("Shrine", [feat("Cursed Shot Ammunition")], { level: 6 }); const ammo = a.items.find(i => i.name === "Cursed Shot Ammunition"); await ammo.update({ "system.quantity": 1 }); const [bow] = await a.createEmbeddedDocuments("Item", [blade("Bow", "simpleR", 6)]); await bow.setFlag("dnd5e", "last", { swingswingswing1: { ammunition: ammo.id } });
+    const c = await w.startCombat(a, e); await calm(); w.foundryExtra.target(e); dice(2, 4); await use(bow.system.activities.get("swingswingswing1")); await calm(8); const kept = a.items.get(ammo.id)?.system.quantity; dice(19, 4); const said = answers ? await react("JJKrCKMg9LPOlguH", a) : null; await calm(15); if (!answers) { await c.next(); await calm(10); } res.push([kept, said, !!a.items.get(ammo.id), hp(e) < 900]); await c.end(); } return res;`);
+  assert.deepEqual(out, [[0, "used", false, true], [0, null, false, false]]);
+});
+
+test("A sealed tool stays sealed for a use whose activity has no id", { skip }, () => {
+  assert.deepEqual(go(`const [a] = kit("Shrine"); const [it] = await a.createEmbeddedDocuments("Item", [{ name: "Tool", type: "feat", flags: { jjk5e: { sealedTool: { effect: "x" } } } }]); return [w.Hooks.call("dnd5e.preUseActivity", { item: it, actor: a, type: "utility", name: "Improvised" }, {}, {}, {})];`), [false]);
 });

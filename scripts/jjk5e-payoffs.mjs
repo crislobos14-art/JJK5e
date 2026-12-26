@@ -256,7 +256,7 @@ export function connectPayoffs(d) {
     for (const item of [...actor.items]) if (flags(item).sealedTool?.effect === effect.uuid) await unseal(item, !!options?.jjkRewind);
   });
   // A sealed tool is an ordinary weapon or armor: it still hits, and nothing else of it works.
-  onHook("dnd5e.preUseActivity", (activity) => (flags(activity?.item).sealedTool && !(activity.item.type === "weapon" && activity.type === "attack" && !Number(flags(activity.item).ceCosts?.[activity.id])) ? refuse("Payoff.IsSealed", { item: activity.item.name }) : undefined), { priority: -92, label: "sealed tool" });
+  onHook("dnd5e.preUseActivity", (activity) => (flags(activity?.item).sealedTool && !(activity.item.type === "weapon" && activity.type === "attack" && !Number(flags(activity.item).ceCosts?.[activity.id])) ? refuse("Payoff.IsSealed", { item: activity.item.name }) : undefined), { priority: -92, label: "sealed tool", anyUse: true });
   Hooks.on("preUpdateItem", quiet("sealed tool", (item, changes, options) => { if (flags(item).sealedTool && !options?.jjkSeal && foundry.utils.getProperty(changes ?? {}, "system.attuned")) { foundry.utils.setProperty(changes, "system.attuned", false); refuse("Payoff.IsSealed", { item: item.name }); } }));
   /** The user says which tool; its grade makes the save harder. */
   before("jjkTool", (activity) => !!own(activity, "sealsTool"), async (activity) => {
