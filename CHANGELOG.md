@@ -1,4 +1,20 @@
 # Changelog
+## 3.57.1 - Damage rules work with Midi-QOL, and Chanting helps one use
+
+**Damage with Midi-QOL**
+- Midi-QOL calculates a hit before it says which activity it comes from. Every rule that asks where the damage comes from did nothing: Unblockable Blows, Crippling Strikes, Chanting against resistances, Elemental Adept, Poisoner, Scarlet Rot, Eternal Flames, the claws of Dark Claw, Musical Climax, Uzumaki, Cleave, Cursed Energy Trait Mastery, quenched flames, damage that only hits the ground, structures, God of War, Power Inversion, healing that hurts and damage that a success avoids. The module now reads the card of the use. This was also missing in earlier versions.
+- What a rule leaves for later now reaches the GM's client when a player attacks: the share of Linked Suffering, the hit that Maximum: Antithesis gives back, and Take the Hit, Weapon Clash and Critical Saves, which are used up once.
+- Killer Pain is added once to a hit when Midi-QOL calculates each kind of damage on its own.
+- The rules for objects read the damage dice and never the attack roll of the same card.
+
+**Corrections**
+- Linked Suffering halves the damage in dnd5e's own cards too. The other end took its half, but the one hurt lost all of it.
+- Chanting helps the first use only. A second use within three minutes also passed the resistances.
+- Chanting a technique that needs concentration no longer charges its cursed energy twice.
+
+**Tests**
+- The emulator calculates and applies damage as Midi-QOL 14.7 and dnd5e 6.1 do. Eight tests that passed before failed with it, and pass again with these corrections.
+
 ## 3.57.0 - Reactions: offered at their moment, in one place, and applied to what called them
 
 **One place for reactions**

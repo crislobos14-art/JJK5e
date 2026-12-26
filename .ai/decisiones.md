@@ -881,3 +881,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Joint Bankruptcy: el manual no dice cuántas tiradas hace cada criatura ni cuándo. Las tiradas quedan en la mesa y el módulo aplica el resultado.
 - Los datos que viajan en el uso de una actividad no llevan UUID como clave: Foundry parte las claves con puntos.
 - `jjkCause` y `jjkWas` en una operación sobre un objeto dicen qué uso la causó y qué había antes. Con eso, deshacer el uso lo devuelve.
+
+## 3.57.1 · Damage rules with Midi-QOL
+- Midi-QOL calcula el daño en el cliente que ataca, con `midi.itemCardUuid` y sin `originatingMessage`. El cliente del DJ lo aplica sin volver a calcular. `nameDamageCard` (jjk5e.js) pone el mensaje en las opciones, no enumerable, antes que cualquier otra regla del módulo.
+- Lo que una regla de `dnd5e.preCalculateDamage` o `dnd5e.calculateDamage` deje para `dnd5e.applyDamage` va en una clave propia de `options`, en filas con `of: actor.uuid`. Un `WeakMap` por opciones o un `Map` del módulo no llega al otro cliente.
+- Quien cambie los valores en `dnd5e.calculateDamage` tiene que cambiar también `damages.amount`: dnd5e aplica esa suma.
+- La tarjeta de Midi guarda todas las tiradas del uso. Para leer dados de daño hay que filtrar por el tipo de la tirada.
+- El emulador imita ese reparto. Una prueba que necesite recalcular al aplicar está mal planteada.

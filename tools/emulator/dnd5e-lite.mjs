@@ -879,6 +879,9 @@ export function installDnd5e(env) {
       d.active.multiplier = m;
       d.value = Math.floor(num(d.value) * m);
     }
+    // dnd5e adds the list up before this hook: whoever changes a value there has to change the sum too.
+    damages.temp = damages.reduce((n, d) => n + (d.type === "temphp" ? num(d.value) : 0), 0);
+    damages.amount = damages.reduce((n, d) => n + (d.type === "temphp" ? 0 : d.type === "healing" ? -num(d.value) : num(d.value)), 0);
     Hooks.callAll("dnd5e.calculateDamage", this, damages, options);
     return damages;
   };
@@ -890,12 +893,7 @@ export function installDnd5e(env) {
     }
     damages = this.calculateDamage(damages.map((d) => ({ ...d, properties: asSet(d.properties) })), options);
     if (!damages) return this;
-    let amount = 0, temp = 0;
-    for (const d of damages) {
-      if (d.type === "temphp") temp += num(d.value);
-      else if (d.type === "healing") amount -= num(d.value);
-      else amount += num(d.value);
-    }
+    const { amount, temp } = damages;
     const deltaTemp = amount > 0 ? Math.min(num(hp.temp), amount) : 0;
     // The derived HP of dnd5e never pass the effective maximum (AttributesFields.prepareHitPoints): damage starts from there.
     const top = Math.max(num(hp.effectiveMax ?? hp.max), 0), from = Math.min(num(hp.value), top);

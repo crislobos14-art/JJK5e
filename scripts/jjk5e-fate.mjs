@@ -33,6 +33,8 @@ export function keepDamages(damages, keep, healing) {
   const hurt = damages.filter((d) => !healing.has(d.type) && Number(d.value) > 0), total = hurt.reduce((n, d) => n + Number(d.value), 0);
   let left = keep;
   hurt.forEach((d, i) => { const value = i === hurt.length - 1 ? left : Math.floor(Number(d.value) * keep / total); d.value = value; left -= value; });
+  // dnd5e applies the sum it made before the hook, not the list.
+  if (Number.isFinite(damages.amount)) damages.amount = Math.trunc(damages.amount - total + keep);
   return total;
 }
 /** What the natural d20 of one makes of the other's next one. Pure. */
@@ -205,20 +207,24 @@ export function connectFate(d) {
   };
 
   /* ---- Linked Suffering: the hurt one takes half and the other end the rest ---- */
-  const SHARES = new WeakMap();
+  // Midi calculates on the client of whoever attacks and the GM's applies a copy of the options: the shares have to travel on them.
+  const FIRST = new Map();
   Hooks.on("dnd5e.calculateDamage", quiet("linked suffering", (actor, damages, options) => {
     if (!options || !Array.isArray(damages) || options.jjkFateShare || options.midiUndo || options.only === "healing") return;
     const others = [...new Map(threads(actor, "suffering").flatMap(linkedTo).map((a) => [a.uuid, a])).values()];
     const total = damages.reduce((n, x) => n + (healing.has(x.type) ? 0 : Math.max(0, Number(x.value) || 0)), 0), { keep, shares } = splitSuffering(total, others.length);
-    const rows = SHARES.get(options) ?? new Map();
-    rows.delete(actor.uuid);
-    if (shares.length) { keepDamages(damages, keep, healing); rows.set(actor.uuid, others.map((a, i) => ({ uuid: a.uuid, amount: shares[i] })).filter((r) => r.amount)); }
-    SHARES.set(options, rows);
+    // One calculation per category: Midi keeps the options of the first one only.
+    const part = damages.find((x) => x.midiCategory)?.midiCategory, key = `${options.midi?.itemCardUuid}|${actor.uuid}`, more = !!part && part !== "defaultDamage" && !damages.some((x) => x.midiCategory === "defaultDamage");
+    const kept = (more && FIRST.get(key)) || options, rows = (kept.jjkFateRows ?? []).filter((r) => r.of !== actor.uuid || kept !== options);
+    if (options.midi?.itemCardUuid && !more) { FIRST.set(key, options); if (FIRST.size > 40) FIRST.delete(FIRST.keys().next().value); }
+    if (shares.length && total > 0) { keepDamages(damages, keep, healing); rows.push(...others.map((a, i) => ({ of: actor.uuid, uuid: a.uuid, amount: shares[i] })).filter((r) => r.amount)); }
+    if (rows.length) kept.jjkFateRows = rows;
+    else delete kept.jjkFateRows;
   }));
   Hooks.on("dnd5e.applyDamage", quiet("linked suffering", (actor, _amount, options) => {
-    const rows = SHARES.get(options)?.get(actor.uuid);
-    if (!rows?.length || options.midiUndo) return;
-    SHARES.get(options).delete(actor.uuid);
+    const rows = (options?.jjkFateRows ?? []).filter((r) => r.of === actor.uuid).map(({ uuid, amount }) => ({ uuid, amount }));
+    if (!rows.length || options.midiUndo) return;
+    options.jjkFateRows = options.jjkFateRows.filter((r) => r.of !== actor.uuid);
     viaTech("fateShare", { actorUuid: actor.uuid, rows })?.catch?.((err) => reportError("linked suffering", err));
   }));
   GM_EXTRA.fateShare = async ({ actorUuid, rows = [] }) => {

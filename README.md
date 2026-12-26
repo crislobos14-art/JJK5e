@@ -512,6 +512,9 @@ Version 3.55 adds a map picker for teleports and short moves, areas that hurt by
 Version 3.56 adds feats that check their requirements and repetitions, pacts and constraints chosen from their tables, and nine feats that now work.
 
 Version 3.57 adds reactions offered at their moment in one card and one window, applied to the attack, save or damage that called them. It also makes about 20 traits work whose button only spent energy.
+
+Version 3.57.1 makes the damage rules work with Midi-QOL: ignored resistances, doubled blows, shared damage and the rest that depend on what the hit comes from.
+
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33
