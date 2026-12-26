@@ -14,8 +14,8 @@ import { domainAttackImbued } from "./jjk5e-creator.mjs";
 import { qol } from "./jjk5e-updates.mjs";
 import { animateDomainClash } from "./jjk5e-animations.mjs";
 
-let GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, log, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281;
-export function linkDomainField(d) { ({ GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, log, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281 } = d); }
+let GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281;
+export function linkDomainField(d) { ({ GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281 } = d); }
 
 export const DOMAIN_QUERY = `${MODULE_ID}.domainAuthority`;
 
@@ -623,7 +623,7 @@ export async function syncClashZones(scene) {
       }
       continue;
     }
-    try { await scene.createEmbeddedDocuments("Region", [data]); } catch (err) { log("clash region failed", err); }
+    try { await scene.createEmbeddedDocuments("Region", [data]); } catch (err) { console.error(`${MODULE_ID} | clash region failed`, err); }
   }
   return removed;
 }

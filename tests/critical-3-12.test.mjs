@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createEnv } from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
+// Failures that this file makes on purpose.
+expectErrors(/simulated write failure/);
 import { explain, automationDetail } from "../scripts/jjk-technique-guide.mjs";
 
 const docs=pack=>JSON.parse(readFileSync(new URL("../data/jjk5e-"+pack+".json",import.meta.url),"utf8")).documents;

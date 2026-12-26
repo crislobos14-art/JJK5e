@@ -1,4 +1,27 @@
 # Changelog
+## 3.57.2 - Reverse Cursed Technique: actions, touch and injuries
+
+**Reverse Cursed Technique**
+- Limbs and Soul Damage follow the same rules as hit points. Each treatment is a use of RCT: the bonus action of your turn, a free use, or the reaction to a hit of this turn. Before, a limb could grow back out of turn and after every use was spent.
+- One use can treat several limbs, and hit points with them, up to your Cursed Energy modifier. It takes one action.
+- If a write fails, the energy, the pool, the limbs, their causes and the action all come back.
+- Undoing the energy of a use of RCT takes back the whole use: its healing, its pool and its action. Damage taken since stays. Before, only the energy came back.
+- Free uses of RCT stay spent after a reload.
+- Healing by touch needs a measured distance. If Midi-QOL has none, the shapes on the scene decide, with squares, hexagons, no grid, feet or metres. If nothing can be measured, or the healer has no token, the GM is asked. Before, that healed without asking.
+- The receipt also says where the RCT comes from, what action it took and what the pool lost.
+
+**Injuries**
+- Each limb keeps what broke or took it. A limb that Soul Damage took never grows back, whatever your Soul Awareness; level 6 only gives back maximum hit points (V.6, Soul Damage).
+- For a limb of an older character the GM is asked once, and can correct the answer in the Body tab.
+
+**Corrections**
+- An activity without an id no longer starts rules that its item does not have. In the worst case it opened the user's domain.
+- An improvised damage roll no longer fails while a domain is open or a technique is primed.
+- Seven errors that were hidden now reach the module's diagnostics.
+
+**Tests**
+- A test file now fails when the module catches an error that nobody expected, even if every assertion passes.
+
 ## 3.57.1 - Damage rules work with Midi-QOL, and Chanting helps one use
 
 **Damage with Midi-QOL**

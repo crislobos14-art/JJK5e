@@ -22,7 +22,7 @@ function registry() {
 /** Named priorities. Gates (checks that may cancel a use) run before anything that costs or changes state. */
 export const HOOK_PRIORITY = Object.freeze({ gate: -100, normal: 0, late: 100 });
 
-export function onHook(event, fn, { priority = HOOK_PRIORITY.normal, label = "" } = {}) {
+export function onHook(event, fn, { priority = HOOK_PRIORITY.normal, label = "", anyUse = false } = {}) {
   const bus = registry();
   let entry = bus.get(event);
   if (!entry) {
@@ -30,7 +30,7 @@ export function onHook(event, fn, { priority = HOOK_PRIORITY.normal, label = "" 
     bus.set(event, entry);
     globalThis.Hooks.on(event, (...args) => dispatchHook(event, entry, args));
   }
-  entry.handlers.push({ fn, priority: Number(priority) || 0, seq: entry.seq++, label });
+  entry.handlers.push({ fn, priority: Number(priority) || 0, seq: entry.seq++, label, anyUse });
   entry.handlers.sort((a, b) => a.priority - b.priority || a.seq - b.seq);
   return fn;
 }
@@ -48,8 +48,16 @@ export function hookOrder(event) {
   return (registry().get(event)?.handlers ?? []).map(({ priority, seq, label, fn }) => ({ priority, seq, label: label || fn.name || "" }));
 }
 
+/**
+ * Uses of an activity. Every real one has an id; what another module makes up on the fly may not, and then «the activity of this rule is
+ * the one used» compares nothing with nothing and is true: a rule that the item does not have would run. A handler that only looks at the
+ * item says `anyUse`.
+ */
+const USES = new Set(["dnd5e.preUseActivity", "dnd5e.postUseActivity"]);
+
 function dispatchHook(event, entry, args) {
-  const handlers = [...entry.handlers];
+  const nameless = USES.has(event) && !args[0]?.id;
+  const handlers = entry.handlers.filter((h) => !nameless || h.anyUse);
   const pending = [];
   let error = null;
   for (const { fn } of handlers) {

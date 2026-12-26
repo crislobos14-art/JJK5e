@@ -888,3 +888,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Quien cambie los valores en `dnd5e.calculateDamage` tiene que cambiar también `damages.amount`: dnd5e aplica esa suma.
 - La tarjeta de Midi guarda todas las tiradas del uso. Para leer dados de daño hay que filtrar por el tipo de la tirada.
 - El emulador imita ese reparto. Una prueba que necesite recalcular al aplicar está mal planteada.
+
+## 3.57.2 · RCT, injuries and caught errors
+- Todo tratamiento (PG, extremidad, Soul Damage) es un uso de RCT. `rctHow` es la única que decide qué acción toma: `none`, `free`, `bonus`, `reaction` o `null`. El cliente manda lo que vio y el DJ lo comprueba otra vez dentro de la cola del actor.
+- `flags.jjk5e.limbCauses` guarda la causa por extremidad, aparte de `limbs`, que no cambia de formato. Sin causa anotada no se bloquea ni se decide: se pregunta al DJ.
+- Una extremidad arrancada por Soul Damage no se regenera nunca. Soul Awareness 6 solo devuelve PG máximos.
+- `rctReach` tiene tres respuestas. «unknown» no cura: pregunta al DJ.
+- El bus de hooks no pasa a las reglas un uso cuya actividad no tiene id, salvo a quien pide `anyUse`.
+- Las pruebas vigilan lo que el módulo captura y escribe en la consola. Un fallo provocado se declara con `expectErrors` o `{ expect }`.

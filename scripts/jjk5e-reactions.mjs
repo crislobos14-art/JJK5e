@@ -32,7 +32,7 @@ export function shortName(label, item) {
 }
 
 export function connectReactions(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, deciders, actorToken, tokenDocs, feetBetween, liveWard, baseName, originActor, cards, rewind, midiActive } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, deciders, actorToken, tokenDocs, feetBetween, liveWard, baseName, originActor, cards, rewind } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor ?? null, docOf = (token) => token?.document ?? token;
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };

@@ -49,7 +49,7 @@ export function insideArea(area, point, pxPerFoot = 1) {
 }
 
 export function connectPlaces(d) {
-  const { MODULE_ID: ID, t, esc, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, insideDomain, levelOf } = d;
+  const { MODULE_ID: ID, t, esc, onHook, reportError, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, levelOf } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return null; };
   const sizeOf = (token) => { const size = Number(token.parent?.grid?.size) || 100; return { w: (Number(token.width) || 1) * size, h: (Number(token.height) || 1) * size }; };

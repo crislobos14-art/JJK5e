@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { createEnv } from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
+// Failures that this file makes on purpose.
+expectErrors(/Foundry rejected placement/, /Token update timed out/);
 
 const sourceItem = (filename) => JSON.parse(fs.readFileSync(new URL(`../src/packs/jjk5e-techniques/${filename}.json`, import.meta.url), "utf8"));
 const oneManArmy = sourceItem("one-man-army_BTUW78kwj863OxX0");

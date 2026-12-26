@@ -204,7 +204,7 @@ export function connectStanding(d) {
   onHook("dnd5e.preUseActivity", (activity, usage) => {
     const caster = actorOf(activity), rules = caster?.isOwner ? rulesOf(caster) : null;
     if (!rules) return;
-    if (rules.count?.activity === activity.id && !summonsIn(caster, rules.count.name)) { ui.notifications.warn(t("Standing.NoSummons", { name: rules.count.name })); return false; }
+    if (rules.count?.activity && rules.count.activity === activity.id && !summonsIn(caster, rules.count.name)) { ui.notifications.warn(t("Standing.NoSummons", { name: rules.count.name })); return false; }
     everyone(activity, usage);
   }, { priority: -40, label: "standing domain" });
   /** «Any Disaster Storms technique you use within your domain targets all creatures within your domain.» */
@@ -222,7 +222,7 @@ export function connectStanding(d) {
   Hooks.on("midi-qol.preTargeting", quiet("standing domain", ({ activity, config } = {}) => { if (activity?.item) everyone(activity, config); }));
   Hooks.on("dnd5e.preRollDamageV2", quiet("standing domain", (config) => {
     const activity = config?.subject, caster = actorOf(activity), rule = rulesOf(caster)?.count;
-    if (rule?.activity === activity?.id && config.rolls?.[0]) config.rolls[0].parts = [`${Math.max(1, summonsIn(caster, rule.name))}${rule.die}`];
+    if (rule?.activity && rule.activity === activity?.id && config.rolls?.[0]) config.rolls[0].parts = [`${Math.max(1, summonsIn(caster, rule.name))}${rule.die}`];
   }));
   GM_EXTRA.domainSenses = async ({ actorUuid, tokens = [] }) => {
     const caster = await fromUuid(actorUuid).catch(() => null), rule = rulesOf(caster)?.senses, item = rule && itemOf(caster), rows = [];
@@ -253,9 +253,9 @@ export function connectStanding(d) {
   TECH_ACTIONS.add("domainJoke");
   onHook("dnd5e.postUseActivity", async (activity) => {
     const caster = actorOf(activity), rules = caster?.isOwner ? rulesOf(caster) : null;
-    if (rules?.senses?.activity === activity?.id) await viaTech("domainSenses", { actorUuid: caster.uuid, tokens: [...(game.user?.targets ?? [])].map((tk) => tk.id) });
+    if (rules?.senses?.activity && rules.senses.activity === activity?.id) await viaTech("domainSenses", { actorUuid: caster.uuid, tokens: [...(game.user?.targets ?? [])].map((tk) => tk.id) });
     if (rules?.modes?.[activity?.id]) await caster.setFlag(ID, "domainMode", { opening: getDomain(caster).openingId, id: activity.id });
-    if (rules?.joke?.activity === activity?.id) {
+    if (rules?.joke?.activity && rules.joke.activity === activity?.id) {
       const rolls = await caster.rollSkill({ skill: "per" }, { configure: false }, {}), total = Number([rolls].flat()[0]?.total);
       if (Number.isFinite(total)) await viaTech("domainJoke", { actorUuid: caster.uuid, total });
     }

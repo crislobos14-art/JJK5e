@@ -151,8 +151,6 @@ export function connectRewind(d) {
     if (!known) return { hp: hpUndone(now, r.change, top), log: null };
     return fit(hpReplay(rows, now, drop, { max }));
   }
-  /** Another effect of the same use had lowered the maximum: it comes back first. */
-  const lowersMax = (record, uuid) => Object.values(record.rows).some((x) => x.lowers && x.actor === uuid);
   const row = (record, key, data) => { record.rows[key] = { ...record.rows[key], ...data }; keep(); };
   /** Changes with a known item whose card is not in the chat yet: dnd5e begins concentration before it creates the card. */
   const EARLY = [];

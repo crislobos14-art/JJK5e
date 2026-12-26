@@ -391,5 +391,5 @@ export function connectLimits(d) {
   };
   TECH_ACTIONS.add("moveSphere");
 
-  return { spent: (actor, activity) => spent(actor, activity).length > 0, extraLeft, throwChoice, piercer, journal };
+  return { spent: (actor, activity) => spent(actor, activity).length > 0, count: (actor, activity) => count(actor, activity.id, activity.item.id), extraLeft, throwChoice, piercer, journal };
 }

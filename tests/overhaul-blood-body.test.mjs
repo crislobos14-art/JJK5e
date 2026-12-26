@@ -30,8 +30,10 @@ test("Crimson Binding holds Large or smaller: a Huge target is not restrained", 
   const fx = byId("s8hzPznLcMB8vsLg").effects.find((e) => e.name.startsWith("Restrained (Crimson"));
   assert.equal(fx.flags.jjk5e.maxSize, "lg");
   // The harness does not run pre-create hooks itself: call the hook the way Foundry does (false cancels).
-  assert.equal(env.Hooks.call("preCreateActiveEffect", { ...structuredClone(fx), parent: huge }), false);
-  assert.notEqual(env.Hooks.call("preCreateActiveEffect", { ...structuredClone(fx), parent: big }), false);
+  // An effect being created is a document: it takes updateSource.
+  const made = (parent) => ({ ...structuredClone(fx), parent, updateSource(changes) { return this.changed = changes; } });
+  assert.equal(env.Hooks.call("preCreateActiveEffect", made(huge)), false);
+  assert.notEqual(env.Hooks.call("preCreateActiveEffect", made(big)), false);
 });
 
 test("Convergence charge: no Midi-only d10 bonus; the module keeps the charge (×2 when charged again)", async () => {

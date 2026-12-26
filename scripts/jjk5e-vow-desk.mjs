@@ -330,7 +330,8 @@ async function vowPunishment(actor) {
     // A limb is lost: roll which one among arms and legs and apply it through the limb system.
     const limb = ["rleg", "lleg", "rarm", "larm"][clamp((await new Roll("1d4").evaluate()).total, 1, 4) - 1];
     line += `: ${t(`Limb.${limb}`)}.`;
-    await setLimb(actor, limb, "lost");
+    // The manual does not say whether a limb that a broken vow takes can grow back: the GM is asked.
+    await setLimb(actor, limb, "lost", { source: L(MISFORTUNES[n - 1]) });
   } else if (n === 3) {
     const s = clamp((await new Roll("1d4").evaluate()).total, 1, 4);
     line += `: ${L(SENSES[s - 1])}.`;

@@ -18,7 +18,7 @@ export function leash(owner, hand, limit) {
 export const bestIgnition = (effects, prof) => effects.map((e) => ({ e, n: Number(/^Ignition \((\d+) CE\)$/.exec(e.name)?.[1]) || 0 })).filter((x) => x.n && x.n <= prof).sort((a, b) => b.n - a.n)[0]?.e ?? null;
 
 export function connectFinishers(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, actorToken, feetBetween, tokenCenter, baseName, originActor, handTokens, isHand, inOwnDomain, limbs, settleLimb } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, actorToken, tokenCenter, baseName, originActor, handTokens, isHand, inOwnDomain, limbs, settleLimb } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
@@ -61,7 +61,7 @@ export function connectFinishers(d) {
     if (on && ignition && !own.length) {
       const best = bestIgnition([...ignition.effects], Number(actor.system?.attributes?.prof) || 0);
       if (!best) return;
-      const { _id, duration, ...data } = best.toObject();
+      const { _id, duration: _duration, ...data } = best.toObject();
       await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, transfer: false, disabled: false, origin: ignition.uuid, flags: { ...(data.flags ?? {}), [ID]: { ...(data.flags?.[ID] ?? {}), heart: true } } })]);
       // Technique Burnout puts out every Ignition when the domain ends; without it, this one goes out here.
     } else if (!on && own.length) await actor.deleteEmbeddedDocuments("ActiveEffect", own.map((e) => e.id));
@@ -99,7 +99,7 @@ export function connectFinishers(d) {
   GM_EXTRA.severLimb = async ({ actorUuid, tokenUuid, limb, damage }) => {
     const actor = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(tokenUuid).catch(() => null))?.actor;
     if (!technique(actor, "Slicing and Severing", "Shrine") || !target || !limbs.some((l) => l.key === limb) || !(Number(damage) > 0)) return false;
-    const done = await settleLimb(target, limb, Number(damage));
+    const done = await settleLimb(target, limb, Number(damage), { cause: "physical", source: "Cleave" });
     await chat(actor, `<p>${t(done ? "Finish.Cut" : "Finish.Holds", { name: esc(target.name), limb: t(`Limb.${limb}`), n: Number(damage) })}</p>`);
     return !!done;
   };

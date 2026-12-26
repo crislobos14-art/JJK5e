@@ -10,7 +10,7 @@
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
 import { turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
-import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
+import { limbCause, limbRestriction, causeAfter, limbPrice, rctPlan, touchGap, withinTouch, soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, domainFits, validateDomainProfile, sceneBarriers } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
 import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, moneyChanges, TOOL_MULT, saleQuote, isAbyssFusion, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, SHIKIGAMI_TOKEN_SIZES, isSummonDispelling, itemSeized277, confiscationOf, amberClawDamage, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, massDecrease, offBeatChangesV6, horizonCheckV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
@@ -35,14 +35,14 @@ import { connectTableRules } from "./jjk5e-table-wiring.mjs";
 import { connectLimits } from "./jjk5e-limit-wiring.mjs";
 import { connectOutput } from "./jjk5e-output-wiring.mjs";
 import { effectSeconds } from "./jjk5e-output-engine.mjs";
-import { mergeTurn } from "./jjk5e-operations.mjs";
+import { mergeTurn, operationAdd, operationOf, turnDelta } from "./jjk5e-operations.mjs";
 import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, summonRules } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { rerollOutcome } from "./jjk5e-table-rules.mjs";
 import { connectMinions } from "./jjk5e-minions.mjs";
-import "./jjk5e-ink-forms.mjs";
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
 import { connectFinishers } from "./jjk5e-finishers.mjs";
 import { connectEncore } from "./jjk5e-encore.mjs";
@@ -4484,7 +4484,7 @@ async function openSessionStats() {
 
 /* ---- Export / import of an actor's JJK data (refinement, vows, diary, domain profile…) ---- */
 const JJK_EXPORT_KEYS = ["refinement", "breakthroughs", "breakthroughLog", "ceAbility", "domainLethal", "customDomainProfile", "vows", "refinementLog",
-  "domainSuperiority", "career", "reputation", "missions", "soulAwareness", "limbs", "school"];
+  "domainSuperiority", "career", "reputation", "missions", "soulAwareness", "limbs", "limbCauses", "school"];
 async function exportJJK(actor) {
   if (!actor?.isOwner) return;
   const data = { module: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? "", actor: actor.name,
@@ -4934,6 +4934,15 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
   if (isRCTOutput(activity) && !rctOutputAvailable(actor, usageConfig)) return false;
+  const patient=actor && poolHealActivity(activity) && rctTouchSelected(actor,activity) && game.user.targets.size===1 ? [...game.user.targets][0] : null;
+  if (patient && rctReach(actor,patient)==="unknown" && !touchAllowed(actor,patient.actor)) {
+    askTouch(actor,patient.actor).catch(err=>reportError("RCT touch",err));
+    return false;
+  }
+  if (actor && poolHealActivity(activity) && activity.id===RCT_POOL_ACTIVITIES[0] && !rctHow(actor)) {
+    ui.notifications.warn(t("RCT.NoAction"));
+    return false;
+  }
   if (actor && poolHealActivity(activity) && (!rctRecipientAllowed(actor,activity) ||
       (rctFreeUse(activity) && !rctFreeLeft(actor)) || 1+Number(usageConfig?.scaling??0)>rctTreatmentLimit(actor))) {
     ui.notifications.warn(t("RCT.Unavailable"));
@@ -5243,12 +5252,13 @@ function limbThreshold(actor, limb) {
   return con * characterLevel(actor) * limb.mult + (claws ? 40 : 0);
 }
 
-async function setLimb(actor, key, status) {
+/** `why`: { cause: "physical" | "soul", source, item }. Without it the GM is asked before the limb can grow back. */
+async function setLimb(actor, key, status, why = null) {
   const limb = LIMBS.find((l) => l.key === key);
   if (!actor?.isOwner || !limb || !["ok", "broken", "lost"].includes(status)) return;
-  const limbs = { ...(actor.getFlag(MODULE_ID, "limbs") ?? {}) };
+  const limbs = { ...(actor.getFlag(MODULE_ID, "limbs") ?? {}) }, before = limbs[key] ?? "ok";
   limbs[key] = status;
-  await actor.setFlag(MODULE_ID, "limbs", limbs);
+  await writeLimbs(actor, limbs, causeAfter(actor.getFlag(MODULE_ID, "limbCauses"), key, before, status, why && { at: game.time?.worldTime, ...why }), key);
   if (status === "ok") return setKindEffect(actor, `limb:${key}`, null);
   const name = `${t(`Limb.${key}`)}: ${t(`Limb.${status}`)}`;
   const data = { name, img: `${ICONS}/limb.svg`, changes: [], statuses: [], description: `<p>${t(`Limb.Effect.${key}.${status}`)}</p>` };
@@ -5263,8 +5273,14 @@ async function setLimb(actor, key, status) {
   await chat(actor, `<p><strong>${esc(actor.name)}</strong> — ${esc(name)}</p><p>${t(`Limb.Effect.${key}.${status}`)}</p>`);
 }
 
+/** Both flags in one update. A cause that is gone needs its own deletion: Foundry merges objects. */
+async function writeLimbs(actor, limbs, causes, ...gone) {
+  const drop = gone.filter((key) => !causes[key] && actor.getFlag(MODULE_ID, "limbCauses")?.[key]);
+  await actor.update({ [`flags.${MODULE_ID}.limbs`]: limbs, [`flags.${MODULE_ID}.limbCauses`]: { ...causes, ...Object.fromEntries(drop.map((key) => [key, null])) } });
+}
+
 /** What a hit of that size does to a limb: broken at its threshold, lost at twice that. Undefined when it holds. */
-async function settleLimb(actor, key, damage) {
+async function settleLimb(actor, key, damage, why = { cause: "physical" }) {
   const limb = LIMBS.find((l) => l.key === key);
   if (!limb || FINISHERS?.immutable(actor)) return;
   const threshold = limbThreshold(actor, limb);
@@ -5272,13 +5288,13 @@ async function settleLimb(actor, key, damage) {
   return queueCE(actor, async () => {
     const old = actor.getFlag(MODULE_ID, "limbs")?.[limb.key];
     const status = damage >= 2 * threshold ? "lost" : "broken";
-    if (old !== "lost" && old !== status) await setLimb(actor, limb.key, status);
+    if (old !== "lost" && old !== status) await setLimb(actor, limb.key, status, why);
     return { key: limb.key, status: old === "lost" ? old : status };
   });
 }
 
 /** `bare`: the die alone, without drawing from the world's table. */
-async function rollLimb(actor, { damage, limitToLimbs = false, bare = false } = {}) {
+async function rollLimb(actor, { damage, limitToLimbs = false, bare = false, why } = {}) {
   actor = requireActor(actor);
   if (!actor) return;
   const worldTable = game.tables?.find((tb) => tb.flags?.jjk5e?.worldCopy && /limb/i.test(tb.name));
@@ -5293,7 +5309,7 @@ async function rollLimb(actor, { damage, limitToLimbs = false, bare = false } = 
   const limb = LIMBS.find((l) => l.roll === r.total) ?? LIMBS[0];
   await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: `${t("Limb.Roll")}: ${t(`Limb.${limb.key}`)}` });
   if (!actor.isOwner || !Number.isFinite(damage)) return;
-  return settleLimb(actor, limb.key, damage);
+  return settleLimb(actor, limb.key, damage, why);
 }
 
 /* -------------------------------------------- */
@@ -5992,7 +6008,11 @@ function panelHTML(actor, tab = "combat") {
     const st = limbs[l.key] ?? "ok";
     const btn = (s) => `<button type="button" class="${st === s ? "active" : ""}" data-action="limb" data-limb="${l.key}" data-status="${s}">${t(`Limb.${s}`)}</button>`;
     const cell = gm ? `${btn("ok")}${btn("broken")}${btn("lost")}` : `<span class="jjk-chip ${st === "ok" ? "" : "on"}">${t(`Limb.${st}`)}</span>`;
-    return `<tr class="limb-${st}"><td>${t(`Limb.${l.key}`)}</td><td class="num">${limbThreshold(actor, l)}</td>`
+    // What took it decides whether RCT can bring it back: the player reads it, the GM corrects it.
+    const cause = actor.getFlag(MODULE_ID, "limbCauses")?.[l.key], known = limbCause(actor.flags?.[MODULE_ID], l.key);
+    const why = st === "ok" ? "" : gm ? `<div class="jjk-limb-why">${[["physical", "Physical"], ["soul", "Soul"]].map(([id, label]) => `<button type="button" class="${known === id ? "active" : ""}" data-action="limbCause" data-limb="${l.key}" data-cause="${id}" aria-pressed="${known === id}" data-tooltip="${t(`Limb.${label}Note`)}">${t(`Limb.${label}`)}</button>`).join("")}</div>`
+      : `<small class="jjk-limb-why">${t(known === "soul" ? "Limb.Soul" : known ? "Limb.Physical" : "Limb.Unknown")}</small>`;
+    return `<tr class="limb-${st}"><td><b>${t(`Limb.${l.key}`)}</b>${why}${why && cause?.source ? `<small class="jjk-limb-why">${esc(cause.source)}</small>` : ""}</td><td class="num">${limbThreshold(actor, l)}</td>`
       + `<td class="num">${limbThreshold(actor, l) * 2}</td><td class="btns">${cell}</td></tr>`;
   }).join("");
   const soulList = SOUL_ABILITIES.slice(0, soul).map((n) => `<li>${n}</li>`).join("");
@@ -6242,6 +6262,7 @@ const PANEL_ACTIONS = {
   soulDown: (actor) => setSoulAwareness(actor, (Number(actor.getFlag(MODULE_ID, "soulAwareness")) || 0) - 1),
   soulUp: (actor) => setSoulAwareness(actor, (Number(actor.getFlag(MODULE_ID, "soulAwareness")) || 0) + 1),
   limb: (actor, target) => setLimb(actor, target.dataset.limb, target.dataset.status),
+  limbCause: (actor, target) => setLimbCause(actor, target.dataset.limb, target.dataset.cause),
   limbRoll: (actor) => rollLimb(actor),
   summon: (actor, target, root) => summon(actor, root.querySelector("[name=summonName]")?.value,
     root.querySelector("[name=summonCount]")?.valueAsNumber),
@@ -6269,7 +6290,7 @@ const PANEL_ACTIONS = {
 };
 
 // Overrides that only the GM may use (hidden for players and refused if called anyway).
-const GM_PANEL_ACTIONS = new Set(["clearBurnout", "clearZone", "clearBF", "clearSoul", "soulDamage", "roUp", "roDown",
+const GM_PANEL_ACTIONS = new Set(["limbCause", "clearBurnout", "clearZone", "clearBF", "clearSoul", "soulDamage", "roUp", "roDown",
   "soulUp", "soulDown", "limb", "gmRefinement", "gmBreakthrough", "gmCE", "updateAll","engineDiagnostics","restReview","shikigamiReview","advanceMinute"]);
 
 function makePanelClass() {
@@ -6608,6 +6629,54 @@ async function syncRCTStrength(actor) {
   if (Object.keys(update).length) await pool.update(update);
 }
 
+/**
+ * What a use of RCT takes now: "none" outside a fight, "free" for a use without an action, "bonus" for the bonus action of its own
+ * turn, "reaction" for a hit of this turn that it can still answer, or null when it has to wait. V.6: «As a bonus action», «as a
+ * reaction to receiving damage once per round». Hit points, limbs and Soul Damage are all uses of RCT, so they all ask this.
+ */
+function rctHow(actor) {
+  if (techniqueIncapacitated(actor)) return null;
+  const fight = fightOf(actor);
+  if (!fight) return "none";
+  if (fight === game.combat) {
+    if (rctFreeLeft(actor) > 0) return "free";
+    const turn = combatInteractionState(actor);
+    if (turn?.ownTurn && !turn.bonus && actionGate(actor, rctUse(actor, "bonus"))) return "bonus";
+  } else if (fight.combatant?.actor?.uuid === actor.uuid) {
+    // The GM is looking at another fight: what the owner's client saved of this turn.
+    const key = [fight.id, fight.round, fight.turn, fight.combatant.id].join(":"), saved = actor.getFlag(MODULE_ID, "turnState"), turn = saved?.key === key ? saved : {};
+    if (rctFreeUses(actor) > (turn.rctFree || 0)) return "free";
+    if (!turn.bonus && !turn.full) return "bonus";
+  }
+  return rctCanReact(actor) ? "reaction" : null;
+}
+/** The started fight that an actor is in: the one on screen first. Null when it fights nowhere. */
+function fightOf(actor) {
+  const inside = (c) => !!c?.started && (!c.combatants || c.combatant?.actor?.uuid === actor.uuid || [...c.combatants].some((x) => (x?.[1] ?? x)?.actor?.uuid === actor.uuid));
+  return [game.combat, ...(game.combats ?? [])].map((c) => c?.[1] ?? c).find(inside) ?? null;
+}
+const rctUse = (actor, how) => ({ item: rctPoolOf(actor), actor, id: RCT_POOL_ACTIVITIES[how === "reaction" ? 1 : 0], type: "heal",
+  activation: how === "free" ? { type: "special", condition: RCT_FREE_CONDITION } : { type: how === "reaction" ? "reactiondamage" : "bonus" } });
+/** The last hit of each actor, on every client: a reaction to damage answers it during the turn it came in. */
+const RCT_HURT = new Map();
+function rctCanReact(actor) {
+  const turn = reactionTurnKey(), activity = rctUse(actor, "reaction");
+  return !!turn && RCT_HURT.get(actor.uuid) === turn && Number(actor.system?.attributes?.hp?.value) > 0 && !reactionSpent(actor) && !LIMITS?.spent(actor, activity);
+}
+/** Writes on the turn what a use of RCT took. `mirror`: the GM's client wrote the sheet and Midi-QOL's marks, and this one only its memory. */
+async function spendRCTUse(actor, how, { mirror = false } = {}) {
+  if (how === "free") spendRCTFree(actor);
+  if (how === "bonus") recordTurnActivity(rctUse(actor, how), {});
+  if (how === "reaction") { RCT_HURT.delete(actor.uuid); recordReaction(actor); }
+  if (mirror) return;
+  if (how === "reaction") await LIMITS?.count?.(actor, rctUse(actor, how));
+  const state = fightOf(actor) === game.combat ? actionTurn(actor) : null;
+  if (state && ["free", "bonus"].includes(how)) await actor.setFlag(MODULE_ID, "turnState", { ...state });
+  if (!midiActive() || !game.combat?.started) return;
+  try { if (how === "bonus") await globalThis.MidiQOL?.setBonusActionUsed?.(actor); if (how === "reaction") await globalThis.MidiQOL?.setReactionUsed?.(actor); }
+  catch (err) { reportError("RCT action", err); }
+}
+
 function rctFreeLeft(actor) {
   const state = game.combat?.started ? actionTurn(actor) : null;
   return state ? Math.max(0, rctFreeUses(actor) - (state.rctFree || 0)) : 0;
@@ -6659,15 +6728,56 @@ function rctRecipientAllowed(actor, activity) {
   if (!hp || !Number.isFinite(hp.value) || !(Number(hp.max)>0) || Number(hp.value)>=healthMax262(hp)) return false;
   if (bound && bound!==(target.document?.uuid??target.uuid??ally.uuid)) return false;
   if (healingProhibited(ally) || isCursedSpiritBeing(ally)) return false;
-  const tokens=actor.getActiveTokens?.()??[];
-  const controlled=tokens.filter(t=>t.controlled);
-  const source=controlled.length===1?controlled[0]:tokens.length===1?tokens[0]:null;
-  if (!source) return tokens.length===0;
+  const reach=rctReach(actor,target);
+  return reach==="ok" || (reach==="unknown" && touchAllowed(actor,ally));
+}
+/**
+ * «A creature you touch»: "ok", "far", or "unknown" when nobody can measure it. Midi-QOL measures first, walls included; without an answer
+ * the shapes on the scene do. A table without a map, a healer without a token or a number that is not one never pass by themselves.
+ */
+function rctReach(actor, target) {
+  const other=target?.document??target, tokens=actor.getActiveTokens?.()??[], controlled=tokens.filter(t=>t.controlled);
+  if (!other || !target.actor || gone(other)) return "gone";
+  const sources=(controlled.length===1?controlled:tokens).filter(t=>!gone(t.document??t));
+  if (!sources.length) return "unknown";
+  const found=sources.map(source=>touchBetween(source,target));
+  return found.includes("ok") ? "ok" : found.every(x=>x==="far") ? "far" : "unknown";
+}
+const gone = doc => typeof doc?.parent?.tokens?.get==="function" && !!doc.id && !doc.parent.tokens.get(doc.id);
+function touchBetween(source, target) {
   const doc=source.document??source, other=target.document??target;
-  if (!doc.parent?.id || !other.parent?.id) return true;
-  if (doc.parent.id!==other.parent.id || tokenLevelId(doc)!==tokenLevelId(other)) return false;
-  const distance=tokenDistance(source,target);
-  return Number.isNaN(distance) || distance<=(/^m(?:eters?|etres?|etros?)?$/i.test(doc.parent.grid?.units??"") ? 1.524 : 5);
+  if (!doc.parent?.id || !other.parent?.id) return "unknown";
+  if (doc.parent.id!==other.parent.id || tokenLevelId(doc)!==tokenLevelId(other)) return "far";
+  const grid=doc.parent.grid??{}, metric=/^m(?:eters?|etres?|etros?)?$/i.test(grid.units??"");
+  let measured=null;
+  try { measured=globalThis.MidiQOL?.computeDistance?.(asToken(source),asToken(target),{wallsBlock:true}) ?? null; } catch { measured=null; }
+  if (measured===-1) return "far";
+  if (typeof measured==="number" && Number.isFinite(measured) && measured>=0) return measured<=(metric?1.524:5) ? "ok" : "far";
+  const box=d=>({x:d.x,y:d.y,w:(Number(d.width)||0)*(Number(grid.sizeX??grid.size)||0),h:(Number(d.height)||0)*(Number(grid.sizeY??grid.size)||0),elevation:d.elevation});
+  const gap=touchGap(box(doc),box(other),{size:Number(grid.size),distance:Number(grid.distance),square:Number(grid.type??1)===1});
+  if (gap===null) return "unknown";
+  if (!withinTouch(gap,metric)) return "far";
+  // A wall between them, when the canvas can say it.
+  try {
+    const walls=CONFIG.Canvas?.polygonBackends?.move, from=asToken(source)?.center, to=asToken(target)?.center;
+    if (from && to && walls?.testCollision?.(from,to,{type:"move",mode:"any"})) return "far";
+  } catch { /* no canvas */ }
+  return "ok";
+}
+/** What the GM allowed when nothing could be measured: one healer, one creature, two minutes. */
+const TOUCH_ALLOWED = new Map();
+const touchAllowed = (actor, ally) => TOUCH_ALLOWED.get(`${actor.uuid}>${ally?.uuid}`) > nowMs();
+const TOUCH_ASKED = new Set();
+async function askTouch(actor, ally) {
+  const key=`${actor.uuid}>${ally.uuid}`;
+  if (TOUCH_ASKED.has(key)) return;
+  TOUCH_ASKED.add(key);
+  try {
+    ui.notifications.info(t("RCT.TouchAsked", { name: ally.name }));
+    if ((await viaTech("rctTouch", { actorUuid: actor.uuid, targetUuid: ally.uuid })) !== true) return ui.notifications.warn(t("RCT.TouchNo", { name: ally.name }));
+    TOUCH_ALLOWED.set(key, nowMs()+120000);
+    ui.notifications.info(t("RCT.TouchYes", { name: ally.name }));
+  } finally { TOUCH_ASKED.delete(key); }
 }
 function prepareRCTUse(actor,activity) {
   const embedded=actor.items?.get?.(activity.item?.id);
@@ -6741,9 +6851,11 @@ async function finishRCTHealth(actor,activity,usage) {
 /** Who healed whom, how much, what it cost and what is left in which pool. */
 async function rctReceipt(healer, target, hp, activity, usage) {
   if (!(hp > 0)) return;
-  const pool = rctPoolOf(healer), cost = usage ? activityEnergyProfile(healer, activity, usage) : activity;
+  const pool = rctPoolOf(healer), cost = usage ? activityEnergyProfile(healer, activity, usage) : activity, type = String(activity?.activation?.type ?? "");
+  const how = activity?.how ?? (type.startsWith("reaction") ? "reaction" : type === "special" ? "free" : type === "bonus" ? "bonus" : "none");
+  const used = activity?.used ?? rctHealPerCE(healer) * (1 + (Number(usage?.scaling) || 0));
   return chat(healer, `<p>${esc(t(target.uuid === healer.uuid ? "RCT.ReceiptSelf" : "RCT.Receipt", { healer: healer.name, target: target.name, hp, cost: cost?.cost ?? 0,
-    unit: t(cost?.energy === "reverseCE" ? "RCT.UnitReverse" : "RCT.UnitCE"), source: baseName(pool) || "RCT", left: rctRemaining(healer), max: Number(pool?.system?.uses?.max) || 0 }))}</p>`);
+    unit: t(cost?.energy === "reverseCE" ? "RCT.UnitReverse" : "RCT.UnitCE"), source: `${rctSourceLabel(healer)} · ${t("RCT.How." + how)} · ${baseName(pool) || "RCT"} −${used}`, left: rctRemaining(healer), max: rctCapacity(healer, pool) }))}</p>`);
 }
 // Healing by touch reaches its target through dnd5e or Midi-QOL: the card says what it cost.
 const RCT_BEFORE = new WeakMap();
@@ -6773,11 +6885,11 @@ async function promptRCTHealth(actor) {
   if (!actor?.isOwner || rctHealthDialogs.has(actor)) return false;
   rctHealthDialogs.add(actor);
   try {
-    const rows=rctHealOptions(actor), turn=combatInteractionState(actor);
-    if (!rows.length || (turn?.active && (!turn.ownTurn || (turn.bonus && !rows[0].free)))) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
+    const rows=rctHealOptions(actor), how=rctHow(actor);
+    if (!rows.length || !how) { ui.notifications.warn(t(rows.length ? "RCT.NoAction" : "RCT.Unavailable")); return false; }
     const options=rows.map(r=>'<option value="'+r.units+'">+'+r.restored+qol(" HP · "," PG · ")+r.cost+
       (r.energy==="reverseCE"?qol(" reverse CE"," EM inversa"):qol(" CE"," EM"))+qol(" · Pool left "," · Reserva restante ")+r.remaining+'</option>').join("");
-    const summary=esc(rctSourceLabel(actor))+" · "+(rows[0].free?qol("Free action","Acción libre"):qol("Bonus action","Acción adicional"));
+    const summary=esc(rctSourceLabel(actor))+" · "+t("RCT.How."+how);
     const units=Number(await promptField(t("RCT.SelfHeal"),'<p>'+summary+'</p><select name="units">'+options+'</select>',"units"));
     const quote=rows.find(r=>r.units===units);
     if (!quote) return false;
@@ -6788,107 +6900,146 @@ async function promptRCTHealth(actor) {
     }
     const healed=await requestBodyTreatment(actor,"hp",units);
     if (healed===false) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
-    if (healed>0) await rctReceipt(actor,actor,healed,{cost:fresh.cost,energy:fresh.energy});
+    if (healed>0) await rctReceipt(actor,actor,healed,{cost:fresh.cost,energy:fresh.energy,how,used:units*rctHealPerCE(actor)});
     return healed;
   } finally { rctHealthDialogs.delete(actor); }
 }
 
-async function commitBodyTreatment(actor, treatment, units, { free = false } = {}) {
-  if (!actor?.isOwner || !Number.isSafeInteger(units) || units < 1) return false;
+/** The plan of one use from what the panel or another client asks: "hp", "soul", a limb, or "plan" with several of them. */
+function treatmentPlan(actor, treatment, units, plan) {
+  const status = actor.getFlag(MODULE_ID, "limbs") ?? {}, limb = LIMBS.find((part) => part.key === treatment && part.mult === 1);
+  const asked = treatment === "plan" ? { hp: Number(plan?.hp) || 0, limbs: [...(plan?.limbs ?? [])].map(String), soul: Number(plan?.soul) || 0 }
+    : treatment === "hp" ? { hp: units } : treatment === "soul" ? { soul: units } : limb ? { limbs: [treatment] } : null;
+  const made = asked && rctPlan(asked, { per: rctHealPerCE(actor), status, soulDamage: soulInjury(actor).total });
+  if (!made || made.limbs.some((key) => !LIMBS.some((part) => part.key === key && part.mult === 1) || limbRestriction(actor.flags?.[MODULE_ID], key) === "soul")) return null;
+  return treatment === "plan" || made.units === units ? made : null;
+}
+/**
+ * One use of RCT, checked again inside the actor's queue: a request that waited may find another turn, another pool or another injury.
+ * `how` is what the client saw (rctHow); it has to be true here too. Answers what it gave back, or false with nothing spent.
+ */
+async function commitBodyTreatment(actor, treatment, units, { free = false, how = free ? "free" : null, plan = null } = {}) {
+  if (!actor?.isOwner || (treatment !== "plan" && (!Number.isSafeInteger(units) || units < 1))) return false;
   return queueCE(actor, async () => {
     const pool = rctPoolOf(actor);
     if (!pool || healingProhibited(actor) || isCursedSpiritBeing(actor) || cePending(findPool(actor))) return false;
-    const injury = soulInjury(actor);
-    const limb = LIMBS.find(part => part.key === treatment && part.mult === 1);
-    const limbStatus = limb && actor.getFlag(MODULE_ID, "limbs")?.[limb.key];
-    const per = rctHealPerCE(actor);
-    const limbHP = limbStatus === "lost" ? 20 : 10;
-    if (units > (treatment==="hp" ? rctTreatmentLimit(actor) : rctInjuryLimit(actor,limb ? limbHP : injury.total))) return false;
-    if (treatment === "hp") {
-      if (techniqueIncapacitated(actor) || units>Math.ceil(rctMissingHP(actor)/per)) return false;
-    } else if (treatment === "soul") {
-      if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
-    } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
-    // Recheck inside the actor queue. A stale request must not silently consume a bonus action.
-    const freeTurn = free && treatment === "hp" ? actionTurn(actor) : null;
-    if (free && (!freeTurn || !rctFreeLeft(actor))) return false;
-    const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U", type:"heal",
-      activation: free ? { type: "special", condition: RCT_FREE_CONDITION } : { type: "bonus" } };
-    if (treatment==="hp") {
-      if (!free && !actionGate(actor,activity)) return false;
-      const turn=combatInteractionState(actor);
-      if (turn?.active && (!turn.ownTurn || (!free && turn.bonus))) return false;
-    }
-    const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
-    if (!(profile.cost > 0) || !validActivityCE(actor, activity, { scaling: units - 1 })) return false;
-    const spent = Number(pool.system.uses.spent) || 0;
-    const label=t(treatment==="hp"?"RCT.SelfHeal":"Soul.HealRCT");
+    const use = treatmentPlan(actor, treatment, units, plan), per = rctHealPerCE(actor), injury = soulInjury(actor);
+    if (!use || use.units > Math.max(1, ceMod(actor)) || use.used > rctRemaining(actor)) return false;
+    // Soul Damage that this same use gives back makes room for its hit points.
+    if (use.hp && (use.hp > rctTreatmentLimit(actor) || use.hp > Math.ceil((rctMissingHP(actor) + use.soulHP) / per))) return false;
+    if (use.soul && (!injury.total || !soulTreatmentReady268(actor))) return false;
+    // A client that saw a free use does not pay a bonus action without knowing it, nor the other way round.
+    const now = rctHow(actor);
+    if (!now || (how && how !== now)) return false;
+    const activity = rctUse(actor, now), usage = { scaling: use.units - 1 };
+    const profile = activityEnergyProfile(actor, activity, usage);
+    if (!(profile.cost > 0) || !validActivityCE(actor, activity, usage)) return false;
+    const before = turnSnapshot(actor), hpBefore = Number(actor.system?.attributes?.hp?.value) || 0;
+    const spent = Number(pool.system.uses.spent) || 0, label = t(use.hp ? "RCT.SelfHeal" : use.limbs.length ? "Limb.HealRCT" : "Soul.HealRCT");
     if (!(await doSpendCE(actor, profile.cost, label, { exact: true }))) return false;
-    let restored=0;
-    const blocked = new Error("RCT healing was not applied");
-    let poolDebited = false;
+    const paid = latestCEUndo(actor)?.id, blocked = new Error("RCT healing was not applied"), back = [];
+    const cause = soulEffect(actor)?.flags?.[MODULE_ID]?.cause ?? null, was = { limbs: { ...actor.getFlag(MODULE_ID, "limbs") }, causes: { ...actor.getFlag(MODULE_ID, "limbCauses") } };
+    let restored = 0;
     try {
       // The pool loses the healing used: a limb costs its own hit points even when the CE would heal more.
-      const used = treatment==="hp" ? per*units : limb ? limbHP : Math.min(injury.total, per * units);
-      await pool.update({ "system.uses.spent": spent + used });
-      poolDebited = true;
-      if (treatment==="hp") {
-        restored=await restoreRCTHP(actor,pool,used);
-        if (!(restored > 0)) throw blocked;
-      } else if (limb) {
-        const effect = kindEffect(actor, "limb:" + limb.key);
-        const before = actor.getFlag(MODULE_ID, "limbs");
-        await actor.setFlag(MODULE_ID, "limbs", {...before, [limb.key]:"ok"});
-        try {
-          if (effect) await effect.delete();
-        } catch (error) {
-          await actor.setFlag(MODULE_ID, "limbs", {...actor.getFlag(MODULE_ID, "limbs"), [limb.key]:limbStatus});
-          throw error;
-        }
+      await pool.update({ "system.uses.spent": spent + use.used });
+      back.push(() => pool.update({ "system.uses.spent": spent }));
+      if (use.soul) {
+        back.push(() => setSoulInjury(actor, injury.total, injury.lasting, cause));
+        await setSoulInjury(actor, Math.max(0, injury.total - use.soulHP), Math.max(0, injury.lasting - use.soulHP), cause);
       }
-      else {
-        const rest = Math.max(0, injury.total - per * units);
-        const lasting = Math.max(0, injury.lasting - per * units);
-        await setSoulInjury(actor, rest, lasting);
+      if (use.limbs.length) {
+        const { limbs, causes } = was;
+        back.push(() => writeLimbs(actor, limbs, causes));
+        await writeLimbs(actor, { ...limbs, ...Object.fromEntries(use.limbs.map((key) => [key, "ok"])) }, Object.fromEntries(Object.entries(causes).filter(([key]) => !use.limbs.includes(key))), ...use.limbs);
+        for (const key of use.limbs) await kindEffect(actor, "limb:" + key)?.delete();
+      }
+      if (use.hp) {
+        restored = await restoreRCTHP(actor, pool, per * use.hp);
+        if (!(restored > 0)) throw blocked;
       }
     } catch (err) {
-      try {
-        if (poolDebited) await pool.update({ "system.uses.spent": spent });
-      } finally {
-        await doSpendCE(actor, -profile.cost, label, { exact: true });
-      }
+      for (const undo of back.reverse()) { try { await undo(); } catch (error) { reportError("RCT rollback", error); } }
+      await doSpendCE(actor, -profile.cost, label, { exact: true });
       if (err === blocked) return false;
       throw err;
     }
-    if (freeTurn) freeTurn.rctFree = (freeTurn.rctFree || 0) + 1;
+    await spendRCTUse(actor, now);
+    // One record for the whole use: undoing its energy also takes back what it healed, its pool and its action.
+    const state = actionTurn(actor), limitAt = now === "reaction" ? (actor.getFlag(MODULE_ID, "useLimits") ?? []).filter((row) => String(row.key).includes(activity.id)).map(({ key, at }) => ({ key, at })) : [];
+    if (paid) await actor.setFlag(MODULE_ID, "operations", operationAdd(actor.getFlag(MODULE_ID, "operations"), { ce: paid, item: pool.id, activity: activity.id, message: null, at: Date.now(), limits: limitAt, extra: null, trackers: [],
+      acted: turnDelta(before.turn, state), reaction: now === "reaction",
+      rct: { pool: use.used, hp: Math.max(0, (Number(actor.system?.attributes?.hp?.value) || 0) - hpBefore), soul: Math.min(injury.total, use.soulHP), lasting: Math.min(injury.lasting, use.soulHP), cause,
+        limbs: use.limbs.map((key) => ({ key, status: was.limbs[key], why: was.causes[key] ?? null })) } }));
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
     if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
-    if (treatment==="hp") {
-      if (free) return restored;
-      recordTurnActivity(activity,{});
-      if (game.combat?.started && midiActive()) {
-        try { await globalThis.MidiQOL?.setBonusActionUsed?.(actor); }
-        catch (err) { reportError("RCT bonus action",err); }
-      }
-      return restored;
-    }
-    return limb ? limbHP : Math.min(injury.total, per * units);
+    return restored + use.limbHP + use.soulHP;
   });
 }
 
-async function requestBodyTreatment(actor, treatment, units) {
-  // The client mirrors a free use only when the GM committed it remotely.
-  const free = treatment === "hp" && rctFreeLeft(actor) > 0;
-  let result;
-  if (ceAuthorityEnabled() && !isActiveGM()) {
-    const turn = free ? actionTurn(actor) : null;
-    result=await ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units, free });
-    if (turn && typeof result === "number" && turn === actionTurn(actor)) spendRCTFree(actor);
-    if (treatment==="hp" && typeof result==="number" && game.combat?.started && !free) {
-      recordTurnActivity({actor,item:rctPoolOf(actor),id:RCT_POOL_ACTIVITIES[0],activation:{type:"bonus"}},{});
-    }
-  } else result = await commitBodyTreatment(actor, treatment, units, { free });
+/**
+ * The undo of a use of RCT gives back its pool and takes away what it healed, and nothing that came later: damage taken since stays taken, a
+ * limb that was hurt again keeps its new state.
+ */
+async function undoBodyTreatment(actor, ceId) {
+  const done = operationOf(actor?.getFlag?.(MODULE_ID, "operations"), ceId)?.rct, pool = rctPoolOf(actor);
+  if (!done || !actor.isOwner) return;
+  return queueCE(actor, async () => {
+    if (pool) await pool.update({ "system.uses.spent": Math.max(0, (Number(pool.system.uses.spent) || 0) - done.pool) });
+    for (const { key, status, why } of done.limbs ?? []) if ((actor.getFlag(MODULE_ID, "limbs")?.[key] ?? "ok") === "ok") await setLimb(actor, key, status, why);
+    const injury = soulInjury(actor);
+    if (done.soul) await setSoulInjury(actor, injury.total + done.soul, injury.lasting + (done.lasting || 0), done.cause ?? null);
+    const hp = Number(actor.system?.attributes?.hp?.value) || 0;
+    if (done.hp) await actor.update({ "system.attributes.hp.value": Math.max(0, hp - done.hp) }, { jjkRewind: true });
+  });
+}
+Hooks.on("jjk5e.ceUndone", (actor, ceId, jobs) => { const job = undoBodyTreatment(actor, ceId).catch((err) => reportError("undo of RCT", err)); jobs?.push?.(job); });
+
+/**
+ * Asks for one use of RCT, here or on the active GM's client. A limb whose cause nobody recorded is settled first: the GM says whether it
+ * was Soul Damage, once, and the sheet keeps the answer.
+ */
+async function requestBodyTreatment(actor, treatment, units, plan = null) {
+  const how = rctHow(actor), limbs = treatment === "plan" ? plan?.limbs ?? [] : LIMBS.some((part) => part.key === treatment) ? [treatment] : [];
+  if (!how) { ui.notifications.warn(t("RCT.NoAction")); return false; }
+  const unsure = limbs.filter((key) => limbRestriction(actor.flags?.[MODULE_ID], key) === "ask");
+  if (unsure.length && (await viaTech("limbCause", { actorUuid: actor.uuid, limbs: unsure })) !== true) return false;
+  if (limbs.some((key) => limbRestriction(actor.flags?.[MODULE_ID], key) === "soul")) { ui.notifications.warn(t("Limb.SoulLost")); return false; }
+  if (!ceAuthorityEnabled() || isActiveGM()) return commitBodyTreatment(actor, treatment, units, { how, plan });
+  const turn = actionTurn(actor);
+  const result = await ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units, free: how === "free", how, plan });
+  // The GM's client wrote the use; this one mirrors it on its own turn, if that turn is still going.
+  if (typeof result === "number" && turn === actionTurn(actor) && how !== "none") await spendRCTUse(actor, how, { mirror: true });
   return result;
+}
+/** «Was it Soul Damage?», on the active GM's client. True when every limb has an answer. */
+GM_EXTRA.rctTouch = async ({ actorUuid, targetUuid }) => {
+  const [actor, ally] = await Promise.all([actorUuid, targetUuid].map((uuid) => fromUuid(uuid).catch(() => null)));
+  if (!isActiveGM() || !actor || !ally) return false;
+  return (await confirmDialog(t("RCT.TouchTitle"), `<p>${t("RCT.TouchPrompt", { healer: esc(actor.name), name: esc(ally.name) })}</p>`)) === true;
+};
+TECH_ACTIONS.add("rctTouch");
+GM_EXTRA.limbCause = async ({ actorUuid, limbs = [] }) => {
+  const actor = await fromUuid(actorUuid).catch(() => null), open = limbs.filter((key) => limbRestriction(actor?.flags?.[MODULE_ID], key) === "ask");
+  if (!isActiveGM() || !actor) return false;
+  if (!open.length) return true;
+  const known = actor.getFlag(MODULE_ID, "limbCauses") ?? {};
+  const answer = await askInk({ title: t("Limb.CauseTitle", { name: actor.name }), width: 460, action: t("Common.OK"), cancel: t("Common.Cancel"),
+    content: `<p>${t("Limb.CauseHint")}</p>` + open.map((key) => inkGroup(`${t(`Limb.${key}`)}${known[key]?.source ? ` · ${known[key].source}` : ""}`,
+      [["physical", t("Limb.Physical"), t("Limb.PhysicalNote")], ["soul", t("Limb.Soul"), t("Limb.SoulNote")]].map(([value, label, note]) => inkCard({ type: "radio", name: key, value, label, note })).join(""))).join(""),
+    check: (form) => (open.every((key) => form.querySelector(`input[name="${key}"]:checked`)) ? {} : { blocked: true, text: t("Limb.CausePick") }),
+    read: (form) => Object.fromEntries(open.map((key) => [key, form.querySelector(`input[name="${key}"]:checked`)?.value])) });
+  if (!answer || !isActiveGM()) return false;
+  for (const key of open) await setLimbCause(actor, key, answer[key]);
+  return true;
+};
+TECH_ACTIONS.add("limbCause");
+/** The GM's correction: what took a limb, without touching its state. */
+async function setLimbCause(actor, key, cause) {
+  const status = actor?.getFlag(MODULE_ID, "limbs")?.[key], causes = actor?.getFlag(MODULE_ID, "limbCauses") ?? {};
+  if (!actor?.isOwner || !limbPrice(status) || !["physical", "soul"].includes(cause)) return false;
+  await writeLimbs(actor, { ...actor.getFlag(MODULE_ID, "limbs") }, causeAfter(causes, key, status, status, { ...(causes[key] ?? {}), at: causes[key]?.at ?? game.time?.worldTime, cause }));
+  return true;
 }
 
 async function healSoulWithRCT(actor) {
@@ -6899,23 +7050,43 @@ async function healSoulWithRCT(actor) {
     ui.notifications.warn(t("Soul.HealRCTUnavailable"));
     return false;
   }
-  const n = Number(await promptNumber(t("Soul.HealRCT"), t("Soul.HealRCTPrompt", { max, sd }), max));
+  if (!rctHow(actor)) { ui.notifications.warn(t("RCT.NoAction")); return false; }
+  const n = Number(await promptNumber(t("Soul.HealRCT"), t("Soul.HealRCTPrompt", { max, sd, per: rctHealPerCE(actor) }), max));
   if (!Number.isSafeInteger(n) || n < 1 || n > max) return false;
   const healed = await requestBodyTreatment(actor, "soul", n);
   if (healed) await chat(actor, `<p><i class="fas fa-heart-pulse"></i> ${t("Soul.HealRCTDone", { name: esc(actor.name), healed, rest: soulDamageOf(actor) })}</p>`);
   return healed;
 }
 
+/** Limbs that RCT can treat now, and why the others cannot. */
+function limbChoices(actor) {
+  const flags = actor.flags?.[MODULE_ID], per = rctHealPerCE(actor);
+  return LIMBS.filter(({ key, mult }) => mult === 1 && limbPrice(flags?.limbs?.[key])).map(({ key }) => {
+    const hp = limbPrice(flags.limbs[key]), soul = limbRestriction(flags, key) === "soul";
+    return { key, hp, label: `${t("Limb." + key)}: ${t("Limb." + flags.limbs[key])}`, soul, open: !soul && rctInjuryLimit(actor, hp) >= rctUnitsFor(hp, per) };
+  });
+}
+/** One or several limbs in the same use of RCT, up to the Cursed Energy modifier. */
 async function healLimbWithRCT(actor) {
   if (!actor?.isOwner || healingProhibited(actor)) return false;
-  const limbs = actor.getFlag(MODULE_ID, "limbs") ?? {};
-  const choices = LIMBS.filter(({ key, mult }) => mult === 1 && ["broken", "lost"].includes(limbs[key]) &&
-    rctInjuryLimit(actor,limbs[key] === "lost" ? 20 : 10) >= rctUnitsFor(limbs[key] === "lost" ? 20 : 10, rctHealPerCE(actor)));
-  if (!choices.length) { ui.notifications.warn(t("Soul.HealRCTUnavailable")); return false; }
-  const options = choices.map(({ key }) => `<option value="${key}">${t("Limb." + key)} (${limbs[key] === "lost" ? 20 : 10} HP)</option>`).join("");
-  const key = await promptField(t("Limb.HealRCT"), `<select name="limb">${options}</select>`, "limb");
-  if (!choices.some(choice => choice.key === key)) return false;
-  return requestBodyTreatment(actor, key, rctUnitsFor(limbs[key] === "lost" ? 20 : 10, rctHealPerCE(actor)));
+  const rows = limbChoices(actor), open = rows.filter((row) => row.open);
+  if (!open.length) { ui.notifications.warn(t(rows.some((row) => row.soul) ? "Limb.SoulLost" : "Soul.HealRCTUnavailable")); return false; }
+  const how = rctHow(actor);
+  if (!how) { ui.notifications.warn(t("RCT.NoAction")); return false; }
+  const per = rctHealPerCE(actor), top = Math.max(1, ceMod(actor)), left = rctRemaining(actor), marked = (form) => [...form.querySelectorAll('input[name="limb"]')].filter((x) => x.checked).map((x) => x.value);
+  const limbs = await askInk({ title: t("Limb.HealRCT"), width: 460, action: t("RCT.Treat"), icon: "fas fa-hand-holding-medical", cancel: t("Common.Cancel"),
+    content: inkGroup(`${t("Limb.Title")} · ${t("RCT.How." + how)}`, rows.map((row) => inkCard({ name: "limb", value: row.key, label: row.label, note: row.soul ? t("Limb.SoulNote") : "", figure: t("RCT.PoolHP", { n: row.hp }), checked: open.length === 1 && row === open[0], disabled: !row.open })).join("")),
+    check: (form) => {
+      const keys = marked(form), hp = rows.filter((row) => keys.includes(row.key)).reduce((n, row) => n + row.hp, 0), units = Math.ceil(hp / per);
+      if (!hp) return { blocked: true, text: t("RCT.PickOne") };
+      const cost = activityEnergyProfile(actor, rctUse(actor, how), { scaling: units - 1 }).cost;
+      return units > top || hp > left ? { blocked: true, text: t("RCT.TooMuch", { units, top, hp, left }) } : { text: t("RCT.Quote", { cost, hp, left: left - hp }) };
+    }, read: marked });
+  if (!limbs?.length || limbs.some((key) => !open.some((row) => row.key === key))) return false;
+  const names = limbs.map((key) => t("Limb." + key)).join(", "), ceBefore = poolValue(findPool(actor));
+  const healed = await requestBodyTreatment(actor, "plan", 0, { limbs });
+  if (healed) await chat(actor, `<p><i class="fas fa-hand-holding-medical"></i> ${esc(t("RCT.LimbReceipt", { name: actor.name, limbs: names, cost: Math.max(0, ceBefore - poolValue(findPool(actor))), hp: healed, how: t("RCT.How." + how), origin: rctSourceLabel(actor), left: rctRemaining(actor), max: rctCapacity(actor, rctPoolOf(actor)) }))}</p>`);
+  return healed;
 }
 
 async function clearSoulDamage(actor) {
@@ -8054,7 +8225,8 @@ Hooks.once("init", () => {
         ce:pool ? {value:poolValue(pool),max:poolMax(pool)} : null}];
     }),
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
-    outputStatus, setReducedOutput, addReducedOutput, flashReducedOutput, outputSourcesOf, setSoulAwareness, setLimb, rollLimb,
+    outputStatus, setReducedOutput, addReducedOutput, flashReducedOutput, outputSourcesOf, setSoulAwareness, setLimb, setLimbCause, rollLimb,
+    rct: { heal: (actor) => promptRCTHealth(requireActor(actor)), limb: (actor) => healLimbWithRCT(requireActor(actor)), soul: healSoulWithRCT, how: rctHow, treat: (actor, plan) => requestBodyTreatment(requireActor(actor), "plan", 0, plan) },
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
@@ -11254,7 +11426,7 @@ function recordScaling(activity, usageConfig) {
   if(ceTransactional(activity)&&ceContext(activity,usageConfig)?.state!=="reservingNative") return;
   const value = 1 + scaling;
   LAST_SCALING.set(item.uuid, value);
-  if (item.isOwner && item.getFlag(MODULE_ID, "lastScaling") !== value) item.setFlag(MODULE_ID, "lastScaling", value).catch(() => {});
+  if (item.isOwner && item.getFlag(MODULE_ID, "lastScaling") !== value) item.setFlag(MODULE_ID, "lastScaling", value).catch((err) => reportError("last scaling", err));
 }
 /** Cursed Energy save for OverTime: the target's better Wisdom/Charisma save. */
 function bestSaveAbility(effect, a, b) {
@@ -11992,7 +12164,7 @@ function postDamageCritical(rolls, config) {
     }
   });
   if (usedBF && actor.isOwner) {
-    actor.unsetFlag(MODULE_ID, "pendingBlackFlash").catch(() => {});
+    actor.unsetFlag(MODULE_ID, "pendingBlackFlash").catch((err) => reportError("Black Flash", err));
     chat(actor, `<p><strong>⚡ Black Flash</strong>: ${t("BlackFlash.Damage")}</p>`);
   }
 }
@@ -12004,11 +12176,12 @@ async function calledShotUsed(actor) {
   await actor.unsetFlag(MODULE_ID, "callingShot");
 }
 
-async function calledShotCheck(attacker, target, dmg) {
+async function calledShotCheck(attacker, target, dmg, hit = null) {
   const need = calledShotThreshold(target);
   await chat(attacker, `<p><strong>${t("Opt.callingShots.Name")}</strong>: ${esc(target.name)} — ${dmg} / ${need}. `
     + `${dmg > need ? t("Opt.Called.Crippled") : t("Opt.Called.NoEffect")}</p>`);
-  if (dmg > need) await rollLimb(target, { damage: dmg });
+  const soul = hit && soulDamageSource(hit);
+  if (dmg > need) await rollLimb(target, { damage: dmg, why: { cause: soul ? "soul" : "physical", source: soul?.source ?? hit?.item?.name ?? attacker?.name, item: hit?.item?.uuid } });
 }
 
 async function calledShotResult(workflow) {
@@ -12021,7 +12194,7 @@ async function calledShotResult(workflow) {
     const target = doc?.actor ?? doc;
     if (target?.documentName !== "Actor" || (pending.length && !pending.includes(target.uuid))) continue;
     const dmg = Number(entry.totalDamage ?? entry.hpDamage) || 0;
-    await calledShotCheck(actor, target, dmg);
+    await calledShotCheck(actor, target, dmg, workflow);
   }
 }
 
@@ -12040,7 +12213,7 @@ async function executionEvasion(actor) {
   await actor.update({ "system.attributes.hp.value": Math.max(0, hp - dmg) });
   const executed = actor.effects.filter((e) => /Executed|Ejecutad/i.test(e.name) || (e.statuses?.has?.("dead") && /Sentencing|Sentencia/i.test(String(effectOriginUuid(e) ?? "") + e.name)));
   if (executed.length) await actor.deleteEmbeddedDocuments("ActiveEffect", executed.map((e) => e.id));
-  await setLimb(actor, limb.key, "lost");
+  await setLimb(actor, limb.key, "lost", { cause: "physical", source: t("Opt.executionEvasion.Name") });
   await chat(actor, `<p><strong>${t("Opt.executionEvasion.Name")}</strong>: ${t("Opt.Evasion.Done", { name: esc(actor.name), limb: t(`Limb.${limb.key}`), n: dmg })}</p>`);
 }
 
@@ -12746,7 +12919,7 @@ Hooks.once("ready", () => {
       const actor = a?.documentName === "Actor" ? a : b?.subject;
       if (!actor?.uuid) return;
       SAVE_NATURALS.delete(actor.uuid);
-      if (actor.isOwner && actor.getFlag?.(MODULE_ID, "critSave")) actor.unsetFlag(MODULE_ID, "critSave").catch(() => {});
+      if (actor.isOwner && actor.getFlag?.(MODULE_ID, "critSave")) actor.unsetFlag(MODULE_ID, "critSave").catch((err) => reportError("critical save", err));
     });
   }
   Hooks.on("dnd5e.preRollSkillV2", (config) => reliableSkill(config));
@@ -12764,8 +12937,8 @@ Hooks.once("ready", () => {
     const attacker = msg?.getAssociatedActor?.() ?? game.actors?.get(msg?.speaker?.actor);
     const pending = attacker?.getFlag?.(MODULE_ID, "calledShotPending");
     if (!pending || (pending.length && !pending.includes(target.uuid))) return;
-    if (attacker.isOwner) attacker.unsetFlag(MODULE_ID, "calledShotPending").catch(() => {});
-    calledShotCheck(attacker, target, amount).catch((err) => reportError("called shot", err));
+    if (attacker.isOwner) attacker.unsetFlag(MODULE_ID, "calledShotPending").catch((err) => reportError("called shot", err));
+    calledShotCheck(attacker, target, amount, { actor: attacker, activity: msg?.getAssociatedActivity?.(), item: msg?.getAssociatedActivity?.()?.item ?? msg?.getAssociatedItem?.(), damageRolls: msg?.rolls }).catch((err) => reportError("called shot", err));
   });
   Hooks.on("dnd5e.advancementManagerComplete", (manager) => { afterAdvancement(manager).catch((err) => reportError("advancement", err)); });
   onHook("dnd5e.postUseActivity", (activity,usageConfig,results) => {
@@ -12817,18 +12990,19 @@ Hooks.once("ready", () => {
   Hooks.on("dnd5e.applyDamage", (actor, _amount, options) => { consumeOptionalDamage(actor, options).catch((err) => reportError("optional damage", err)); });
   onHook("updateActor", (actor, changes, options, userId) => {
     const b = options?.jjk5eHpBefore;
+    if (options?.jjk5eDamaged && !options.jjkRewind && game.combat?.started) RCT_HURT.set(actor.uuid, reactionTurnKey());
     if (options?.jjk5eDamaged && userId === game.user.id) consumeOptionalDamage(actor).catch((err) => reportError("optional damage", err));
     if (b && actor.type === "character" && b.max > 0 && b.value >= b.max && (Number(actor.system.attributes?.hp?.value) || 0) <= 0) {
       rctMoment(actor, t("RCT.OneHit")).catch((err) => reportError("rct moment", err));
     }
     if (b && b.value>0 && (Number(actor.system.attributes?.hp?.value) || 0) <= 0) recordFallenShikigami(actor).catch((err) => reportError("totality", err));
     if (userId === game.user.id && foundry.utils.getProperty(changes, "system.attributes.exhaustion") === 0 && actor.getFlag(MODULE_ID, "fightExhaustion")) {
-      actor.unsetFlag(MODULE_ID, "fightExhaustion").catch(() => {});
+      actor.unsetFlag(MODULE_ID, "fightExhaustion").catch((err) => reportError("fight exhaustion", err));
     }
   });
   const deathSave = (actor, roll) => {
     if (!actor || actor.type !== "character") return;
-    if ((Number(actor.system.attributes?.death?.failure) || 0) >= 2 && naturalD20(roll) === 20) rctMoment(actor, t("RCT.Nat20")).catch(() => {});
+    if ((Number(actor.system.attributes?.death?.failure) || 0) >= 2 && naturalD20(roll) === 20) rctMoment(actor, t("RCT.Nat20")).catch((err) => reportError("rct moment", err));
   };
   Hooks.on("dnd5e.rollDeathSaveV2", (rolls, data) => deathSave(data?.subject, rolls));
   Hooks.on("dnd5e.rollDeathSave", (actor, roll) => { if (actor?.documentName === "Actor") deathSave(actor, roll); });
@@ -12884,7 +13058,7 @@ Hooks.once("ready", () => {
   if (isActiveGM()) {
     for (const a of game.actors ?? []) {
       for (const e of a.effects ?? []) {
-        if (e.flags?.jjk5e?.kind === "soul" && !e.flags?.jjk5e?.soulDamage) e.update({ "flags.jjk5e.kind": "soulAwareness" }).catch(() => {});
+        if (e.flags?.jjk5e?.kind === "soul" && !e.flags?.jjk5e?.soulDamage) e.update({ "flags.jjk5e.kind": "soulAwareness" }).catch((err) => reportError("soul awareness", err));
       }
     }
   }
@@ -14026,7 +14200,7 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
     const loss = (Number(target.system?.abilities?.con?.value) || 10) * Math.floor((Number(caster?.system?.attributes?.prof) || 2) / 2);
     const limbs = target.getFlag(MODULE_ID, "limbs") ?? {};
     const pick = twisted === "leg" ? (limbs.rleg && limbs.rleg !== "ok" ? "lleg" : "rleg") : (limbs.rarm && limbs.rarm !== "ok" ? "larm" : "rarm");
-    if (limbs[pick] !== "lost") await setLimb(target, pick, "broken");
+    if (limbs[pick] !== "lost") await setLimb(target, pick, "broken", { cause: "physical", source: effect.name });
     const hp = Number(target.system?.attributes?.hp?.value) || 0;
     if (loss > 0) await target.update({ "system.attributes.hp.value": Math.max(0, hp - loss) });
     await chat(target, `<p><i class="fas fa-bone"></i> ${t("CursedSpeech.Twisted", { name: esc(target.name), loss })}</p>`);
@@ -16918,7 +17092,7 @@ linkTableTools({ DAY_SECONDS, SUMMONS, actionGate, activityEnergyProfile, actorF
 linkUpdates({ applyDataLanguage, confirmDialog, engineActors, ensureAllNpcCE, esc, integrationReport, isActiveGM, loadDataLanguage, promptField, refreshPanels, reportError, requireActor, setDamageTier, setting, showIntegrationDiagnostics, t, ui });
 linkAnimations({ midiActive, reportError, setting });
 linkVowDesk({ ICONS, L, SENSES, SUMMONS, VOW_TERMS, applyScaling, chat, chooseTechnique, clearTechniqueEffects, confirmDialog, createCurse, docClass, editReputationGroups, editSchool, esc, fillHotbar, findPool, fmtMoney, futureAndPastRest, fxData, getSchool, inBurnout, isActiveGM, isHeavenlyOnly, levelDown, levelUp, log, newId, openPanel, openSummons, optOn, ownedChars, poolMax, poolValue, promptField, queueCE, refreshPanels, renderSoon, reportError, requireActor, schoolLabel, setLimb, setting, sgn, shortRestCE, spendCE, t, teacherOf, techniqueEffectsOf, ui, workWeek });
-linkDomainField({ GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, log, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281 });
+linkDomainField({ GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281 });
 linkDomainDesk({ ICONS, activityCost, actorOutput, actorToken, attackReplacement, chat, closeDomainOf, confirmDialog, docClass, domainOpen, esc, findPool, fxData, hasKind, inBurnout, isActiveGM, isFullTurn, kindEffect, midiActive, outputRounds, poolMax, poolValue, privateTo, promptNumber, queueCE, queueDomainWork, renderSoon, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui });
 linkManagers({ activityEnergyProfile, actorToken, addBreakthrough, ceAuthorityEnabled, cePending, chat, confirmDialog, docClass, eligibleFeats, engineActors, esc, findPool, hasCompleteRCT, isActiveGM, isHeavenlyOnly, jjkRollData, optOn, outputDistance, outputRounds, privateTo, promptNumber, queueCE, rctAdvantage, rctMoment, rctReadout, rctSourceLabel, reportError, requireActor, safeDelete, setting, spendCE, t, ui, unlockRCT, zoneEffect });
 linkTransfigured({ GM_EXTRA, SPIRIT_ABSORB, SPIRIT_ABSORB_ACTION, announceTransfiguration, chat, cloneSourceToken, confirmDialog, docClass, esc, isActiveGM, isCloneCreation, privateTo, renderSoon, reportError, requireActor, setting, showTransfigOffer, spendCE, t, ui, viaTech });

@@ -169,7 +169,7 @@ export function amberClawDamage(config, actor) {
   const activity = config?.subject;
   const attackType = activity?.attack?.type;
   const roll = config?.rolls?.[0];
-  if (!roll || roll.options?.jjkAmberClaw || activity.type !== "attack" || attackType?.value === "ranged" ||
+  if (!roll || roll.options?.jjkAmberClaw || activity?.type !== "attack" || attackType?.value === "ranged" ||
       !amberCurrent(actor) || !amberItem(actor)?.flags?.jjk5e?.amberClaw) return;
   const item = activity.item;
   if (!countsAsUnarmed({ classification: attackType?.classification, name: baseName(item),

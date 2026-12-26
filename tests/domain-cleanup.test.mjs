@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createEnv } from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
+// Failures that this file makes on purpose.
+expectErrors(/marker update interrupted/);
 
 /** Scene with Regions, tokens and FXMaster filters kept in flags, plus a minimal FXMaster 8 API. */
 async function world() {

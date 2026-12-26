@@ -444,7 +444,7 @@
       "Awareness": "Soul Awareness",
       "HealRCT": "Sanar daño al alma (RCT)",
       "HealRCTUnavailable": "Requiere daño al alma, Reverse Cursed Technique, 6+ niveles de Soul Awareness y curación restante en la reserva de RCT.",
-      "HealRCTPrompt": "EM a gastar (1 EM = 10 PG de la reserva de RCT, máx. {max}). Daño al alma: −{sd}.",
+      "HealRCTPrompt": "EM a gastar (1 EM = {per} PG de la reserva de RCT, máx. {max}). Daño al alma: −{sd}.",
       "HealRCTDone": "{name} recupera {healed} PG máximos con RCT (daño al alma restante: −{rest})."
     },
     "Limb": {
@@ -487,7 +487,17 @@
           "broken": "El objetivo queda inconsciente.",
           "lost": "El objetivo muere salvo que pueda vivir sin cabeza."
         }
-      }
+      },
+      "SoulLost": "La arrancó Soul Damage: ni RCT ni otra regeneración la devuelven, tampoco con Soul Awareness 6.",
+      "CauseTitle": "{name}: ¿qué causó la pérdida?",
+      "CauseHint": "Nadie anotó la causa de esta lesión. Dilo una vez y queda en la ficha.",
+      "CausePick": "Elige una causa para cada extremidad.",
+      "Physical": "Daño físico",
+      "PhysicalNote": "RCT puede regenerarla por 20 PG.",
+      "Soul": "Soul Damage",
+      "SoulNote": "Nada la cura ni la regenera.",
+      "Cause": "Causa",
+      "Unknown": "Sin anotar"
     },
     "Summon": {
       "Title": "Invocaciones",
@@ -2011,7 +2021,25 @@
       "Receipt": "{healer} cura a {target}: +{hp} PG · {cost} {unit} · {source}: quedan {left} de {max}",
       "ReceiptSelf": "{healer} se cura: +{hp} PG · {cost} {unit} · {source}: quedan {left} de {max}",
       "UnitCE": "EM",
-      "UnitReverse": "EM inversa"
+      "UnitReverse": "EM inversa",
+      "NoAction": "Ahora no puedes usar RCT: es una acción adicional de tu turno, un uso gratuito o la reacción a un golpe de este turno.",
+      "Treat": "Regenerar",
+      "PoolHP": "{n} PG",
+      "PickOne": "Elige al menos una extremidad.",
+      "TooMuch": "Necesita {units} EM y {hp} PG de la reserva. Un uso llega a {top} EM y quedan {left} PG.",
+      "Quote": "{cost} EM · {hp} PG de la reserva: quedan {left}.",
+      "LimbReceipt": "{name} regenera con RCT: {limbs} · {cost} EM · {origin} · {how} · reserva −{hp}: quedan {left} de {max}",
+      "How": {
+        "none": "fuera de combate",
+        "free": "uso gratuito",
+        "bonus": "acción adicional",
+        "reaction": "reacción al daño"
+      },
+      "TouchTitle": "Curar por contacto",
+      "TouchPrompt": "No se puede medir la distancia entre {healer} y {name}. ¿Puede tocarle?",
+      "TouchAsked": "No puedo medir la distancia a {name}. Se lo pregunto al DJ.",
+      "TouchYes": "El DJ permite tocar a {name}. Usa la curación otra vez.",
+      "TouchNo": "Sin permiso del DJ no se cura a {name}. No se gastó nada."
     },
     "GMRequest": {
       "Title": "JJK 5e: petición de jugador",
