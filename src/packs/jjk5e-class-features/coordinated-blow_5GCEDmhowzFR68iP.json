@@ -55,9 +55,12 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "df92ebbb32",
-   "automation": "partial",
-   "automationNotes": "Use the Strike of the companion from its own sheet."
+   "rev": "fae9494c73",
+   "automation": "automated",
+   "automationNotes": "Use it with your Attack action: your companion gets a card. Move its token and press the card to attack with its Strike. Any other action is used from its own sheet.",
+   "coordinated": {
+    "activity": "Bnbf1HdDs6ASM8jO"
+   }
   }
  },
  "folder": "69XiiJo14iwd80Zo",

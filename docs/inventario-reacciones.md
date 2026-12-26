@@ -2,7 +2,7 @@
 
 Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jjk5e-moments-data.mjs` y del compendio. No editar a mano.
 
-134 se ofrecen en su momento y 37 se usan solo desde la ficha.
+135 se ofrecen en su momento y 37 se usan solo desde la ficha.
 
 ## Se ofrecen
 
@@ -70,6 +70,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Medium part (hand, foot) (4 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Small part (ear, nose) (2 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Tiny part (tooth, finger, hair) (1 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
+| Hate Separation · Love Rendezvous | Repel an attack out of order | no | un ataque impacta; contra su dueño | — | El ataque va contra ti. |
 | Heat Extinguishment · Disaster Flames | Extinguish flames / reduce fire 6d8 (2 CE) | sí | se pierde vida, contra su dueño | fire | Reduce ese daño. |
 | Hiten | When hit: attack with advantage (reaction) | sí | un ataque impacta; contra su dueño | 20 pies | Lo que dice la actividad. |
 | Hollow Wicker Basket | Reaction (4 CE): sure-hit or a domain opening | sí | un ataque se declara, se pide una salvación, se abre un dominio; contra su dueño | golpe asegurado, tiene que verla, si no la tiene ya activa | Lo que dice la actividad. |

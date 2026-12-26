@@ -2,7 +2,7 @@
  * JJK5e — spells that a feature teaches, what is offered at the start of a turn, walls and weapons (3.55). jjk5e.js calls connectArcana once.
  *
  * On an item, flags.jjk5e:
- *   learnSpells { activity, n, max, hint? }     that activity opens the compendium browser: n spells up to that level, each for as much CE as
+ *   learnSpells { activity, n, min?, max, ability?: [two to choose from] }     that activity opens the compendium browser: n spells up to that level, each for as much CE as
  *               its level
  *   turnAsk     [{ activity, while, maxed? }]   at the start of its user's turn a card offers that activity while `while` lasts: "concentration",
  *               or the name of an effect that the user or somebody it affected has. `maxed`: only after that use was at Maximum Output
@@ -13,6 +13,7 @@
  *   damageReaction.breaks     true              the melee weapon of that attack is destroyed unless it is Grade 1 or higher: the GM confirms
  */
 import { turnStep } from "./jjk5e-base.mjs";
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 
 /** A tool of Grade 1 or higher, by the grade of the module or by its rarity. Pure. */
 export const isFirstGrade = (item) => { const grade = String(item?.flags?.jjk5e?.grade ?? ""); return grade ? /^(1|special|especial)/i.test(grade) : ["veryRare", "legendary", "artifact"].includes(item?.system?.rarity); };
@@ -44,12 +45,15 @@ export function connectArcana(d) {
     const actor = actorOf(activity), rule = flags(activity?.item).learnSpells;
     if (!rule || rule.activity !== activity.id || !actor?.isOwner) return;
     const item = actor.items.get(activity.item.id), old = learned(actor, item);
-    const list = await pickSpells({ n: rule.n, min: 1, max: rule.max, hint: t("Arcana.Pick", { n: rule.n, max: rule.max }) });
+    const list = await pickSpells({ n: rule.n, min: rule.min ?? 1, max: rule.max, hint: rule.max === 0 ? t("Arcana.PickCantrip") : t("Arcana.Pick", { n: rule.n, max: rule.max }) });
     if (!list) return;
+    // «Your spellcasting ability is Wisdom or Charisma (your choice).»
+    const ability = !rule.ability ? null : await askInk({ title: item.name, width: 400, icon: "fas fa-brain", action: t("Common.OK"), cancel: t("Common.Cancel"), content: inkGroup(t("Arcana.Ability"), rule.ability.map((key, i) => inkCard({ type: "radio", name: "ability", value: key, label: CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase(), checked: !i })).join("")), read: (form) => [...form.querySelectorAll('input[name="ability"]')].find((x) => x.checked)?.value ?? null });
+    if (rule.ability && !ability) return;
     // Choosing again replaces what this feature taught.
     if (old.length) await actor.deleteEmbeddedDocuments("Item", old.map((i) => i.id));
-    await actor.createEmbeddedDocuments("Item", list.map((x) => spellForEnergy(x.toObject(), { cost: "level", technique: flags(item).forTechniques?.[0] ?? null, from: item.id })));
-    await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Arcana.Learned", { names: esc(list.map((x) => `${x.name} (${x.system.level} ${t("Adv.CE")})`).join(", ")) })}</p>`);
+    await actor.createEmbeddedDocuments("Item", list.map((x) => spellForEnergy(x.toObject(), { cost: "level", technique: flags(item).forTechniques?.[0] ?? null, from: item.id })).map((x) => (ability ? { ...x, system: { ...x.system, ability } } : x)));
+    await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Arcana.Learned", { names: esc(list.map((x) => `${x.name}${x.system.level ? ` (${x.system.level} ${t("Adv.CE")})` : ""}`).join(", ")) })}</p>`);
   });
   onHook("deleteItem", async (item, _options, userId) => {
     if (userId !== game.user.id || !flags(item).learnSpells || item.parent?.documentName !== "Actor") return;

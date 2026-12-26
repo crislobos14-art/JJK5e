@@ -238,7 +238,7 @@ export function connectOpenings(d) {
   const sureOf = (actor, activity) => live(actor, (f) => f.sureSave && (!f.sureFor || f.sureFor === activity.uuid))[0] ?? null;
   Hooks.on("dnd5e.preRollSavingThrowV2", quiet("miracle", (config, _dialog, message) => {
     const activity = saveActivity(config, message);
-    if (isTechnique(activity) && sureOf(actorOf(activity), activity) && config.rolls?.[0]) (config.rolls[0].parts ??= []).push(`-99[${t("Domain.SureHitShort")}]`);
+    if (isTechnique(activity) && sureOf(actorOf(activity), activity) && !d.antiDomain(config.subject) && config.rolls?.[0]) (config.rolls[0].parts ??= []).push(`-99[${t("Domain.SureHitShort")}]`);
   }));
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity);

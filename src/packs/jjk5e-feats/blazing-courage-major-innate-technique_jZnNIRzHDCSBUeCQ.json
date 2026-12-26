@@ -161,9 +161,12 @@
     "Qdo8ya8fv7uRRg6k": 1,
     "9CcGcgFfjpTUGers": 1
    },
-   "rev": "087a331c46",
+   "rev": "1cd2643498",
    "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Enable the effect while the mantle is active."
+   "automationNotes": "The damage and the save are automatic. Mantle of Courage puts its resistances on you for 1 minute. Use its save for whoever enters the mantle or starts its turn there.",
+   "turnsOn": {
+    "2d71dBWNOR7QBdAg": "9QgbfM5ItoBWZRE2"
+   }
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

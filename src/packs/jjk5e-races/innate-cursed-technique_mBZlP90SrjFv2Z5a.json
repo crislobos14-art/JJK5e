@@ -19,14 +19,60 @@
    "value": "race",
    "subtype": ""
   },
-  "requirements": "Sumerian (Shaama)"
+  "requirements": "Sumerian (Shaama)",
+  "activities": {
+   "RaceCantripPick1": {
+    "_id": "RaceCantripPick1",
+    "type": "utility",
+    "name": "Choose your cantrip",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "bbf3153eba",
-   "automation": "manual",
-   "automationNotes": "Choose a cantrip that fits your technique and add it to the sheet.",
-   "ruleHeader": true
+   "rev": "644802266a",
+   "automation": "automated",
+   "automationNotes": "Its button opens the compendium browser: choose one cantrip that fits your technique, and Wisdom or Charisma for it. Choosing again replaces it.",
+   "ruleHeader": true,
+   "learnSpells": {
+    "activity": "RaceCantripPick1",
+    "n": 1,
+    "min": 0,
+    "max": 0,
+    "ability": [
+     "wis",
+     "cha"
+    ]
+   }
   }
  },
  "folder": "cUxhy4eiPJek1pHp",

@@ -726,4 +726,11 @@ export const OTHER_ACTIVITY_ES = Object.freeze({
   "Prison: consume or absorb a cursed object": "Prison: consumir o absorber un objeto maldito",
   "Bonus Action: Dash": "Acción adicional: Correr",
   "Ultimate Prison: resist being taken over": "Ultimate Prison: resistir que te arrebaten el cuerpo",
+  "Move the lava 10 ft (action)": "Mover la lava 10 pies (acción)",
+  "Dash with your additional legs": "Correr con tus piernas adicionales",
+  "Choose the form of your companion": "Elegir la forma de tu compañero",
+  "Choose your ideal": "Elegir tu ideal",
+  "Choose your Cursed Energy feat": "Elegir tu dote de Cursed Energy",
+  "Choose your cantrip": "Elegir tu truco",
+  "Choose your benefit": "Elegir tu beneficio",
 });

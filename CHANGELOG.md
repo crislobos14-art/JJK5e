@@ -1,4 +1,39 @@
 # Changelog
+## 3.60.0 - Rules that the table still applied by hand
+
+**Combat**
+- Love Rendezvous: the module follows the order of the stars. When a marked creature moves towards the wrong star, a card lets you attract them. It restrains that creature, throws the ones with the same star at the one with the most cursed energy, and rolls the crash by size and distance. A creature keeps one star, and each star has its limit.
+- Hate Separation: the order runs backwards. Whoever breaks it goes back to where it began, the crash is against the one with the least energy, and the stars touched in order disappear. An attack with cursed energy out of order can be sent to another marked creature.
+- Star Guardian reverses the area of one of your pseudo-domains. Inside it nothing hits for sure and no save fails for sure. Whoever hits an orbiting star takes the 1d12.
+- Weapon Breaker against an unarmed strike rolls the limb and the critical damage of your weapon, and breaks the limb if it is enough. Before, it destroyed the unarmed strike of the sheet.
+- Joint Bankruptcy rolls the event, the multiplier and the Jackpot dice of everybody inside the domain.
+- Coordinated Blow gives a card to your companion, with its attack.
+
+**Movement**
+- Vermin Techniques: Grasping Hand offers to pull the creature into the swarm. Transport Via Bugs links two Large swarms, and its card takes you from one to the other.
+- Hellscape has a new action that moves the lava 10 ft.
+- Additional Limbs has a button for the Dash: 5 ft more for each leg.
+
+**Sheet**
+- Maximum: Body of the Devourer turns you into a creature you have devoured. It charges twice its CR, gives you its body, its features and its hit points as temporary ones, and takes everything back at the end.
+- Shikigami Improvement and Advanced Shikigami: a window chooses the size or the weapon form and shares out the 4 points. The companion on the map changes too.
+- Ideal, Trained Cursed Energy and Innate Cursed Technique are chosen from a window.
+- Refined Domain has a window for its benefit. Mantle of Courage turns on its resistances for a minute.
+- Martial Adept keeps the names of your two maneuvers and says their DC. Their effect stays at the table: the manuals of the module do not bring it.
+
+**Rituals and surprise**
+- Perfect Ritual lasts 3 rounds. When a ritual ends, a card offers Seance. The effect of the ritual is now always on whoever performs it.
+- Honed Instincts: if you are surprised, a card offers your focus at the start of your first turn, and entering it takes the surprise off.
+- Bestial Seance says what the costume costs and counts its damage.
+- Flash Regress raises the DC of Regression when you spend more than 1 CE.
+
+**After updating**
+- Press **Update automations** on each character: these features have new actions.
+- Creatures devoured before this version may not appear in the window of Body of the Devourer if their token is gone. Target the body, or devour it again.
+
+**Tests**
+- 24 new tests, with Midi-QOL, with dnd5e alone, as GM and as player.
+
 ## 3.59.0 - What the last partial features left to the table
 
 **Things on the map.** Some features make an object with armor class and hit points. Now it is a token that anybody can attack. At 0 hit points it breaks. It is never a creature: it takes no conditions, no domain strikes it and no reaction protects it.

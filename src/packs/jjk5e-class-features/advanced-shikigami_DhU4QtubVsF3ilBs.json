@@ -71,14 +71,54 @@
       }
      ]
     }
+   },
+   "CompanionForm013": {
+    "_id": "CompanionForm013",
+    "type": "utility",
+    "name": "Choose the form of your companion",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "d9b7e12821",
+   "rev": "dddb35814c",
    "automation": "partial",
-   "automationNotes": "The module raises the necrotic damage of the companion's Strike to 2d6. Distribute the 4 ability points and choose its size or weapon form on a personal copy."
+   "automationNotes": "The module raises the necrotic damage of the companion's Strike to 2d6. Share out its 4 points, up to 20 in each score, and choose its form: Large size, which it takes on the map, or a weapon, whose extra 2d6 has its own button. Whoever wields it attacks from their own sheet.",
+   "companionForm": {
+    "activity": "CompanionForm013",
+    "size": "lg",
+    "weapon": "8MW88xtWEsUB2n0x",
+    "points": 4
+   }
   }
  },
  "folder": "69XiiJo14iwd80Zo",

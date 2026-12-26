@@ -18,11 +18,11 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 458 | 0 | 25 | 21 | 1 | 0 | 81 | 91 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 343 | 0 | 30 | 14 | 10 | 0 | 0 | 86 % automatizado, 97 % con ayuda |
-| Rasgos de clase | 142 | 112 | 0 | 8 | 1 | 2 | 0 | 19 | 91 % automatizado, 98 % con ayuda |
+| Técnicas innatas | 586 | 460 | 0 | 24 | 20 | 1 | 0 | 81 | 91 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 348 | 0 | 26 | 13 | 10 | 0 | 0 | 88 % automatizado, 97 % con ayuda |
+| Rasgos de clase | 142 | 115 | 0 | 6 | 1 | 1 | 0 | 19 | 93 % automatizado, 99 % con ayuda |
 | Equipo | 150 | 74 | 35 | 9 | 0 | 5 | 0 | 27 | 89 % automatizado, 96 % con ayuda |
-| Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
+| Orígenes | 48 | 29 | 0 | 3 | 0 | 1 | 0 | 15 | 88 % automatizado, 97 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
 ## Por técnica innata
@@ -77,13 +77,13 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Inverse | 6 | 8 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Laplace’s Demon | 7 | 15 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Limitless | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Love Rendezvous | 6 | 13 | 4 | 1 | 1 | 0 | 1 | 0 | 1 |
+| Love Rendezvous | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Miracle | 7 | 11 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Moon Dregs | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mythical Beast Amber | 6 | 20 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Pachinko Fever | 6 | 19 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Pain Killer | 7 | 9 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Paralyzing Gaze | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Prayer Song | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -100,7 +100,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Shrine | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Sky Manipulation | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Solo Forbidden Zone | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Star Dictator | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Star Dictator | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Star Rage | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Starlight Symphony | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Straw Doll Technique | 6 | 16 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -140,12 +140,10 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **G Warstaff**: Backstory Flashback (asistido).
 - **Illusive Mirage**: Domain Expansion: House of Mirrors (parcial), Object Distortion (asistido).
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
-- **Love Rendezvous**: Hate Separation (asistido), Love Rendezvous (parcial).
-- **Pachinko Fever**: Joint Bankruptcy (parcial).
+- **Love Rendezvous**: Hate Separation (parcial), Love Rendezvous (parcial).
 - **Retrograde**: Domain Expansion: Requiem of Retrograde (parcial).
 - **Seance**: Blessing of the Grateful Dead (asistido).
 - **Shadow Killer**: Void Steps (parcial).
 - **Sky Manipulation**: Sky Shape Improvement (parcial).
-- **Star Dictator**: Star Guardian (parcial).
 - **Vairocana**: Balance (asistido), Cosmic Genesis (Reversal) (asistido), Entropy (Reversal) (parcial).
 - **Voracity**: Hunger of the Accursed (asistido), Maximum: Body of the Devourer (parcial).

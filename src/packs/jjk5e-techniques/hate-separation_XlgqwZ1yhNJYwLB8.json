@@ -102,6 +102,40 @@
       }
      ]
     }
+   },
+   "HateRepelAttack1": {
+    "_id": "HateRepelAttack1",
+    "type": "utility",
+    "name": "Repel an attack out of order",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "A marked creature attacks you with cursed energy out of the reversed order",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
@@ -125,9 +159,14 @@
      ]
     ]
    },
-   "automationNotes": "The button charges the 2 CE. The table reverses the order of the stars and rolls the crash; objects and creatures with the star take half.",
-   "automation": "assisted",
-   "rev": "32ab00c2de"
+   "automationNotes": "While its effect is on you, the stars go backwards. Whoever breaks the order goes back to where its movement began, and those with the same star are thrown at the one with the least cursed energy: 2 dice for every 10 ft. The stars touched in order disappear. If you have a star, an attack with cursed energy out of order can be sent to the marked creature with the least cursed energy. The GM resolves the saves that are repelled. Delete the effect to go back to Love Rendezvous.",
+   "automation": "partial",
+   "rev": "f0bb98f21a",
+   "starsBack": {
+    "invert": "IAWf5c0GzZEGGzyy",
+    "effect": "Hate Separation",
+    "repel": "HateRepelAttack1"
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

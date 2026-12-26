@@ -97,10 +97,13 @@ export function connectCorrections(d) {
     return { missed, kind: roll.kind ?? null, weapon: !!roll.weapon, activity: roll.uuid ?? null };
   };
   TECH_ACTIONS.add("settleRoll");
-  /** Mounted Combatant: «you can force an attack targeted at your mount to target you instead». The same roll, against the armor of the rider. */
+  /** Mounted Combatant and Hate Separation: «you can force an attack targeted at your mount to target you instead». The same roll, against the armor of the rider. */
   GM_EXTRA.redirectRoll = async ({ actorUuid, itemUuid, ev }) => {
-    const item = get(itemUuid), rider = get(actorUuid), attacker = get(ev?.source), roll = flags(attacker).lastRolls?.attack, now = !!ev?.roll && roll?.at === ev.roll.at;
-    if (!isActiveGM() || item?.actor?.uuid !== actorUuid || !flags(item).mounts || !attacker) return false;
+    const item = get(itemUuid), attacker = get(ev?.source), roll = flags(attacker).lastRolls?.attack, now = !!ev?.roll && roll?.at === ev.roll.at;
+    // Hate Separation: «the attacker instead targets the creature with the lowest cursed energy, rolling against their AC».
+    const repels = !!flags(item).starsBack, owner = get(actorUuid), rider = repels ? d.stars()?.lowest(owner, attacker) ?? null : owner;
+    if (!isActiveGM() || item?.actor?.uuid !== actorUuid || !(flags(item).mounts || repels) || !attacker) return false;
+    if (!rider) { await chat(owner, `<p>${t("Star.NobodyElse")}</p>`); return false; }
     if (!now) {
       // It has not been rolled: whoever controls that creature aims at the rider.
       await chat(rider, `<p>${t(ev?.roll ? "Moment.Late" : "Settle.Redirect", { name: esc(ev?.roll ? item.name : rider.name), who: esc(attacker.name) })}</p>`);

@@ -125,7 +125,7 @@ export function connectSeance(d) {
     const changes = made.physical && dead ? [...bodyChanges(source), ...(beast ? beastChanges(source) : [])] : [];
     const dc = dead ? soulDC({ prof: prof(dead), cha: Number(dead.system.abilities?.cha?.mod) || 0, perfect: hasFeatureNamed(actor, "Perfect Ritual") ? ceMod(actor) : 0 }) : Number(made.dc) > 0 ? Math.max(1, Number(made.dc) - (hasFeatureNamed(actor, "Perfect Ritual") ? Math.max(0, ceMod(actor)) : 0)) : null;
     const [effect] = await vessel.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `Seance: ${name}`, img: item.img, origin: item.uuid, transfer: false, disabled: false, changes: changes.map(([key, mode, value]) => ({ key, mode, value, priority: 20 })),
-      flags: { [ID]: { technique: "Seance", seance: { by: actor.uuid, dead: dead?.uuid ?? null, name, physical: !!made.physical, soul: !!made.soul, dc, domain: inOwnDomain(actor), keeps: !!made.soul && blessed } } } })]);
+      flags: { [ID]: { technique: "Seance", seance: { by: actor.uuid, dead: dead?.uuid ?? null, name, physical: !!made.physical, soul: !!made.soul, dc, domain: inOwnDomain(actor), keeps: !!made.soul && blessed }, ...(beast ? { costume: 3 * characterLevel(actor) } : {}) } } })]);
     if (!effect) return false;
     // The save activity and the overload activity of the technique still read these.
     await actor.update({ [`flags.${ID}.seanceDC`]: dc, [`flags.${ID}.seanceHP`]: Number(dead?.system?.attributes?.hp?.max ?? made.hp) || null });
@@ -135,6 +135,7 @@ export function connectSeance(d) {
     if (items.length) await vessel.createEmbeddedDocuments("Item", items.map(copy));
     const temp = made.physical ? bodyTemp({ level: characterLevel(actor), prof: prof(actor), blessed, overload: made.overload === "physical", hp: Number(dead?.system?.attributes?.hp?.max) }) : 0;
     if (temp > (Number(vessel.system.attributes.hp.temp) || 0)) await vessel.update({ "system.attributes.hp.temp": temp });
+    if (beast) await chat(actor, `<p>${t("Seance.CostumeNeeded", { name: esc(name), cost: Math.round(200 * rank(dead)), hp: 3 * characterLevel(actor) })}</p>`);
     await chat(actor, `<p>${t("Seance.Begun", { vessel: esc(vessel.name), name: esc(name), n: items.length, temp })}</p>${made.soul && dc ? `<p>${t("Seance.EachTurn", { dc })}</p>` : ""}`);
     return true;
   };

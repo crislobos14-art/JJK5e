@@ -89,6 +89,7 @@ export function connectReactions(d) {
     if (rule.types && !ev.types?.some((x) => rule.types.includes(x)) || rule.shape && !rule.shape.includes(ev.shape) || rule.ability && !rule.ability.includes(ev.ability) || rule.saved && !(ev.saved?.ability === rule.saved && ev.saved.ok)) return "moment";
     if (rule.being && !(rule.being === "spirit" ? d.isSpirit(subject) : d.isSpirit(subject) || !!summonedBy(subject) || /cursed corpse|shikigami/i.test(subject.system?.details?.type?.subtype ?? ""))) return "who";
     if (rule.marked && !live(rule.who === "roller" ? rolls : subject, (e) => (e.name?.startsWith(rule.marked) || flags(e).technique === rule.marked) && originActor(e)?.uuid === actor.uuid)) return "marked";
+    if (rule.stars && !d.stars()?.wrongAim(actor, source, ev.activity)) return "marked";
     if (rule.notWith && [...subject.items].some((i) => baseName(i) === rule.notWith)) return "who";
     if (rule.tool && !live(get(ev.item), (e) => flags(e).imbuedTool)) return "moment";
     if (rule.until && d.levelOf(actor) > rule.until) return "level";

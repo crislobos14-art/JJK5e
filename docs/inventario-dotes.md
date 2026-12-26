@@ -2,7 +2,7 @@
 
 Las 397 dotes del compendio, una por una. Se genera con `node tools/feat-inventory.mjs --write` a partir de los datos: no se escribe a mano.
 
-Automáticas: 343. Parciales: 30. Asistidas: 14. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
+Automáticas: 348. Parciales: 26. Asistidas: 13. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
 
 Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo dice el texto de la dote. «+» en el coste quiere decir que se puede gastar más. PP son Puntos Profanos.
 
@@ -70,7 +70,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Shikigami Specialist |  | EM, activación, invocación | V.6 |  |  | libre o parte de otra |  |  |  | Automática |
 | Skilled Cursed Energy Manipulation |  | EM, activación | V.6 | 16+ de EM; 1 breakthrough | 1+ EM | acción, libre o parte de otra |  |  |  | Automática |
 | Ability Improvement (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  | una cada 3 niveles | Automática |
-| Additional Limbs (3 PP) |  | Fisiología maldita, activación, movimiento | V.6 | Cursed Spirit; 3 PP |  | libre o parte de otra |  |  | sí, hasta 4 | Parcial |
+| Additional Limbs (3 PP) |  | Fisiología maldita, activación, movimiento | V.6 | Cursed Spirit; 3 PP |  | libre o parte de otra |  |  | sí, hasta 4 | Automática |
 | Alternate Movement (3 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 3 PP |  |  |  |  | sí | Automática |
 | Alternate Movement Improvement (2 PP) |  | Fisiología maldita, pasiva, movimiento | V.6 | Cursed Spirit; 2 PP |  |  |  |  | sí | Automática |
 | Ambush Predator (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  |  | Automática |
@@ -214,7 +214,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Judgeman Release | Deadly Sentencing | Técnica, activación, invocación | V.6 | Gavel Improvements | 5 EM | adicional, libre o parte de otra | 1 min |  |  | Automática |
 | Tool Versatility | Deadly Sentencing | Técnica, activación | V.6 | Judge’s Gavel |  | libre o parte de otra |  |  |  | Automática |
 | Weight of Judgment | Deadly Sentencing | Técnica, activación | V.6 | Domain Expansion: Deadly Sentencing | 2 EM | libre o parte de otra | 1 as. |  |  | Automática |
-| Hellscape | Disaster Flames | Técnica, activación | V.6 | Maximum: Meteor | 10 EM | acción, libre o parte de otra |  |  |  | Asistida |
+| Hellscape | Disaster Flames | Técnica, activación | V.6 | Maximum: Meteor | 10 EM | acción, libre o parte de otra |  |  |  | Parcial |
 | Pyrokinesis | Disaster Flames | Técnica, activación | V.6 | Flames of Disaster |  | libre o parte de otra |  |  | sí | Asistida |
 | Shooting Star | Disaster Flames | Técnica, activación, movimiento | V.6 | Erupting Volcanoes | 1+ EM | adicional | 1 as. |  |  | Automática |
 | Aerokinesis | Disaster Storms | Técnica, activación | V.6 | Storms of Disaster | 2 EM | acción | concentración, 1 min |  | sí | Automática |
@@ -228,7 +228,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Sapping Roots | Disaster Verdure | Técnica, activación | V.6 | Cursed Buds | 5 EM | acción | 1 min |  |  | Automática |
 | Festering Life Sword | Disaster Vermin | Técnica, activación, herramientas malditas | V.6 | Parthenogenesis | 6 EM | adicional |  |  |  | Automática |
 | Reinforced Vermin | Disaster Vermin | Técnica, activación | V.6 | Vermin of Disaster | 2 EM | adicional |  |  |  | Automática |
-| Vermin Techniques | Disaster Vermin | Técnica, activación | V.6 | Almighty Swarm | 3 / 6 EM | libre o parte de otra, acción |  |  |  | Parcial |
+| Vermin Techniques | Disaster Vermin | Técnica, activación | V.6 | Almighty Swarm | 3 / 6 EM | libre o parte de otra, acción |  |  |  | Automática |
 | Black Belt | Divergent Fist | Técnica, activación | V.6 | Martial Prowess |  | adicional, libre o parte de otra | 1 as., 2 as. |  |  | Automática |
 | Maximum: Soul Punch | Divergent Fist | Técnica, activación | V.6 | Chosen by the Sparks | 5 EM | libre o parte de otra | 1 as. |  |  | Automática |
 | Opportunistic Blow | Divergent Fist | Técnica, reacción, activación | V.6 | Extreme Divergent Flow |  | reacción | 1 as. |  |  | Automática |
@@ -327,11 +327,11 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Puppet Armor | Puppet Manipulation | Técnica, activación | V.6 | Ultimate Mechamaru |  | acción |  |  |  | Automática |
 | Focused Attacks | Ratio | Técnica, pasiva | V.6 | Critical Focus |  |  |  |  |  | Automática |
 | Maximum: Deadly Ratio | Ratio | Técnica, activación | V.6 | Improved Ratio | 6 EM | libre o parte de otra |  |  |  | Automática |
-| Weapon Breaker | Ratio | Técnica, reacción, activación, herramientas malditas | V.6 | Collapse | 5 EM | reacción |  |  |  | Parcial |
+| Weapon Breaker | Ratio | Técnica, reacción, activación, herramientas malditas | V.6 | Collapse | 5 EM | reacción |  |  |  | Automática |
 | Celestial Raiment | Regalia | Técnica, reacción, activación, invocación, herramientas malditas | V.6 | Cursed Wave | 3 EM | adicional, reacción | 1 as. |  |  | Automática |
 | Maximum: Instrumentalization | Regalia | Técnica, activación, herramientas malditas | V.6 | Soul Bound Treasure | 8 EM | acción, libre o parte de otra |  |  |  | Automática |
 | Regalia Versatility | Regalia | Técnica, activación, herramientas malditas | V.6 | Regalia |  | adicional |  |  |  | Parcial |
-| Flash Regress | Retrograde | Técnica, activación | V.6 | Regression | 1+ EM | libre o parte de otra |  |  |  | Parcial |
+| Flash Regress | Retrograde | Técnica, activación | V.6 | Regression | 1+ EM | libre o parte de otra | 1 as. |  |  | Parcial |
 | Maximum: Sword of Retrograde | Retrograde | Técnica, activación | V.6 | Invert Causality |  | libre o parte de otra | 2 as. |  |  | Automática |
 | Retrograde Station | Retrograde | Técnica, activación | V.6 | Reversion | 2 EM | acción |  |  |  | Automática |
 | Emotional Melodies | Rockstar | Técnica, activación | V.6 | Resonating Music | 5 EM | adicional, libre o parte de otra | concentración, 1 min |  |  | Parcial |
@@ -344,9 +344,9 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Cursed Seal Expert | Schrift X | Técnica, activación, movimiento | V.6 | Cursed Mark | 3 EM | adicional | 1 min |  |  | Automática |
 | Maximum: Sancrosanct | Schrift X | Técnica, activación | V.6 | Intangibility | 6 EM | adicional | 1 min |  |  | Automática |
 | Piercing Burst | Schrift X | Técnica | V.6 | Piercing Schrift |  |  |  |  |  | Automática |
-| Bestial Seance | Seance | Técnica | V.6 | Seance |  |  |  |  |  | Parcial |
+| Bestial Seance | Seance | Técnica | V.6 | Seance |  |  |  |  |  | Automática |
 | Cling to Life | Seance | Técnica | V.6 | Maximum: Black Seance |  |  |  |  |  | Automática |
-| Perfect Ritual | Seance | Técnica, pasiva | V.6 | Ritual of Resurrection |  |  |  |  |  | Parcial |
+| Perfect Ritual | Seance | Técnica, pasiva | V.6 | Ritual of Resurrection |  |  |  |  |  | Automática |
 | Improved Bindings | Shadow Killer | Técnica, activación | V.6 | Dark Binding |  | libre o parte de otra | 1 as. |  |  | Automática |
 | Maximum: Heavenly Star of Darkness | Shadow Killer | Técnica, activación | V.6 | Shadows of Mortality | 10 / 1 EM | acción, libre o parte de otra |  |  |  | Parcial |
 | Shadow User | Shadow Killer | Técnica, activación, movimiento | V.6 | Shadow Strike | 2 EM | acción, libre o parte de otra | 1 min |  | sí | Asistida |

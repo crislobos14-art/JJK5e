@@ -1117,6 +1117,7 @@ export const ACTIVITY_ES = Object.freeze({
   "Be born from the egg (after dying)": "Nacer del huevo (tras morir)",
   "Extra Sound Blast (1 CE)": "Descarga Sónica adicional (1 EM)",
   "Unblockable Blows (1 CE): your next melee hit": "Golpes Imparables (1 EM): tu próximo impacto cuerpo a cuerpo",
+  "Repel an attack out of order": "Repeler un ataque fuera de orden",
 });
 /** Spanish label of an activity name, or the name itself. */
 export const activityNameEs = (name) => [ACTIVITY_ES, OTHER_ACTIVITY_ES].find((list) => Object.hasOwn(list, String(name ?? "")))?.[name] ?? name;

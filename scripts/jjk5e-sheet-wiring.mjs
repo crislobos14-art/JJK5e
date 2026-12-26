@@ -119,7 +119,7 @@ export function connectSheetRules(d) {
       const option = options.find((o) => o.key === picked);
       if (picked !== "manual" && !option) return null;
       const choice = option ? { key: option.key, group: option.group, name: option.name, changes: option.changes ?? null, memory: option.memory ?? null,
-        from: past ? option.from : source, source: past ? option.source : sourceUuid, data: past ? option.data ?? null : option.item ? (option.group === "technique" ? baseForm : (x) => x)(donor.items.get(option.item)?.toObject() ?? null) : null } : { manual: true, from: source, source: sourceUuid };
+        from: past ? option.from : source, source: past ? option.source : sourceUuid, base: past ? option.base ?? null : donor?.token?.baseActor?.uuid ?? null, data: past ? option.data ?? null : option.item ? (option.group === "technique" ? baseForm : (x) => x)(donor.items.get(option.item)?.toObject() ?? null) : null } : { manual: true, from: source, source: sourceUuid };
       // Gourmand: half the hit points of the creature it came from.
       choice.hp = past ? option?.hp ?? null : Number(donor?.system?.attributes?.hp?.max) || null;
       return await activity.use({ ...usage, jjkDevour: choice }, { configure: false }, message ?? {});
@@ -142,7 +142,7 @@ export function connectSheetRules(d) {
     }
     if (choice.manual || choice.memory) return;
     const past = (actor.getFlag(MODULE_ID, "devourMemory") ?? []).filter((m) => !(m.source === choice.source && m.name === choice.name));
-    await actor.setFlag(MODULE_ID, "devourMemory", [...past, { memory, group: choice.group, name: choice.name, from: choice.from, source: choice.source, changes: choice.changes, data: choice.data, hp: choice.hp ?? null }].slice(-30));
+    await actor.setFlag(MODULE_ID, "devourMemory", [...past, { memory, group: choice.group, name: choice.name, from: choice.from, source: choice.source, changes: choice.changes, data: choice.data, hp: choice.hp ?? null, base: choice.base ?? null }].slice(-30));
   }
   onHook("deleteActiveEffect", async (effect, _options, userId) => {
     const memory = effect?.flags?.[MODULE_ID]?.devoured?.memory, actor = effect?.parent;

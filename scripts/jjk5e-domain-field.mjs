@@ -13,6 +13,7 @@ import { processClashDecision } from "./jjk5e-clash-offer.mjs";
 import { domainAttackImbued } from "./jjk5e-creator.mjs";
 import { qol } from "./jjk5e-updates.mjs";
 import { animateDomainClash } from "./jjk5e-animations.mjs";
+import { insideArea } from "./jjk5e-places.mjs";
 
 let GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281;
 export function linkDomainField(d) { ({ GM_EXTRA, ICONS, actorOutput, chat, closeDomainOf, compressDomain, confirmDialog, docClass, domainOpen, domainSceneFX, esc, fxData, inBurnout, isActiveGM, openDomainsOn, outputDistance, outputRounds, queueDomainWork, renderSoon, reportError, requireActor, safeDelete, setKindEffect, setting, spendCE, t, ui, uiStats281 } = d); }
@@ -327,6 +328,17 @@ export function tokenLevelId(token) {
   const doc = token?.document ?? token;
   return typeof doc?.level === "string" ? doc.level : doc?.level?.id ?? null;
 }
+/** Star Guardian: is that token inside an anti-domain, or is it one of the stars that make it? */
+export function antiDomainAt(target) {
+  const doc = target?.document ?? target, scene = doc?.parent;
+  if (!scene?.id || !doc?.uuid) return false;
+  const standing = (uuid) => { let actor = null; try { actor = uuid ? fromUuidSync(uuid) : null; } catch { return false; } return [...(actor?.effects ?? [])].some((e) => e.flags?.jjk5e?.antiDomain && liveWard(e)); };
+  const areas = [...(scene.regions ?? []), ...(scene.templates ?? [])].filter((a) => a.flags?.jjk5e?.antiDomain && standing(a.flags.jjk5e.antiDomain.by));
+  if (!areas.length) return false;
+  const star = doc.flags?.jjk5e?.summon?.summonerUuid;
+  if (star && areas.some((a) => a.flags.jjk5e.antiDomain.by === star) && [...(doc.actor?.effects ?? [])].some((e) => /^Orbiting/.test(e.name) && liveWard(e))) return true;
+  return areas.some((a) => insideArea(a, tokenCenter(doc), ftToPx(scene, 1)));
+}
 export function domainWard(target,sources) {
   const doc = target?.document ?? target;
   const actor = target?.actor ?? doc?.actor;
@@ -337,6 +349,7 @@ export function domainWard(target,sources) {
   if (actor.effects?.some((e) => liveWard(e) && e.flags?.jjk5e?.kind === "domainAmplification")) return "Domain Amplification";
   const scene = doc?.parent;
   if (!scene?.id || !doc?.uuid) return null;
+  if (antiDomainAt(doc)) return "Star Guardian";
   for (const source of sources?.scene===scene ? sources.wicker : (scene.tokens ?? [])) {
     const ward = source.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.kind === "hollowWickerProtection" &&
       e.flags.jjk5e.originTokenUuid === source.uuid && e.flags.jjk5e.chosenTokens?.includes(doc.uuid));

@@ -55,6 +55,16 @@ El informe de integración del DJ dice qué módulos están activos y si falta a
 | Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
 | Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
 
+## Migrar a 3.60.0
+
+1. Haz una copia del mundo.
+2. Instala la versión y recarga con F5 en todos los navegadores.
+3. Abre el asistente JJK de cada personaje y pulsa **Actualizar automatizaciones**. Hay acciones nuevas en Hate Separation, Hellscape, Additional Limbs, Shikigami Improvement, Advanced Shikigami, Ideal, Trained Cursed Energy, Innate Cursed Technique y Refined Domain.
+4. El compañero de un Shikigami User conserva su tamaño hasta que elijas una forma. Al elegirla, sus características vuelven a las de su hoja original más los puntos repartidos.
+5. Una criatura devorada antes de esta versión solo aparece en Body of the Devourer si su ficha sigue en la escena. Si no, marca su cuerpo como objetivo.
+
+No hay cambio de datos del mundo: se puede volver a la 3.59.0 con `rollback-v3.59.0.zip`. Antes, borra el efecto de Body of the Devourer de quien esté transformado: esa versión no sabe devolverle su cuerpo.
+
 ## Migrar a 3.59.0
 
 1. Haz una copia del mundo.

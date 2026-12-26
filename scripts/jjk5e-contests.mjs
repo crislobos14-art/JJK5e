@@ -98,6 +98,7 @@ export function connectContests(d) {
       const extra = { ...(flags(source).clawHold ? { clawHold: { ...flags(source).clawHold, by: actor.uuid } } : {}), contestBy: actor.uuid };
       if ([...target.effects].some((e) => liveWard(e) && e.name === source.name && flags(e).contestBy === actor.uuid)) return true;
       await target.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, statuses: [...(data.statuses ?? []), ...(handy ? ["restrained"] : [])], transfer: false, disabled: false, origin: item.uuid, flags: { ...(data.flags ?? {}), [ID]: { ...(data.flags?.[ID] ?? {}), ...extra } } })]);
+      if (rule.pulls) await d.pulled?.(actor, activity.item, docOf(body), token);
     }
     return true;
   };

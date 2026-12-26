@@ -8,11 +8,14 @@
  *              { step: 2 }              each time it costs 2 more Profane Points
  *   gives      { subtypes: [...], activity }          its owner takes one feat of those kinds, a different one each time
  *              { feat: "Increased Affinity" }         it comes with that feat
+ *              { subclass: "identifier", activity }   chooses the subclass of that class, when dnd5e has not asked for it already
  *   replaces   "Cursed Energy Affinity"               that feature cannot be used while its owner has this one
  * On an effect, capAt { n: 1, max: 20 }: it raises a score by n, never over that maximum.
  *   raisesUses { item: "Little Miracles", by: "…" }    the maximum of the uses of that feature grows by that formula
  * On what another feat gave: fromFeat <id of that feat>. It leaves with it.
  */
+
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 
 /** What is wrong with taking one more copy, or null. `rule` is null for a feat that can be taken once. Pure. */
 export function repeatProblem(rule, owned, level) {
@@ -65,6 +68,7 @@ export function connectFeatGain(d) {
   async function give(actor, item) {
     const rule = flags(item).gives, key = `${actor.uuid}.${item.id}`;
     if (!rule || BUSY.has(key) || !actor.isOwner) return false;
+    if (rule.subclass) return pickSubclass(actor, item, rule.subclass);
     const had = givenBy(actor, item)[0];
     if (had) { ui.notifications.info(t("Gain.Has", { name: item.name, feat: had.name })); return false; }
     BUSY.add(key);
@@ -78,8 +82,19 @@ export function connectFeatGain(d) {
     } finally { BUSY.delete(key); }
   }
 
+  /** Ideal: dnd5e asks for it at 3rd level; this is for whoever closed that window or was made by hand. */
+  async function pickSubclass(actor, item, identifier) {
+    const base = [...actor.items].find((i) => i.type === "class" && i.system?.identifier === identifier), had = [...actor.items].find((i) => i.type === "subclass" && i.system?.classIdentifier === identifier);
+    if (!base) { ui.notifications.warn(t("Gain.NoClass", { name: item.name })); return false; }
+    if (had) { ui.notifications.info(t("Gain.HasSubclass", { name: item.name, one: had.name })); return false; }
+    const docs = [...(await d.pack("jjk5e-classes")?.getDocuments?.() ?? [])].filter((x) => x.type === "subclass" && x.system?.classIdentifier === identifier).sort((a, b) => a.name.localeCompare(b.name));
+    const id = docs.length ? await askInk({ title: item.name, width: 420, icon: "fas fa-scale-unbalanced", action: t("Common.OK"), cancel: t("Common.Cancel"), content: inkGroup(t("Gain.Choose"), docs.map((x, i) => inkCard({ type: "radio", name: "one", value: x.id, label: x.name, checked: !i })).join("")), read: (form) => [...form.querySelectorAll('input[name="one"]')].find((x) => x.checked)?.value ?? null }) : null;
+    const doc = docs.find((x) => x.id === id);
+    return doc ? !!await d.add(actor, doc) : false;
+  }
+
   const mine = (item, userId) => userId === game.user?.id && item?.actor?.documentName === "Actor";
-  Hooks.on("createItem", quiet("feat gives", (item, options, userId) => { if (mine(item, userId) && flags(item).gives && item.actor.type === "character" && !options?.jjk5eSync) return give(item.actor, item); }));
+  Hooks.on("createItem", quiet("feat gives", (item, options, userId) => { if (mine(item, userId) && flags(item).gives && !flags(item).gives.subclass && item.actor.type === "character" && !options?.jjk5eSync) return give(item.actor, item); }));
   onHook("dnd5e.postUseActivity", quiet("feat gives", (activity) => { const item = activity?.item, actor = activity?.actor ?? item?.actor; if (activity?.id && flags(item).gives?.activity === activity.id && actor?.isOwner) return give(actor, actor.items.get(item.id) ?? item); }), { priority: 90, label: "feat gives" });
 
   /* ---- what leaves with it ---- */

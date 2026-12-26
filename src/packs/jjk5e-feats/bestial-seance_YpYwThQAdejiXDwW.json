@@ -37,9 +37,9 @@
    "forTechniques": [
     "Seance"
    ],
-   "rev": "867a0a7a40",
-   "automationNotes": "Seance also offers dead beasts of a CR up to your proficiency bonus, for you and for the body alone: you gain its speeds, senses, features and attacks. The table keeps the costume, its price and the damage it takes.",
-   "automation": "partial"
+   "rev": "113eba5f5f",
+   "automationNotes": "Seance also offers dead beasts of a CR up to your proficiency bonus, for you and for the body alone: you gain its speeds, senses, features and attacks. The module says what its costume costs and counts the damage it takes, except psychic: at 3 times your level it is ruined and the beast leaves.",
+   "automation": "automated"
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

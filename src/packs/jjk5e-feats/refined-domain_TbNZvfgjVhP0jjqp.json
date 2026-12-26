@@ -59,6 +59,40 @@
      },
      "override": true
     }
+   },
+   "RefinedPickOne01": {
+    "_id": "RefinedPickOne01",
+    "type": "utility",
+    "name": "Choose your benefit",
+    "sort": 1,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
@@ -72,9 +106,20 @@
     ],
     "refinement": 400
    },
-   "automationNotes": "Turn on the effect of the benefit you chose; it works while your domain is open. Severe Danification adds your CE modifier in dice to the damage of initiative 20. Lightning Speed Release turns the actions of your technique into bonus actions, and those into reactions. Multiplication doubles the CE limits. For Improved Technique, choose the feature with its action. Cost Reduction halves the costs. Non-Lethality is agreed with the GM.",
+   "automationNotes": "Choose your benefit with its button; it works while your domain is open. Severe Danification adds your CE modifier in dice to the damage of initiative 20. Lightning Speed Release turns the actions of your technique into bonus actions, and those into reactions. Multiplication doubles the CE limits. For Improved Technique, choose the feature with its action. Cost Reduction halves the costs. Non-Lethality is agreed with the GM.",
    "automation": "partial",
-   "rev": "cb6001f98c"
+   "rev": "faa25b7a06",
+   "oneOf": {
+    "activity": "RefinedPickOne01",
+    "effects": [
+     "YaSWzgwCPu1JXbwy",
+     "dZ3Jpa8EaJot6Rfv",
+     "MTGoZX0a5SDHUywe",
+     "pkLppwuNGzpn2y2N",
+     "22sGq40kt5w1BWwp",
+     "6b2gdGGL2HS8iSTu"
+    ]
+   }
   }
  },
  "folder": "w6CtJKH5qYx1fgN4",

@@ -134,9 +134,17 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "4c2b22f58d",
-   "automationNotes": "The button charges the energy and marks the anti-domain, and the damage of hitting a star is its own roll. The GM cancels the guaranteed hits inside it."
+   "automation": "automated",
+   "rev": "ed820eeab1",
+   "automationNotes": "It reverses the area of one of your pseudo-domains on the map: inside it no attack hits for sure and no save fails for sure, for the creatures and for your orbiting stars. Whoever hits one of those stars takes the 1d12 by itself. It ends when you delete the area or the effect.",
+   "antiDomain": {
+    "start": "gn5lWOYUUa8j6WTx",
+    "damage": "BPhJOsUs8dXqtYPH",
+    "of": [
+     "cdUZnJ88N5QDCwP8",
+     "lKkrGWN2fudFZv1s"
+    ]
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -158,7 +166,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Star Dictator"
+     "technique": "Star Dictator",
+     "antiDomain": true
     }
    },
    "_key": "!items.effects!Du9ZHOp9Py9TNKDu.b8aX3doZZCH9VSi9"

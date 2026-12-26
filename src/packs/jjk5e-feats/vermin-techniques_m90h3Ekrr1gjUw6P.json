@@ -142,9 +142,9 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "3bd4bdba9d",
-   "automation": "partial",
-   "automationNotes": "Grasping Hand rolls a Cursed Energy (Arcana) check from your closest swarm, with +1 and 5 ft more for each size over Medium. Insect Cloak gives you the hit points of a swarm in your space as temporary ones: what you lose, it loses, and it ends when you separate. The table moves whoever is pulled into the swarm, and whoever travels between two swarms.",
+   "rev": "1df899f2ec",
+   "automation": "automated",
+   "automationNotes": "Grasping Hand rolls a Cursed Energy (Arcana) check from your closest swarm, with +1 and 5 ft more for each size over Medium; if it wins, a card offers to pull the creature into the swarm. Insect Cloak gives you the hit points of a swarm in your space as temporary ones: what you lose, it loses, and it ends when you separate. Transport Via Bugs links two Large swarms: press its card beside the first one and choose where you come out.",
    "contest": {
     "QzFDMV0IXGLPeejj": {
      "mine": [
@@ -156,10 +156,16 @@
      ],
      "effect": "6ZxHV2sYty5yvxbe",
      "reach": 5,
-     "from": "Insect Swarm"
+     "from": "Insect Swarm",
+     "pulls": true
     }
    },
-   "insectCloak": "InsectCloakAct01"
+   "insectCloak": "InsectCloakAct01",
+   "bugTravel": {
+    "activity": "saNRHq0C4UVYRRca",
+    "feet": 10,
+    "beside": 5
+   }
   }
  },
  "effects": [

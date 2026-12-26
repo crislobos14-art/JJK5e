@@ -27,6 +27,7 @@
  *             negate          the save that the module asks for decides it (Cursed Shield)
  *             next            what its effect would do to the next roll, on this one when it is already made
  *             fails           { … } the same, when the target fails the save of the activity
+ *   stars   that attack breaks the order of the stars of Hate Separation (jjk5e-stars.mjs)
  *   adds    against a save or an attack of its owner it gives that formula to the roll, and not the Armor Class of its effect
  *   ammo    that attack was made with the item of the activity as its ammunition
  *   ward    the defence that it raises: while it stands there is nothing to offer
@@ -110,6 +111,7 @@ export const MOMENTS = Object.freeze({
   "9q8TUJUvLGGIw2R3": self("energy", { who: "other", feet: 5, foe: true, technique: true, ...FOE, then: { swing: true } }),
   IFXp8uqTP12H8U9q: self(ATTACKED, { who: "other", feet: 5, foe: true, notWith: "Sentinel", ...FOE }),
   CF1p2QLls1qVEIHf: self("hurt"),
+  HateRepelAttack1: self("hit", { stars: true, costs: "nothing", then: { redirect: true } }),
   MountedTakesHit1: self(ATTACKED, { who: "mount", then: { redirect: true } }),
   F5sEdjcffnNMW06B: self("hurt", { attack: true, melee: true, during: ["Kirin"], ...FOE, loss: true, costs: "nothing" }),
   yzFqzQj7oTE8XuQg: self(ATTACKED, { during: ["Blood Crystallization"], once: true }),

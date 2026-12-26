@@ -519,7 +519,7 @@ Version 3.57.2 gives every treatment of Reverse Cursed Technique the same action
 
 Version 3.58 renews the effect of a feature that is used again instead of adding a second one with Midi-QOL, offers one more reaction, and adds live tests for the combat engine.
 
-Version 3.59 puts what a feature makes on the map as a token with its own armor class and hit points, and gives a result to the uses that only left a mark: escapes, mounts, sundered items, orbs and backup bodies.
+Version 3.60 follows the order of the stars of Love Rendezvous, reverses pseudo-domains with Star Guardian, turns you into a devoured creature, shapes the companion of a Shikigami User, and plays the Jackpots of Joint Bankruptcy. Version 3.59 puts what a feature makes on the map as a token with its own armor class and hit points, and gives a result to the uses that only left a mark: escapes, mounts, sundered items, orbs and backup bodies.
 
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 

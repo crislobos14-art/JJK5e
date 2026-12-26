@@ -54,7 +54,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | e601379c8a0f |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | daa5b6e69961 |
 | Limitless | 5 | 17 | 0 | 1 | 0 | 1 | 0 | 16 | 0 | 6 | vortex | 0e6f9732c8f1 |
-| Love Rendezvous | 3 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | stars | 396880b9b0ff |
+| Love Rendezvous | 3 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | stars | 7a71b2c930b7 |
 | Miracle | 3 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | stars | cd3bf1ab971b |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 4797dc9a85d3 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 2 | 1 | drops | c1a98f838bde |
@@ -88,4 +88,4 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | 895cdc1102de |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | e2dc094e4eac |
 | Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 183036a8a007 |
-| Voracity | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | vortex | 7ea495701bb9 |
+| Voracity | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | vortex | a20c2b969465 |

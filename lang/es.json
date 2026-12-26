@@ -3427,7 +3427,8 @@
       "Price": "Cuesta {n} EM. Te quedan {left}. Después, 1 EM por turno.",
       "Take": "Tomar rasgos",
       "TakeReady": "Se van cuando la sesión termina.",
-      "TakeOne": "Elige al menos un rasgo."
+      "TakeOne": "Elige al menos un rasgo.",
+      "CostumeNeeded": "{name}: su disfraz cuesta ${cost} y aguanta {hp} de daño antes de quedar inservible."
     },
     "Outcome": {
       "Immune": "{name} es inmune a {item} por ahora.",
@@ -4213,7 +4214,9 @@
       },
       "NoSphere": "No hay un área de Lapse Blue: Maximum Output en esta escena.",
       "SphereMoved": "la esfera se mueve {feet} pies. Se mueven con ella: {names}.",
-      "Busy": "{item}: este uso todavía se está resolviendo."
+      "Busy": "{item}: este uso todavía se está resolviendo.",
+      "NoArea": "{name}: su área no está en este mapa.",
+      "AreaMoved": "se mueve {feet} pies."
     },
     "Undo": {
       "Limit": "su uso del turno o ronda",
@@ -4474,7 +4477,9 @@
       "Breaks": "{name}, de {who}, no es una herramienta maldita de Grado 1 o superior: el vórtice la destruye.",
       "Break": "Destruir el arma",
       "Broken": "{name} (destruida)",
-      "IsBroken": "{name} no se puede usar."
+      "IsBroken": "{name} no se puede usar.",
+      "PickCantrip": "Elige un truco que encaje con tu técnica.",
+      "Ability": "Tu característica de lanzamiento"
     },
     "Realm": {
       "Title": "Diez Sombras: {name}",
@@ -4582,7 +4587,10 @@
       "Has": "{name} ya dio {feat}. Quita esa dote para elegir otra.",
       "Gone": "{name} se va y se lleva: {list}.",
       "GoneKept": "{name} se va y se lleva: {list}. Conserva: {kept}.",
-      "Replaced": "{name} fue reemplazado por {by}."
+      "Replaced": "{name} fue reemplazado por {by}.",
+      "NoClass": "{name}: no tienes esa clase.",
+      "Choose": "Elige uno",
+      "HasSubclass": "{name}: ya elegiste {one}."
     },
     "FeatPick": {
       "Take": "Aplicar",
@@ -4806,7 +4814,7 @@
       "ChooseOne": "Elige uno.",
       "NoDomain": "Tu dominio no está abierto.",
       "Nobody": "No hay nadie dentro de tu dominio.",
-      "EachRolls": "Cada criatura tira por un Jackpot con las reglas habituales del dominio. Anota cómo le fue a cada una.",
+      "EachRolls": "Todos dentro del dominio tiran por un Jackpot. Deja fuera a quien no juegue, o escribe el resultado.",
       "Creature": "Criatura",
       "Out": "No tira",
       "Jackpot": "Jackpot",
@@ -4839,7 +4847,15 @@
         "range": "Génesis Cósmica alcanza ahora {feet} pies.",
         "rule": "Regla menor {n} de 3: {text}.",
         "round": "Génesis Cósmica dura un asalto más."
-      }
+      },
+      "Rolls": "Tira",
+      "EachBet": "Su apuesta",
+      "Expectation": "Bonificador de expectativa",
+      "Rainbow": "Rainbow: Jackpot automático",
+      "Played": "3d{die}, {n} tiradas, la última {last}",
+      "NoCritical": "{name}: no llevas ningún arma con la que tirar el daño crítico.",
+      "LimbBroken": "{name}: se rompe {limb} ({n} de {needs}).",
+      "LimbHolds": "{name}: resiste {limb} ({n} de {needs})."
     },
     "Prop": {
       "regalia": "Soul Regalia",
@@ -4944,6 +4960,85 @@
       "WillHold": "Pierde {n} PG: le quedan {left}.",
       "Broken": "{item} de {name} pierde {n} PG ({left} de {max}) y queda roto: −3.",
       "Damaged": "{item} de {name} pierde {n} PG ({left} de {max})."
+    },
+    "Star": {
+      "TooMany": "{star} ya está en {n} criaturas, el máximo que puedes.",
+      "Attract": "Atraer",
+      "Repel": "Repeler",
+      "Wrong": "{name} ({star}) se mueve hacia {other} ({to}), y su siguiente estrella es {next}.",
+      "Touched": "{name} toca {star}.",
+      "TouchedGone": "{name} toca {star}, que desaparece.",
+      "Held": "{name} rompe el orden y queda apresado hasta su próximo turno.",
+      "Stopped": "{name} rompe el orden y no puede acercarse.",
+      "Alone": "Nadie más sale lanzado con {star}.",
+      "Anchor": "{name} recibe el choque: {n} contundente.",
+      "Thrown": "{name} sale lanzado {feet} pies: {n} contundente.",
+      "NobodyElse": "No hay otra criatura marcada a la que mandar el ataque.",
+      "Guardian": "Antidominio de Star Guardian",
+      "Reverse": "Invertirlo",
+      "WhichArea": "Qué pseudodominio",
+      "Area": "Pseudodominio",
+      "NoArea": "No hay ningún pseudodominio tuyo en este mapa: coloca su área y vuelve a usarlo.",
+      "Cuts": "{name} impacta a una estrella y recibe {n} cortante."
+    },
+    "Ally": {
+      "Becomes": "En qué se convierte",
+      "size": "Tamaño {size}",
+      "weapon": "Un arma",
+      "Size": {
+        "med": "Mediano",
+        "lg": "Grande"
+      },
+      "Note": {
+        "size": "Su ficha toma ese tamaño.",
+        "weapon": "Su daño adicional tiene su propio botón."
+      },
+      "Points": "Reparte {n} puntos",
+      "PointsLeft": "Puntos: {n} de {max}",
+      "NotWeapon": "{name}: elegiste su tamaño, no la forma de arma.",
+      "NoCompanion": "No tienes ningún compañero en este mapa.",
+      "Strike": "Golpear",
+      "Commanded": "{name}: muévete y después ataca.",
+      "Pull": "Arrastrar",
+      "CanPull": "{item}: {name} puede ser arrastrado al enjambre.",
+      "NoNear": "Necesitas un enjambre Grande a {n} pies.",
+      "NoFar": "Necesitas un segundo enjambre Grande.",
+      "From": "Entras por",
+      "To": "Sales junto a",
+      "Two": "Elige dos enjambres distintos.",
+      "Link": "Unirlos",
+      "Linked": "{from} y {to} están unidos hasta el final de tu turno.",
+      "Cross": "Cruzar (5 pies)",
+      "LinkGone": "Ese vínculo ya no existe.",
+      "WalkFirst": "Acércate antes a 5 pies de {name}.",
+      "ChooseSpot": "Elige por dónde sales, junto a {name}."
+    },
+    "Last": {
+      "NobodyDevoured": "No hay nadie a quien hayas devorado. Marca su cuerpo como objetivo o devóralo antes.",
+      "Become": "Transformarse",
+      "Which": "A quién has devorado",
+      "FormHP": "{n} PG temporales",
+      "Anatomy": "Su anatomía",
+      "Hands": "Puede hacer sellos con las manos y recitar",
+      "HandsNote": "Sin ello, tus técnicas esperan.",
+      "FormTime": "Dura {n} minutos.",
+      "FormOf": "Body of the Devourer: {name}",
+      "Became": "{name} se convierte en {body}: {hp} PG temporales, {n} minutos.",
+      "NotNow": "{name}: no mientras tengas este cuerpo.",
+      "NoHands": "{name}: este cuerpo no puede hacer sellos ni recitar.",
+      "RitualDone": "El ritual está completo.",
+      "Surprised": "Estás sorprendido. Entra primero en tu focus y actúas con normalidad.",
+      "ActsNormally": "{name} ya no está sorprendido y actúa con normalidad.",
+      "Maneuver": "Maniobra {n}",
+      "WhichManeuver": "Cuál usas",
+      "YourManeuvers": "Tus dos maniobras",
+      "UseManeuver": "Usarla",
+      "ManeuverDC": "CD {n} si pide una salvación",
+      "NameIt": "Escribe su nombre.",
+      "NoLegs": "Elige antes tus piernas adicionales.",
+      "Dash": "Piernas adicionales: +{n} pies",
+      "Benefit": "Tu beneficio",
+      "Costume": "El disfraz de {name} queda inservible y la bestia se va."
     }
   }
 }
