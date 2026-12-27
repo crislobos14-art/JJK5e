@@ -1,4 +1,18 @@
 # Changelog
+## 3.60.2 - Worlds that come from an old version
+
+**Fixed**
+- Melee weapons of a sorcerer with Cursed Strike kept the automation of the version they were added with. The module puts Cursed Strike on them itself, and its updater took that for something of your table. Now they are updated and keep Cursed Strike and its cost. It affects 38 weapons in worlds from 3.14 and 10 in worlds from 3.46.
+- The automatic update tries again with an item that something else changed while it was writing, instead of leaving it for the next version.
+
+**Checked**
+- The 1326 items of 3.0, 3.14, 3.30, 3.46, 3.57 and 3.59 reach the current automation in the emulator.
+- The table's exact module versions, next to the newest ones: every function and hook that JJK uses exists in both.
+
+**After updating**
+- Reload with F5. The active GM's browser updates the sheets a few seconds later, if «Update automation» is on in the settings. Do it outside combat and with a backup.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-60-2.md`.
+
 ## 3.60.1 - The table's modules in their newest versions
 
 Read and compared: Midi-QOL 14.7.5, DAE 14.6.14, Automated Animations 8.0.10, FXMaster 8.6.0, Calendaria 1.5.0, Combat Tracker Dock 5.1.1 and Multilevel Tokens 14.1.7. Every function and hook that JJK uses is still there.

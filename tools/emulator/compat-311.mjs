@@ -3,7 +3,7 @@ import {createWorld,addCharacter,useActivity} from "./world.mjs";
 
 // IDs for indirect add-ons are fixture labels only. Never enable packages in a real world.
 const versions={
-  "3ds-atlas":"1.8.0",autoanimations:"8.0.10",barbrawl:"1.9.4","beneos-module":"14.4.13",
+  "3ds-atlas":"1.8.1",autoanimations:"8.0.10",barbrawl:"1.9.4","beneos-module":"14.4.13",
   "bg3-hud-core":"0.8.0","bg3-hud-dnd5e":"0.8.0",calendaria:"1.5.0","combat-tracker-dock":"5.1.1",
   "dnd5e-animations":"3.3.0","dice-so-nice":"6.4.6",dae:"14.6.14",fxmaster:"8.6.0",JB2A_DnD5e:"0.9.5",
   "lib-wrapper":"1.13.5.1","midi-qol":"14.7.5","monks-active-tiles":"14.01","monks-enhanced-journal":"14.02",

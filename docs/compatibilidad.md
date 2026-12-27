@@ -54,7 +54,7 @@ Versiones publicadas el 27-12-2026. La última fila son los que no han publicado
 | FXMaster | 8.6.0 | Nada cambia en lo que usa JJK. |
 | Calendaria | 1.5.0 | Pide 3DS: ATLAS. Con un identificador ocupado crea otro calendario; JJK borra ese duplicado. |
 | Carousel Combat Tracker | 5.1.1 | Nada cambia. |
-| JB2A, 3DS: ATLAS | 0.9.5, 1.8.0 | Actualizados. JJK no llama a su código. |
+| JB2A, 3DS: ATLAS | 0.9.5, 1.8.1 | Actualizados. JJK no llama a su código. |
 | Dice So Nice | 6.4.6 | Actualizado. No se ha podido leer su código. JJK le pide los colores de los dados y espera a que caigan; si esa función falta, sigue sin esperar. |
 | Multilevel Tokens | 14.1.7 | La copia comparte el actor y sus marcas. JJK la distingue de la original. |
 | Sequencer, Token Magic FX, BG3 HUD, Splatter, Vision 5e, Beneos, Visual Active Effects, Bar Brawl, Sheet Tailor, D&D5e Animations, libWrapper, socketlib, Monk's TokenBar, Monk's Active Tile Triggers, Monk's Enhanced Journal, Quench | 4.3.2, 0.8.4, 0.8.0, 7.1.2, 3.2.3, 14.4.13, 14.0.3, 1.9.4, 0.7.0, 3.3.0, 1.13.5.1, 1.1.4, 14.01, 14.01, 14.02, 0.10.0 | Sin versión nueva desde la última revisión. |
@@ -74,6 +74,12 @@ Versiones publicadas el 27-12-2026. La última fila son los que no han publicado
 | Simulada en el emulador o con pruebas de Node | libWrapper, Midi-QOL, DAE, Monk's TokenBar, Multilevel Tokens, Sequencer, socketlib, Splatter, Token Magic FX, Vision 5e, Automated Animations, BG3 Inspired HUD (Core y D&D5e), Calendaria, Carousel Combat Tracker, FXMaster, JB2A |
 | Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
 | Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
+
+## Migrar a 3.60.2
+
+Vale también si vienes directamente de la 3.14 o posterior. Haz una copia del mundo y actualiza fuera de combate. Unos segundos después de entrar el DJ, las fichas reciben la automatización nueva y un aviso dice cuántos objetos cambiaron. Se conservan los usos gastados, lo equipado, las cantidades y las elecciones. Si un objeto tiene una acción o un efecto que añadió tu mesa, espera a que lo confirmes con «Actualizar automatizaciones».
+
+Los módulos de la mesa sirven en la versión que tenías (Midi-QOL 14.7.4, DAE 14.6.13, Calendaria 1.4.13, FXMaster 8.5.1, Carousel Combat Tracker 5.1.0) y en la nueva: lo que usa JJK está en las dos.
 
 ## Migrar a 3.60.1
 

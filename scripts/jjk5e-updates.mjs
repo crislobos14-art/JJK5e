@@ -4,6 +4,7 @@
  */
 import { MODULE_ID, techniqueLevel, characterLevel } from "./jjk5e-base.mjs";
 import { RETIRED } from "./jjk5e-retired.mjs";
+import { CURSED_STRIKE_ACTIVITY } from "./jjk5e-character-tools.mjs";
 import { featAsSpell } from "./jjk5e-technique-passives.mjs";
 
 let applyDataLanguage, confirmDialog, engineActors, ensureAllNpcCE, esc, integrationReport, isActiveGM, loadDataLanguage, promptField, refreshPanels, reportError, requireActor, setDamageTier, setting, showIntegrationDiagnostics, t, ui;
@@ -133,6 +134,13 @@ function freshData(item, fresh) {
   for (const k of KEEP_JJK) if (old.flags?.jjk5e?.[k] !== undefined) flags.jjk5e[k] = old.flags.jjk5e[k];
   // The CE maximum of a pact comes from what its owner chose.
   if (flags.jjk5e.chosen && old.flags?.jjk5e?.ceMaxBonus !== undefined) flags.jjk5e.ceMaxBonus = old.flags.jjk5e.ceMaxBonus;
+  // The module itself gives melee weapons their Cursed Strike: it and its cost stay on the weapon.
+  const strike = old.system.activities?.[CURSED_STRIKE_ACTIVITY];
+  if (strike && !data.system.activities?.[CURSED_STRIKE_ACTIVITY]) {
+    (data.system.activities ??= {})[CURSED_STRIKE_ACTIVITY] = strike;
+    for (const key of ["ceCosts", "ceSteps"]) if (old.flags?.jjk5e?.[key]?.[CURSED_STRIKE_ACTIVITY] !== undefined) (flags.jjk5e[key] ??= {})[CURSED_STRIKE_ACTIVITY] = old.flags.jjk5e[key][CURSED_STRIKE_ACTIVITY];
+    if (old.flags?.jjk5e?.rawCEActivities?.includes(CURSED_STRIKE_ACTIVITY)) flags.jjk5e.rawCEActivities = [...new Set([...(flags.jjk5e.rawCEActivities ?? []), CURSED_STRIKE_ACTIVITY])];
+  }
   if (flags.jjk5e.reversal && old.flags?.jjk5e?.reversal && old.flags.jjk5e.gmGranted === true) flags.jjk5e.gmGranted = true;
   return { data, flags, old };
 }
@@ -243,7 +251,7 @@ export async function updateAutomation(actor, { prompt = true, allowUndo = true 
     const oldActivities = before.system.activities ?? {}, nextActivities = fresh.system.activities ?? {};
     const oldEffects = before.effects ?? [], nextEffects = fresh.effects ?? [];
     // What a new version of the module retired goes away with the update; what the table added asks first.
-    const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities) && !RETIRED.has(id)).map(id => oldActivities[id].name ?? id);
+    const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities) && !RETIRED.has(id) && id !== CURSED_STRIKE_ACTIVITY).map(id => oldActivities[id].name ?? id);
     const extraEffects = oldEffects.filter(e => !ownEffect(e) && !nextEffects.some(next => next._id === e._id) && !RETIRED.has(e._id)).map(e => e.name);
     plans.push({id:item.id, name:item.name, fresh, before, removed, extraEffects});
   }
@@ -289,13 +297,24 @@ export async function updateAutomation(actor, { prompt = true, allowUndo = true 
   return n;
 }
 
+/** Without asking: once more for the items that something else changed while the first pass was writing. */
+async function updateQuietly(actor) {
+  let n = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    const done = await updateAutomation(actor, { prompt: false });
+    if (!done) break;
+    n += done;
+  }
+  return n;
+}
+
 export async function autoUpdateAutomation() {
   if (!isActiveGM() || !setting("autoUpdateAutomation")) return 0;
   const version = game.modules.get(MODULE_ID)?.version ?? "";
   if (!version || game.settings.get(MODULE_ID, "automationUpdatedFor") === version) return 0;
   let n = 0;
   for (const a of engineActors()) {
-    try { n += await updateAutomation(a, { prompt: false }); }
+    try { n += await updateQuietly(a); }
     catch (err) { reportError("automation update", err); }
   }
   const pools = await ensureAllNpcCE();
@@ -316,7 +335,7 @@ export async function updateAllAutomation() {
   const ok = await confirmDialog(t("Update.Title"), `<p>${t("Update.PromptWorld", { n: actors.length })}</p><ul class="jjk-update-list">${actors.map((a) => `<li>${esc(a.name)}</li>`).join("")}</ul><p class="notes">${t("Update.Keeps")}</p>`);
   if (!ok) return 0;
   let n = 0;
-  for (const a of actors) n += await updateAutomation(a, { prompt: false });
+  for (const a of actors) n += await updateQuietly(a);
   ui.notifications.info(t("Update.DoneWorld", { n, actors: actors.length }));
   return n;
 }
