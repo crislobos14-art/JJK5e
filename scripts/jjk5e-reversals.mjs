@@ -9,6 +9,7 @@
  *   points); punishDC n (its bearer's technique save DC is that much lower).
  */
 import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 /** What the reinforcements of Midnight Armor give. Pure. */
 export const armorSplit = (persistence, toughness) => ({ hp: 10 * persistence, ac: Math.floor(persistence / 2), minutes: 1 + Math.floor(persistence / 3), reduce: toughness });
 /** Whether a square token stands within `feet` of a cube, and whether it is inside. Pixels; `c` and `p` are centres. Pure. */
@@ -88,7 +89,7 @@ export function connectReversals(d) {
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity), rule = activity?.id && flags(activity.item).facelessActivities;
     if (!rule || rule.wisdom !== activity.id || !actor?.isOwner) return;
-    const me = docOf(actorToken(actor)), near = [...(me?.parent?.tokens ?? [])].filter((tk) => tk.actor && tk.id !== me.id && !tk.hidden && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(me, tk) <= 30);
+    const me = docOf(actorToken(actor)), near = [...(me?.parent?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && tk.id !== me.id && !tk.hidden && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(me, tk) <= 30);
     if (!near.length) return;
     const chosen = await askInk({ title: activity.item.name, width: 440, action: t("Reversal.Share"), icon: "fas fa-eye", cancel: t("Reversal.OnlyMe"), content: inkGroup(t("Reversal.WhoSees"), near.map((tk) => inkCard({ name: "ally", value: tk.uuid, label: tk.name, checked: tk.disposition === me.disposition })).join("")),
       check: (form) => { const n = form.querySelectorAll('[name="ally"]:checked').length; return n ? { text: t("Reversal.Sharing", { n }) } : { blocked: true, text: t("Reversal.PickOne") }; }, read: (form) => [...form.querySelectorAll('[name="ally"]')].filter((x) => x.checked).map((x) => x.value) });

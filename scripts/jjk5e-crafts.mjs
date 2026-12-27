@@ -14,7 +14,7 @@
  *   cubeReaction true                            Instant Manifestation: the cube appears and loses what it stopped
  * On an actor, flags.jjk5e: orochiHeads n. On an effect: armedPart, tracks, craftTool, tsukumogami, sacrificeOf.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 import { sameDice } from "./jjk5e-details.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 
@@ -110,7 +110,7 @@ export function connectCrafts(d) {
     const item = [...actor.items].find((i) => flags(i).bomb?.blast === bomb.blast), blast = item?.system?.activities?.get?.(bomb.blast), scene = game.scenes?.get?.(bomb.scene) ?? canvas?.scene, feet = bomb.feet + (hasFeatureNamed(actor, "Stronger Explosions") ? 5 : 0), px = (feet / (Number(scene?.grid?.distance) || 5)) * (Number(scene?.grid?.size) || 100);
     await effect.delete();
     if (!blast) return;
-    const caught = [...(scene?.tokens ?? [])].filter((tk) => { if (!tk.actor || !(hp(tk.actor) > 0)) return false; const c = tokenCenter(tk), half = (Math.max(Number(tk.width) || 1, Number(tk.height) || 1) * (Number(scene.grid?.size) || 100)) / 2; return Math.hypot(c.x - bomb.x, c.y - bomb.y) - half <= px; });
+    const caught = [...(scene?.tokens ?? [])].filter((tk) => { if (!tk.actor || isCopy(tk) || !(hp(tk.actor) > 0)) return false; const c = tokenCenter(tk), half = (Math.max(Number(tk.width) || 1, Number(tk.height) || 1) * (Number(scene.grid?.size) || 100)) / 2; return Math.hypot(c.x - bomb.x, c.y - bomb.y) - half <= px; });
     await chat(actor, `<p>${t(caught.length ? "Craft.Boom" : "Craft.BoomEmpty", { names: esc(caught.map((tk) => tk.name).join(", ")), feet })}</p>`);
     if (!caught.length) return;
     await aim(caught.map((tk) => tk.id));

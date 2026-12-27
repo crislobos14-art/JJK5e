@@ -2254,7 +2254,11 @@
         },
         "midi-foundry": {
           "Title": "Midi-QOL needs a newer Foundry",
-          "Detail": "Midi-QOL {midi} needs Foundry 14.369 or newer and this server runs {foundry}."
+          "Detail": "Midi-QOL {midi} needs Foundry {needs} or newer and this server runs {foundry}."
+        },
+        "copy-targets": {
+          "Title": "An attack can count the same creature twice",
+          "Detail": "Multilevel Tokens targets a token and its copy together, and both share their hit points: {list}. An attack or a single-target technique sees two. Turn off “Auto-sync player targets” in the Multilevel Tokens settings."
         },
         "transactional-libwrapper": {
           "Title": "Transactional CE without libWrapper",

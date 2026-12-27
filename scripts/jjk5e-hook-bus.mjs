@@ -10,6 +10,8 @@
  * awaited between handlers, as in Foundry; the returned promise settles when every async handler has.
  */
 
+import { isCopy } from "./jjk5e-base.mjs";
+
 // One registry per Hooks object (in Foundry there is one; tests build a fresh one per world).
 const BUSES = new WeakMap();
 function registry() {
@@ -55,7 +57,11 @@ export function hookOrder(event) {
  */
 const USES = new Set(["dnd5e.preUseActivity", "dnd5e.postUseActivity"]);
 
+/** What happens to a copy of a token on another floor happened to its original, which has its own hook call. */
+const TOKENS = new Set(["preCreateToken", "createToken", "preUpdateToken", "updateToken", "preDeleteToken", "deleteToken", "moveToken"]);
+
 function dispatchHook(event, entry, args) {
+  if (TOKENS.has(event) && isCopy(args[0])) return undefined;
   const nameless = USES.has(event) && !args[0]?.id;
   const handlers = entry.handlers.filter((h) => !nameless || h.anyUse);
   const pending = [];

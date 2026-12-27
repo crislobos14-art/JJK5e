@@ -124,7 +124,12 @@ export async function installTokyo(namespace,state,persist,{repair=false,keepTim
     const base=await api.getCalendar("gregorian");
     if (!base || !manager?.createCustomCalendar) return false;
     const created=await manager.createCustomCalendar(calendarId,tokyoCalendar(base));
-    if (!created || (idOf(created) && idOf(created)!==calendarId)) return false;
+    if (!created) return false;
+    // Calendaria 1.4.13 and 1.5.0: a taken id makes a second calendar («…-2») instead of nothing. Remove the one just made: it holds no notes yet.
+    if (idOf(created) && idOf(created)!==calendarId) {
+      await manager.deleteCustomCalendar?.(idOf(created));
+      return false;
+    }
     refresh=true;
   } else if (existing.months?.values && existing.days?.values && (!state.japaneseFormat || repair || !japanese(existing))) {
     if (!await manager?.updateCustomCalendar?.(calendarId,tokyoCalendar(existing))) return false;

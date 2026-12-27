@@ -140,7 +140,7 @@ test("The table dependencies use verified install URLs and the standalone calend
     assert.ok(dep.compatibility.minimum);
   }
   const calendar = requires.find(d=>d.id==="calendaria");
-  assert.equal(calendar.manifest,"https://github.com/Sayshal/Calendaria/releases/download/release-1.1.3/module.json");
+  assert.equal(calendar.manifest,"https://github.com/Sayshal/Calendaria/releases/download/release-1.5.0/module.json");
   assert.equal(calendar.compatibility.minimum,"1.1.3");
   for (const id of ["enhancedcombathud-dnd5e","token-action-hud-dnd5e","3ds-atlas"]) assert.ok(!ids.includes(id));
 });

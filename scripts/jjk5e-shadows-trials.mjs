@@ -2,7 +2,7 @@
  * JJK5e — Totality, shadow attacks, dispelled shikigami, trials and Mythical Beast Amber. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkShadowsTrials at the end of its own file and hands over what these functions share with the rest.
  */
-import { MODULE_ID, baseName, ceAbility, ceMod, characterLevel, hasFeatureNamed, liveWard, AMBER_SUPPRESSION, amberStageOf, amberCurrent, AMBER_ROUNDS, amberEffects, amberItem } from "./jjk5e-base.mjs";
+import { bodies, MODULE_ID, baseName, ceAbility, ceMod, characterLevel, hasFeatureNamed, liveWard, AMBER_SUPPRESSION, amberStageOf, amberCurrent, AMBER_ROUNDS, amberEffects, amberItem } from "./jjk5e-base.mjs";
 import { readLedger, BT_FLAG } from "./jjk5e-breakthrough-engine.mjs";
 import { activeEntries, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { activityCECost } from "./jjk5e-rules.mjs";
@@ -746,7 +746,7 @@ export async function createTotalityDraft(message) {
 const fallen = (actor) => (actor?.getFlag?.(MODULE_ID, "fallenShikigami") ?? []).map((n) => String(n).toLowerCase());
 /** The actor who summoned this token: the module's own summon flag or dnd5e's summon activity origin (item UUID). */
 async function summonerOf(actor) {
-  const token = actor?.token ?? actor?.getActiveTokens?.()?.[0]?.document;
+  const token = actor?.token ?? bodies(actor)[0]?.document;
   const own = token?.flags?.jjk5e?.summonedBy;
   if (own) return fromUuid(own).catch(() => null);
   const origin = token?.flags?.dnd5e?.summon?.origin ?? actor?.flags?.dnd5e?.summon?.origin;
@@ -834,7 +834,7 @@ export function recallBlocked(actor,name){
 }
 export async function recordFallenShikigami(actor) {
   if(!isActiveGM()||!actor?.flags?.jjk5e?.shikigami)return;
-  const tokens=actor.token?[actor.token]:(actor.getActiveTokens?.()??[]).map(t=>t.document).filter(Boolean);
+  const tokens=actor.token?[actor.token]:bodies(actor).map(t=>t.document).filter(Boolean);
   // Do not guess which linked token fell, or treat unrelated summons as Ten Shadows.
   if(tokens.length!==1)return;
   const token=tokens[0], key=token.uuid;

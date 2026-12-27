@@ -9,6 +9,7 @@
  * The module sees who moves towards the wrong star; whoever placed the stars decides with a card, because only the table knows if a way was possible.
  */
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 
 export const STAR_ORDER = Object.freeze(["Imai", "Acrux", "Mimosa", "Ginan", "Gacrux"]);
 const CRASH_DICE = { tiny: [1, 4], sm: [1, 6], med: [1, 8], lg: [1, 10], huge: [1, 12], grg: [2, 12] };
@@ -57,7 +58,7 @@ export function connectStars(d) {
   const starOf = (token, caster) => starsOf(token).find((s) => s.caster.uuid === caster?.uuid) ?? null;
   const reversed = (caster) => [...(caster?.effects ?? [])].find((e) => flags(e).starsRepel && liveWard(e)) ?? null;
   const loveOf = (caster) => [...(caster?.items ?? [])].find((i) => flags(i).stars) ?? null;
-  const marked = (caster, scene) => [...(scene?.tokens ?? [])].filter((tk) => tk.actor && Number(tk.actor.system?.attributes?.hp?.value) > 0).map((token) => ({ token, star: starOf(token, caster) })).filter((x) => x.star);
+  const marked = (caster, scene) => [...(scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && Number(tk.actor.system?.attributes?.hp?.value) > 0).map((token) => ({ token, star: starOf(token, caster) })).filter((x) => x.star);
   /** Where in the order a token is. A summon has no star of its own: its place is on its token. */
   const placeOf = (token, star) => { const at = flags(star.own ? star.effect : token).starAt; return Number.isInteger(at?.at) && at.of === star.effect.id ? at.at : star.index; };
 

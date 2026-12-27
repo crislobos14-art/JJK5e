@@ -16,7 +16,7 @@
  *   damageReaction.pool   true: the uses of the item are hit points that the damage empties
  * On an effect, flags.jjk5e: depletion (CE lost at the start of its bearer's turns by whoever fails).
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 export const TWENTY = 20;
 /** Whether the turn order has just gone past initiative 20 (losing ties): the first turn at 20 or less of the round. Pure. */
 export function passesTwenty(turns, turn) {
@@ -67,7 +67,7 @@ export function connectAdvanced(d) {
     const rule = flags(activity.item).domainPulse?.[activity.id] ?? { who: "choice" };
     if (rule.who === "self") return { rule, tokens: [] };
     const scene = game.scenes?.get?.(getDomain(actor)?.sceneId), side = Number(docOf(actorToken(actor))?.disposition);
-    const tokens = domainTargets(actor, [...(scene?.tokens ?? [])].filter((tk) => tk.actor && tk.actor.uuid !== actor.uuid && Number(tk.actor.system?.attributes?.hp?.value ?? 1) > 0));
+    const tokens = domainTargets(actor, [...(scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && tk.actor.uuid !== actor.uuid && Number(tk.actor.system?.attributes?.hp?.value ?? 1) > 0));
     return { rule, tokens: rule.who === "foes" ? tokens.filter((tk) => Number(tk.disposition) !== side) : tokens, side };
   };
   const PASSED = new Set();

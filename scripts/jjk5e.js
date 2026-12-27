@@ -9,7 +9,7 @@
  * - JJK panel on character sheets, Spanish / English UI, effect expiry (unless Times Up is active).
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
-import { isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
+import { bodies, copyFlags, isCopy, isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
 import { limbCause, limbRestriction, causeAfter, limbPrice, rctPlan, touchGap, withinTouch, soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, domainFits, validateDomainProfile, sceneBarriers } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
@@ -1997,7 +1997,7 @@ function targetAdvice(actor, activity, distance) {
   const count = Number(affects.count);
   if (count > 0 && targets.length > count) return qol("Check target count","Revisa la cantidad de objetivos");
   if (!targets.length || !(Number(distance)>0) || spellRange(activity.item,activity)?.units!=="ft") return "";
-  const tokens = actor.getActiveTokens?.() ?? [];
+  const tokens = bodies(actor);
   if (tokens.length !== 1) return "";
   const source = tokens[0], doc = source.document ?? source;
   const feet = Math.max(Number(distance), Number(activity.range?.long)||0, Number(activity.item.system?.range?.long)||0);
@@ -2199,7 +2199,7 @@ async function resolveClash(actor) {
   let excess = hit.attack && hit.reducible === total ? Math.max(0, rolled - total) : 0;
   const attacker = excess && hit.attackerUuid ? await fromUuid(hit.attackerUuid).catch(() => null) : null;
   const reach = Number(weapon.item.system?.range?.reach ?? weapon.item.system?.range?.value) || 5;
-  const me = actor.getActiveTokens?.()?.[0], them = attacker?.getActiveTokens?.()?.[0];
+  const me = bodies(actor)[0], them = bodies(attacker)[0];
   if (!attacker || !me || !them || !(tokenDistance(me, them) <= reach)) excess = 0;
   const type = [...(weapon.item.system?.damage?.base?.types ?? [])][0] ?? "bludgeoning";
   if (excess && attacker.isOwner) await attacker.applyDamage([{ value: excess, type }], { jjk5eClash: true });
@@ -2278,7 +2278,7 @@ async function answerDamage(actor, activityId, offer) {
   const owner = liveActor(actor), activity = availableDamageReactions(owner).find(one => one.id === activityId);
   if (!activity) { ui.notifications.info(t("ReactionPrompt.Expired")); return false; }
   // Keep older copies of the healing activity on their own target in Midi-QOL.
-  const token = midiActive() ? owner.token ?? owner.getActiveTokens?.(false, true)?.[0] : null;
+  const token = midiActive() ? owner.token ?? bodies(owner, false, true)[0] : null;
   const config = token ? { midiOptions: { targetsToUse: new Set([token]), workflowOptions: { targetConfirmation: "none" } } } : {};
   return !!await activity.use(config, { configure: true }, {});
 }
@@ -2502,7 +2502,7 @@ function registerActivityHooks() {
   });
   Hooks.on("moveToken",(token,movement,operation)=>{
     // Being pushed or pulled is not moving: it must not lock a full-turn action.
-    if (operation?.jjk5eForcedMove) return;
+    if (operation?.jjk5eForcedMove || isCopy(token)) return;
     const state=actionTurn(token.actor);
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
@@ -3150,7 +3150,7 @@ function swapSource(actor) {
   if (!actor || !scene) return null;
   if (actor.isToken) return actor.token?.parent?.id === scene.id ? actor.token : null;
   const controlled = canvas.tokens?.controlled?.find(t => t.actor?.uuid === actor.uuid && t.document.parent?.id === scene.id);
-  return controlled?.document ?? actor.getActiveTokens?.(true, true)?.find(t => t.parent?.id === scene.id);
+  return controlled?.document ?? bodies(actor, true, true).find(t => t.parent?.id === scene.id);
 }
 function selectedSwap(activity) {
   const actor = activity.actor ?? activity.item?.actor;
@@ -4383,7 +4383,7 @@ function onPreRollAttack(config, message) {
       traitChoice(actor, "ceUltimate") !== "rough") addPart(config, "1");
   // Lance: disadvantage against a target within 5 ft.
   if (config?.subject?.item?.flags?.jjk5e?.closeDisadvantage) {
-    const me = actor.getActiveTokens?.()?.[0];
+    const me = bodies(actor)[0];
     if (me && [...(game.user?.targets ?? [])].some((t) => tokenDistance(me, t) <= 5)) config.disadvantage = true;
   }
   // Incomplete Domain: advantage on technique attack rolls while it is open.
@@ -4405,7 +4405,7 @@ function incompleteDomainSave(config, message) {
   const state = getDomain(caster);
   if (!state?.incomplete || !domainOpen(caster)) return;
   const saver = config?.subject;
-  const token = saver?.token ?? saver?.getActiveTokens?.()?.[0];
+  const token = saver?.token ?? bodies(saver)[0];
   if (!token || saver?.uuid === caster.uuid || !insideDomain(state, token) || domainWard(token)) return;
   config.disadvantage = true;
 }
@@ -4761,7 +4761,7 @@ const DOMAIN_PREVIEW_PENDING = new Set();
 
 function domainOrigin(actor) {
   const selected = [...(canvas?.tokens?.controlled ?? [])].filter(token => token.actor?.uuid === actor.uuid);
-  const active = actor.getActiveTokens?.() ?? [];
+  const active = bodies(actor);
   return selected.length === 1 ? selected[0] : active.length === 1 ? active[0] : null;
 }
 
@@ -4771,7 +4771,7 @@ function domainPreviewConfirmed(actor, activity, usage, dialog, message) {
   const accepted = DOMAIN_PREVIEW_OK.get(key);
   DOMAIN_PREVIEW_OK.delete(key);
   const origin = domainOrigin(actor);
-  if (!origin && actor.getActiveTokens?.().length > 1) {
+  if (!origin && bodies(actor).length > 1) {
     ui.notifications.warn(t("Domain.PreviewOrigin"));
     return false;
   }
@@ -6759,7 +6759,7 @@ function rctRecipientAllowed(actor, activity) {
  * the shapes on the scene do. A table without a map, a healer without a token or a number that is not one never pass by themselves.
  */
 function rctReach(actor, target) {
-  const other=target?.document??target, tokens=actor.getActiveTokens?.()??[], controlled=tokens.filter(t=>t.controlled);
+  const other=target?.document??target, tokens=bodies(actor), controlled=tokens.filter(t=>t.controlled);
   if (!other || !target.actor || gone(other)) return "gone";
   const sources=(controlled.length===1?controlled:tokens).filter(t=>!gone(t.document??t));
   if (!sources.length) return "unknown";
@@ -7337,7 +7337,7 @@ function tagTechniqueFeats(app, element) {
 
 function areaTargets(activity, areas) {
   const caster = activity.actor;
-  const own = caster?.getActiveTokens?.() ?? [];
+  const own = bodies(caster);
   const hostileOnly = activity.target?.affects?.type === "enemy";
   const allyOnly = activity.target?.affects?.type === "ally";
   const mine = own[0]?.document?.disposition ?? 0;
@@ -7360,7 +7360,7 @@ function targetSelfArea(activity, created) {
 function midiDropCaster(workflow) {
   if (!setting("selfAreaTargets") || !selfAreaActivity(workflow?.activity)) return;
   const caster = workflow.actor;
-  const ownTokens = caster?.getActiveTokens?.() ?? [];
+  const ownTokens = bodies(caster);
   const mine = (ownTokens[0]?.document ?? workflow.token?.document ?? workflow.token)?.disposition ?? 0;
   const affects = workflow.activity?.target?.affects?.type;
   const drop = (tk) => {
@@ -9736,6 +9736,11 @@ Hooks.on("AutomatedAnimations-WorkflowStart", (data) => {
       enabled: setting("jjkAnimationsFirst") !== false })) data.stopWorkflow = true;
   } catch (err) { reportError("automated animations", err); }
 });
+// Multilevel Tokens: the copy of a summon or a clone on another floor is not another summon.
+Hooks.on("preCreateToken", (doc) => {
+  const own = copyFlags(doc), R = foundry.data?.operators?.ForcedReplacement;
+  if (own && R) doc.updateSource({ "flags.jjk5e": R.create(own) });
+});
 // Splatter: barrier markers do not bleed, cursed spirits bleed violet, shikigami and summons bleed ink.
 Hooks.on("preCreateToken", (doc, data) => {
   try {
@@ -9980,7 +9985,7 @@ Hooks.once("ready", () => {
   });
   Hooks.on("deleteToken", (tok) => {
     const info = tok.flags?.jjk5e?.bodyClone;
-    if (!isActiveGM() || !info || info.pending || tok.flags.jjk5e.rejoined) return;
+    if (!isActiveGM() || isCopy(tok) || !info || info.pending || tok.flags.jjk5e.rejoined) return;
     return fromUuid(tok.flags.jjk5e.cloneOrigin).then((actor) => actor && queueCE(actor, () => restoreBodyCloneMaximum(actor, info)))
       .catch((err) => reportError("body clone", err));
   });
@@ -10149,7 +10154,8 @@ function queueDomainWork(fn) {
   DOMAIN_AUTH_QUEUE = next;
   return next;
 }
-const actorToken = (actor) => actor?.getActiveTokens?.()?.[0] ?? null;
+// The original before any copy that Multilevel Tokens draws on another floor: distances are measured from where the creature is.
+const actorToken = (actor) => bodies(actor)[0] ?? null;
 
 /* V6: Falling Blossom negates guaranteed effects on its wearer; Hollow Wicker Basket
  * protects only selected creatures within 15 ft. Simple Domain redirects damage into
@@ -10335,7 +10341,7 @@ function applyTheiaRollPenalty(config, message) {
   const spoken = speaker?.scene && speaker.token ? game.scenes?.get(speaker.scene)?.tokens?.get?.(speaker.token) : null;
   let token = spoken?.actor?.uuid === actor.uuid ? spoken : subject.token ?? actor.token;
   if (!token) {
-    const active = actor.getActiveTokens?.() ?? [];
+    const active = bodies(actor);
     if (active.length === 1) [token] = active;
   }
   // Veil of the Faceless God does not stack with Theia Mania.
@@ -10922,6 +10928,7 @@ Hooks.once("ready", () => {
   if (CONFIG.queries) CONFIG.queries[SIMPLE_QUERY] = (msg, ctx) => handleSimpleQuery(msg, ctx);
   Hooks.on("preUpdateToken", (doc, changes, options) => barrierMoveCheck(doc, changes, options));
   Hooks.on("updateToken", (doc, changes, options, userId) => {
+    if (isCopy(doc)) return;
     enforceBarrierMove(doc, changes, options, userId).then((reverted) => { if (!reverted) return consumeBarrierPasses(doc, changes); })
       .catch((err) => reportError("barrier move", err));
   });
@@ -12125,7 +12132,7 @@ async function weaponClash(actor) {
 
 /** Flanking: an ally (not incapacitated) within 5 ft of the target on the opposite side. */
 function isFlanking(actor) {
-  const me = actor?.getActiveTokens?.()?.[0];
+  const me = bodies(actor)[0];
   const targets = [...(game.user?.targets ?? [])];
   if (!me || targets.length !== 1 || !globalThis.canvas?.tokens) return false;
   const target = targets[0];
@@ -14363,7 +14370,7 @@ async function syncWingsAC(actor) {
   WINGS_ALOFT_BUSY.add(actor.uuid);
   try {
     const wings = [...actor.effects].some((e) => liveWard(e) && baseName(e) === "Wings" && !e.flags?.[MODULE_ID]?.wingsAloft);
-    const token = actor.getActiveTokens?.(false, true)?.[0];
+    const token = bodies(actor, false, true)[0];
     const high = wings && !!token && wingsAloft(token.elevation, token.parent?.grid?.units);
     const mine = [...actor.effects].filter((e) => e.flags?.[MODULE_ID]?.wingsAloft);
     if (high && !mine.length) {
@@ -14734,7 +14741,7 @@ Hooks.on("canvasReady", (cv) => {
   }, 500);
 });
 Hooks.on("createToken", (token) => {
-  if (!isActiveGM()) return;
+  if (!isActiveGM() || isCopy(token)) return;
   setTimeout(() => {
     const actor = token.actor;
     const stale = staleDownedEffects(actor);
@@ -15929,6 +15936,7 @@ Hooks.on("preUpdateToken",(doc,delta)=>{
   if ((delta.x!==undefined || delta.y!==undefined) && !game.user.isGM && limitedBeatV6(doc.actor,"movement")) return false;
 });
 Hooks.on("updateToken",(doc,delta)=>{
+  if (isCopy(doc)) return;
   if (delta.x!==undefined || delta.y!==undefined) {
     const state=actionTurn(doc.actor);
     if (state && offBeatV6(doc.actor)>=10) state.moved=true;
@@ -16774,7 +16782,7 @@ async function destructiveForce(workflow) {
   const total = Number(workflow.attackTotal ?? workflow.attackRoll?.total);
   const half = destructiveForceDamage(workflow.damageTotal ?? workflow.damageRoll?.total);
   if (!half || !canvas?.tokens) return;
-  const attackerToken = workflow.token ?? actor.getActiveTokens?.()[0];
+  const attackerToken = workflow.token ?? bodies(actor)[0];
   const hit = [...workflow.hitTargets].map(asToken).filter(Boolean);
   const seen = new Map();
   for (const target of hit) {
@@ -17087,7 +17095,7 @@ PROPS = connectProps({ MODULE_ID, ICONS, t, esc, chat, onHook, reportError, isAc
   offer: OPENINGS.offer, runners: OPENINGS.runners, aim: aimAt, originItem, stamp: () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : null), extraAttacks, humans: (actor) => transfigReserveOf(actor), projectileSpent: (item) => ENCORE.projectileSpent(item),
   weaponRows: () => ADVANCED.weaponRows(),
   sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
-  insideOwnDomain: (actor) => { const state = actor && domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state, tk)) : null; } });
+  insideOwnDomain: (actor) => { const state = actor && domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && insideDomain(state, tk)) : null; } });
 
 // 3.55: spells, offers at the start of a turn, walls and weapons (scripts/jjk5e-arcana.mjs); Ten Shadows, second part (scripts/jjk5e-shadow-realm.mjs).
 ARCANA = connectArcana({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, actorToken, tokenCenter, ftToPx, offer: OPENINGS.offer, concentrating: concentrating237, atMaximum: (activity) => !!activity && !!FEATS?.atMaximum(activity), confirm: confirmDialog, saveActivity: savingActivity });
@@ -17101,7 +17109,7 @@ connectOddities({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaT
 PAYOFFS = connectPayoffs({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, updateActivity: updateOutputActivity, offer: OPENINGS.offer, hasFeatureNamed, ceMod, ceDC: ceSaveDCOf, characterLevel, originItem, originActor,
   midiActive, activityCost, activityLabel, spendCE, receiptPace: (activity) => (isRecreation(activity) ? QUICKEN?.receiptPace(activity) ?? null : null), rewind: REWIND, eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, maximumMode: (activity, usage) => maximumModeFor(activity, usage),
   sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
-  insideOwnDomain: (actor) => { const state = domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !tk.flags?.["multilevel-tokens"]?.stoken && !barrierMarkerMeta(tk) && !isProp(tk) && insideDomain(state, tk)) : null; },
+  insideOwnDomain: (actor) => { const state = domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && !barrierMarkerMeta(tk) && !isProp(tk) && insideDomain(state, tk)) : null; },
   energyOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : null; }, setCE: (actor, value) => setExactCE(actor, value), limbs: LIMBS, limbThreshold, setLimb });
 
 /** The activity whose damage a creature is taking, with Midi-QOL or without it. */

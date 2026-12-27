@@ -195,6 +195,8 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     }
     get id() { return this._id; }
     get documentName() { return "Token"; }
+    /** DataModel#updateSource: what a preCreateToken handler changes before the token exists. */
+    updateSource(c) { ctx.foundry.utils.mergeObject(this, ctx.foundry.utils.expandObject(c)); return c; }
     get parent() { return scene; }
     get uuid() { return `${scene.uuid}.Token.${this.id}`; }
     get actor() { return this._actor; }

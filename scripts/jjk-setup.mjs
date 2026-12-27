@@ -6,6 +6,7 @@
  * are exported for the tests; everything that touches Foundry runs only after "ready".
  */
 import { countWords } from "./jjk5e-rules.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 const ID = "jjk5e";
 const api = () => game.modules.get(ID)?.api ?? {};
 const t = (key, data) => (data ? countWords(game.i18n.format(`JJK5E.${key}`, data)) : game.i18n.localize(`JJK5E.${key}`));
@@ -90,7 +91,11 @@ export function compatibilityIssues(env) {
   if (midi && versionAtLeast(ver("midi-qol"), "14.7") && !versionAtLeast(env?.dnd5e, "6.1")) out.push({ id: "midi-dnd5e-61", severity: "error", data: { midi: ver("midi-qol"), dnd5e: env?.dnd5e ?? "?" } });
   if (midi && on("dae") && versionAtLeast(ver("midi-qol"), "14.7.2") && !versionAtLeast(ver("dae"), "14.6.11")) out.push({ id: "dae-old", severity: "warn", data: { dae: ver("dae") ?? "?" } });
   if (midi && versionAtLeast(ver("midi-qol"), "14.6") && !versionAtLeast(env?.dnd5e, "6.0.6")) out.push({ id: "midi-dnd5e", severity: "error", data: { midi: ver("midi-qol"), dnd5e: env?.dnd5e ?? "?" } });
-  if (midi && versionAtLeast(ver("midi-qol"), "14.6") && !versionAtLeast(env?.foundry, "14.369")) out.push({ id: "midi-foundry", severity: "error", data: { midi: ver("midi-qol"), foundry: env?.foundry ?? "?" } });
+  // Midi-QOL 14.6 needs Foundry 14.369; 14.7.4 and newer, 14.371.
+  const needs = versionAtLeast(ver("midi-qol"), "14.7.4") ? "14.371" : "14.369";
+  if (midi && versionAtLeast(ver("midi-qol"), "14.6") && !versionAtLeast(env?.foundry, needs)) out.push({ id: "midi-foundry", severity: "error", data: { midi: ver("midi-qol"), needs, foundry: env?.foundry ?? "?" } });
+  // Multilevel Tokens can target a creature and its copy at once: an attack then has two targets with the same hit points.
+  if (on("multilevel-tokens") && env?.copies?.sync && env.copies.names?.length) out.push({ id: "copy-targets", severity: "warn", data: { list: env.copies.names.join(", ") } });
   if (env?.settings?.transactionalCE && !on("lib-wrapper")) out.push({ id: "transactional-libwrapper", severity: "warn", fix: { transactionalCE: false } });
   if (!on("sequencer") && env?.settings?.animations !== false) out.push({ id: "sequencer-missing", severity: "info" });
   if (on("sequencer") && !on("JB2A_DnD5e") && !on("jb2a_patreon")) out.push({ id: "jb2a-missing", severity: "info" });
@@ -115,12 +120,18 @@ export function whatsNewFor(current, seen) {
 }
 
 /* ------------------------------------------------------------------ runtime */
+/** Multilevel Tokens: does it target copies with their original, and which creatures have both in one scene? */
+function copiesHere() {
+  const sync = game.settings?.settings?.has?.("multilevel-tokens.autotarget") ? game.settings.get("multilevel-tokens", "autotarget") === true : false;
+  const names = !sync ? [] : [...(game.scenes ?? [])].flatMap((scene) => [...(scene.tokens ?? [])].filter((token) => isCopy(token) && token.actor && scene.tokens.get?.(token.flags["multilevel-tokens"].stoken)).map((token) => token.name));
+  return { sync, names: [...new Set(names)].sort() };
+}
 function environment() {
   const modules = {};
   for (const [id, m] of game.modules?.entries?.() ?? []) modules[id] = { active: !!m.active, version: m.version ?? null };
   const settings = {};
   for (const key of ["transactionalCE", "animations", "fxDomains", "tmfxAuras"]) settings[key] = setting(key);
-  return { required: game.modules.get(ID)?.relationships?.requires, foundry: game.version ?? game.release?.version ?? null, dnd5e: game.system?.version ?? null, modules, settings };
+  return { copies: copiesHere(), required: game.modules.get(ID)?.relationships?.requires, foundry: game.version ?? game.release?.version ?? null, dnd5e: game.system?.version ?? null, modules, settings };
 }
 function jjkSettings() {
   return [...(game.settings?.settings?.values?.() ?? [])].filter((s) => s.namespace === ID && s.config !== false && !!s.name);

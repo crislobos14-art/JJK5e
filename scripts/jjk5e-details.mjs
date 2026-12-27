@@ -26,7 +26,7 @@
  * Change keys that the module adds up itself: flags.jjk5e.fx.techniqueBonus, .extraDice, .tempCE, .extraCE.
  * On an actor: ceTemp { [key]: { n, spent } }.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 const KEY = "flags.jjk5e.fx.";
 /** Statuses that also leave a creature incapacitated. */
 const DOWN = { incapacitated: ["incapacitated", "stunned", "paralyzed", "petrified", "unconscious"] };
@@ -46,7 +46,7 @@ export function connectDetails(d) {
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
   const rollData = (actor) => ({ ...(actor?.getRollData?.() ?? {}), jjk: jjkRollData(actor) });
-  const here = () => [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor), hpOf = (actor) => Number(actor?.system?.attributes?.hp?.value) || 0;
+  const here = () => [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk)), hpOf = (actor) => Number(actor?.system?.attributes?.hp?.value) || 0;
   const everyone = () => [...new Map([...(game.actors ?? []), ...here().map((tk) => tk.actor)].map((a) => [a.uuid, a])).values()];
   const number = (formula, actor) => { try { return Math.floor(Number(new Roll(String(formula), rollData(actor)).evaluateSync({ strict: false }).total) || 0); } catch { return 0; } };
   /** The sum of one of the keys of the module over the live effects of an actor. */
