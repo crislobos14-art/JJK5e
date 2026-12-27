@@ -939,3 +939,7 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Apuntar a una copia sigue valiendo: es la forma de atacar a alguien de otro piso.
 - El ajuste ajeno que apunta a las dos fichas no se cambia; el panel de salud avisa.
 - El mínimo de Foundry sigue en 14.369 aunque Midi-QOL 14.7.4+ y DAE 14.6.13+ pidan 14.371. El panel de salud lo comprueba.
+
+## 3.60.2 · Actualizar un mundo antiguo
+- `jjkCursedStrike1` la pone el módulo en las armas. El actualizador la conserva con su coste y no la toma por algo de la mesa. Si el módulo añade otra acción propia a un objeto, `freshData` debe conservarla igual.
+- La actualización automática repite hasta tres pasadas por ficha: un objeto que cambia mientras se escribe ya no espera a la versión siguiente.
