@@ -2,7 +2,7 @@
  * JJK5e — animations of techniques and domains with Sequencer and JB2A. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkAnimations at the end of its own file and hands over what these functions share with the rest.
  */
-import { baseName, MODULE_ID } from "./jjk5e-base.mjs";
+import { bodies, baseName, MODULE_ID } from "./jjk5e-base.mjs";
 import { ANIM_THEMES, ANIM_RULES, damageKind, animPath, lightHex, domainVisualSize } from "./jjk5e-anim-data.mjs";
 import { aaCustomized, aaShouldDefer } from "./jjk5e-compat.mjs";
 import { tokenLevelId, tokenCenter, getDomain } from "./jjk5e-domain-field.mjs";
@@ -74,7 +74,7 @@ export function aaHandles(item, activity = null) {
 }
 
 export function tokenOf(actor) {
-  return actor?.getActiveTokens?.()?.[0] ?? null;
+  return bodies(actor)[0] ?? null;
 }
 
 /** Light tint from the item's identity seal (same family colour as the sheet), or null. */

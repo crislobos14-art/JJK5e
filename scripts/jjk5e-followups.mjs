@@ -14,6 +14,7 @@
  * On an actor: offered { [key]: { targets, at } }, traitElement (the element of the Elemental trait).
  */
 import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 /** Arcana as if Intelligence were 22: the ability of the skill leaves and +6 takes its place. Pure. */
 export const asGenius = (total, mod) => total - mod + 6;
 /** Awakening: what the check and the d100 say. Pure. */
@@ -83,7 +84,7 @@ export function connectFollowups(d) {
     if (changes?.flags?.[ID]?.lotus !== "open" || actor?.documentName !== "Actor" || deciders(actor)[0] !== game.user?.id) return;
     const item = [...actor.items].find((i) => flags(i).lotus), petals = item?.system?.activities?.get?.(flags(item).lotus), me = docOf(actorToken(actor));
     await effect.delete();
-    const near = [...(me?.parent?.tokens ?? [])].filter((tk) => tk.actor && tk.id !== me.id && tk.disposition !== me.disposition && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(me, tk) <= 10);
+    const near = [...(me?.parent?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && tk.id !== me.id && tk.disposition !== me.disposition && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(me, tk) <= 10);
     if (!petals || !near.length) return;
     await aim(near.map((tk) => tk.id));
     await petals.use({ jjkLotus: true }, { configure: false }, {});

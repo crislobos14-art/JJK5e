@@ -2,6 +2,8 @@
  * JJK5e — the taming ritual of Ten Shadows (3.33). V.6: the shikigami must fall to its summoner alone, without their other
  * shikigami, and any creature within 50 ft takes part. The module keeps who was near and who hurt it; the GM decides.
  */
+import { bodies } from "./jjk5e-base.mjs";
+
 /** `near` and `dealers`: [{ uuid, name }]. `own`: uuids of the summoner and `helpers`, of their shikigami. Pure. */
 export function ritualVerdict({ own, helpers = [], near = [], dealers = [] }) {
   const others = new Map();
@@ -14,7 +16,7 @@ export function connectRitual(d) {
   const { MODULE_ID: ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers } = d;
   const docOf = (token) => token?.document ?? token;
   const isRitual = (token) => token?.flags?.[ID]?.tenShadowsRitual === true;
-  const tokenOf = (actor) => docOf(actor?.token ?? actor?.getActiveTokens?.()?.[0]);
+  const tokenOf = (actor) => docOf(actor?.token ?? bodies(actor)[0]);
   const from = (uuid) => { try { return fromUuidSync(uuid); } catch { return null; } };
   function summonerOf(token) {
     const entry = token?.flags?.[ID]?.summon, origin = token?.actor?.flags?.dnd5e?.summon?.origin ?? token?.flags?.dnd5e?.summon?.origin;

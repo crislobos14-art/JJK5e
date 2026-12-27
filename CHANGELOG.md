@@ -1,4 +1,22 @@
 # Changelog
+## 3.60.1 - The table's modules in their newest versions
+
+Read and compared: Midi-QOL 14.7.5, DAE 14.6.14, Automated Animations 8.0.10, FXMaster 8.6.0, Calendaria 1.5.0, Combat Tracker Dock 5.1.1 and Multilevel Tokens 14.1.7. Every function and hook that JJK uses is still there.
+
+**Fixed**
+- Multilevel Tokens: a caster with a copy of its token on another floor can open its domain again. The module saw two tokens and refused to choose an origin.
+- Multilevel Tokens: a copy no longer triggers what watches a movement (the stars, zones, the edge of a Simple Domain, barriers), and it is not another creature inside an area. Distances are measured from the original.
+- Multilevel Tokens: the copy of a summon or a clone is not another summon. Removing it no longer touches the original.
+- Calendaria 1.5: if the Tokyo calendar exists but is not ready yet, the module no longer leaves a second one behind.
+
+**New**
+- The health panel warns when Multilevel Tokens targets a creature and its copy at once, because an attack then counts it twice. It also says which Foundry your Midi-QOL needs: 14.7.4 and newer need 14.371.
+- A new installation gets the versions above. If you already have those modules, Foundry updates them as always.
+
+**After updating**
+- Reload with F5. There is nothing to update on the sheets.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-60-1.md`.
+
 ## 3.60.0 - Rules that the table still applied by hand
 
 **Combat**

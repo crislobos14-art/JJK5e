@@ -9,6 +9,7 @@ import { previewStats } from "./jjk-technique-preview.mjs";
 import { statusChips } from "./sealed-ink-status.mjs";
 import { extraReactionRule, extraReactionsOf } from "./jjk5e-limit-rules.mjs";
 import { explain } from "./jjk-technique-guide.mjs";
+import { bodies, isCopy } from "./jjk5e-base.mjs";
 
 const ID = "jjk5e";
 const L = (key, data) => { const i18n = globalThis.game?.i18n, full = `JJK5E.Live.${key}`; return data ? i18n?.format?.(full, data) ?? full : i18n?.localize?.(full) ?? full; };
@@ -194,13 +195,13 @@ function endButton(actor, row) {
 }
 /** Tokens this actor summoned in the open scene. */
 export function summonsOf(actor, tokens) {
-  return list(tokens).filter((token) => token.actor && token.actor !== actor && (flagsOf(token).summonedBy === actor.uuid || String(token.flags?.dnd5e?.summon?.origin ?? token.actor.flags?.dnd5e?.summon?.origin ?? "").startsWith(`${actor.uuid}.`)));
+  return list(tokens).filter((token) => token.actor && !isCopy(token) && token.actor !== actor && (flagsOf(token).summonedBy === actor.uuid || String(token.flags?.dnd5e?.summon?.origin ?? token.actor.flags?.dnd5e?.summon?.origin ?? "").startsWith(`${actor.uuid}.`)));
 }
 /** Status, effects, summons, history and last rest of one actor. `summons: false` leaves them to a host that already lists them. */
 export function liveSections(actor, api, { summons = true } = {}) {
   const out = node("div", "jjk-live"), chips = statusChips(actor, api).filter((chip) => !["grade", "technique"].includes(chip.key));
   const c = globalThis.game?.combat, tiles = [];
-  const token = actor.token ?? list(actor.getActiveTokens?.())[0]?.document, moved = c?.started ? walked(token, actor) : null;
+  const token = actor.token ?? bodies(actor)[0]?.document, moved = c?.started ? walked(token, actor) : null;
   if (moved) tiles.push({ label: L("Movement"), value: L("Feet", moved), tone: moved.used > moved.speed ? "danger" : "" });
   if (c?.started) for (const row of extraReactions(actor, api?.reactionRound?.(actor))) tiles.push({ label: L("ExtraReaction", { name: row.name }), value: `${row.left} / ${row.max}`, tone: row.left ? "" : "warning" });
   const focus = list(actor.concentration?.effects)[0];

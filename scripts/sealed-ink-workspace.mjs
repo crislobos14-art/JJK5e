@@ -3,6 +3,7 @@ import { combatRows, useCombatActivity } from "./sealed-ink-combat.mjs";
 import { groupFor, isTechniqueSpell, matchesParts, searchKey, techniqueShortcuts } from "./jjk-spellbook.mjs";
 import { previewLines, reasonInfo, recentKeys, recordRecent, rowKey, sortRows } from "./sealed-ink-spellbook2.mjs";
 import { readPref } from "./sealed-ink-prefs.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 export { techniqueShortcuts };
 const ID="jjk5e";
 const tr=(en,es)=>game.i18n.lang.startsWith("es")?es:en;
@@ -53,7 +54,7 @@ export function linkedEntities(actor,tokens,user){
  if(!actor?.isOwner)return [];
  const ids=new Set(docs(actor.items).map(i=>i.uuid));
  const origin=t=>t.flags?.dnd5e?.summon?.origin??t.actor?.flags?.dnd5e?.summon?.origin;
- return docs(tokens).filter(t=>t.actor&&(t.flags?.jjk5e?.summonedBy===actor.uuid||ids.has(origin(t)))&&
+ return docs(tokens).filter(t=>t.actor&&!isCopy(t)&&(t.flags?.jjk5e?.summonedBy===actor.uuid||ids.has(origin(t)))&&
   (user?.isGM||(!t.hidden&&t.actor.testUserPermission?.(user,"OBSERVER"))));
 }
 function stateKey(actor){return [ID,"workspace",game.world?.id,game.user?.id,actor.uuid].join(":");}

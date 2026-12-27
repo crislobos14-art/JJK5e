@@ -19,7 +19,7 @@
  * dependent tokens when concentration ends, and this engine records the dismissal.
  */
 
-import { turnStep } from "./jjk5e-base.mjs";
+import { bodies, isCopy, turnStep } from "./jjk5e-base.mjs";
 export const SUMMON_SCHEMA = 1;
 const SUMMON_FLAG = "summonRegistry";
 const SUMMON_KEEP = 40;
@@ -351,7 +351,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
   }
   /** A summon dropped to 0 HP: destroyed (its token stays for the table to decide). */
   async function onSummonHP(actor) {
-    const tokenDoc = actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0];
+    const tokenDoc = actor?.token ?? bodies(actor, false, true)[0];
     const hit = tokenDoc && await summonerOfToken(tokenDoc);
     if (!hit || !authority(hit.actor)) return;
     const hp = Number(actor.system?.attributes?.hp?.value);
@@ -530,8 +530,8 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       placing.set(key, out);
       if (out > rules.limit) return false;
     });
-    Hooks.on("createToken", (doc, options, userId) => { if (doc.flags?.[ID]?.summon) register(doc, userId).catch((err) => reportError("summon register", err)); });
-    Hooks.on("deleteToken", (doc, options) => { if (doc.flags?.[ID]?.summon && !options?.jjk5eSummon) onDeleteToken(doc).catch((err) => reportError("summon delete", err)); });
+    Hooks.on("createToken", (doc, options, userId) => { if (doc.flags?.[ID]?.summon && !isCopy(doc)) register(doc, userId).catch((err) => reportError("summon register", err)); });
+    Hooks.on("deleteToken", (doc, options) => { if (doc.flags?.[ID]?.summon && !isCopy(doc) && !options?.jjk5eSummon) onDeleteToken(doc).catch((err) => reportError("summon delete", err)); });
     onHook("updateActor", (actor, changes) => {
       if (known && foundry.utils.hasProperty(changes ?? {}, "flags." + ID + "." + SUMMON_FLAG)) {
         if (activeEntries(readRegistry(actor, ID)).length) remember(actor);

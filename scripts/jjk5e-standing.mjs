@@ -19,7 +19,7 @@
  * }
  * On an effect: standing { by, opening, id }; endsWithDomain true: it goes away with the domain of its caster; senseLost true: a Cursed Energy check at the end of each turn brings it back.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 /** "2d10" for each of `n` steps. Pure. */
 export const stepDice = (dice, n) => String(dice).replace(/^(\d+)d/, (_m, k) => `${Number(k) * n}d`);
 /** Whole steps in what was moved before and now, and the feet left over. Pure. */
@@ -31,7 +31,7 @@ export function connectStanding(d) {
   const { MODULE_ID: ID, t, esc, chat, setting, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, getDomain, domainOpen, insideDomain, domainWard, sureHitBlocked, isBarrier, actorToken, tokenCenter, squareFeet, docClass, ceDC, checkBonus, summonerOf, originActor, levelOf, aim, updateActivity } = d;
   const docOf = (token) => token?.document ?? token, flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
-  const tokensOf = (scene) => [...(scene?.tokens ?? [])].filter((tk) => tk.actor), alive = (tk) => Number(tk.actor?.system?.attributes?.hp?.value ?? 1) > 0;
+  const tokensOf = (scene) => [...(scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk)), alive = (tk) => Number(tk.actor?.system?.attributes?.hp?.value ?? 1) > 0;
   const itemOf = (caster) => { const uuid = getDomain(caster)?.domainItemUuid; return uuid ? [...(caster.items ?? [])].find((i) => i.uuid === uuid) ?? null : null; };
   /** The rules of an open domain, with those of the effect chosen for this opening (Mandala of Dependant Origination). */
   const rulesOf = (caster) => {

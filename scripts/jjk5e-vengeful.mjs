@@ -6,7 +6,7 @@
  * On an actor: vengefulRest (when its last long rest ended), vengefulCalm (round of the last attempt), vengefulHurt (who hit it last).
  * On a copied item, flags.jjk5e.copied.stored: it waits inside the spirit until an action takes it out.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 /** Rounds under control when the spirit comes out by itself: none before level 6, then the CE modifier. Pure. */
 export const controlRounds = (level, mod) => (level >= 6 ? Math.max(0, Number(mod) || 0) : 0);
 export const calmDC = (level) => (level >= 6 ? 15 : 20);
@@ -73,7 +73,7 @@ export function connectVengeful(d) {
     if (state.from && state.from.combat !== combat.id) await token.setFlag(ID, "vengeful", { ...state, from: { combat: combat.id, round: Number(combat.round) } });
     else if (turnsWild(state, Number(combat.round))) await wild(actor, token);
     if (!flags(token).vengeful?.berserk) return;
-    const host = actorToken(actor), rows = [...(token.parent?.tokens ?? [])].filter((tk) => tk.actor && tk.id !== token.id && tk.actor.uuid !== actor.uuid && !tk.hidden && !isBarrier(tk) && Number(tk.actor.system?.attributes?.hp?.value) > 0)
+    const host = actorToken(actor), rows = [...(token.parent?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && tk.id !== token.id && tk.actor.uuid !== actor.uuid && !tk.hidden && !isBarrier(tk) && Number(tk.actor.system?.attributes?.hp?.value) > 0)
       .map((tk) => ({ uuid: tk.actor.uuid, name: tk.name, feet: feetBetween(host, tk) }));
     const target = berserkTarget(rows, actor.getFlag(ID, "vengefulHurt"));
     if (target) return chat(actor, `<p>${t("Vengeful.Attacks", { name: esc(token.name), target: esc(target.name) })}</p>`);

@@ -12,7 +12,7 @@
  * On an effect: wary true: advantage on the next save against the item it comes from.
  * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }, immuneTo { [caster_item]: world time }.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 /** Which outcome of Crippling Neurotoxin a save earns. Pure. */
 export const neuroTier = (total, dc) => (total >= dc ? "success" : dc - total >= 5 ? "badly" : "fail");
@@ -151,7 +151,7 @@ export function connectOutcomes(d) {
 
   /* ---- Omniscient Reader's Viewpoint ---- */
   const runsHere = (actor) => { const player = [...(game.users ?? [])].filter((u) => u.active && !u.isGM && actor?.testUserPermission?.(u, "OWNER")).sort((a, b) => a.id.localeCompare(b.id))[0]; return player ? player.id === game.user?.id : isActiveGM(); };
-  const marked = (actor) => [...(actorToken(actor)?.parent?.tokens ?? docOf(actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.actor && tk.actor.uuid !== actor.uuid && !tk.hidden && seconds(tk.actor, actor) >= 6);
+  const marked = (actor) => [...(actorToken(actor)?.parent?.tokens ?? docOf(actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && tk.actor.uuid !== actor.uuid && !tk.hidden && seconds(tk.actor, actor) >= 6);
   const STORING = new Set();
   async function store(actor, item) {
     if (STORING.has(actor.uuid)) return false;

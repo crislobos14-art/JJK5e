@@ -5,6 +5,8 @@
  *  - scan() lists what is left in the world for the Technique Inspector; repair() does only what cannot remove anything of the table.
  * Ending a combat or changing the scene removes nothing here: each effect keeps the duration of its manual.
  */
+import { isCopy } from "./jjk5e-base.mjs";
+
 const idsOf = (activity) => new Set((activity?.effects ?? []).map((x) => x._id ?? x.id).filter(Boolean));
 /** The effects of `list` that came from an activity which needs concentration: same item, and one of the effects of that activity. Pure. */
 export function heldByConcentration(list, itemUuid, activity) {
@@ -33,7 +35,7 @@ export function connectLeftovers({ MODULE_ID: ID, t, reportError, isActiveGM, sa
   });
   Hooks.on("deleteToken", (token) => {
     // The domain of a linked creature belongs to its actor, which is still there.
-    if (!isActiveGM() || token?.actorLink) return;
+    if (!isActiveGM() || token?.actorLink || isCopy(token)) return;
     const uuid = token?.actor?.uuid ?? `${token?.uuid}.Actor.${token?.actorId}`;
     if (ownsZone(token?.parent, uuid)) sweep([token.parent]);
   });

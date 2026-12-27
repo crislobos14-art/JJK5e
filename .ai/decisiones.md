@@ -932,3 +932,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Lo elegido para el compañero vive en el rasgo (`formChoice`), no en la ficha invocada, y se aplica al invocar.
 - Las maniobras de Martial Adept no están en los manuales del módulo. No se añaden.
 - Siguen sin decidir, porque el manual calla: Stone Cutting Style, Gavel Improvements, Air Brush, Inverted Field, Extreme Opposites, y las criaturas sin bloque de estadísticas (Ryu, Shoal, Ember Insects).
+
+## 3.60.1 · Los módulos de la mesa en su última versión
+- Una copia de Multilevel Tokens (`flags["multilevel-tokens"].stoken`) comparte el actor y, por omisión, las marcas de otros módulos. `isCopy` la reconoce; `bodies(actor)` da las fichas de un actor sin copias, y la copia solo si no hay otra en el lienzo. Usa `bodies` en vez de `getActiveTokens` cuando importe dónde está la criatura.
+- El bus de avisos no pasa a JJK los movimientos, altas ni bajas de una copia. En `preCreateToken` se le quitan solo las marcas que dicen de quién es (`copyFlags`); las demás se quedan. No se tocan copias antiguas: un cambio en una copia lo redirige ese módulo a la original.
+- Apuntar a una copia sigue valiendo: es la forma de atacar a alguien de otro piso.
+- El ajuste ajeno que apunta a las dos fichas no se cambia; el panel de salud avisa.
+- El mínimo de Foundry sigue en 14.369 aunque Midi-QOL 14.7.4+ y DAE 14.6.13+ pidan 14.371. El panel de salud lo comprueba.

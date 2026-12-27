@@ -4,8 +4,8 @@ import {createEnv} from "./harness/foundry-mock.mjs";
 import {midiVisualTargets} from "../scripts/jjk5e-compat.mjs";
 
 const mods = Object.fromEntries(Object.entries({
- autoanimations:"8.0.8","bg3-hud-core":"0.8.0",dae:"14.6.12",
- "lib-wrapper":"1.13.5.1","midi-qol":"14.7.3","monks-enhanced-journal":"14.02",
+ autoanimations:"8.0.10","bg3-hud-core":"0.8.0",dae:"14.6.14",
+ "lib-wrapper":"1.13.5.1","midi-qol":"14.7.5","monks-enhanced-journal":"14.02",
  sequencer:"4.3.2",socketlib:"v1.1.4","vision-5e":"3.2.3","mock-system": "1.1.1"
 }).map(([id,version])=>[id,{id,version,active:true,title:id==="mock-system"?"TheRipper93's System Abstraction":id}]));
 test("Core without its dnd5e adapter reports a warning, not a combat failure",async()=>{
@@ -13,7 +13,7 @@ test("Core without its dnd5e adapter reports a warning, not a combat failure",as
  try {
   globalThis.Hooks={once(){},on(){}};
   const {compatibilityIssues}=await import("../scripts/jjk-setup.mjs");
-  const env={modules:{...mods},dnd5e:"6.1.0",foundry:"14.370",settings:{transactionalCE:true}};
+  const env={modules:{...mods},dnd5e:"6.1.0",foundry:"14.371",settings:{transactionalCE:true}};
   const issues=compatibilityIssues(env);
   assert.ok(issues.some(i=>i.id==="bg3-adapter"&&i.severity==="warn"));
   assert.ok(!issues.some(i=>i.severity==="error"));

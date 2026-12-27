@@ -12,6 +12,7 @@
  * On an effect, flags.jjk5e: sureSave true (the next technique of its bearer: nobody saves against it), sureFor (that activity).
  */
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 
 /** The shortest distance from a point to the way between two others. Pure. */
 export function distanceToPath(point, from, to) {
@@ -180,7 +181,7 @@ export function connectOpenings(d) {
     if (!barrier || old >= rule.feet) return;
     await barrier.update({ name: barrier.name.replace(/\(\d+ ft\)/, `(${rule.feet} ft)`), [`flags.${ID}.radius`]: rule.feet, [`flags.${ID}.radiusBack`]: old });
     const far = (tk) => { const c = tokenCenter(tk); return Math.hypot(c.x - center.x, c.y - center.y); }, scene = mine.parent;
-    const reached = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && tk.id !== mine.id && !tk.hidden && foes(tk, mine) && Number(tk.actor.system?.attributes?.hp?.value) > 0 && far(tk) > ftToPx(scene, old) + 1 && far(tk) <= ftToPx(scene, rule.feet) + 1);
+    const reached = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && tk.id !== mine.id && !tk.hidden && foes(tk, mine) && Number(tk.actor.system?.attributes?.hp?.value) > 0 && far(tk) > ftToPx(scene, old) + 1 && far(tk) <= ftToPx(scene, rule.feet) + 1);
     const attacks = activity.item.system.activities.get(rule.attacks), left = (Number(activity.item.system?.uses?.max) || 0) - (Number(activity.item.system?.uses?.spent) || 0);
     if (!reached.length || !attacks || left <= 0) return;
     const id = await askInk({ title: activity.item.name, width: 440, action: t("Opening.Attack"), icon: "fas fa-khanda", cancel: t("Opening.NotNow"),

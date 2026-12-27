@@ -18,6 +18,7 @@ import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 import { flanks } from "./jjk5e-minions.mjs";
 import { SIZES } from "./jjk5e-contests.mjs";
 import { moreDice } from "./jjk5e-advanced.mjs";
+import { isCopy } from "./jjk5e-base.mjs";
 
 /**
  * The creatures a shot goes through, nearest first. Everything in feet from the shooter: `target` is a point,
@@ -188,7 +189,7 @@ export function connectMastery(d) {
   Hooks.on("dnd5e.preRollDamageV2", quiet("best friend flank", (config) => {
     const activity = config?.subject, actor = actorOf(activity), roll = config?.rolls?.[0], [target, ...more] = targets(), mine = docOf(actorToken(actor));
     if (!roll || !target || more.length || !mine || activity?.type !== "attack" || activity.attack?.type?.value === "ranged" || feetBetween(mine, target) > 5) return;
-    const all = [...(target.parent?.tokens ?? [])].filter((tk) => tk.actor && Number(tk.actor.system?.attributes?.hp?.value) > 0), size = Number(target.parent?.grid?.size) || 100, at = (tk) => { const c = tokenCenter(tk); return { x: c.x / size, y: c.y / size }; };
+    const all = [...(target.parent?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && Number(tk.actor.system?.attributes?.hp?.value) > 0), size = Number(target.parent?.grid?.size) || 100, at = (tk) => { const c = tokenCenter(tk); return { x: c.x / size, y: c.y / size }; };
     const across = (tk) => tk && tk.id !== mine.id && feetBetween(tk, target) <= 5 && flanks(at(mine), at(tk), at(target));
     const owners = live(actor, (f) => f.bestFriend).map((e) => all.find((tk) => tk.actor.uuid === flags(e).bestFriend.by)), friend = itemNamed(actor, "Maximum: Best Friend") ? friendOf(actor, all) : null;
     const bonus = across(friend) ? prof(actor) : Math.max(0, ...owners.filter(across).map((tk) => prof(tk.actor)));
@@ -227,7 +228,7 @@ export function connectMastery(d) {
     SHOT.delete(actor?.uuid);
     if (!actor?.isOwner || !target || more.length || !mine || activity.attack?.type?.value !== "ranged" || !itemNamed(actor, "Piercing Burst") || !live(actor, (f, e) => e.name === "Piercing shot").length) return;
     const scene = target.parent, foot = (Number(scene?.grid?.size) || 100) / (Number(scene?.grid?.distance) || 5), a = tokenCenter(mine), at = (tk) => { const c = tokenCenter(tk); return { x: (c.x - a.x) / foot, y: (c.y - a.y) / foot }; };
-    const range = Math.max(Number(activity.range?.value) || 0, Number(activity.range?.long) || 0, feetBetween(mine, target)), rows = [...scene.tokens].filter((tk) => tk.id !== mine.id && tk.id !== target.id && tk.actor && !tk.hidden && Number(tk.disposition) !== Number(mine.disposition) && Number(tk.actor.system?.attributes?.hp?.value) > 0);
+    const range = Math.max(Number(activity.range?.value) || 0, Number(activity.range?.long) || 0, feetBetween(mine, target)), rows = [...scene.tokens].filter((tk) => !isCopy(tk) && tk.id !== mine.id && tk.id !== target.id && tk.actor && !tk.hidden && Number(tk.disposition) !== Number(mine.disposition) && Number(tk.actor.system?.attributes?.hp?.value) > 0);
     const ids = inPath(at(target), rows.map((tk) => ({ id: tk.id, ...at(tk), half: (Number(tk.width) || 1) * (Number(scene.grid?.distance) || 5) / 2 })), range, prof(actor));
     if (ids.length) SHOT.set(actor.uuid, { activity: activity.id, item: activity.item.id, tokens: ids.map((id) => scene.tokens.get(id)), hit: null, stamp: stamp() });
   }));

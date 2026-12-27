@@ -6,7 +6,7 @@
  * On the effect of the vessel, flags.jjk5e.seance = { by, dead, name, physical, soul, dc, domain, keeps }; what it brought has
  * flags.jjk5e.seanced = the id of that effect, and leaves with it.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { isCopy, turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup, inkPick } from "./jjk5e-ink-forms.mjs";
 /** The highest level or CR that can be called: one over the caster's, or the proficiency bonus over it after the ritual. Pure. */
 export const seanceLimit = (level, prof, ritual) => level + (ritual ? prof : 1);
@@ -60,7 +60,7 @@ export function connectSeance(d) {
     return false;
   }, { priority: -91, label: "seance" });
   async function plan(actor, activity) {
-    const mine = docOf(actorToken(actor)), scene = mine?.parent, tokens = [...(scene?.tokens ?? [])].filter((tk) => tk.actor), aimed = new Set([...(game.user?.targets ?? [])].map((tk) => docOf(tk).id));
+    const mine = docOf(actorToken(actor)), scene = mine?.parent, tokens = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk)), aimed = new Set([...(game.user?.targets ?? [])].map((tk) => docOf(tk).id));
     const dead = tokens.filter((tk) => canBeCalled(actor, tk.actor, ritualDone(actor))).sort((a, b) => Number(aimed.has(b.id)) - Number(aimed.has(a.id)));
     const reach = ritualDone(actor) ? 30 : 15, vessels = [{ id: "", name: actor.name }, ...tokens.filter((tk) => tk.actor.uuid !== actor.uuid && Number(tk.disposition) === Number(mine?.disposition) && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(mine, tk) <= reach)];
     const over = hasFeatureNamed(actor, "Maximum: Black Seance") && ritualDone(actor), blessed = hasFeatureNamed(actor, "Blessing of the Grateful Dead"), level = characterLevel(actor);

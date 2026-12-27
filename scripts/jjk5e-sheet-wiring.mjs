@@ -2,7 +2,7 @@
  * JJK5e — techniques that used to need a sheet edit: imbued tools, Seance, merged swarms, devoured abilities, ignition (3.28).
  * Moved out of jjk5e.js in 3.30; jjk5e.js calls connectSheetRules once, in the same place, with its helpers. Behaviour is the same.
  */
-import { MODULE_ID, ceMod, characterLevel, effChanges, hasFeatureNamed, liveWard } from "./jjk5e-base.mjs";
+import { isCopy, MODULE_ID, ceMod, characterLevel, effChanges, hasFeatureNamed, liveWard } from "./jjk5e-base.mjs";
 import { onHook } from "./jjk5e-hook-bus.mjs";
 import { baseForm, collisionDice, connectedSwarms, devourRefusal, devourableAbilities, fateRounds, ignitedDice, ignitionRanOut, imbuedToolChanges, mergedSwarm } from "./jjk5e-technique-rules.mjs";
 
@@ -63,6 +63,7 @@ export function connectSheetRules(d) {
     return plan;
   }
   Hooks.on("deleteToken", (token) => {
+    if (isCopy(token)) return;
     const parts = token.flags?.[MODULE_ID]?.mergedSwarm?.parts, scene = token.parent;
     const ids = isActiveGM() && Array.isArray(parts) ? parts.filter((id) => scene?.tokens?.get?.(id)) : [];
     if (ids.length) scene.deleteEmbeddedDocuments("Token", ids).catch((err) => reportError("vermin swarm", err));

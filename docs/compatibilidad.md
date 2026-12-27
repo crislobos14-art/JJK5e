@@ -12,12 +12,12 @@ Qué hace JJK 5e con cada módulo y qué pasa sin él. **Nada de esto se ha prob
 | Módulo | Con él | Sin él | Comprobado |
 |---|---|---|---|
 | libWrapper | Cobra la EM dentro del consumo de dnd5e y ajusta algunas tiradas sin chocar con otros módulos. | El cobro usa los avisos normales de dnd5e. Algunos ajustes de tiradas no actúan. | Emulador, con él |
-| Midi-QOL | Infinity, márgenes de salvación, ventajas y golpes se resuelven solos. Desde la 3.57 no pregunta por las reacciones de JJK, solo por las demás. | Tarjetas de dnd5e. El módulo lee la tirada de la tarjeta o la aplica la mesa. | Emulador, con él y sin él. Código leído |
+| Midi-QOL | Infinity, márgenes de salvación, ventajas y golpes se resuelven solos. Desde la 3.57 no pregunta por las reacciones de JJK, solo por las demás. | Tarjetas de dnd5e. El módulo lee la tirada de la tarjeta o la aplica la mesa. | Emulador, con él y sin él. Código leído (14.7.5) |
 | Monk's Active Tile Triggers | JJK no lo usa. Una casilla activa salta también cuando JJK mueve una ficha. Mientras teletransporta una ficha, descarta los demás movimientos, también los de JJK. | Nada cambia. | Código leído (14.01). Pendiente |
 | Monk's Enhanced Journal | JJK no lo usa. El compendio de reglas son diarios normales. | Nada cambia. | Pendiente |
 | Monk's TokenBar | Salvaciones de grupo del DJ. | Tarjeta de chat con el botón de dnd5e. | Prueba de Node |
-| Multilevel Tokens | Las copias de una ficha no cuentan dos veces al medir ni dentro de un dominio. | Nada cambia. | Prueba de Node. Código leído (1.7.0; su autor lo comprobó con Foundry 12) |
-| Point of Interest Teleporter | JJK no lo usa. Cambia de escena desde una nota del mapa. | Nada cambia. | Código leído (0.3.0; su autor lo comprobó con Foundry 10). Pendiente |
+| Multilevel Tokens | Las copias de una ficha no cuentan como otra criatura: ni en un dominio, ni en un área, ni al moverse, ni como invocación. Las distancias salen de la original. | Nada cambia. | Emulador. Código leído (14.1.7) |
+| Point of Interest Teleporter | JJK no lo usa. Cambia de escena desde una nota del mapa. | Nada cambia. | Código leído (14.4.0) |
 | Sequencer | Animaciones de cada técnica. | Sin animación. La mecánica es la misma. | Prueba de Node. Código leído (10.0.0) |
 | Sheet Tailor | Botones JJK en fichas libres. | Ficha normal. | Pendiente |
 | socketlib | JJK no lo usa. Las peticiones al DJ van por las consultas de Foundry. | Nada cambia. | Emulador, con jugador y DJ |
@@ -27,20 +27,40 @@ Qué hace JJK 5e con cada módulo y qué pasa sin él. **Nada de esto se ha prob
 | Vision 5e | Usa los sentidos JJK: visión ciega, verdadera y en la oscuridad. | Visión de Foundry. | Prueba de Node. Código leído (3.2.3) |
 | Visual Active Effects | Muestra efectos JJK, con botones para cerrar el dominio o abrir los votos. | Lista de efectos de la ficha. | Pendiente |
 | 3DS: ATLAS | JJK no escribe efectos de luz para él. | Nada cambia. | Pendiente |
-| Automated Animations | JJK no anima dos veces lo que ya anima él. | Nada cambia. | Prueba de Node. Código leído (7.0.0) |
+| Automated Animations | JJK no anima dos veces lo que ya anima él. | Nada cambia. | Prueba de Node. Código leído (8.0.10) |
 | Bar Brawl | Puede leer el recurso de EM. | Barras de Foundry. | Pendiente |
 | Beneos Module | JJK no cambia sus criaturas. Se les puede dar EM desde su ficha. | Nada cambia. | Código leído (14.4.13). Pendiente |
 | BG3 Inspired HUD Core | Lee de JJK si quedan acción, acción adicional y reacción. | Se usa la ficha o el panel JJK. | Prueba de Node. Código leído (0.8.0) |
 | BG3 Inspired HUD D&D5e | Lista las técnicas como actividades de dnd5e, con su pago. | Se usa la ficha o el panel JJK. | Prueba de Node. Código leído (0.8.0) |
-| Calendaria | Avanza el reloj una vez en un descanso de grupo y guarda notas de los votos con fecha. | El tiempo de Foundry. | Prueba de Node. Código leído |
-| Carousel Combat Tracker | Medidor de EM en cada retrato. | Rastreador de Foundry. | Prueba de Node |
+| Calendaria | Avanza el reloj una vez en un descanso de grupo y guarda notas de los votos con fecha. | El tiempo de Foundry. | Prueba de Node. Código leído (1.5.0) |
+| Carousel Combat Tracker | Medidor de EM en cada retrato. | Rastreador de Foundry. | Prueba de Node. Código leído (5.1.1) |
 | D&D5e Animations | JJK no tiene código para él. | Nada cambia. | Pendiente |
 | Dice So Nice | Muestra las tiradas del chat, también los dados que tiran las reacciones. | Nada cambia. | Pendiente |
-| DAE | Aplica y transfiere efectos, y los caduca. | Efectos nativos de Foundry, que JJK caduca. | Prueba de Node. Código leído |
-| Gambit's FXMaster | JJK para sus propios efectos de clima al cerrar un dominio. | Sin clima. | Prueba de Node. Código leído (8.4.2) |
+| DAE | Aplica y transfiere efectos, y los caduca. | Efectos nativos de Foundry, que JJK caduca. | Prueba de Node. Código leído (14.6.14) |
+| Gambit's FXMaster | JJK para sus propios efectos de clima al cerrar un dominio. | Sin clima. | Prueba de Node. Código leído (8.6.0) |
 | JB2A Free Content | Vídeos de las animaciones. | Sequencer sin esos archivos no dibuja esas animaciones. | Prueba de Node |
 
 El informe de integración del DJ dice qué módulos están activos y si falta alguna función que JJK necesita.
+
+**Qué cambió en la 3.60.1**
+
+Versiones publicadas el 27-12-2026. La última fila son los que no han publicado nada nuevo.
+
+| Módulo | Versión | Qué supone para JJK |
+|---|---|---|
+| Midi-QOL | 14.7.5 | Exige Foundry 14.371. Los avisos y funciones que usa JJK siguen igual. |
+| DAE | 14.6.14 | Exige Foundry 14.371. Nada cambia para JJK. |
+| Automated Animations | 8.0.10 | Nada cambia. |
+| FXMaster | 8.6.0 | Nada cambia en lo que usa JJK. |
+| Calendaria | 1.5.0 | Pide 3DS: ATLAS. Con un identificador ocupado crea otro calendario; JJK borra ese duplicado. |
+| Carousel Combat Tracker | 5.1.1 | Nada cambia. |
+| JB2A, 3DS: ATLAS | 0.9.5, 1.8.0 | Actualizados. JJK no llama a su código. |
+| Dice So Nice | 6.4.6 | Actualizado. No se ha podido leer su código. JJK le pide los colores de los dados y espera a que caigan; si esa función falta, sigue sin esperar. |
+| Multilevel Tokens | 14.1.7 | La copia comparte el actor y sus marcas. JJK la distingue de la original. |
+| Sequencer, Token Magic FX, BG3 HUD, Splatter, Vision 5e, Beneos, Visual Active Effects, Bar Brawl, Sheet Tailor, D&D5e Animations, libWrapper, socketlib, Monk's TokenBar, Monk's Active Tile Triggers, Monk's Enhanced Journal, Quench | 4.3.2, 0.8.4, 0.8.0, 7.1.2, 3.2.3, 14.4.13, 14.0.3, 1.9.4, 0.7.0, 3.3.0, 1.13.5.1, 1.1.4, 14.01, 14.01, 14.02, 0.10.0 | Sin versión nueva desde la última revisión. |
+
+- Multilevel Tokens trae activado «Sincronizar automáticamente objetivos». Si la original y su copia están en la misma escena, un ataque apunta a las dos y la criatura recibe el daño dos veces. JJK no cambia ajustes ajenos: el panel de salud avisa.
+- JJK sigue aceptando Foundry 14.369. En ese caso quédate en Midi-QOL 14.7.3 y DAE 14.6.12; el panel de salud avisa si no encajan.
 
 **Qué cambió en la 3.58.0**
 
@@ -54,6 +74,10 @@ El informe de integración del DJ dice qué módulos están activos y si falta a
 | Simulada en el emulador o con pruebas de Node | libWrapper, Midi-QOL, DAE, Monk's TokenBar, Multilevel Tokens, Sequencer, socketlib, Splatter, Token Magic FX, Vision 5e, Automated Animations, BG3 Inspired HUD (Core y D&D5e), Calendaria, Carousel Combat Tracker, FXMaster, JB2A |
 | Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
 | Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
+
+## Migrar a 3.60.1
+
+Haz una copia del mundo, actualiza Foundry a la 14.371 si aún no la tienes, luego los demás módulos y por último JJK. Recarga con F5. Ninguna ficha necesita actualizarse y se puede volver a la 3.60.0 sin más pasos.
 
 ## Migrar a 3.60.0
 

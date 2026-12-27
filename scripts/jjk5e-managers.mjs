@@ -2,7 +2,7 @@
  * JJK5e — the managers of breakthroughs and of barriers. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkManagers at the end of its own file and hands over what these functions share with the rest.
  */
-import { MODULE_ID, clamp, baseName, ceAbility, isCursedSpiritPC, ceMod, characterLevel, liveWard } from "./jjk5e-base.mjs";
+import { bodies, MODULE_ID, clamp, baseName, ceAbility, isCursedSpiritPC, ceMod, characterLevel, liveWard } from "./jjk5e-base.mjs";
 import { readLedger, ledgerTotal, blackFlashCount, blackFlashTarget, understandingStatus, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG } from "./jjk5e-breakthrough-engine.mjs";
 import { rctCapacity, supportSpecialistLevel } from "./jjk5e-rct-lookup.mjs";
 import { sceneBarriers, domainFits, tokenPoint, curtainRules, clonePositions } from "./jjk5e-areas.mjs";
@@ -955,7 +955,7 @@ async function encloseIncompleteDomains() {
   let made = 0;
   for (const [actor, state] of engineActors().map((a) => [a, getDomain(a)]).filter(([, st]) => st?.open && st.incomplete && st.sceneId === scene.id)) {
     // The domain's own centre (where it was opened), not where the caster stands now.
-    const token = actor.getActiveTokens?.()?.[0];
+    const token = bodies(actor)[0];
     const center = Number.isFinite(state.x) && Number.isFinite(state.y) ? { x: state.x, y: state.y, z: 0 } : token ? tokenPoint(token.document ?? token) : null;
     if (!center) continue;
     if (activeBarriers(sceneBarriers(scene)).some((b) => b.kind === "enclosure" && b.linkedDomain === actor.uuid)) continue;

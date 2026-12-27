@@ -1,3 +1,5 @@
+import { bodies } from "./jjk5e-base.mjs";
+
 /**
  * 2.34: barrier statistics (V.6). HP = 10 × CE mod + 1 per refinement point (Durable Barrier at 800 doubles the
  * refinement); AC = 10 + CE mod + 1 per full hundred of refinement. Pure.
@@ -204,7 +206,7 @@ export function createDomainLifecycle({
       if (window?.status === "open") for (const survivor of survivors) await detectClash(survivor);
     });
     // The recorded scene and, if the caster moved, the scene they stand on now (not the whole world: see tests).
-    const here = (actor.token ?? actor.getActiveTokens?.()?.[0]?.document ?? null)?.parent ?? null;
+    const here = (actor.token ?? bodies(actor)[0]?.document ?? null)?.parent ?? null;
     for (const sc of new Set([scene, here].filter(Boolean))) await step("domain cleanup", () => sweepDomainLeftovers(sc));
     refreshDomainApps(actor);
   }
@@ -344,7 +346,7 @@ export function createDomainLifecycle({
         ended.push(`${esc(a.name)} (${ids.length})`);
       }
       if (a.uuid === actor.uuid || kindEffect(a, "burnoutSummon")) continue;
-      const token = a.token ?? a.getActiveTokens?.()?.[0]?.document;
+      const token = a.token ?? bodies(a)[0]?.document;
       const own = token?.flags?.jjk5e?.summonedBy;
       const origin = token?.flags?.dnd5e?.summon?.origin ?? a.flags?.dnd5e?.summon?.origin;
       const mine = own === actor.uuid || (!!origin && origins.some((u) => origin === u || origin.startsWith(`${u}.`)));

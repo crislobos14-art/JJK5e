@@ -10,6 +10,20 @@ export const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 /** A thing on the map with its own hit points (scripts/jjk5e-props.mjs): a cube, a wall, a hovering weapon… It is not a creature. */
 export const isProp = (token) => !!(token?.document ?? token)?.flags?.[MODULE_ID]?.prop;
 
+/** Multilevel Tokens draws copies of a token on other floors: same actor, own token. The original is the creature; its copy is only a picture of it. */
+export const isCopy = (token) => !!(token?.document ?? token)?.flags?.["multilevel-tokens"]?.stoken;
+
+/** What says that a token is somebody's summon, clone or swarm. A copy must not carry it: it would count twice, and removing it would end the original. */
+const BELONGS = ["summon", "summonedBy", "cloneOrigin", "cloneCastId", "bodyClone", "shadowClone", "mergedSwarm", "tenShadowsRitual"];
+/** The module's flags of a new copy, or null when there is nothing to take off. Pure. */
+export function copyFlags(token) {
+  const own = isCopy(token) ? (token?.document ?? token).flags?.[MODULE_ID] : null;
+  return own && BELONGS.some((key) => key in own) ? Object.fromEntries(Object.entries(own).filter(([key]) => !BELONGS.includes(key))) : null;
+}
+
+/** The tokens of an actor on the canvas without those copies, unless copies are all there is (its original stands in another scene). */
+export const bodies = (actor, ...how) => { const all = [...(actor?.getActiveTokens?.(...how) ?? [])], own = all.filter((token) => !isCopy(token)); return own.length ? own : all; };
+
 /** English name of an item, whatever language the compendium was imported in. */
 export function baseName(item) { return item?.flags?.jjk5e?.originalName ?? item?.name ?? ""; }
 

@@ -2,7 +2,7 @@
  * JJK5e — the domain window and what single domains do when they are used. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainDesk at the end of its own file and hands over what these functions share with the rest.
  */
-import { isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
+import { isCopy, isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
 import { validateDomainProfile } from "./jjk5e-areas.mjs";
 import { ignitionDie, PACHINKO_GAIN } from "./jjk5e-technique-passives.mjs";
 import { chaosEffect, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY, chaosActivity } from "./jjk5e-chaos.mjs";
@@ -138,7 +138,7 @@ const MUTUAL_LOVE_CASTS = new Map();
 
 function mutualLoveTargets(actor, token) {
   const enemy = Number(token.disposition) === -1 ? 1 : -1;
-  return domainProfileTargets(actor, [...token.parent.tokens].filter(doc => doc.actor?.uuid !== actor.uuid &&
+  return domainProfileTargets(actor, [...token.parent.tokens].filter(doc => doc.actor?.uuid !== actor.uuid && !isCopy(doc) &&
     Number(doc.disposition) === enemy && (game.user.isGM || !doc.hidden) && (doc.actor?.system?.attributes?.hp?.value ?? 1) > 0));
 }
 
@@ -737,7 +737,7 @@ export function amberDomainTick(actor, activity) {
   const tick = combat?.started ? `${combat.id}:${combat.round}` : Math.floor((Number(game.time?.worldTime) || 0) / 6);
   const sources=wardSources279(scene);
   return { key: `${state.openingId}:${tick}`,
-    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token,sources) && !barrierMarkerMeta(token) && !isProp(token))) };
+    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && !isCopy(token) && insideDomain(state, token) && !domainWard(token,sources) && !barrierMarkerMeta(token) && !isProp(token))) };
 }
 export function shadowTrapDomainAllowed(actor, activity) {
   if (!activity?.id || activity.item?.flags?.jjk5e?.shadowTrapDomain !== activity.id) return true;
@@ -752,7 +752,7 @@ async function runDomainActivity(actor, id) {
 }
 function domainHudDetails(actor, state) {
   const scene = state.sceneId && game.scenes.get(state.sceneId);
-  const visible = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state,tk) &&
+  const visible = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && insideDomain(state,tk) &&
     (game.user.isGM || (!tk.hidden && tk.actor.isOwner)));
   const sources=visible.length>1?wardSources279(scene):null;
   const rows = visible.filter(tk=>!barrierMarkerMeta(tk)&&!isProp(tk)).map(tk=>{

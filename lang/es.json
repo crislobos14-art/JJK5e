@@ -2254,7 +2254,11 @@
         },
         "midi-foundry": {
           "Title": "Midi-QOL exige un Foundry más nuevo",
-          "Detail": "Midi-QOL {midi} exige Foundry 14.369 o superior y este servidor usa {foundry}."
+          "Detail": "Midi-QOL {midi} exige Foundry {needs} o superior y este servidor usa {foundry}."
+        },
+        "copy-targets": {
+          "Title": "Un ataque puede contar dos veces a la misma criatura",
+          "Detail": "Multilevel Tokens apunta a la vez a una ficha y a su copia, y las dos comparten los PG: {list}. Un ataque o una técnica de un solo objetivo ve dos. Desactiva «Sincronizar automáticamente objetivos» en los ajustes de Multilevel Tokens."
         },
         "transactional-libwrapper": {
           "Title": "EM transaccional sin libWrapper",

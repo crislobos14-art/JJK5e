@@ -14,7 +14,7 @@
  *   endsIncapacitated true it ends when its bearer cannot act
  *   slowFall 60            its bearer comes down that many feet at the end of each of its turns
  */
-import { isProp, turnStep } from "./jjk5e-base.mjs";
+import { isCopy, isProp, turnStep } from "./jjk5e-base.mjs";
 import { insideArea } from "./jjk5e-places.mjs";
 import { highest, lineOf } from "./jjk5e-space-light.mjs";
 
@@ -33,7 +33,7 @@ export function connectZones(d) {
   const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC, rollData, docClass, areasOf, damageSource, maximumOutput, feetBetween, offer } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
-  const now = () => Number(game.time?.worldTime) || 0, here = () => [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor);
+  const now = () => Number(game.time?.worldTime) || 0, here = () => [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk));
   const once = (() => { const seen = new Set(); return (key) => { if (seen.has(key)) return false; seen.add(key); if (seen.size > 800) seen.delete(seen.values().next().value); return true; }; })();
   const turnKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : `t:${Math.floor(now() / 6)}`);
 
@@ -85,7 +85,7 @@ export function connectZones(d) {
   }
   const reached = (zone, token) => {
     const mine = zone.caster.uuid === token.actor?.uuid, side = Number(docOf(actorToken(zone.caster))?.disposition);
-    return !mine && !isProp(token) && Number(token.actor?.system?.attributes?.hp?.value) > 0 && !(zone.rule.who === "foes" && Number(token.disposition) === side) && !(zone.rule.ground && Number(token.elevation) > 0)
+    return !mine && !isProp(token) && !isCopy(token) && Number(token.actor?.system?.attributes?.hp?.value) > 0 && !(zone.rule.who === "foes" && Number(token.disposition) === side) && !(zone.rule.ground && Number(token.elevation) > 0)
       && !(zone.rule.high && (Number(token.elevation) < zone.rule.high[0] || Number(token.elevation) > zone.rule.high[1]));
   };
   const within = (area, token, at = token) => { const scene = token.parent, size = Number(scene.grid?.size) || 100, raw = area.toObject?.() ?? area, px = ftToPx(scene, 1); return filledSquares({ x: at.x, y: at.y, width: token.width, height: token.height }, size).some((p) => insideArea(raw, p, px)); };
@@ -118,7 +118,7 @@ export function connectZones(d) {
     if (token?.actor) for (const zone of zonesOn(token.parent)) if (!zone.rule.offers && [zone.rule.when].flat().includes("start") && reached(zone, token) && within(zone.area, token) && once(`zone:${zone.area.uuid}:${token.uuid}:${turnKey()}`)) await strike(zone, token);
   });
   /** The creatures of an area, whoever they are; without `but` its user counts too. */
-  const bodiesIn = (area, but = null) => [...(area.parent?.tokens ?? [])].filter((tk) => tk.actor && !isProp(tk) && tk.actor.uuid !== but?.uuid && Number(tk.actor.system?.attributes?.hp?.value) > 0 && within(area, tk));
+  const bodiesIn = (area, but = null) => [...(area.parent?.tokens ?? [])].filter((tk) => tk.actor && !isProp(tk) && !isCopy(tk) && tk.actor.uuid !== but?.uuid && Number(tk.actor.system?.attributes?.hp?.value) > 0 && within(area, tk));
   async function burst(zone) { for (const token of bodiesIn(zone.area)) await strike(zone, token); }
   /** Once per turn for each creature and area, whatever the way it touched it. */
   const firstTime = (area, token) => once(`zone:${area}:${docOf(token).uuid}:${turnKey()}`);
@@ -195,7 +195,7 @@ export function connectZones(d) {
   function crossed(activity) {
     const scene = canvas?.scene, area = areasOf(scene, new Set([activity?.uuid])).at(-1), line = area && lineOf(area.toObject?.() ?? area, ftToPx(scene, 1)), user = actorOf(activity);
     if (!line) return null;
-    const creatures = [...scene.tokens].filter((tk) => tk.actor && tk.actor.uuid !== user?.uuid && within(area, tk)).length, hit = CONFIG?.Canvas?.polygonBackends?.move?.testCollision?.({ x: line.x, y: line.y }, { x: line.x + line.dx * line.length, y: line.y + line.dy * line.length }, { type: "move", mode: "all" });
+    const creatures = [...scene.tokens].filter((tk) => tk.actor && !isCopy(tk) && tk.actor.uuid !== user?.uuid && within(area, tk)).length, hit = CONFIG?.Canvas?.polygonBackends?.move?.testCollision?.({ x: line.x, y: line.y }, { x: line.x + line.dx * line.length, y: line.y + line.dy * line.length }, { type: "move", mode: "all" });
     return { creatures, walls: Array.isArray(hit) ? hit.length : 0 };
   }
 

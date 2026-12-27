@@ -3,10 +3,10 @@ import {createWorld,addCharacter,useActivity} from "./world.mjs";
 
 // IDs for indirect add-ons are fixture labels only. Never enable packages in a real world.
 const versions={
-  "3ds-atlas":"1.7.7",autoanimations:"8.0.10",barbrawl:"1.9.4","beneos-module":"14.4.13",
-  "bg3-hud-core":"0.8.0","bg3-hud-dnd5e":"0.8.0",calendaria:"1.4.13","combat-tracker-dock":"5.1.0",
-  "dnd5e-animations":"3.3.0","dice-so-nice":"6.4.6",dae:"14.6.13",fxmaster:"8.5.1",JB2A_DnD5e:"0.9.5",
-  "lib-wrapper":"1.13.5.1","midi-qol":"14.7.4","monks-active-tiles":"14.01","monks-enhanced-journal":"14.02",
+  "3ds-atlas":"1.8.0",autoanimations:"8.0.10",barbrawl:"1.9.4","beneos-module":"14.4.13",
+  "bg3-hud-core":"0.8.0","bg3-hud-dnd5e":"0.8.0",calendaria:"1.5.0","combat-tracker-dock":"5.1.1",
+  "dnd5e-animations":"3.3.0","dice-so-nice":"6.4.6",dae:"14.6.14",fxmaster:"8.6.0",JB2A_DnD5e:"0.9.5",
+  "lib-wrapper":"1.13.5.1","midi-qol":"14.7.5","monks-active-tiles":"14.01","monks-enhanced-journal":"14.02",
   "monks-tokenbar":"14.01","multilevel-tokens":"14.1.7","point-of-interest-teleporter":"14.4.0",
   sequencer:"4.3.2","freeform-sheets":"0.7.0",socketlib:"v1.1.4",splatter:"7.1.2",
   "system-abstraction":"1.1.2",tokenmagic:"0.8.4","vision-5e":"3.2.3","visual-active-effects":"14.0.3"

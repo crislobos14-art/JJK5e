@@ -2,7 +2,7 @@
  * JJK5e — a domain on the map: zone, wards, barrier, weak points, clashes. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainField at the end of its own file and hands over what these functions share with the rest.
  */
-import { isProp, MODULE_ID, clamp, ceMod, hasFeatureNamed, liveWard, baseName, characterLevel, findItemByName } from "./jjk5e-base.mjs";
+import { bodies, isCopy, isProp, MODULE_ID, clamp, ceMod, hasFeatureNamed, liveWard, baseName, characterLevel, findItemByName } from "./jjk5e-base.mjs";
 import { simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { regionShape, clippedDomainPolygon, sceneRectOf, clashPeers256, domainFits, CLASH_ZONE_COLOR } from "./jjk5e-areas.mjs";
 import { reinforcementCap } from "./jjk5e-technique-passives.mjs";
@@ -381,7 +381,7 @@ export async function activateDomainProtection(actor, item, activity) {
   const simple=shadowStyle||(name==="Simple Domain"&&item.flags?.jjk5e?.simpleDomainBarrier===true&&cost===4);
   if (!simple&&(name !== "Hollow Wicker Basket" || cost !== 4)) return;
   const selected = [...(canvas?.tokens?.controlled ?? [])].filter((tk) => tk.actor?.uuid === actor.uuid);
-  const tokens = actor.getActiveTokens?.() ?? [];
+  const tokens = bodies(actor);
   const source = selected.length === 1 ? selected[0] : tokens.length === 1 ? tokens[0] : null;
   const origin = source?.document ?? source;
   const scene = origin?.parent;
@@ -545,7 +545,7 @@ function afterDomainMove278(token,changes) {
   if (!token?.parent || !["x","y","width","height","level","elevation","hidden"].some(k=>k in (changes??{}))) return;
   const before=movement278.get(token);
   rememberPosition278(token);
-  if (barrierMarkerMeta(token) || isProp(token)) return;
+  if (barrierMarkerMeta(token) || isProp(token) || isCopy(token)) return;
   const track=before && game.user?.isGM && setting("domainCrossings");
   for (const app of DOMAIN_APPS.values()) {
     if (app.rendered && app.actor?.flags?.jjk5e?.domainState?.sceneId===token.parent.id) renderSoon(app);
@@ -907,7 +907,7 @@ export const canResolveOutsideBlast = state => !!(state?.open && !state.noBarrie
   (state.openingRadius == null || state.radius === state.openingRadius));
 
 function outsideBlastTarget(caster, state, token) {
-  return !!(token?.actor && token.actor.uuid !== caster.uuid && !barrierMarkerMeta(token) && !isProp(token) &&
+  return !!(token?.actor && token.actor.uuid !== caster.uuid && !barrierMarkerMeta(token) && !isProp(token) && !isCopy(token) &&
     !state.blastTargets?.includes(token.uuid) && insideDomain(state, token));
 }
 
