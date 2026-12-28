@@ -3552,6 +3552,10 @@
     "Gravity": {
       "Falls": "{name} falls {feet} ft and takes {n} damage."
     },
+    "Conjured": {
+      "Rounds": "{name} fades: 1 minute has passed ({rounds} rounds).",
+      "Clock": "{name} fades: the world clock moved {seconds} seconds."
+    },
     "Pick": {
       "Title": "Choose {n}",
       "Take": "Save choice",

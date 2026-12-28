@@ -37,7 +37,9 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
+     "value": "1",
+     "units": "minute",
+     "concentration": false,
      "override": true
     },
     "range": {
@@ -176,8 +178,50 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "3301432a5a",
-   "automationNotes": "Bonus action (4 CE, 1 minute); 4d8 necrotic + CE mod, thrown 20/60. On a hit the target's speed is halved until the end of its next turn (does not stack)."
+   "rev": "2e21e8258d",
+   "automationNotes": "Bonus action (4 CE, 1 minute: 10 rounds): the bar appears in your inventory as an equipped weapon, 4d8 necrotic, finesse, light, thrown 20/60, and it returns to your hand. It attacks with the best of your CE modifier, Dexterity and Strength. On a hit the target's speed is halved until the end of its next turn (does not stack). Its attack needs the bar formed.",
+   "conjures": {
+    "effect": "DarkConstructFx1",
+    "strike": "2gksxrFeEWdqmcnT",
+    "weapon": {
+     "name": "Dark Construct",
+     "system": {
+      "type": {
+       "value": "simpleM",
+       "baseItem": ""
+      },
+      "damage": {
+       "base": {
+        "number": 4,
+        "denomination": 8,
+        "bonus": "",
+        "types": [
+         "necrotic"
+        ]
+       }
+      },
+      "range": {
+       "value": 20,
+       "long": 60,
+       "units": "ft"
+      },
+      "properties": [
+       "fin",
+       "lgt",
+       "thr",
+       "ret"
+      ]
+     }
+    }
+   },
+   "needsEffect": {
+    "names": [
+     "Dark Construct"
+    ],
+    "activities": [
+     "2gksxrFeEWdqmcnT"
+    ]
+   }
   }
  },
  "folder": "CcReversalFold01",

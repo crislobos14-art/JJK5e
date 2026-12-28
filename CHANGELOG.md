@@ -1,4 +1,20 @@
 # Changelog
+## 3.64.0 - Bars of light and darkness as weapons
+
+**New**
+- **Light Constructs** and **Dark Constructs:** forming the bar puts a weapon in your inventory, equipped and ready. It is finesse, light and thrown (20/60), returns to your hand, and attacks with the best of your CE modifier, Dexterity and Strength.
+- Light Beam and the 10-ft teleport of Hyperspeed work from the weapon. The JJK panel uses it too.
+- The weapon leaves when its minute ends. Deleting it from the inventory ends the technique.
+- When the bar fades, the chat says why: its 10 rounds passed, or the world clock moved.
+
+**Fixed**
+- The bar lasts 1 minute, which is 10 rounds of combat. If Calendaria is set to keep its clock running during combat, that clock no longer shortens it, nor any other effect of the module that is counted in rounds.
+- Dark Construct could attack without forming the bar and paying its 4 CE.
+
+**After updating**
+- Characters receive the change with the automatic update. A bar that was already formed becomes a weapon when the GM enters.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-64.md`.
+
 ## 3.63.0 - Choose N of these
 
 The same error that Cursed Energy Trait had was looked for in the whole module: a text that says "choose one of these" while the sheet keeps every option.

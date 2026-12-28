@@ -623,6 +623,8 @@ export function installDnd5e(env) {
     // ActiveEffect5e#_onUpdate: out of combat an expired effect is deleted; in combat it stays, inactive.
     for (const actor of new Set([...game.actors, ...[...game.scenes].flatMap((sc) => [...sc.tokens.values()].map((t) => t.actor))].filter(Boolean))) {
       const over = [...actor.effects ?? []].filter((e) => e.duration?.expired && !e.flags?.dnd5e?.dependentOn);
+      // One that was given more time can run out again.
+      for (const e of actor.effects ?? []) if (e._emuExpired && !e.duration?.expired) e._emuExpired = false;
       if (over.length && !(game.combat?.combatants ?? []).some((c) => c.actor === actor)) await actor.deleteEmbeddedDocuments("ActiveEffect", over.map((e) => e.id));
       else if (over.length) {
         actor.prepare?.();

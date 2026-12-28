@@ -103,16 +103,19 @@ const uses = (buttons) => { const b = buttons.filter(Boolean).join(""); return b
 const renderLookups = new WeakMap();
 export function findActivity(actor, id) {
   const index = renderLookups.get(actor);
+  // 3.64: a conjured weapon keeps the ids of the feature that made it. While it exists, its own attacks are the ones to use.
+  const items = [...(actor?.items ?? [])], held = items.filter((i) => i.flags?.[ID]?.conjured);
+  if (held.length) items.unshift(...held);
   if (index) {
     if (!index.ready) {
-      for (const item of actor.items ?? []) {
+      for (const item of items) {
         for (const a of item.system?.activities?.values?.() ?? []) if (a.id && !index.has(a.id)) index.set(a.id,a);
       }
       index.ready = true;
     }
     if (index.has(id)) return index.get(id);
   }
-  for (const item of actor?.items ?? []) {
+  for (const item of items) {
     const activity = item.system?.activities?.get?.(id);
     if (activity) return activity;
   }

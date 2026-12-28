@@ -2,7 +2,7 @@
  * JJK5e — connects Reduced Output by source to Foundry (3.31): Maximum Output, Technique Burnout, Sealing Cube, Soul Punch,
  * rests, Black Flash and the GM's buttons. It also ends the module's effects when Foundry or DAE only mark them as expired.
  */
-import { outputSources, outputTotal, addOutput, setOutput, decayOutput, dropOutput, restOutput, blackFlashOutput, effectRanOut, effectSeconds } from "./jjk5e-output-engine.mjs";
+import { outputSources, outputTotal, addOutput, setOutput, decayOutput, dropOutput, restOutput, blackFlashOutput, effectRanOut, roundsStillLeft, effectSeconds } from "./jjk5e-output-engine.mjs";
 
 export function connectOutput(d) {
   const { MODULE_ID: ID, t, esc, onHook, reportError, isActiveGM, RO_ROWS, ICONS, setKindEffect, safeDelete, liveWard, originActor, originItem, hasFeatureNamed, ceMod, deciders, confirmDialog,
@@ -106,9 +106,12 @@ export function connectOutput(d) {
 
   /* ---- Effects that ran out ---- */
   const ours = (effect) => effect?.parent?.documentName === "Actor" && !effect.transfer && (!!effect.flags?.[ID] || !!originItem(effect)?.flags?.[ID]);
+  const clockRunsInCombat = () => { try { return !!game.modules?.get?.("calendaria")?.active && !!game.settings.get("calendaria", "clockRunDuringCombat"); } catch (err) { reportError("calendar clock", err); return false; } };
   /** Foundry 14 and DAE mark an expired effect and keep it during combat. The module cleans up when an effect goes, so it goes now. */
   onHook("updateActiveEffect", (effect, changes, options) => {
     if (!isActiveGM() || !effectRanOut(changes, options) || !ours(effect) || effect.flags?.dae?.expiryMode === "suppress") return;
+    // 3.64: a calendar whose clock keeps running during the fight ended «10 rounds» after a minute of talk. In combat its rounds count.
+    if (clockRunsInCombat() && roundsStillLeft(effect, game.combat)) return effect.update({ "duration.expired": false, "start.time": (Number(game.time?.worldTime) || 0) - 6 * (game.combat.round - effect.start.round) });
     return safeDelete(effect);
   });
   /** What a rest outlasts: timed effects of the module no longer than the rest, when the world clock did not move. */

@@ -37,7 +37,9 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
+     "value": "1",
+     "units": "minute",
+     "concentration": false,
      "override": true
     },
     "range": {
@@ -280,9 +282,9 @@
    "technique": "Dark and Light",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Form the bar (2 CE, 1 minute) and attack with it: finesse, light, thrown 20/60, and it reappears in your hand. With Extra Attack, each strike is one of the attacks of your action. From level 6, Hyperspeed offers a 10-ft teleport after a melee hit, and Light Beam (1 CE) attacks at advantage within 60 ft. The Light cantrip lights your token.",
+   "automationNotes": "Form the bar (2 CE, 1 minute: 10 rounds) and it appears in your inventory as an equipped weapon: finesse, light, thrown 20/60, and it returns to your hand. It attacks with the best of your CE modifier, Dexterity and Strength. It leaves when the minute ends or when you delete it. With Extra Attack, each strike is one of the attacks of your action. From level 6, Hyperspeed offers a 10-ft teleport after a melee hit, and Light Beam (1 CE) attacks at advantage within 60 ft. The Light cantrip lights your token.",
    "automation": "automated",
-   "rev": "1a0ffb02bd",
+   "rev": "97b306a373",
    "attackAdvantage": [
     "LightBeamAct0001"
    ],
@@ -297,6 +299,43 @@
      "feet": 10,
      "feature": "Hyperspeed",
      "level": 6
+    }
+   },
+   "conjures": {
+    "effect": "sPeGpWAiD6mGsa6M",
+    "strike": "LWbfaI1BvAmLEHo5",
+    "also": [
+     "LightBeamAct0001"
+    ],
+    "weapon": {
+     "name": "Light Construct",
+     "system": {
+      "type": {
+       "value": "simpleM",
+       "baseItem": ""
+      },
+      "damage": {
+       "base": {
+        "number": 2,
+        "denomination": 8,
+        "bonus": "",
+        "types": [
+         "radiant"
+        ]
+       }
+      },
+      "range": {
+       "value": 20,
+       "long": 60,
+       "units": "ft"
+      },
+      "properties": [
+       "fin",
+       "lgt",
+       "thr",
+       "ret"
+      ]
+     }
     }
    }
   }

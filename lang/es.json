@@ -3552,6 +3552,10 @@
     "Gravity": {
       "Falls": "{name} cae {feet} pies y recibe {n} de daño."
     },
+    "Conjured": {
+      "Rounds": "{name}: se disipa. Pasó 1 minuto ({rounds} asaltos).",
+      "Clock": "{name}: se disipa. El reloj del mundo avanzó {seconds} segundos."
+    },
     "Pick": {
       "Title": "Elige {n}",
       "Take": "Guardar elección",
