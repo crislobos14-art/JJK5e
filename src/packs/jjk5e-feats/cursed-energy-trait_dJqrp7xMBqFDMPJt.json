@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/feat.svg",
  "system": {
   "description": {
-   "value": "<p><em>Enable the effect of the trait you chose (Effects tab).</em></p><p><em>Prerequisite: 1st level</em></p>\n<p>Your cursed energy has taken on a unique quality, choose one:<br />\n<strong>Rough</strong>. You gain a +1 bonus to your attack rolls and +2 bonus to damage rolls when using your raw cursed energy (such as cursed strike).<br />\n<strong>Smooth</strong>. You gain a +1 bonus to AC and your walking speed increases by 5 ft. As a reaction to an attack, you can spend 1 CE to gain a bonus to your AC equal to your Cursed Energy modifier, potentially causing the attack to miss.<br />\n<strong>Elemental</strong>. Pick a damage type other than radiant or necrotic. When a feature uses raw cursed energy to deal damage, you can deal that damage type instead, dealing additional damage equal to your proficiency bonus.</p>",
+   "value": "<p><em>Choose one of the three when you gain it: you have only that one.</em></p><p><em>Prerequisite: 1st level</em></p>\n<p>Your cursed energy has taken on a unique quality, choose one:<br />\n<strong>Rough</strong>. You gain a +1 bonus to your attack rolls and +2 bonus to damage rolls when using your raw cursed energy (such as cursed strike).<br />\n<strong>Smooth</strong>. You gain a +1 bonus to AC and your walking speed increases by 5 ft. As a reaction to an attack, you can spend 1 CE to gain a bonus to your AC equal to your Cursed Energy modifier, potentially causing the attack to miss.<br />\n<strong>Elemental</strong>. Pick a damage type other than radiant or necrotic. When a feature uses raw cursed energy to deal damage, you can deal that damage type instead, dealing additional damage equal to your proficiency bonus.</p>",
    "chat": ""
   },
   "source": {
@@ -113,12 +113,15 @@
    "ceCosts": {
     "4QRGT4GbewQF1Xwt": 1
    },
-   "rev": "a254476ba3",
+   "rev": "240355dcf6",
    "automation": "automated",
-   "automationNotes": "Use \"Choose your trait\" once: it turns on Rough, Smooth or Elemental, and asks for the element. Rough adds its bonuses to raw cursed energy. Smooth gives AC, speed and a reaction. Elemental deals the damage of raw cursed energy in your element and adds your proficiency bonus.",
+   "automationNotes": "It asks for one of the three when you gain it, and for the element. The sheet keeps only the one you chose; \"Choose your trait\" changes it. Rough adds its bonuses to raw cursed energy. Smooth gives AC, speed and a reaction. Elemental deals the damage of raw cursed energy in your element and adds your proficiency bonus.",
    "traitPick": "ChooseCETrait001",
    "turnsMiss": {
     "4QRGT4GbewQF1Xwt": {}
+   },
+   "traitActs": {
+    "4QRGT4GbewQF1Xwt": "smooth"
    }
   }
  },

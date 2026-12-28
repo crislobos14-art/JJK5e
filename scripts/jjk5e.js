@@ -65,6 +65,7 @@ import { connectInversion } from "./jjk5e-inversion.mjs";
 import { connectGravity, rowAt } from "./jjk5e-gravity.mjs";
 import { connectReversals } from "./jjk5e-reversals.mjs";
 import { connectFollowups } from "./jjk5e-followups.mjs";
+import { connectEnergyTrait } from "./jjk5e-energy-trait.mjs";
 import { connectShade } from "./jjk5e-shade.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
 import { connectMastery } from "./jjk5e-mastery.mjs";
@@ -115,7 +116,7 @@ import { connectExtras } from "./jjk5e-extras.mjs";
 import { connectBloodBags, hundredDollars } from "./jjk5e-blood-bags.mjs";
 import { linkCreator, pointCost, pointBuy, featDocsCache, jjkFeatDocs, featOrigins301, featOwned301, featSelectionContext, featGroupsHTML, injectASIFeats, domainAttackImbued, addWithAdvancement, refreshCreator, createCharacterWizard, personalShikigamiData, customizeShikigami, summonProfiles } from "./jjk5e-creator.mjs";
 import { linkTableTools, levelToTarget, reviewActor, ceUndoRecord, recordCEUndo, latestCEUndo, undoCandidate275, ceUndoAvailable, undoLastCE, lastBT274, undoLastBreakthrough, groupRest, GM_TABLE, dashText274, dashSession274, dashRecord274, openGMTable, createSorcererBuild, rollMultiattack, openReference } from "./jjk5e-table-tools.mjs";
-import { linkUpdates, itemSource, localizeAutomationSource, outdatedItems, itemAutomationStatus, undoAutomation, updateAutomation, autoUpdateAutomation, updateAllAutomation, qol, openGMStart } from "./jjk5e-updates.mjs";
+import { linkUpdates, itemSource, localizeAutomationSource, outdatedItems, itemAutomationStatus, undoAutomation, updateAutomation, autoUpdateAutomation, updateAllAutomation, updateItemAutomation, shippedItem, qol, openGMStart } from "./jjk5e-updates.mjs";
 import { linkAnimations, ANIM, animOn, itemTheme, aaHandles, tokenOf, animateDomainOpening, animateHit, animateAttack, ownFXOnly, animateActivity, endDomainAnimation, animateBlackFlash } from "./jjk5e-animations.mjs";
 import { linkVowDesk, getVows, seedVowLedger, syncVowEffects, createVow, toggleVow, vowAction, breakVow, unlockVows, endCombatVows, gradeLabel, getCareer, addRecommendation, setSemi, promote, reputationGroups, setReputation, generateMission, resolveMission, CAREER_APPS, refreshCareerApps, vowGMQueue, approveVow, acceptVow, vowQueue, vowEvent, installVowMonitor, openVowManager, openVows, bindTabKeys, openCareer, isFreeformSheet, addSheetStrip } from "./jjk5e-vow-desk.mjs";
 import { linkDomainField, DOMAIN_QUERY, canDirectDomain, requestDomainAuthority, domainActor, handleDomainAuthority, getDomain, refinementOf, squareFeet, feetToUnits, ftToPx, sceneDistance, tokenCenter, insideDomain, simpleDomainAt, SIMPLE_QUERY, simpleDomainIntercept, handleSimpleQuery, absorbSimpleDomain, endMovedSimpleDomain, claimFallingBlossomOffense, tokenLevelId, domainWard, antiDomainAt, activateDomainProtection, moveForcedSaves256, excludeDomainWardedTargets, sureHitBlocked, zoneVisibility, restyleDomainZones, domainZoneShape, fittedTemplateDistance, zoneFor278, sceneCasters278, restoreScene278, recoverScene278, installDomainObservers278, syncClashZones, setDomain, damageBarrier, guardBarrierMarker, barrierMarkerMeta, createBarrierMarker, ensureBarrierMarker, attackSelectedBarrier, darkCubeReinforcementCap, promptWeakHole, promptOutsideBlast, setMasteryActivations, domainActivationFor, syncDomainActivation, findWeakSpot, clashRounds, resolveOpeningV6, tickClashes, barrierlessHit, canRecoverBurnout, burnoutRecovery, checkEqualClash } from "./jjk5e-domain-field.mjs";
@@ -1611,7 +1612,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null, STARS = null, COMPANIONS = null;
+let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, ENERGY_TRAIT=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null, STARS = null, COMPANIONS = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -4379,7 +4380,9 @@ function onPreRollAttack(config, message) {
   if (recklessTargets.length === 1 && recklessTargets[0].actor && activeGroups(recklessTargets[0].actor).includes("reckless")) {
     config.advantage = true; sources++;
   }
-  if (isRawCE(config?.subject?.item, config?.subject?.id) && traitChoice(actor, "ceTrait") === "rough" &&
+  // Rough: Cursed Strike has no attack roll of its own. It is spent on the hit of a melee weapon or an unarmed strike, so its +1 goes there.
+  const carriesStrike = melee && !String(config?.attackMode ?? "").startsWith("thrown") && !!config?.subject?.item?.system?.activities?.get?.(CURSED_STRIKE_ACTIVITY);
+  if ((carriesStrike || isRawCE(config?.subject?.item, config?.subject?.id)) && traitChoice(actor, "ceTrait") === "rough" &&
       traitChoice(actor, "ceUltimate") !== "rough") addPart(config, "1");
   // Lance: disadvantage against a target within 5 ft.
   if (config?.subject?.item?.flags?.jjk5e?.closeDisadvantage) {
@@ -8285,7 +8288,7 @@ Hooks.once("init", () => {
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
-    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, get tenShadows() { return REALM; }, get places() { return PLACES; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
+    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, get tenShadows() { return REALM; }, get energyTrait() { return ENERGY_TRAIT; }, get places() { return PLACES; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
     techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState,
     careerSummary: (actor) => { const c = getCareer(actor); return { grade: c.grade, label: gradeLabel(c.grade), semi: !!c.semi }; }, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
@@ -17051,7 +17054,10 @@ REVERSALS = connectReversals({ MODULE_ID, t, esc, chat, onHook, reportError, isA
   bloodDice: (actor) => rowAt(Object.values(findItemByName(actor, "Rotten Blood")?.flags?.[MODULE_ID]?.dmgScale ?? {})[0], technicalLevel(actor)) ?? "1d8" });
 INVERSION = connectInversion({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, liveWard, hasFeatureNamed, numbersOf: inversionNumbers, ceMod, actorToken, feetBetween: tokenFeet, damageSource: damageSourceOf });
 FOLLOW = connectFollowups({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, ceMod, ceAbility, ceDC: ceSaveDCOf, checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), actorToken, feetBetween: tokenFeet, spendCE, deciders, aim: aimAt, hasFeatureNamed, cardTargets: saveTargets,
-  poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, damageTypes: () => Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([key, row]) => [key, row?.label ?? key])) });
+  poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
+
+// 3.62.1: Cursed Energy Trait, one of three (scripts/jjk5e-energy-trait.mjs).
+ENERGY_TRAIT = connectEnergyTrait({ MODULE_ID, t, onHook, reportError, isActiveGM, shippedItem, updateItemAutomation, engineActors, damageTypes: () => Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([key, row]) => [key, row?.label ?? key])) });
 
 // 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
 connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });

@@ -1,4 +1,17 @@
 # Changelog
+## 3.62.1 - Cursed Energy Trait: one of the three
+
+**Fixed**
+- **Cursed Energy Trait** asks for Rough, Smooth or Elemental as soon as you gain it, and your sheet has only that one. Before, the three stayed on the feat, two of them could be on at once, and everybody had the reaction of Smooth.
+- **Cursed Energy Trait Mastery** and **Ultimate Cursed Energy Trait** follow the trait by themselves and keep only their part of it.
+- **Rough** never added its +1 to an attack. It now goes to the attacks that can carry your Cursed Strike: melee weapons and unarmed strikes.
+
+**After updating**
+- A character with one trait on keeps it, and the other two leave with the automatic update.
+- A character without a trait, or with several on, is asked when its player enters. The GM sees who is missing.
+- *Choose your trait* on the feat changes it.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-62-1.md`.
+
 ## 3.62.0 - The creatures that the manuals print as pictures
 
 Another Foundry module for the same manuals was reviewed to see what ours lacked. V.6 and Creeps and Curses print some stat blocks as pictures, and no text search finds them. Each one was read again from the manual before it was added.

@@ -1,17 +1,16 @@
 /**
- * JJK5e — feats that add a step to another feature (3.49): Parfait Singulier and 1000 Needles, the blue lotus that opens, the
- * trait of the cursed energy, 2000 IQ, Awakening, the shield of Shield Master and the claw that grabs. jjk5e.js calls
+ * JJK5e — feats that add a step to another feature (3.49): Parfait Singulier and 1000 Needles, the blue lotus that opens,
+ * 2000 IQ, Awakening, the shield of Shield Master and the claw that grabs. jjk5e.js calls
  * connectFollowups once.
  *
  * On an item, flags.jjk5e:
  *   offers       { item, activities, key, per: "creature" | "nail", effect, damage?: "score" }   asked when that activity of
  *                another item is used: 1 CE for each; whoever fails its save gets `effect`
  *   lotus        activityId                 the activity of the petals, used when its bearer takes damage
- *   traitPick    activityId                 chooses which of its effects is on, and the element
  *   readTechnique { [activityId]: "check" | "advantage" }   Arcana with Intelligence 22 against the DC of the target
  *   awakens      activityId                 the DC 25 check of Awakening
  * On an effect, flags.jjk5e: lotus true (it opens with the next damage).
- * On an actor: offered { [key]: { targets, at } }, traitElement (the element of the Elemental trait).
+ * On an actor: offered { [key]: { targets, at } }.
  */
 import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
 import { isCopy } from "./jjk5e-base.mjs";
@@ -21,7 +20,7 @@ export const asGenius = (total, mod) => total - mod + 6;
 export const awakenResult = (total, hundred) => ({ wakes: total >= 25, burns: total < 15, technique: total >= 25 && hundred >= 99 });
 
 export function connectFollowups(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, baseName, ceMod, ceAbility, ceDC, checkBonus, actorToken, feetBetween, spendCE, poolValueOf, deciders, aim, damageTypes } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, baseName, ceMod, ceAbility, ceDC, checkBonus, actorToken, feetBetween, spendCE, poolValueOf, deciders, aim } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
@@ -88,20 +87,6 @@ export function connectFollowups(d) {
     if (!petals || !near.length) return;
     await aim(near.map((tk) => tk.id));
     await petals.use({ jjkLotus: true }, { configure: false }, {});
-  });
-
-  /* ---- Cursed Energy Trait: one of the three ---- */
-  onHook("dnd5e.postUseActivity", async (activity) => {
-    const actor = actorOf(activity), item = actor?.items?.get?.(activity?.item?.id);
-    if (!item?.isOwner || flags(item).traitPick !== activity.id) return;
-    const traits = [...item.effects].filter((e) => flags(e).ceTrait), now = traits.find((e) => !e.disabled) ?? traits[0], types = Object.entries(damageTypes()).filter(([key]) => !["radiant", "necrotic"].includes(key));
-    const picked = await askInk({ title: item.name, width: 460, action: t("Follow.TakeTrait"), icon: "fas fa-check", cancel: t("Common.Cancel"),
-      content: inkGroup(t("Follow.Trait"), traits.map((e) => inkCard({ type: "radio", name: "trait", value: flags(e).ceTrait, label: t(`Follow.${flags(e).ceTrait}`), note: t(`Follow.Note.${flags(e).ceTrait}`), checked: e === now })).join(""), { wide: true }) + inkGroup(t("Follow.Element"), types.map(([key, label], i) => inkCard({ type: "radio", name: "element", value: key, label, checked: flags(actor).traitElement ? flags(actor).traitElement === key : !i })).join(""), { key: "element", when: "trait=elemental" }),
-      check: (form) => { const elemental = checked(form, "trait")[0] === "elemental", group = form.querySelector('[data-group="element"]'); if (group) group.hidden = !elemental; return { text: t("Follow.TraitHint") }; },
-      read: (form) => ({ trait: checked(form, "trait")[0], element: checked(form, "element")[0] }) });
-    if (!picked?.trait) return;
-    await item.updateEmbeddedDocuments("ActiveEffect", traits.map((e) => ({ _id: e.id, disabled: flags(e).ceTrait !== picked.trait })));
-    if (picked.trait === "elemental" && picked.element) await actor.setFlag(ID, "traitElement", picked.element);
   });
 
   /* ---- 2000 IQ and Awakening: a check whose DC only the GM's client reads ---- */

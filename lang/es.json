@@ -3571,7 +3571,8 @@
         "smooth": "+1 CA, +5 pies de velocidad y una reacción para más CA.",
         "elemental": "La energía maldita en bruto hace tu elemento, más tu bonificador de competencia."
       },
-      "TraitHint": "Queda activo hasta que elijas otro.",
+      "TraitHint": "Solo tendrás este. Para cambiarlo, usa «Elegir tu rasgo» en la dote.",
+      "TraitWaits": "{names}: falta elegir un rasgo de energía maldita. Usa «Elegir tu rasgo» en la dote.",
       "Reads": "{n} — entiende la técnica de {name}.",
       "NoReads": "{n} — no entiende la técnica de {name}.",
       "Wakes": "{n} — el potencial de {name} despierta. Crece durante {days} días.",
