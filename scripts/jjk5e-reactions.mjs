@@ -396,7 +396,7 @@ export function connectReactions(d) {
     if (then.swing && ev.source) await d.swing(actor, tokenOf(get(ev.source)), { n: 1, melee: true });
     if (then.redirect) await viaTech("redirectRoll", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, ev });
     if (then.again && ev.subject) await again(actor, activity, ev, then.again);
-    if (then.beats) BEATS.set(actor.uuid, { ev, item: activity.item.uuid, activity: activity.uuid, id: activity.id });
+    if (then.beats || then.catches) BEATS.set(actor.uuid, { ev, item: activity.item.uuid, activity: activity.uuid, id: activity.id });
     if (card) await viaTech("answered", { actorUuid: actor.uuid, cardId: card, to: { root: ev.root, kind: ev.kind, source: ev.source, subject: ev.subject } });
   }
   /** The attack that missed, made again against somebody that near its target. */
@@ -439,7 +439,7 @@ export function connectReactions(d) {
   };
   /** GM: the roll that a reaction answers has another result. */
   async function changeRoll({ actorUuid, itemUuid, id, ev, then }) {
-    const item = get(itemUuid), roller = get(ev?.roll?.actor), roll = flags(roller).lastRolls?.[ev?.roll?.type], rule = MOMENTS[id], may = rule?.then?.negate ? { win: 1, fail: 1, miss: 1, hit: 1 } : rule?.then?.next || rule?.adds ? { add: 1, better: 1, worse: 1 } : rule?.then?.fails ?? rule?.then ?? {};
+    const item = get(itemUuid), roller = get(ev?.roll?.actor), roll = flags(roller).lastRolls?.[ev?.roll?.type], rule = MOMENTS[id], may = rule?.then?.catches ? { miss: 1 } : rule?.then?.negate ? { win: 1, fail: 1, miss: 1, hit: 1 } : rule?.then?.next || rule?.adds ? { add: 1, better: 1, worse: 1 } : rule?.then?.fails ?? rule?.then ?? {};
     if (!isActiveGM() || item?.actor?.uuid !== actorUuid || !item.system?.activities?.get?.(id) || !roll || roll.at !== ev.roll.at || !Object.keys(then).every((k) => k in may)) { if (roll && ev?.roll) await chat(item?.actor, `<p>${t("Moment.Late", { name: esc(item?.name ?? "") })}</p>`, { whisper: [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id) }); return false; }
     let { total, natural } = roll, extra = {};
     if (then.worse || then.better) {
@@ -512,10 +512,19 @@ export function connectReactions(d) {
   const BEATS = new Map();
   onHook("dnd5e.rollAttackV2", async (rolls, data) => {
     const activity = data?.subject, actor = actorOf(activity), held = BEATS.get(actor?.uuid), [roll] = [rolls].flat();
-    if (!roll || !MOMENTS[activity?.id]?.then?.beats) return;
+    const then = MOMENTS[activity?.id]?.then;
+    if (!roll || !(then?.beats || then?.catches)) return;
     const ev = held?.id === activity.id ? held.ev : eventFor(actor, activity.id) ?? flags(latest(actor, activity.id)).moment?.options?.[activity.id];
     BEATS.delete(actor.uuid);
     if (!ev || !actor.isOwner) return;
+    // «If your attack roll is equal or higher, you catch the weapon»: against the roll of the attack.
+    if (then.catches) {
+      const theirs = Number(flags(get(ev.roll?.actor)).lastRolls?.[ev.roll?.type]?.total), caught = Number(roll.total) >= theirs;
+      if (!Number.isFinite(theirs)) return;
+      await chat(actor, `<p><strong>${esc(activity.item.name)}</strong>: ${t(caught ? "Moment.Caught" : "Moment.NotCaught", { n: roll.total, attack: theirs })}</p>`);
+      if (caught) await viaTech("changeRoll", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, id: activity.id, ev, then: { miss: true } });
+      return;
+    }
     const won = Number(roll.total) > ev.amount;
     await chat(actor, `<p><strong>${esc(activity.item.name)}</strong>: ${t(won ? "Moment.Beats" : "Moment.NotBeats", { n: roll.total, damage: ev.amount })}</p>`);
     if (won) await viaTech("lessDamage", { actorUuid: actor.uuid, itemUuid: activity.item.uuid, id: activity.id, ev, n: ev.loss.hp + ev.loss.temp });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="kuchisake onna">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#c8243f" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#c8243f"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 14Q204 20 206 110L216 240H40L50 110Q52 20 128 14Z" fill="#121015" style="stroke:#efe6d6"/><path d="M128 50Q170 54 168 112Q160 176 128 188Q96 176 88 112Q86 54 128 50Z" fill="#efe6d6"/><path d="M128 50Q168 54 168 104Q150 84 128 82Q106 84 88 104Q88 54 128 50Z" fill="#121015"/><path d="M102 118L120 122M154 118L136 122" fill="none" stroke="#121015" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 134Q128 162 164 134Q152 172 128 174Q104 172 92 134Z" fill="#c8243f"/><path d="M104 146V156M116 152V163M128 154V166M140 152V163M152 146V156" fill="none" stroke="#efe6d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 238L228 150M228 238L196 150" fill="none" stroke="#8fa3b8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="240" r="10" fill="#c8243f"/><circle cx="228" cy="240" r="10" fill="#c8243f"/></g>
+</svg>

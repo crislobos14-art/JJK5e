@@ -230,7 +230,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
     }
     static documentName = "Actor";
     constructor(data = {}) {
-      const items = data.items ?? [];
+      const items = data.items ?? [], effects = data.effects instanceof Collection ? [] : data.effects ?? [];
       super({ type: "character", name: "Actor", ...data, items: undefined, effects: undefined });
       this.items = new Collection();
       this.effects = new Collection();
@@ -240,6 +240,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
         details: { level: 5 }
       }, data.system ?? {}, { inplace: false });
       for (const i of items) { const d = new Item(i, this); this.items.set(d.id, d); }
+      for (const e of effects) { const d = new ActiveEffect(e, this); this.effects.set(d.id, d); }
       this.prepare();
     }
     prepare() {

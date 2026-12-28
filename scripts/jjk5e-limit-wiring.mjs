@@ -351,14 +351,16 @@ export function connectLimits(d) {
   });
 
   /* ---- Ryu: one at a time, with its ten minutes counted from the summon ---- */
+  // 3.62: a copy with the summon of its own (the stat block of the manual) is tracked by the summon engine; this is for older copies.
+  const oldRyu = (activity) => activity?.id === RYU && !!activity.item?.flags?.[ID]?.ceCosts?.[RYU];
   const RYU = "bNBcgNDbBlDvJeU3", ryuOf = (actor) => [...(actor?.effects ?? [])].find((e) => liveWard(e) && e.flags?.[ID]?.ryu);
   onHook("dnd5e.preUseActivity", (activity) => {
-    if (activity?.id !== RYU || !ryuOf(actorOf(activity))) return;
+    if (!oldRyu(activity) || !ryuOf(actorOf(activity))) return;
     ui.notifications.warn(t("Limit.RyuActive"));
     return false;
   }, { priority: -60, label: "ryu" });
   onHook("dnd5e.postUseActivity", async (activity) => {
-    const actor = actorOf(activity), source = activity?.id === RYU && [...(originalOf(activity).item?.effects ?? [])].find((e) => e.flags?.[ID]?.ryu);
+    const actor = actorOf(activity), source = oldRyu(activity) && [...(originalOf(activity).item?.effects ?? [])].find((e) => e.flags?.[ID]?.ryu);
     if (!source || !actor?.isOwner || ryuOf(actor)) return;
     const { _id, ...data } = source.toObject();
     await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, transfer: false, disabled: false, origin: originalOf(activity).item.uuid }]);

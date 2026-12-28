@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="inventory curse">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#a58adf" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#a58adf"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 28Q206 40 220 120Q228 220 128 232Q28 220 36 120Q50 40 128 28Z" fill="#efe6d6"/><path d="M128 28Q206 40 220 120Q228 220 128 232Q186 190 184 120Q176 50 128 28Z" fill="#b9ab96"/><circle cx="98" cy="82" r="11" fill="#121015"/><circle cx="158" cy="82" r="11" fill="#121015"/><path d="M58 124H198Q196 196 128 200Q60 196 58 124Z" fill="#121015"/><path d="M150 118L112 190M136 178L108 162" fill="none" stroke="#8fa3b8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 130V170M154 142H178" fill="none" stroke="#d4af37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

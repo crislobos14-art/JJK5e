@@ -583,6 +583,24 @@ export function backdropDrawing(zone, texture, alpha = 0.86) {
   return data;
 }
 
+/**
+ * 3.62: a picture of your own as the floor of the domain (pure). A Tile, because a Drawing repeats its pattern at the
+ * size of the file. It covers the box of the zone: a round barrier smaller than the map shows its corners too.
+ */
+export function pictureTile(zone, picture) {
+  const like = picture?.src ? backdropDrawing(zone, picture.src, picture.alpha) : null;
+  if (!like) return null;
+  const { x, y, elevation, sort, flags, levels } = like;
+  // Foundry 14 places a Tile by its anchor, which is not the corner unless it says so.
+  return { x, y, anchorX: 0, anchorY: 0, width: like.shape.width, height: like.shape.height, elevation, sort, flags, ...(levels ? { levels } : {}), locked: true, hidden: false,
+    alpha: like.fillAlpha, texture: { src: picture.src, fit: "cover" } };
+}
+/** The picture of an actor's domain, or null: only when it is the chosen backdrop. Pure. */
+export function ownPicture(actor) {
+  const own = actor?.getFlag?.(ID, "domainPicture");
+  return actor?.getFlag?.(ID, "domainBackdrop") === "own" && own?.src ? { src: String(own.src), alpha: Math.max(0.1, Math.min(1, Number(own.alpha) || 0.6)) } : null;
+}
+
 function zoneActor(zone) {
   const actorUuid = zone?.flags?.[ID]?.domain;
   try { return actorUuid ? globalThis.fromUuidSync?.(actorUuid) ?? null : null; } catch { return null; }
@@ -603,15 +621,15 @@ function backdropFor(zone) {
   return domainTechniqueOf(actor, actor?.getFlag?.(ID, "domainState"))?.backdrop ?? "void";
 }
 
-const ownBackdrops = (scene, zoneId) => [...(scene?.drawings ?? [])].filter((d) => d.flags?.[ID]?.domainBackdrop && (!zoneId || d.flags[ID].domainBackdrop === zoneId));
+const ownBackdrops = (scene, zoneId, type = "Drawing") => [...(scene?.[type === "Tile" ? "tiles" : "drawings"] ?? [])].filter((d) => d.flags?.[ID]?.domainBackdrop && (!zoneId || d.flags[ID].domainBackdrop === zoneId));
 const zoneExists = (scene, id) => !!(scene.regions?.get?.(id) || scene.templates?.get?.(id));
 
-async function writeBackdrop(scene, data, existing) {
+async function writeBackdrop(scene, data, existing, type = "Drawing") {
   const create = async (d) => {
     if (existing.length) {
-      await scene.updateEmbeddedDocuments("Drawing", [{ _id: existing[0].id, ...d }]);
-      if (existing.length > 1) await scene.deleteEmbeddedDocuments("Drawing", existing.slice(1).map((x) => x.id));
-    } else await scene.createEmbeddedDocuments("Drawing", [d]);
+      await scene.updateEmbeddedDocuments(type, [{ _id: existing[0].id, ...d }]);
+      if (existing.length > 1) await scene.deleteEmbeddedDocuments(type, existing.slice(1).map((x) => x.id));
+    } else await scene.createEmbeddedDocuments(type, [d]);
   };
   try { await create(data); }
   catch (err) {
@@ -626,19 +644,21 @@ async function writeBackdrop(scene, data, existing) {
 async function syncBackdrop(zone, deleted = false) {
   if (!isActiveGM() || !zone?.flags?.[ID]?.domain || zone.flags[ID].clashZone) return;
   const scene = zone.parent;
-  const existing = ownBackdrops(scene, zone.id);
-  const state = zoneActor(zone)?.getFlag?.(ID, "domainState");
-  const name = !deleted && visibleCaster(scene, state) && setting("domainBackdrops", true) ? backdropFor(zone) : null;
-  const data = name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.25)) : null;
+  const actor = zoneActor(zone), shown = !deleted && visibleCaster(scene, actor?.getFlag?.(ID, "domainState")) && setting("domainBackdrops", true);
+  const picture = shown ? pictureTile(zone, ownPicture(actor)) : null, name = shown && !picture ? backdropFor(zone) : null;
+  const wanted = { Tile: picture, Drawing: name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.25)) : null };
   syncDomainFloor(zone, deleted).catch((err) => console.warn(`${ID} | domain floor`, err));
   try {
-    if (!data) { if (existing.length) await scene.deleteEmbeddedDocuments("Drawing", existing.map((d) => d.id)); return; }
-    await writeBackdrop(scene, data, existing);
-    // The zone can be deleted while the drawing was being written (a domain closed right after opening):
-    // a backdrop whose zone is gone is removed at once instead of staying on the map.
-    if (!zoneExists(scene, zone.id)) {
-      const late = ownBackdrops(scene, zone.id);
-      if (late.length) await scene.deleteEmbeddedDocuments("Drawing", late.map((d) => d.id));
+    for (const [type, data] of Object.entries(wanted)) {
+      const existing = ownBackdrops(scene, zone.id, type);
+      if (!data) { if (existing.length) await scene.deleteEmbeddedDocuments(type, existing.map((d) => d.id)); continue; }
+      await writeBackdrop(scene, data, existing, type);
+      // The zone can be deleted while the drawing was being written (a domain closed right after opening):
+      // a backdrop whose zone is gone is removed at once instead of staying on the map.
+      if (!zoneExists(scene, zone.id)) {
+        const late = ownBackdrops(scene, zone.id, type);
+        if (late.length) await scene.deleteEmbeddedDocuments(type, late.map((d) => d.id));
+      }
     }
   } catch (err) { console.warn(`${ID} | domain backdrop`, err); }
 }
@@ -876,15 +896,46 @@ export function animateDomainClash(scene, actors) {
   } catch (err) { console.warn(`${ID} | clash`, err); }
 }
 
+/* ------------------------------------------------------------------ 3.62: the reach of Simple Domain and Hollow Wicker Basket */
+const WARD_RINGS = { simpleDomainBarrier: "#7fd6ff", hollowWickerProtection: "#d4af37" };
+export const wardRingName = (effect) => `jjk5e-ward-ring-${effect.id}`;
+/** The ring to draw for a ward: its token, colour and diameter in pixels. Null when it is not a live ward with a reach. Pure. */
+export function wardRing(effect, token) {
+  const f = effect?.flags?.[ID], color = WARD_RINGS[f?.kind], scene = token?.parent, feet = Number(f?.radius);
+  const perFoot = (Number(scene?.grid?.size) || 0) / ((Number(scene?.grid?.distance) || 5) * fxFeetPerUnit(scene));
+  if (!color || effect.disabled || effect.isSuppressed || f.hp === 0 || !(feet > 0) || !(perFoot > 0)) return null;
+  return { color, size: 2 * feet * perFoot };
+}
+/** One ring under the token of the ward, so the table sees who stands inside. It is only a picture: the rules read the ward itself. */
+export async function syncWardRing(effect, gone = false) {
+  if (!isActiveGM() || !WARD_RINGS[effect?.flags?.[ID]?.kind]) return;
+  const uuid = effect.flags[ID].originTokenUuid, token = uuid ? globalThis.fromUuidSync?.(uuid) ?? null : null, sceneId = token?.parent?.id, name = wardRingName(effect);
+  const ring = gone ? null : wardRing(effect, token);
+  if (!ring || !domainVisualsOn() || token.hidden) return sceneId ? endNamed([name], sceneId) : undefined;
+  if (!viewing(sceneId) || await hasNamed(name, sceneId)) return;
+  try {
+    const seq = new globalThis.Sequence(), eff = seq.effect().file(effectFile("ring")).attachTo(token.object ?? token, { bindRotation: false }).size(ring.size).tint(ring.color)
+      .opacity(0.5).belowTokens().persist().name(name).fadeIn(500).fadeOut(400);
+    eff.tieToDocuments?.(effect);
+    await seq.play();
+  } catch (err) { console.warn(`${ID} | ward ring`, err); }
+}
+function syncSceneWards(scene) {
+  if (!isActiveGM()) return;
+  for (const token of scene?.tokens ?? []) for (const effect of token.actor?.effects ?? []) if (effect.flags?.[ID]?.originTokenUuid === token.uuid) syncWardRing(effect);
+}
+
 /** Drawings left behind by a lost close (their zone is gone): removed at ready and by the domain cleanup. */
 export async function sweepBackdrops(scenes = game.scenes ?? []) {
   if (!isActiveGM()) return 0;
   let n = 0;
   for (const scene of scenes) {
-    const orphans = ownBackdrops(scene).filter((d) => !zoneExists(scene, d.flags[ID].domainBackdrop));
     await sweepFloors(scene);
-    if (!orphans.length) continue;
-    try { await scene.deleteEmbeddedDocuments("Drawing", orphans.map((d) => d.id)); n += orphans.length; } catch { /* */ }
+    for (const type of ["Drawing", "Tile"]) {
+      const orphans = ownBackdrops(scene, null, type).filter((d) => !zoneExists(scene, d.flags[ID].domainBackdrop));
+      if (!orphans.length) continue;
+      try { await scene.deleteEmbeddedDocuments(type, orphans.map((d) => d.id)); n += orphans.length; } catch (err) { console.warn(`${ID} | domain backdrop`, err); }
+    }
   }
   return n;
 }
@@ -916,22 +967,36 @@ export async function chooseBackdrop(actor) {
   if (!actor?.isOwner) return null;
   const current = actor.getFlag(ID, "domainBackdrop") ?? "";
   const auto = (() => { const tech = actor.getFlag(ID, "technique"); return FX_TABLE.techniques[tech]?.backdrop ?? "void"; })();
-  const tile = (value, label, src) => `<label class="jjk-backdrop-choice">
+  const own = actor.getFlag(ID, "domainPicture"), esc = (v) => foundry.utils.escapeHTML?.(String(v)) ?? String(v).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const tile = (value, label, src, icon = "fa-ban") => `<label class="jjk-backdrop-choice">
       <input type="radio" name="backdrop" value="${value}" ${current === value ? "checked" : ""}>
-      ${src ? `<img src="${src}" alt="" loading="lazy">` : `<span class="jjk-backdrop-none" aria-hidden="true"><i class="fas fa-ban"></i></span>`}
+      ${src ? `<img src="${src}" alt="" loading="lazy">` : `<span class="jjk-backdrop-none" aria-hidden="true"><i class="fas ${icon}"></i></span>`}
       <span>${label}</span></label>`;
   const content = `<p class="hint">${L("The pattern fills your barrier while the domain is open. Tokens stay on top.", "El patrón rellena tu barrera mientras el dominio está abierto. Las fichas quedan encima.")}</p>
     <div class="jjk-backdrop-grid">
       ${tile("", L(`Automatic (${BACKDROP_NAMES[auto][0]})`, `Automático (${BACKDROP_NAMES[auto][1]})`), backdropFile(auto))}
       ${FX_TABLE.backdrops.map((b) => tile(b, L(...BACKDROP_NAMES[b]), backdropFile(b))).join("")}
       ${tile("none", L("No backdrop", "Sin fondo"), null)}
-    </div>`;
+      ${tile("own", L("Your picture", "Tu imagen"), own?.src ? esc(own.src) : null, "fa-image")}
+    </div>
+    <div class="jjk-backdrop-own"><label for="jjk-own-src">${L("Your picture", "Tu imagen")}</label>
+      <file-picker id="jjk-own-src" name="src" type="image" value="${esc(own?.src ?? "")}"></file-picker>
+      <label for="jjk-own-alpha">${L("Opacity", "Opacidad")}</label>
+      <range-picker id="jjk-own-alpha" name="alpha" min="0.1" max="1" step="0.05" value="${own?.alpha ?? 0.6}"></range-picker></div>`;
+  let picture = null;
   const value = await foundry.applications.api.DialogV2.prompt({
     classes: ["jjk5e-ui", "jjk5e-dialog", "jjk-backdrop-dialog"], window: { resizable: true, title: L("Domain backdrop", "Fondo de dominio") },
     position: { width: 640 }, rejectClose: false, content,
-    ok: { label: L("Save", "Guardar"), callback: (e, b) => b.form.elements.backdrop.value ?? "" }
+    // Choosing a file is choosing your picture; «your picture» without a file keeps the automatic backdrop.
+    ok: { label: L("Save", "Guardar"), callback: (e, b) => {
+      const { backdrop, src, alpha } = b.form.elements, file = String(src?.value ?? "").trim();
+      picture = file ? { src: file, alpha: Number(alpha?.value) || 0.6 } : null;
+      const chosen = backdrop.value ?? "";
+      return picture && picture.src !== (own?.src ?? "") ? "own" : chosen === "own" && !picture ? "" : chosen;
+    } }
   });
   if (value === null || value === undefined) return null;
+  if (picture && (picture.src !== own?.src || picture.alpha !== own?.alpha)) await actor.setFlag(ID, "domainPicture", picture);
   if (value) await actor.setFlag(ID, "domainBackdrop", value); else await actor.unsetFlag(ID, "domainBackdrop");
   return value;
 }
@@ -964,6 +1029,9 @@ Hooks.once("ready", () => {
   Hooks.on("createChatMessage", (message) => { try { onChatMessage(message); } catch (err) { console.warn(`${ID} | fx`, err); } });
   onHook("updateActor", (actor, changes) => { try { onActorUpdate(actor, changes); onLedgerUpdate(actor, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("createActiveEffect", (effect) => { try { onEffectCreated(effect); } catch (err) { console.warn(`${ID} | fx`, err); } });
+  Hooks.on("createActiveEffect", (effect) => { syncWardRing(effect); });
+  Hooks.on("updateActiveEffect", (effect) => { syncWardRing(effect); });
+  Hooks.on("deleteActiveEffect", (effect) => { syncWardRing(effect, true); });
   Hooks.on("createRegion", (region, _o, userId) => { syncBackdrop(region); try { onBarrierRegion(region); onAreaPlaced(region, userId); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("updateActiveEffect", (effect, changes) => { try { onEffectUpdated(effect, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("updateRegion", (region, changes) => {
@@ -977,7 +1045,7 @@ Hooks.once("ready", () => {
   if (midiOn()) Hooks.on("midi-qol.AttackRollComplete", (workflow) => { try { onMidiAttack(workflow); } catch (err) { console.warn(`${ID} | fx`, err); } });
   game.socket?.on?.(SOCKET, (msg) => { const ok = safeSocketSound(msg); if (ok) playSound(ok.src, { volume: ok.volume }); });
   onHook("updateActor", (actor, changes) => {
-    if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`) || !("domainBackdrop" in (changes.flags[ID] ?? {}) || "-=domainBackdrop" in (changes.flags[ID] ?? {}))) return;
+    if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`) || !["domainBackdrop", "-=domainBackdrop", "domainPicture"].some((key) => key in (changes.flags[ID] ?? {}))) return;
     for (const scene of game.scenes ?? []) for (const zone of [...(scene.regions ?? []), ...(scene.templates ?? [])]) if (zone.flags?.[ID]?.domain === actor.uuid) syncBackdrop(zone);
   });
   Hooks.on("updateToken", (token, changes) => {
@@ -999,6 +1067,7 @@ Hooks.once("ready", () => {
         await sweepFloors(scene);
         if (scene !== cv.scene || !isActiveGM()) return;
         for (const zone of [...(cv.scene.regions ?? []), ...(cv.scene.templates ?? [])]) syncDomainFloor(zone, false, { keep: true }).catch(() => null);
+        syncSceneWards(scene);
       } catch (err) { console.warn(`${ID} | floor sync`, err); }
     }, 1500);
   });

@@ -1,4 +1,30 @@
 # Changelog
+## 3.62.0 - The creatures that the manuals print as pictures
+
+Another Foundry module for the same manuals was reviewed to see what ours lacked. V.6 and Creeps and Curses print some stat blocks as pictures, and no text search finds them. Each one was read again from the manual before it was added.
+
+**New**
+- **A bestiary for the GM:** the 22 creatures of Creeps and Curses, from Fly Head to Smallpox Deity, in a compendium of their own. They have their attacks, saves, cursed energy, legendary actions and domains, and a token drawn for each one.
+- **Auspicious Beast #4: Ryu** and **Ember Insects** summon the creature of the manual, with your proficiency bonus.
+- **Polymorphic Soul Isomer** uses the sheet of the manual and grows with every two more souls. Before, it copied the strongest fused creature.
+- **Domain Expansion: Ama ga Fuchi** places its Yamata no Orochi, which leaves when the domain closes.
+- **Three cursed tools** of the CyC list: Honoyagi, Rumelian Blade and Ring of Lost Love. The Rumelian Blade offers its reaction when a melee weapon hits you, and a roll that is equal or higher makes the attack miss.
+- **Your own picture for your domain:** *Domain backdrop* takes an image file and its opacity.
+- **Simple Domain and Hollow Wicker Basket show their reach** with a ring under the token (needs Sequencer).
+
+**Fixed**
+- **Ama ga Fuchi:** the bite of the Orochi was a provisional 4d10. The manual says 4d6 + 12 piercing and 6d6 poison.
+- **Fuko:** its description ended with a sentence of another tool.
+
+**For who develops**
+- `tools/bestiary.py` writes the new creatures, and a test compares every attack bonus with the printed one.
+- The full audit of the emulator (`tools/emulator/audit.mjs`) stopped halfway since 3.59. It runs again: 1833 activities with and without Midi-QOL, no errors.
+
+**After updating**
+- Reload with F5. The four new summons are added to the world by themselves when the GM enters.
+- Characters that already have Ryu, Ember Insects, Ama ga Fuchi or Soul Multiplicity keep their copy until you update it from the compendium.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-62.md`.
+
 ## 3.61.0 - What still ended at the table
 
 The 87 features marked partial or manual were read again against the manuals. The ones with a clear rule got it; the rest stay with the GM.

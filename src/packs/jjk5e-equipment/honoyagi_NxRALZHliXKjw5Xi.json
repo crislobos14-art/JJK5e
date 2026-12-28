@@ -1,0 +1,195 @@
+{
+ "_id": "NxRALZHliXKjw5Xi",
+ "name": "Honoyagi",
+ "type": "weapon",
+ "img": "modules/jjk5e/icons/items/honoyagi.svg",
+ "folder": "TBXVbdCh1Kxu8AKz",
+ "system": {
+  "description": {
+   "value": "<p><em>Weapon (Katana), Grade 1</em></p><p>You gain a +1 bonus to attack and damage rolls with this weapon.</p><p>This cursed tool can hold up to 10 cursed energy. This cursed energy can only be used for Simple Domain or Maculation.</p>"
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "martialM",
+   "baseItem": "katana"
+  },
+  "damage": {
+   "base": {
+    "number": 2,
+    "denomination": 4,
+    "types": [
+     "slashing"
+    ]
+   },
+   "versatile": {
+    "number": 1,
+    "denomination": 10,
+    "types": [
+     "slashing"
+    ]
+   }
+  },
+  "range": {
+   "value": 5,
+   "long": null,
+   "units": "ft",
+   "reach": 5
+  },
+  "properties": [
+   "mgc",
+   "ver"
+  ],
+  "proficient": null,
+  "quantity": 1,
+  "activities": {
+   "9MaUoeuhYat8DdYg": {
+    "_id": "9MaUoeuhYat8DdYg",
+    "type": "attack",
+    "name": "",
+    "activation": {
+     "type": "action",
+     "value": 1
+    },
+    "attack": {
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": true,
+     "parts": []
+    },
+    "otherActivityId": "none"
+   },
+   "24jfgMV5b8eDEMyq": {
+    "_id": "24jfgMV5b8eDEMyq",
+    "type": "utility",
+    "name": "Store cursed energy in the blade (1 CE each)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "-1",
+       "scaling": {
+        "mode": "amount",
+        "formula": "-1"
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, @item.uses.spent)"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
+   },
+   "NbcvX5QL1vcygrg3": {
+    "_id": "NbcvX5QL1vcygrg3",
+    "type": "utility",
+    "name": "Take cursed energy out for Simple Domain or Maculation",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "amount",
+        "formula": "1"
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, @item.uses.value)"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
+   }
+  },
+  "magicalBonus": 1,
+  "rarity": "veryRare",
+  "attunement": "",
+  "uses": {
+   "max": "10",
+   "spent": 10,
+   "recovery": []
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "grade": "1st Grade",
+   "ceCosts": {
+    "24jfgMV5b8eDEMyq": 1
+   },
+   "ceSteps": {
+    "24jfgMV5b8eDEMyq": 1
+   },
+   "ceRegain": {
+    "NbcvX5QL1vcygrg3": "consumed"
+   },
+   "wiringOk": [
+    "no-recovery"
+   ],
+   "automation": "partial",
+   "automationNotes": "Its uses are the cursed energy inside the blade: empty at first, 10 at most. Take it out right before you use Simple Domain or Maculation; the table watches that it is spent on nothing else.",
+   "rev": "02f6b362d5"
+  }
+ },
+ "effects": [],
+ "_key": "!items!NxRALZHliXKjw5Xi"
+}

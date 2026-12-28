@@ -9,7 +9,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Técnica | Hechizos | Actividades | V | S | M | C | Sin | ? | Invocar | CD / salvación | Efectos visuales | Revisión |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | Antigravity System | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | vortex | 6b0a6c678741 |
-| Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | 1b5b84ba9986 |
+| Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 1 | 1 | sigil | d2903ba869de |
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | 711787eb3abb |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 87320bd3c12b |
 | Blazing Courage | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | rise | 32a6ca16c062 |
@@ -30,7 +30,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | f460fe267b98 |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 5964dbbd7157 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 937121189b6b |
-| Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 36f2105af032 |
+| Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 1 | 3 | rise | baf91a498133 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 3fd1eaeee1d3 |
 | Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | 0cab12631a41 |
 | Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | 7ba2008a2e4c |
@@ -38,7 +38,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Divergent Fist | 3 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | burst | 76af0df716d8 |
 | Dragon Vein | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | crack | 81450d01d49f |
 | Earth Manipulation | 5 | 14 | 0 | 1 | 0 | 1 | 0 | 13 | 0 | 5 | crack | b7cbdc2c69b8 |
-| Eight Heads | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 1 | 0 | smoke | 91badcfdb748 |
+| Eight Heads | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 2 | 0 | smoke | 8be081ecdd1f |
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 2 | 7 | petals | 988645cd934a |
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 89540680df22 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 076974d2c49f |
@@ -49,7 +49,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Hair Manipulation | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | 293df178f931 |
 | Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 44534ebb8100 |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | 529f75aa56e1 |
-| Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | a68162eec4d4 |
+| Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | dcfc7e62e93e |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 46e088b6dc14 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | e601379c8a0f |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | daa5b6e69961 |

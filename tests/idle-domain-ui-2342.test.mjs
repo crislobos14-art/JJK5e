@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { createEnv } from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
 import { techniqueShortcuts } from "../scripts/sealed-ink-workspace.mjs";
 import { readFileSync } from "node:fs";
+// 3.62: this mock serves no files: the Isomer takes the way back, and says so.
+expectErrors(/Soul Isomer sheet/);
 
 const docs = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url), "utf8")).documents;
 let env, J, api, scene, trackers, presetChanges;

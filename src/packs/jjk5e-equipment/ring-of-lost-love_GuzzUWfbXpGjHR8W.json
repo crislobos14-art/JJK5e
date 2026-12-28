@@ -1,0 +1,182 @@
+{
+ "_id": "GuzzUWfbXpGjHR8W",
+ "name": "Ring of Lost Love",
+ "type": "equipment",
+ "img": "modules/jjk5e/icons/items/ring-of-lost-love.svg",
+ "folder": "QgDaE1oZxMUlsCnN",
+ "system": {
+  "description": {
+   "value": "<p><em>Cursed Tool (Ring), Special Grade (Requires Attunement)</em></p><p>While attuned to this ring, you gain a +2 bonus to your Cursed Energy save DC and attack rolls.</p><p><strong>Partial Possession.</strong> As an action, you allow the Queen of Curses to temporarily dwell within your body. For 1 minute your walking increases by 30 ft, your AC becomes 20 + your proficiency bonus (unless your current AC is higher), and you gain 15 temporary Cursed Energy that disappears after the duration ends. Once you use the ring in this way, you cannot use it again for 1d6 + 2 days.</p>"
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "rarity": "legendary",
+  "quantity": 1,
+  "attunement": "required",
+  "type": {
+   "value": "trinket",
+   "baseItem": ""
+  },
+  "armor": {
+   "value": null
+  },
+  "activities": {
+   "JASItzcLy8r9leFi": {
+    "_id": "JASItzcLy8r9leFi",
+    "type": "utility",
+    "name": "Partial Possession (1 minute)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "NFxkYTDgopUxJ0Ol",
+      "onSave": false
+     }
+    ],
+    "roll": {
+     "formula": "1d6 + 2",
+     "name": "Days before it can be used again",
+     "prompt": false,
+     "visible": false
+    }
+   }
+  },
+  "uses": {
+   "max": "1",
+   "spent": 0,
+   "recovery": []
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "grade": "Special Grade",
+   "wiringOk": [
+    "no-recovery"
+   ],
+   "automation": "partial",
+   "automationNotes": "The possession rolls the days before the ring can be used again. The GM gives its use back when they pass.",
+   "rev": "0d96a107fc"
+  }
+ },
+ "effects": [
+  {
+   "_id": "lkzFy6phO4mss6Tn",
+   "name": "Ring of Lost Love: +2 to CE attacks and save DC",
+   "img": "modules/jjk5e/icons/items/ring-of-lost-love.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.spell.dc",
+     "mode": 2,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!GuzzUWfbXpGjHR8W.lkzFy6phO4mss6Tn"
+  },
+  {
+   "_id": "NFxkYTDgopUxJ0Ol",
+   "name": "Partial Possession",
+   "img": "modules/jjk5e/icons/items/ring-of-lost-love.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 2,
+     "value": "30",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.ac.min",
+     "mode": 4,
+     "value": "20 + @prof",
+     "priority": 20
+    },
+    {
+     "key": "flags.jjk5e.fx.tempCE",
+     "mode": 2,
+     "value": "15",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!GuzzUWfbXpGjHR8W.NFxkYTDgopUxJ0Ol"
+  }
+ ],
+ "_key": "!items!GuzzUWfbXpGjHR8W"
+}

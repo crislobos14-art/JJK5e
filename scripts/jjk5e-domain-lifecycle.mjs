@@ -389,9 +389,11 @@ export function createDomainLifecycle({
         const docs = list.filter((d) => d.flags?.jjk5e?.domain && !live(d.flags.jjk5e.domain, d.flags.jjk5e.openingId));
         for (const d of docs) { await safeDelete(d); removed++; }
       }
-      // Domain backdrops (Drawings) whose domain is no longer open, even if their zone is somehow still there.
-      const backdrops = [...(scene.drawings ?? [])].filter((d) => d.flags?.jjk5e?.domainBackdrop && (!d.flags.jjk5e.domain || !live(d.flags.jjk5e.domain, d.flags.jjk5e.openingId)));
-      if (backdrops.length) { await scene.deleteEmbeddedDocuments("Drawing", backdrops.map((d) => d.id)); removed += backdrops.length; }
+      // Domain backdrops (Drawings and Tiles) whose domain is no longer open, even if their zone is somehow still there.
+      for (const [type, docs] of [["Drawing", scene.drawings], ["Tile", scene.tiles]]) {
+        const backdrops = [...(docs ?? [])].filter((d) => d.flags?.jjk5e?.domainBackdrop && (!d.flags.jjk5e.domain || !live(d.flags.jjk5e.domain, d.flags.jjk5e.openingId)));
+        if (backdrops.length) { await scene.deleteEmbeddedDocuments(type, backdrops.map((d) => d.id)); removed += backdrops.length; }
+      }
       const markers = [...(scene.tokens ?? [])].filter((t) => { const f = barrierMarkerMeta(t); return f && !live(f.actorUuid, f.openingId); });
       if (markers.length) { await scene.deleteEmbeddedDocuments("Token", markers.map((t) => t.id)); removed += markers.length; }
       if (domainFXIds(scene).length && !openDomainsOn(scene).length) { await domainSceneFX(scene, false); removed++; }

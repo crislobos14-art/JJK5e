@@ -1,0 +1,1998 @@
+{
+ "_id": "P14ixORI41jEPbYH",
+ "name": "Kaoru Zenin",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 18,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 24,
+    "proficient": 1
+   },
+   "con": {
+    "value": 23,
+    "proficient": 1
+   },
+   "int": {
+    "value": 14,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 19,
+    "proficient": 1
+   },
+   "cha": {
+    "value": 25,
+    "proficient": 1
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 19
+   },
+   "hp": {
+    "value": 207,
+    "max": 207,
+    "formula": "18d10 + 108"
+   },
+   "movement": {
+    "walk": 60,
+    "fly": 30,
+    "units": "ft",
+    "hover": true
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 60,
+     "darkvision": 120,
+     "truesight": 10
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 12,
+   "alignment": "Neutral Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Kaoru Zenin</em> — Vengeful Cursed Spirit, Grade 1. Innate Technique: Cursed Transmutation. Risk: high to extreme.</p>"
+   }
+  },
+  "traits": {
+   "size": "lg",
+   "di": {
+    "value": [
+     "bludgeoning",
+     "piercing",
+     "slashing"
+    ],
+    "bypasses": [
+     "mgc"
+    ],
+    "custom": ""
+   },
+   "dr": {
+    "value": [
+     "acid",
+     "cold",
+     "fire"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [
+     "blinded"
+    ],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "acr": {
+    "value": 1
+   },
+   "ath": {
+    "value": 1
+   },
+   "prc": {
+    "value": 2
+   },
+   "ste": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 3,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "o9NwQoNKfm0K3eKv",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Kaoru Zenin has 42 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "42",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "sort": 100,
+   "_key": "!actors.items!P14ixORI41jEPbYH.o9NwQoNKfm0K3eKv"
+  },
+  {
+   "_id": "rqfHMrEsEs6dTx3A",
+   "name": "Cursed Strike",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>On a hit with a weapon attack, he can spend up to 7 cursed energy to deal 1d6 more necrotic damage for each one.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "Fz9D0509n0vEaD7y": {
+      "_id": "Fz9D0509n0vEaD7y",
+      "type": "damage",
+      "name": "On a weapon hit: 1d6 necrotic per CE (1 to 7 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "7"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "3000",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 1,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "Fz9D0509n0vEaD7y": 1
+     },
+     "ceSteps": {
+      "Fz9D0509n0vEaD7y": 1
+     }
+    }
+   },
+   "sort": 200,
+   "_key": "!actors.items!P14ixORI41jEPbYH.rqfHMrEsEs6dTx3A"
+  },
+  {
+   "_id": "zvyPNVaeWhavHBW4",
+   "name": "Cursed Transmutation (Innate Technique)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>On a hit with a weapon attack, he can spend 2 cursed energy. DC 19 Dexterity save: 4d6 fire damage, or half as much.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "0CK7ZwJE9uZkaoLz": {
+      "_id": "0CK7ZwJE9uZkaoLz",
+      "type": "save",
+      "name": "On a weapon hit (2 CE): DEX save, 4d6 fire",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "3000",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "19"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": 4,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "fire"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "0CK7ZwJE9uZkaoLz": 2
+     }
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!P14ixORI41jEPbYH.zvyPNVaeWhavHBW4"
+  },
+  {
+   "_id": "Qymd04dlnG61Br2B",
+   "name": "Multiattack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>He makes two finger gun attacks.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "POlbRiM8rhSVjd9M": {
+      "_id": "POlbRiM8rhSVjd9M",
+      "type": "utility",
+      "name": "Multiattack (two finger guns)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 400,
+   "_key": "!actors.items!P14ixORI41jEPbYH.Qymd04dlnG61Br2B"
+  },
+  {
+   "_id": "r4x8qion8V8dJn3Y",
+   "name": "Finger Gun",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>Range 600/1200 ft. 4d6 + 7 piercing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "Y895eGc0Yb5B7hFI": {
+      "_id": "Y895eGc0Yb5B7hFI",
+      "type": "attack",
+      "name": "Finger Gun",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "ranged",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 4,
+         "denomination": 6,
+         "bonus": "7",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": null,
+     "value": 600,
+     "long": 1200,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 11
+    }
+   },
+   "sort": 500,
+   "_key": "!actors.items!P14ixORI41jEPbYH.r4x8qion8V8dJn3Y"
+  },
+  {
+   "_id": "vW4ZFdyadSjZrlTg",
+   "name": "Snipe",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>Range 3000 ft. 4d6 + 7 piercing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "GAyfUNE2xzD5rvWe": {
+      "_id": "GAyfUNE2xzD5rvWe",
+      "type": "attack",
+      "name": "Snipe",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "ranged",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 4,
+         "denomination": 6,
+         "bonus": "7",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": null,
+     "value": 3000,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 11
+    }
+   },
+   "sort": 600,
+   "_key": "!actors.items!P14ixORI41jEPbYH.vW4ZFdyadSjZrlTg"
+  },
+  {
+   "_id": "qKce9h0YZd4QPyII",
+   "name": "Strike",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>1d10 + 4 bludgeoning damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "AVFKccGXfKgxGiw4": {
+      "_id": "AVFKccGXfKgxGiw4",
+      "type": "attack",
+      "name": "Strike",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "4",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 8
+    }
+   },
+   "sort": 700,
+   "_key": "!actors.items!P14ixORI41jEPbYH.qKce9h0YZd4QPyII"
+  },
+  {
+   "_id": "L4It7zTpeRY7Hox9",
+   "name": "Transmute Explosion",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>He spends 3 cursed energy to transmute the air: “a 10 ft radius cube” within 60 ft. DC 19 Constitution save: 10d6 fire damage, or half as much. The manual mixes radius and cube; the module draws a 10-ft radius.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "GVel7y9KFzAyVbTJ": {
+      "_id": "GVel7y9KFzAyVbTJ",
+      "type": "save",
+      "name": "Transmute Explosion (3 CE): CON save, 10d6 fire",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "60",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "sphere",
+        "size": "10",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "con"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "19"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": 10,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "fire"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "GVel7y9KFzAyVbTJ": 3
+     }
+    }
+   },
+   "sort": 800,
+   "_key": "!actors.items!P14ixORI41jEPbYH.L4It7zTpeRY7Hox9"
+  },
+  {
+   "_id": "a12mhRMmZcepQ4bL",
+   "name": "Transmute Properties",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>He spends 6 cursed energy to change the shape or the properties of an object he touches, to move himself, create cover or block an area. Transmuted objects have AC 13 and 10 hit points (wood +1/+10, earth +2/+20, stone +3/+30, metal +4/+40), fail saves and are immune to psychic and poison damage. Or he makes the ground slippery in a 30-ft radius: every other creature makes a DC 19 Dexterity save or falls prone.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "i6e8RJDbJZaodxAa": {
+      "_id": "i6e8RJDbJZaodxAa",
+      "type": "utility",
+      "name": "Transmute an object he touches (6 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     },
+     "5lj6pheGBAb699if": {
+      "_id": "5lj6pheGBAb699if",
+      "type": "save",
+      "name": "Slippery ground, 30 ft (6 CE): DEX save or prone",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "radius",
+        "size": "30",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [
+       {
+        "_id": "QBTTtuJYPnaMiEE2",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "19"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [
+    {
+     "_id": "QBTTtuJYPnaMiEE2",
+     "name": "Prone (slippery ground)",
+     "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!P14ixORI41jEPbYH.a12mhRMmZcepQ4bL.QBTTtuJYPnaMiEE2"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "i6e8RJDbJZaodxAa": 6,
+      "5lj6pheGBAb699if": 6
+     }
+    }
+   },
+   "sort": 900,
+   "_key": "!actors.items!P14ixORI41jEPbYH.a12mhRMmZcepQ4bL"
+  },
+  {
+   "_id": "DPJUsAdKXeu5hIQz",
+   "name": "Rifling",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>Bonus action. He spends 2 cursed energy to have advantage on the next ranged attack he makes before the end of his turn.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "ZRSlzKp17WnPA7xP": {
+      "_id": "ZRSlzKp17WnPA7xP",
+      "type": "utility",
+      "name": "Rifling (2 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [
+       {
+        "_id": "oj7pUJDN2VMD7c7U"
+       }
+      ]
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [
+    {
+     "_id": "oj7pUJDN2VMD7c7U",
+     "name": "Rifling: advantage on the next ranged attack",
+     "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.rwak",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "1Attack:rwak",
+        "turnEnd"
+       ]
+      }
+     },
+     "_key": "!actors.items.effects!P14ixORI41jEPbYH.DPJUsAdKXeu5hIQz.oj7pUJDN2VMD7c7U"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "ZRSlzKp17WnPA7xP": 2
+     }
+    }
+   },
+   "sort": 1000,
+   "_key": "!actors.items!P14ixORI41jEPbYH.DPJUsAdKXeu5hIQz"
+  },
+  {
+   "_id": "EeRIDcIfoQWD59fg",
+   "name": "Cursed Energy Affinity (once per turn)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>Kaoru Zenin can spend up to 7 cursed energy to regain 5 hit points per cursed energy spent as a free action once per turn.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "QURYWD5m73fR03wC": {
+      "_id": "QURYWD5m73fR03wC",
+      "type": "heal",
+      "name": "Regain 5 hit points per CE (1 to 7 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "7"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "5 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "QURYWD5m73fR03wC": 1
+     },
+     "ceSteps": {
+      "QURYWD5m73fR03wC": 1
+     }
+    }
+   },
+   "sort": 1100,
+   "_key": "!actors.items!P14ixORI41jEPbYH.EeRIDcIfoQWD59fg"
+  },
+  {
+   "_id": "BC1Z4rwyghlM2gRM",
+   "name": "Cursed Energy Affinity (reaction)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>Kaoru Zenin can spend up to 7 cursed energy to regain 5 hit points per cursed energy spent as a reaction.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "NG1SPFAZaI75t6T0": {
+      "_id": "NG1SPFAZaI75t6T0",
+      "type": "heal",
+      "name": "Regain 5 hit points per CE (1 to 7 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "reaction",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "7"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "5 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "NG1SPFAZaI75t6T0": 1
+     },
+     "ceSteps": {
+      "NG1SPFAZaI75t6T0": 1
+     }
+    }
+   },
+   "sort": 1200,
+   "_key": "!actors.items!P14ixORI41jEPbYH.BC1Z4rwyghlM2gRM"
+  },
+  {
+   "_id": "pyp0TRs0EYNBjiw8",
+   "name": "Transmute Self",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reaction. He spends up to 7 cursed energy and chooses one: Harden (2): +4 AC until the start of his turn. Shell (up to 7): 5 temporary hit points for each one. Slick (2): +20 ft of walking speed and no opportunity attacks until the start of his next turn.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "EuJGMOczixCIsl89": {
+      "_id": "EuJGMOczixCIsl89",
+      "type": "utility",
+      "name": "Harden (2 CE): +4 AC",
+      "sort": 0,
+      "activation": {
+       "type": "reaction",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [
+       {
+        "_id": "GkCQ9KhrxlCDCTLf"
+       }
+      ]
+     },
+     "8gNEpKsbGq6ff9cR": {
+      "_id": "8gNEpKsbGq6ff9cR",
+      "type": "heal",
+      "name": "Shell (1 to 7 CE): 5 temporary hit points per CE",
+      "sort": 0,
+      "activation": {
+       "type": "reaction",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "7"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "temphp"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "5 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     },
+     "Jz6SJYwD3yf7Kqmw": {
+      "_id": "Jz6SJYwD3yf7Kqmw",
+      "type": "utility",
+      "name": "Slick (2 CE): +20 ft, no opportunity attacks",
+      "sort": 0,
+      "activation": {
+       "type": "reaction",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [
+       {
+        "_id": "T0IzaRSt4d1ERQYj"
+       }
+      ]
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [
+    {
+     "_id": "GkCQ9KhrxlCDCTLf",
+     "name": "Harden: +4 AC",
+     "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.ac.bonus",
+       "mode": 2,
+       "value": "+4",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "turnStart"
+       ]
+      }
+     },
+     "_key": "!actors.items.effects!P14ixORI41jEPbYH.pyp0TRs0EYNBjiw8.GkCQ9KhrxlCDCTLf"
+    },
+    {
+     "_id": "T0IzaRSt4d1ERQYj",
+     "name": "Slick: +20 ft",
+     "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.movement.walk",
+       "mode": 2,
+       "value": "20",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "turnStart"
+       ]
+      }
+     },
+     "_key": "!actors.items.effects!P14ixORI41jEPbYH.pyp0TRs0EYNBjiw8.T0IzaRSt4d1ERQYj"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "EuJGMOczixCIsl89": 2,
+      "8gNEpKsbGq6ff9cR": 1,
+      "Jz6SJYwD3yf7Kqmw": 2
+     },
+     "ceSteps": {
+      "8gNEpKsbGq6ff9cR": 1
+     }
+    }
+   },
+   "sort": 1300,
+   "_key": "!actors.items!P14ixORI41jEPbYH.pyp0TRs0EYNBjiw8"
+  },
+  {
+   "_id": "Zg6d17cYVDPKhDi0",
+   "name": "Legendary: Stealth",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>He moves up to half his speed and Hides.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "Z9jzew1lAcV0b79G": {
+      "_id": "Z9jzew1lAcV0b79G",
+      "type": "utility",
+      "name": "Stealth (1 legendary action)",
+      "sort": 0,
+      "activation": {
+       "type": "legendary",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 1400,
+   "_key": "!actors.items!P14ixORI41jEPbYH.Zg6d17cYVDPKhDi0"
+  },
+  {
+   "_id": "KDkuITUxaq3aduQr",
+   "name": "Legendary: Finger Gun",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>He makes one finger gun attack.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "Yc4PztZUGcdswuKd": {
+      "_id": "Yc4PztZUGcdswuKd",
+      "type": "utility",
+      "name": "Finger Gun (1 legendary action)",
+      "sort": 0,
+      "activation": {
+       "type": "legendary",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 1500,
+   "_key": "!actors.items!P14ixORI41jEPbYH.KDkuITUxaq3aduQr"
+  },
+  {
+   "_id": "RMRT1YmFEOwy3Lup",
+   "name": "Legendary: Transmute Explosion",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>He spends 3 cursed energy to use Transmute Explosion. Pay it with that trait.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "vdRBFCnC12dk6rSZ": {
+      "_id": "vdRBFCnC12dk6rSZ",
+      "type": "utility",
+      "name": "Transmute Explosion (1 legendary action)",
+      "sort": 0,
+      "activation": {
+       "type": "legendary",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 1600,
+   "_key": "!actors.items!P14ixORI41jEPbYH.RMRT1YmFEOwy3Lup"
+  },
+  {
+   "_id": "yrg0WNg3h2AtajBi",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/kaoru-zenin.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 1700,
+   "_key": "!actors.items!P14ixORI41jEPbYH.yrg0WNg3h2AtajBi"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Kaoru Zenin",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 2,
+  "height": 2,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/kaoru-zenin.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "1",
+    "kind": "vengeful",
+    "cr": 12
+   }
+  }
+ },
+ "folder": "ECUTLYKdN0R7gIMd",
+ "sort": 1900,
+ "_key": "!actors!P14ixORI41jEPbYH"
+}

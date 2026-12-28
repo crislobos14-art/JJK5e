@@ -139,6 +139,7 @@ icons/items/handgun.svg	gun	pistol
 icons/items/helm-of-awareness.svg	equipment	eye-helm
 icons/items/hide.svg	equipment	hide
 icons/items/hiten.svg	tool	trident
+icons/items/honoyagi.svg	tool	katana
 icons/items/horn.svg	fist	horn
 icons/items/horrifying-form-1-pp.svg	curse	face-dizzy
 icons/items/imbued-items-4th-grade.svg	loot	half-star
@@ -231,6 +232,8 @@ icons/items/reverse-cursed-technique.svg	shadow	heal
 icons/items/revolver.svg	gun	revolver
 icons/items/rifle.svg	gun	rifle
 icons/items/ring-mail.svg	equipment	ring-mail
+icons/items/ring-of-lost-love.svg	tool	lost-ring
+icons/items/rumelian-blade.svg	tool	channel-sword
 icons/items/saddle-of-the-cavalier.svg	equipment	saddle
 icons/items/saturated-weapon.svg	weapon	tanto
 icons/items/scholars-pack.svg	container	books

@@ -303,6 +303,20 @@ export function soulFusionReady(actor, activity) {
   }).catch((err) => reportError("soul multiplicity", err));
   return false;
 }
+/**
+ * The Polymorphic Soul Isomer of V.6 for this many souls. Pure. Every 2 souls after the first 2: +2 to Strength, Dexterity
+ * and Constitution, one more damage die (its attack counts it from the souls) and 20 fewer hit points at most. It attacks
+ * with the proficiency bonus of its maker.
+ */
+export function isomerSheet(printed, souls, prof) {
+  const data = structuredClone(printed), more = Math.max(0, Math.floor((souls - 2) / 2));
+  for (const key of ["str", "dex", "con"]) data.system.abilities[key].value += 2 * more;
+  const hp = Math.max(1, data.system.attributes.hp.max - 20 * more);
+  Object.assign(data.system.attributes.hp, { value: hp, max: hp });
+  data.effects = [...(data.effects ?? []), { name: "Proficiency bonus of its maker", img: data.img, type: "base", transfer: false, disabled: false, statuses: [], duration: {},
+    changes: [{ key: "system.attributes.prof", mode: 5, value: String(prof), priority: 20 }], flags: {} }];
+  return data;
+}
 export const ISOMER_ACTIVITY = "DkMPUGZUeB2uIync";
 async function soulFusionAsk(actor, max) {
   const n = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],

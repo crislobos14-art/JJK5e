@@ -269,9 +269,11 @@ test("Reiki recasting replaces its movement effect while leaving other speed eff
 
 test("Ryu separates its landing and command, and Banishment offers both paid activation types", () => {
   const ryu = technique("Auspicious Beast #4: Ryu");
-  const [landing, command, marker] = ["save", "bonus", "special"].map(key =>
+  const [landing, command, summon] = ["save", "bonus", "summon"].map(key =>
     activities(ryu).find(activity => activity.type === key || activity.activation.type === key));
-  assert.equal(ryu.flags.jjk5e.ceCosts[landing._id], 10);
+  // 3.62: V.6 prints the stat block of Ryu as a picture: the summon pays, and the landing is free.
+  assert.equal(ryu.flags.jjk5e.ceCosts[summon._id], 10);
+  assert.equal(ryu.flags.jjk5e.ceCosts[landing._id], undefined);
   assert.equal(landing.range.value, "30");
   assert.deepEqual(landing.save.ability, ["str"]);
   assert.equal(landing.save.dc.formula, "@jjk.cedc");
@@ -280,7 +282,7 @@ test("Ryu separates its landing and command, and Banishment offers both paid act
   assert.deepEqual([damage.number, damage.denomination, ...damage.types], [8, 10, "piercing"]);
   assert.equal(landing.midiProperties?.triggeredActivityId, undefined);
   assert.deepEqual(command.effects, []);
-  assert.equal(ryu.effects.find(effect => effect._id === marker.effects[0]._id).duration.rounds, 100);
+  assert.deepEqual([summon.duration.value, summon.duration.units], ["10", "minute"]);
 
   const reversal = technique("Inauspicious Beast Banishment");
   assert.equal(reversal.system.source.book, "CT Reversals");

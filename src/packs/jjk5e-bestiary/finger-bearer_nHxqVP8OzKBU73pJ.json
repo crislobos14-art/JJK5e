@@ -1,0 +1,994 @@
+{
+ "_id": "nHxqVP8OzKBU73pJ",
+ "name": "Finger Bearer",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 25,
+    "proficient": 1
+   },
+   "dex": {
+    "value": 22,
+    "proficient": 1
+   },
+   "con": {
+    "value": 23,
+    "proficient": 0
+   },
+   "int": {
+    "value": 15,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 18,
+    "proficient": 1
+   },
+   "cha": {
+    "value": 14,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 18
+   },
+   "hp": {
+    "value": 253,
+    "max": 253,
+    "formula": "22d10 + 132"
+   },
+   "movement": {
+    "walk": 50,
+    "fly": 15,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 120
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 18,
+   "alignment": "Chaotic Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Finger Bearer</em> — Imaginary Cursed Spirit, Special Grade. Risk: extreme+.</p>"
+   }
+  },
+  "traits": {
+   "size": "lg",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "ath": {
+    "value": 1
+   },
+   "itm": {
+    "value": 1
+   },
+   "inv": {
+    "value": 1
+   },
+   "prc": {
+    "value": 1
+   },
+   "ste": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "jzvithZGceVWTcRE",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Finger Bearer has 100 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "100",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "sort": 100,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.jzvithZGceVWTcRE"
+  },
+  {
+   "_id": "tr663of2yazgPEZm",
+   "name": "Siege Monster",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>It deals double damage to objects and structures.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.tr663of2yazgPEZm"
+  },
+  {
+   "_id": "SXmr7WX03ub4Avlb",
+   "name": "Unarmed Strike",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>1d10 + 7 bludgeoning damage and 1d12 necrotic damage. It can spend up to 4 cursed energy for 1d12 more necrotic damage each. If it spends any, the creature makes a DC 21 Strength save or is knocked back 30 ft for each one and falls prone. A creature that hits a solid object takes the remaining distance as fall damage, and so does the object; if that destroys it, the creature goes on through.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "lhxcdLe9awmtnYPu": {
+      "_id": "lhxcdLe9awmtnYPu",
+      "type": "attack",
+      "name": "Unarmed Strike",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "7",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 1,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     },
+     "XIdl82Uy2NXdIrcS": {
+      "_id": "XIdl82Uy2NXdIrcS",
+      "type": "damage",
+      "name": "On a hit: 1d12 necrotic per CE (1 to 4 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "4"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 1,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     },
+     "cNDnEMVpxv79rxHz": {
+      "_id": "cNDnEMVpxv79rxHz",
+      "type": "save",
+      "name": "It spent cursed energy: STR save or knocked back and prone",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "zipQ1BMQyPGJTdD9",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "21"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [
+    {
+     "_id": "zipQ1BMQyPGJTdD9",
+     "name": "Prone (Finger Bearer)",
+     "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!nHxqVP8OzKBU73pJ.SXmr7WX03ub4Avlb.zipQ1BMQyPGJTdD9"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 13,
+     "ceCosts": {
+      "XIdl82Uy2NXdIrcS": 1
+     },
+     "ceSteps": {
+      "XIdl82Uy2NXdIrcS": 1
+     }
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.SXmr7WX03ub4Avlb"
+  },
+  {
+   "_id": "9w1UmKRJrt8SyLQb",
+   "name": "Cursed Arrow",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>Range 60/120 ft. 8d12 necrotic damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "6m7El9MFlTGUDrD3": {
+      "_id": "6m7El9MFlTGUDrD3",
+      "type": "attack",
+      "name": "Cursed Arrow",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "wis",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "ranged",
+        "classification": "spell"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 8,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "wis",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": null,
+     "value": 60,
+     "long": 120,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 10
+    }
+   },
+   "sort": 400,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.9w1UmKRJrt8SyLQb"
+  },
+  {
+   "_id": "xBxzghezrWFb4y8g",
+   "name": "Incomplete Domain",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>Action, 10 cursed energy. It expands an Incomplete Domain, 100 ft around itself, that does not follow it: refinement 0, no barrier and no guaranteed hit. It has advantage on Cursed Energy attack rolls, and creatures inside have disadvantage on saves against it.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "aUH1LmqMMMSqWcxT": {
+      "_id": "aUH1LmqMMMSqWcxT",
+      "type": "utility",
+      "name": "Expand an Incomplete Domain (10 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "value": "1",
+       "units": "minute",
+       "concentration": false,
+       "override": true
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "aUH1LmqMMMSqWcxT": 10
+     },
+     "domainActivity": "aUH1LmqMMMSqWcxT",
+     "incompleteDomain": true
+    }
+   },
+   "sort": 500,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.xBxzghezrWFb4y8g"
+  },
+  {
+   "_id": "vPkJUBzfYH8BM07S",
+   "name": "Cursed Energy Affinity (bonus action)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>Finger Bearer can spend up to 4 cursed energy to regain 10 hit points per cursed energy spent as a bonus action.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "4Jo486LMaxf9svwi": {
+      "_id": "4Jo486LMaxf9svwi",
+      "type": "heal",
+      "name": "Regain 10 hit points per CE (1 to 4 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "4"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "4Jo486LMaxf9svwi": 1
+     },
+     "ceSteps": {
+      "4Jo486LMaxf9svwi": 1
+     }
+    }
+   },
+   "sort": 600,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.vPkJUBzfYH8BM07S"
+  },
+  {
+   "_id": "13LvyeQ5AUzMCDh9",
+   "name": "Cursed Energy Affinity (reaction)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>Finger Bearer can spend up to 4 cursed energy to regain 10 hit points per cursed energy spent as a reaction.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "V0znKLTNEvIUeKWU": {
+      "_id": "V0znKLTNEvIUeKWU",
+      "type": "heal",
+      "name": "Regain 10 hit points per CE (1 to 4 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "reaction",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "4"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "V0znKLTNEvIUeKWU": 1
+     },
+     "ceSteps": {
+      "V0znKLTNEvIUeKWU": 1
+     }
+    }
+   },
+   "sort": 700,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.13LvyeQ5AUzMCDh9"
+  },
+  {
+   "_id": "Eg8qW4XQn6lpxcAO",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/finger-bearer.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 800,
+   "_key": "!actors.items!nHxqVP8OzKBU73pJ.Eg8qW4XQn6lpxcAO"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Finger Bearer",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 2,
+  "height": 2,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/finger-bearer.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "special",
+    "kind": "imaginary",
+    "cr": 18
+   }
+  }
+ },
+ "folder": "iTbSU0ZVBBEZg8PS",
+ "sort": 2100,
+ "_key": "!actors!nHxqVP8OzKBU73pJ"
+}

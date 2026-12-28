@@ -38,7 +38,7 @@ test("An imported world gets the new creatures and keeps what the table edited",
 
 test("3.28 · Each creature has its own picture; a world keeps the images the table chose", async () => {
   const tokens = creatures.filter(d => d.img.includes("/icons/tokens/"));
-  assert.equal(tokens.length, 22);
+  assert.equal(tokens.length, 26);
   assert.equal(new Set(creatures.map(d => d.img)).size, creatures.length, "two creatures share a picture");
   for (const d of tokens) assert.equal(d.prototypeToken.texture.src, d.img, d.name);
   const env = createEnv({});

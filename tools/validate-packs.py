@@ -21,9 +21,16 @@ def chkf(item,where,f):
     for m in re.findall(r'@abilities\.[a-z]{3}\.save(?![.\w])|@resources\.(?:primary|secondary|tertiary)\b|@flags\.jjk5e\.crows\b',f): bad(item,f"rolldata-path:{where}:{m}")
     for r in re.findall(r'@([a-zA-Z]+)',f):
         if r not in ROOTS: bad(item,f"root:{where}:@{r}")
-for fn in glob.glob('src/packs/jjk5e-*/*.json'):
-    with open(fn, encoding="utf-8") as source:
-        d = json.load(source)
+def documents():
+    """Every item of the compendiums, those inside a creature too."""
+    for fn in glob.glob('src/packs/jjk5e-*/*.json'):
+        with open(fn, encoding="utf-8") as source:
+            d = json.load(source)
+        yield d
+        if d.get('type')=='npc':
+            pools={i['_id'] for i in d.get('items',[]) if ((i.get('system') or {}).get('uses') or {}).get('max')}
+            for it in d.get('items',[]): yield {**it,'name':f"{d['name']} / {it['name']}",'siblings':pools}
+for d in documents():
     n=d.get('name'); sysd=d.get('system',{})
     effs={e['_id']:e for e in d.get('effects',[])}
     acts=sysd.get('activities',{}) or {}
@@ -88,7 +95,7 @@ for fn in glob.glob('src/packs/jjk5e-*/*.json'):
         if a.get('type')=='attack' and not a.get('attack'): bad(n,f"attack-no-attack:{w}")
         if a.get('roll'): chkf(n,w+' roll',a['roll'].get('formula'))
         for tg in (a.get('consumption') or {}).get('targets',[]) or []:
-            if tg.get('type')=='itemUses' and not (sysd.get('uses') or {}).get('max'): bad(n,f"itemUses-no-max:{w}")
+            if tg.get('type')=='itemUses' and tg.get('target') not in d.get('siblings',()) and not (sysd.get('uses') or {}).get('max'): bad(n,f"itemUses-no-max:{w}")
             if tg.get('type')=='activityUses' and not (a.get('uses') or {}).get('max'): bad(n,f"activityUses-no-max:{w}")
             chkf(n,w+' cons',tg.get('value'))
         mp=a.get('midiProperties') or {}

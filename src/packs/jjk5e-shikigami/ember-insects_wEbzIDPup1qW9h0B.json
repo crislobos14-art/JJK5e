@@ -1,0 +1,448 @@
+{
+ "_id": "wEbzIDPup1qW9h0B",
+ "name": "Ember Insects",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/ember-insects.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 3,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 13,
+    "proficient": 0
+   },
+   "con": {
+    "value": 10,
+    "proficient": 0
+   },
+   "int": {
+    "value": 1,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 7,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 1,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 11
+   },
+   "hp": {
+    "value": 20,
+    "max": 20,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 20,
+    "burrow": 5,
+    "climb": 20,
+    "fly": 40,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 10
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 1,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami (swarm)"
+   },
+   "biography": {
+    "value": "<p><em>Ember Insects</em> — Disaster Flames. Armor Class 11 + your proficiency bonus; hit points 20 + 2 × your proficiency bonus. It acts right after your turn.</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [
+     "bludgeoning",
+     "piercing",
+     "slashing"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [
+     "charmed",
+     "frightened",
+     "grappled",
+     "paralyzed",
+     "petrified",
+     "prone",
+     "restrained",
+     "stunned"
+    ],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "0aXr3TAopMBBopyu",
+   "name": "Swarm",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ember-insects.svg",
+   "system": {
+    "description": {
+     "value": "<p>It can occupy another creature’s space and vice versa, and move through any opening large enough for a Tiny insect. It cannot regain hit points or gain temporary hit points.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 100,
+   "_key": "!actors.items!wEbzIDPup1qW9h0B.0aXr3TAopMBBopyu"
+  },
+  {
+   "_id": "OPDkPYbFJNjpjPna",
+   "name": "Loud Scream",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ember-insects.svg",
+   "system": {
+    "description": {
+     "value": "<p>Its buzzing is heard within 100 ft. It has disadvantage on Stealth checks, and creatures within 5 ft have disadvantage on Concentration checks.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!wEbzIDPup1qW9h0B.OPDkPYbFJNjpjPna"
+  },
+  {
+   "_id": "jDtbJFn4YlBCvNDR",
+   "name": "Explosive Charge",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ember-insects.svg",
+   "system": {
+    "description": {
+     "value": "<p>+2 + your proficiency bonus to hit, reach 0 ft, one target in its space. 4d4 + your proficiency bonus piercing damage. Hit or miss, it explodes and dies.</p><p>Creatures within 10 ft make a Dexterity save: 10d4 fire damage, or half as much. 5d4 more at 11th level and again at 18th. The manual gives no DC: the module uses your cursed energy save DC.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "O5bCcR5tW0P58FVa": {
+      "_id": "O5bCcR5tW0P58FVa",
+      "type": "attack",
+      "name": "Explosive Charge",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "2 + @prof",
+       "critical": {
+        "threshold": null
+       },
+       "flat": true,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "4d4 + @prof"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     },
+     "ruqndOOUturpU643": {
+      "_id": "ruqndOOUturpU643",
+      "type": "save",
+      "name": "Hit or miss, it explodes and dies: DEX save",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "radius",
+        "size": "10",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "8 + @prof + @flags.jjk5e.summonerCEMod"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "fire"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "(10 + 5 * floor(min(@flags.jjk5e.summonerLevel, 11) / 11) + 5 * floor(min(@flags.jjk5e.summonerLevel, 18) / 18))d4"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 0,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 4
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!wEbzIDPup1qW9h0B.jDtbJFn4YlBCvNDR"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Ember Insects",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/ember-insects.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!wEbzIDPup1qW9h0B"
+}

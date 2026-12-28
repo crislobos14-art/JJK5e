@@ -1,0 +1,677 @@
+{
+ "_id": "eg9AwsbGN1Y7QVHj",
+ "name": "Sleepless Mote",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/sleepless-mote.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 8,
+    "proficient": 1
+   },
+   "dex": {
+    "value": 10,
+    "proficient": 0
+   },
+   "con": {
+    "value": 14,
+    "proficient": 0
+   },
+   "int": {
+    "value": 1,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 11,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 4,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 16
+   },
+   "hp": {
+    "value": 11,
+    "max": 11,
+    "formula": "2d6 + 4"
+   },
+   "movement": {
+    "walk": 0,
+    "fly": 25,
+    "units": "ft",
+    "hover": true
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 60
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.125,
+   "alignment": "Chaotic Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Sleepless Mote</em> — Disease Cursed Spirit, Grade 4. Risk: low.</p>"
+   }
+  },
+  "traits": {
+   "size": "sm",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [
+     "radiant"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [
+     "prone"
+    ],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "med": {
+    "value": 1
+   },
+   "prc": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "EbFUhIIAQhk4LfNX",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Sleepless Mote has 2 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "2",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "sort": 100,
+   "_key": "!actors.items!eg9AwsbGN1Y7QVHj.EbFUhIIAQhk4LfNX"
+  },
+  {
+   "_id": "XDRBv0cBKBprICix",
+   "name": "Death Burst",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/sleepless-mote.svg",
+   "system": {
+    "description": {
+     "value": "<p>When it dies it explodes. Each creature within 15 ft makes a DC 12 Constitution save: 1d6 necrotic damage and no benefit from a long rest for 24 hours, or half as much damage on a success.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "aofWxGk2UqU2O5mT": {
+      "_id": "aofWxGk2UqU2O5mT",
+      "type": "save",
+      "name": "It dies: CON save, 1d6 necrotic",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "radius",
+        "size": "15",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [
+       {
+        "_id": "fyNuFCFshX6Yfuce",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "con"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "12"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [
+    {
+     "_id": "fyNuFCFshX6Yfuce",
+     "name": "Insomnia: no benefit from a long rest",
+     "img": "modules/jjk5e/icons/tokens/sleepless-mote.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [],
+     "duration": {
+      "seconds": 86400
+     },
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!eg9AwsbGN1Y7QVHj.XDRBv0cBKBprICix.fyNuFCFshX6Yfuce"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!eg9AwsbGN1Y7QVHj.XDRBv0cBKBprICix"
+  },
+  {
+   "_id": "pRgsYQZfE7uRL5Vr",
+   "name": "Exhaust",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/sleepless-mote.svg",
+   "system": {
+    "description": {
+     "value": "<p>Range 30 ft. 1d4 + 2 necrotic damage. On a hit it can spend up to 2 cursed energy for 1d4 more necrotic damage each.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "XT9vOVTxTYGLijUk": {
+      "_id": "XT9vOVTxTYGLijUk",
+      "type": "attack",
+      "name": "Exhaust",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "con",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "ranged",
+        "classification": "spell"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 4,
+         "bonus": "2",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     },
+     "Yh1cqSUsEV4oobMp": {
+      "_id": "Yh1cqSUsEV4oobMp",
+      "type": "damage",
+      "name": "On a hit: 1d4 necrotic per CE (1 to 2 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "2"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "30",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 4,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 1,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "con",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": null,
+     "value": 30,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 4,
+     "ceCosts": {
+      "Yh1cqSUsEV4oobMp": 1
+     },
+     "ceSteps": {
+      "Yh1cqSUsEV4oobMp": 1
+     }
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!eg9AwsbGN1Y7QVHj.pRgsYQZfE7uRL5Vr"
+  },
+  {
+   "_id": "kSVcRPnCH6aK64Cl",
+   "name": "Incorporeal",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/sleepless-mote.svg",
+   "system": {
+    "description": {
+     "value": "<p>It moves through creatures and objects without cursed energy as if they were difficult terrain. It takes 1d10 force damage if it ends its turn inside an object.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "ZRHJ3b5qvzAbIKnA": {
+      "_id": "ZRHJ3b5qvzAbIKnA",
+      "type": "damage",
+      "name": "Ended its turn inside an object: 1d10 force",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "",
+         "types": [
+          "force"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 400,
+   "_key": "!actors.items!eg9AwsbGN1Y7QVHj.kSVcRPnCH6aK64Cl"
+  },
+  {
+   "_id": "mt1epfUJvg7yi6ea",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/sleepless-mote.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 500,
+   "_key": "!actors.items!eg9AwsbGN1Y7QVHj.mt1epfUJvg7yi6ea"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Sleepless Mote",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/sleepless-mote.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "4",
+    "kind": "disease",
+    "cr": 0.125
+   }
+  }
+ },
+ "folder": "bbnYN7dP9hnTBy6t",
+ "sort": 1000,
+ "_key": "!actors!eg9AwsbGN1Y7QVHj"
+}

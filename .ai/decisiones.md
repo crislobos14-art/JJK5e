@@ -963,3 +963,14 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `nullifies` en un arma: Infinity no la detiene y no se ofrecen reacciones de técnica ni de EM contra ella. La CA que da una técnica queda para la mesa.
 - `noRevival` impide curar con técnicas, no la curación natural ni la del DJ.
 - El emulador tiene `RollTable`, `Macro`, compendios del mundo y `game.settings.settings`. Calendaria se añade con `installCalendaria(w)`, escrita según su versión 1.5.
+
+## 3.62 · Fichas impresas como imagen y revisión de un módulo ajeno
+- V.6 y Creeps and Curses imprimen algunas fichas como dibujos: no salen al exportar el texto ni en la API. Antes de escribir que «el manual no da bloque», mira la página dibujada. Esto corrige lo anotado sobre Ryu, Ember Insects, Polymorphic Soul Isomer y la Orochi de Ama ga Fuchi.
+- `tools/bestiary.py` escribe las 22 criaturas de Creeps and Curses y las cuatro invocaciones; `--check` compara. No edites esos JSON a mano. `printedHit` guarda el bonificador impreso y una prueba lo compara con lo que suma la ficha.
+- Se revisó otro módulo de los mismos manuales con el mismo id `jjk5e`: no se pueden instalar los dos. Sirvió de lista de lo que faltaba. Cada dato se leyó de nuevo en el manual y no se copió código ni arte.
+- No entró lo que no está en nuestros manuales: Steam Sorcery, Training Days, fichas inventadas para criaturas que el manual enlaza a otro bestiario, y los VD que no coinciden con el impreso.
+- El bestiario es un compendio solo para el DJ y no se copia al mundo. Las cuatro invocaciones sí (`SHIKIGAMI_AUTOMATION` 362), porque los perfiles apuntan a actores del mundo.
+- `then: { catches: true }` en `jjk5e-moments-data.mjs`: una tirada de ataque contra la del ataque; el empate lo detiene.
+- `summonEndsWithDomain`: esa invocación se va cuando se cierra el dominio de su dueño.
+- La imagen propia del dominio es un `Tile`, no un `Drawing`: el dibujo repite el patrón al tamaño del archivo.
+- El emulador respeta la CA fija, los efectos con los que nace un actor y el bonificador por competencia que da una invocación.

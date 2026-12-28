@@ -16,11 +16,12 @@
    "rules": "2014"
   },
   "activities": {
-   "B0ox2OBVuO4ILdAJ": {
-    "_id": "B0ox2OBVuO4ILdAJ",
-    "type": "utility",
-    "name": "Action (4 CE): Ember Insects",
+   "j2lt1c26gPnIKw5T": {
+    "_id": "j2lt1c26gPnIKw5T",
+    "type": "summon",
+    "name": "Summon the Ember Insects (4 CE)",
     "sort": 0,
+    "img": null,
     "activation": {
      "type": "action",
      "value": 1,
@@ -30,9 +31,14 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
     },
     "range": {
      "value": "5",
@@ -40,16 +46,45 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
-    "duration": {
-     "units": "inst",
-     "override": true
-    }
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "2 * @prof",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "OEw4XlONqKv3h7Sx",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Ember Insects",
+      "types": [],
+      "uuid": "Actor.wEbzIDPup1qW9h0B"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -95,14 +130,20 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "B0ox2OBVuO4ILdAJ": 4
+    "j2lt1c26gPnIKw5T": 4
    },
    "technique": "Disaster Flames",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "The manual gives no stat block for the Ember Insects Swarm: the GM places the token. It acts right after your turn.",
-   "automation": "partial",
-   "rev": "f016986524"
+   "automationNotes": "Summons the swarm of the manual with your proficiency bonus: Armor Class 11 plus it, and 20 hit points plus twice it. It acts right after your turn. Hit or miss, use the explosion of its Explosive Charge after the attack: the swarm dies, and the table takes it off the map.",
+   "automation": "automated",
+   "rev": "5d68c75cec",
+   "summons": {
+    "j2lt1c26gPnIKw5T": {
+     "name": "Ember Insects",
+     "count": 1
+    }
+   }
   }
  },
  "folder": "Xs1qvLjpsB4bwM5D",

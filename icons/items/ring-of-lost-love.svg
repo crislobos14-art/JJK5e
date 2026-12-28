@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="ring of lost love">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(38,55%,60%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(38,55%,60%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><circle cx="128" cy="160" r="62" fill="none" stroke="#121015" stroke-width="36"/><circle cx="128" cy="160" r="62" fill="none" stroke="#efe6d6" stroke-width="26"/><g transform="translate(128 66) rotate(0) scale(0.44) translate(-128 -128)"><path d="M128 226Q30 156 30 92Q34 42 80 40Q114 42 128 76Q142 42 176 40Q222 42 226 92Q226 156 128 226Z" fill="hsl(38,55%,60%)"/></g><path d="M128 50L118 66L136 74L126 92" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

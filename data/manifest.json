@@ -46,7 +46,7 @@
     "label": "JJK 5e: Equipment & Cursed Tools",
     "type": "Item",
     "file": "data/jjk5e-equipment.json",
-    "count": 150
+    "count": 153
   },
   {
     "name": "jjk5e-rules",
@@ -74,6 +74,6 @@
     "label": "JJK 5e: Shikigami (Ten Shadows)",
     "type": "Actor",
     "file": "data/jjk5e-shikigami.json",
-    "count": 35
+    "count": 39
   }
 ]

@@ -1,0 +1,527 @@
+{
+ "_id": "tFaSY3YCQoTNyfah",
+ "name": "Fly Head",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 2,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 14,
+    "proficient": 0
+   },
+   "con": {
+    "value": 12,
+    "proficient": 0
+   },
+   "int": {
+    "value": 2,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 8,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 5,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 12
+   },
+   "hp": {
+    "value": 3,
+    "max": 3,
+    "formula": "1d4 + 1"
+   },
+   "movement": {
+    "walk": 10,
+    "fly": 30,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 30
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0,
+   "alignment": "Neutral Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Fly Head</em> — Imaginary Cursed Spirit, ungraded. Risk: low to none.</p>"
+   }
+  },
+  "traits": {
+   "size": "tiny",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [
+     "radiant"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "prc": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "0H3PZqERTIzYsqMb",
+   "name": "Minor Menace",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+   "system": {
+    "description": {
+     "value": "<p>It does not provoke opportunity attacks when it moves out of a creature’s reach.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 100,
+   "_key": "!actors.items!tFaSY3YCQoTNyfah.0H3PZqERTIzYsqMb"
+  },
+  {
+   "_id": "sx9UpkFlIgokuBWY",
+   "name": "Weak Presence",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+   "system": {
+    "description": {
+     "value": "<p>A simple box or container wrapped with magically charged talismans holds it. It fails Strength checks to escape automatically.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!tFaSY3YCQoTNyfah.sx9UpkFlIgokuBWY"
+  },
+  {
+   "_id": "F5JdVqfhUkevQp0h",
+   "name": "Swarm Instinct",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+   "system": {
+    "description": {
+     "value": "<p>With at least 3 Fly Heads within 10 feet of each other, creatures within 10 feet of one of them have disadvantage on checks to maintain concentration and on Wisdom (Perception) checks to hear.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 300,
+   "_key": "!actors.items!tFaSY3YCQoTNyfah.F5JdVqfhUkevQp0h"
+  },
+  {
+   "_id": "SH7vLEbIXliYI6gJ",
+   "name": "Nip",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+   "system": {
+    "description": {
+     "value": "<p>One target: 1 piercing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "nIbKycb0Z0vA1Mlx": {
+      "_id": "nIbKycb0Z0vA1Mlx",
+      "type": "attack",
+      "name": "Nip",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "1"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 4
+    }
+   },
+   "sort": 400,
+   "_key": "!actors.items!tFaSY3YCQoTNyfah.SH7vLEbIXliYI6gJ"
+  },
+  {
+   "_id": "JKgOFfmHDy5pDxhE",
+   "name": "Incorporeal",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+   "system": {
+    "description": {
+     "value": "<p>It moves through creatures and objects without cursed energy as if they were difficult terrain. It takes 1d10 force damage if it ends its turn inside an object.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "oAxLfN6K6jNty4FN": {
+      "_id": "oAxLfN6K6jNty4FN",
+      "type": "damage",
+      "name": "Ended its turn inside an object: 1d10 force",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "",
+         "types": [
+          "force"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 500,
+   "_key": "!actors.items!tFaSY3YCQoTNyfah.JKgOFfmHDy5pDxhE"
+  },
+  {
+   "_id": "PNObsIQyjRxRg9Kj",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/fly-head.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 600,
+   "_key": "!actors.items!tFaSY3YCQoTNyfah.PNObsIQyjRxRg9Kj"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Fly Head",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 0.5,
+  "height": 0.5,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/fly-head.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "4",
+    "kind": "imaginary",
+    "cr": 0
+   }
+  }
+ },
+ "folder": "y6CHMfDYjrO1VYUJ",
+ "sort": 100,
+ "_key": "!actors!tFaSY3YCQoTNyfah"
+}

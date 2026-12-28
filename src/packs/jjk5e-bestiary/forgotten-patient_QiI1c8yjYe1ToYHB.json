@@ -1,0 +1,596 @@
+{
+ "_id": "QiI1c8yjYe1ToYHB",
+ "name": "Forgotten Patient",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/forgotten-patient.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 10,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 10,
+    "proficient": 0
+   },
+   "con": {
+    "value": 12,
+    "proficient": 0
+   },
+   "int": {
+    "value": 6,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 12,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 8,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 10
+   },
+   "hp": {
+    "value": 22,
+    "max": 22,
+    "formula": "4d8 + 4"
+   },
+   "movement": {
+    "walk": 20,
+    "fly": 20,
+    "units": "ft",
+    "hover": true
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 60
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.125,
+   "alignment": "Neutral Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Forgotten Patient</em> — Vengeful Cursed Spirit, Grade 4. Risk: low.</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [
+     "radiant"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "iCYct16gUuclkCvj",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Forgotten Patient has 2 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "2",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "sort": 100,
+   "_key": "!actors.items!QiI1c8yjYe1ToYHB.iCYct16gUuclkCvj"
+  },
+  {
+   "_id": "9p99RbzaeswZWaHg",
+   "name": "Weak Grasp",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/forgotten-patient.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reach 15 ft. 1d6 necrotic damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "s5YpRdNzK44tVCeX": {
+      "_id": "s5YpRdNzK44tVCeX",
+      "type": "attack",
+      "name": "Weak Grasp",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 15,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 2
+    }
+   },
+   "sort": 200,
+   "_key": "!actors.items!QiI1c8yjYe1ToYHB.9p99RbzaeswZWaHg"
+  },
+  {
+   "_id": "5YmKzW9q1SErrsF3",
+   "name": "Lingering Drain",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/forgotten-patient.svg",
+   "system": {
+    "description": {
+     "value": "<p>On a hit it can spend 1 cursed energy: the target has a −1 to attack rolls and skill checks for 1 hour.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "MaHOcdQcQJqjREdL": {
+      "_id": "MaHOcdQcQJqjREdL",
+      "type": "utility",
+      "name": "On a hit: −1 to attacks and skill checks for 1 hour (1 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "15",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "qMvgemYjNqNXrwtp"
+       }
+      ]
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [
+    {
+     "_id": "qMvgemYjNqNXrwtp",
+     "name": "Lingering Drain",
+     "img": "modules/jjk5e/icons/tokens/forgotten-patient.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.bonuses.mwak.attack",
+       "mode": 2,
+       "value": "-1",
+       "priority": 20
+      },
+      {
+       "key": "system.bonuses.rwak.attack",
+       "mode": 2,
+       "value": "-1",
+       "priority": 20
+      },
+      {
+       "key": "system.bonuses.msak.attack",
+       "mode": 2,
+       "value": "-1",
+       "priority": 20
+      },
+      {
+       "key": "system.bonuses.rsak.attack",
+       "mode": 2,
+       "value": "-1",
+       "priority": 20
+      },
+      {
+       "key": "system.bonuses.abilities.skill",
+       "mode": 2,
+       "value": "-1",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "seconds": 3600
+     },
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!QiI1c8yjYe1ToYHB.5YmKzW9q1SErrsF3.qMvgemYjNqNXrwtp"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "MaHOcdQcQJqjREdL": 1
+     }
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!QiI1c8yjYe1ToYHB.5YmKzW9q1SErrsF3"
+  },
+  {
+   "_id": "BEYYN5sRQUoyxo1I",
+   "name": "Incorporeal",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/forgotten-patient.svg",
+   "system": {
+    "description": {
+     "value": "<p>It moves through creatures and objects without cursed energy as if they were difficult terrain. It takes 1d10 force damage if it ends its turn inside an object.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "HOkFYN8stOKGVAIN": {
+      "_id": "HOkFYN8stOKGVAIN",
+      "type": "damage",
+      "name": "Ended its turn inside an object: 1d10 force",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "",
+         "types": [
+          "force"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 400,
+   "_key": "!actors.items!QiI1c8yjYe1ToYHB.BEYYN5sRQUoyxo1I"
+  },
+  {
+   "_id": "VshtoSfVkKdnafXe",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/forgotten-patient.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 500,
+   "_key": "!actors.items!QiI1c8yjYe1ToYHB.VshtoSfVkKdnafXe"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Forgotten Patient",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/forgotten-patient.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "4",
+    "kind": "vengeful",
+    "cr": 0.125
+   }
+  }
+ },
+ "folder": "bbnYN7dP9hnTBy6t",
+ "sort": 800,
+ "_key": "!actors!QiI1c8yjYe1ToYHB"
+}

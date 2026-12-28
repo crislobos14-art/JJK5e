@@ -1,0 +1,135 @@
+{
+ "_id": "yf5sGIXskrtuzioY",
+ "name": "Rumelian Blade",
+ "type": "weapon",
+ "img": "modules/jjk5e/icons/items/rumelian-blade.svg",
+ "folder": "pB7mLAOAtbyDQKeT",
+ "system": {
+  "description": {
+   "value": "<p><em>Weapon (Shortsword), Grade 3</em></p><p>You gain a +1 bonus to attack and damage rolls with this weapon. As a reaction to a melee weapon attack, you can make an attack roll. If your attack roll is equal or higher, you catch the weapon in the sword’s channel, blocking the attack.</p>"
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "martialM",
+   "baseItem": "shortsword"
+  },
+  "damage": {
+   "base": {
+    "number": 1,
+    "denomination": 6,
+    "types": [
+     "piercing"
+    ]
+   }
+  },
+  "range": {
+   "value": 5,
+   "long": null,
+   "units": "ft",
+   "reach": 5
+  },
+  "properties": [
+   "fin",
+   "lgt",
+   "mgc"
+  ],
+  "proficient": null,
+  "quantity": 1,
+  "activities": {
+   "YQbMih3LRMp6wog3": {
+    "_id": "YQbMih3LRMp6wog3",
+    "type": "attack",
+    "name": "",
+    "activation": {
+     "type": "action",
+     "value": 1
+    },
+    "attack": {
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": true,
+     "parts": []
+    },
+    "otherActivityId": "none"
+   },
+   "rHlTLJMtTFdO5LcM": {
+    "_id": "rHlTLJMtTFdO5LcM",
+    "type": "attack",
+    "name": "Reaction: catch the weapon (attack roll, no damage)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": true
+    },
+    "effects": [],
+    "attack": {
+     "ability": "",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": []
+    },
+    "otherActivityId": "none"
+   }
+  },
+  "magicalBonus": 1,
+  "rarity": "uncommon",
+  "attunement": ""
+ },
+ "flags": {
+  "jjk5e": {
+   "grade": "3rd Grade",
+   "automation": "automated",
+   "automationNotes": "When a melee weapon attack hits you, its reaction is offered: it rolls your attack without damage and, if it is equal to the roll of the attack or higher, that attack misses.",
+   "rev": "7b2278a02d"
+  }
+ },
+ "effects": [],
+ "_key": "!items!yf5sGIXskrtuzioY"
+}

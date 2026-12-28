@@ -1,0 +1,1218 @@
+{
+ "_id": "6jzZuj6Xf3Obbg0b",
+ "name": "Ko-Guy",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 18,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 17,
+    "proficient": 0
+   },
+   "con": {
+    "value": 16,
+    "proficient": 0
+   },
+   "int": {
+    "value": 9,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 15,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 8,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 17
+   },
+   "hp": {
+    "value": 153,
+    "max": 153,
+    "formula": "18d10 + 54"
+   },
+   "movement": {
+    "walk": 40,
+    "fly": 20,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 30
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 7,
+   "alignment": "Chaotic Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Ko-Guy</em> — Imaginary Cursed Spirit, Grade 2. Risk: mid to high.</p>"
+   }
+  },
+  "traits": {
+   "size": "lg",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "ath": {
+    "value": 1
+   },
+   "prc": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "zqFQJj9d2BdjvT21",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Ko-Guy has 16 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "16",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "sort": 100,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.zqFQJj9d2BdjvT21"
+  },
+  {
+   "_id": "fXfMgCTg7WXHC2pI",
+   "name": "Grasshopper Curse",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>It jumps 30 ft, standing or running, and takes no fall damage from 30 ft or less.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.fXfMgCTg7WXHC2pI"
+  },
+  {
+   "_id": "beSf9vcAIkUqHaox",
+   "name": "Multiattack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>It makes two punch or bite attacks in any order.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "bfzs4MmIMbkrl8Ji": {
+      "_id": "bfzs4MmIMbkrl8Ji",
+      "type": "utility",
+      "name": "Multiattack (two punches or bites)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 300,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.beSf9vcAIkUqHaox"
+  },
+  {
+   "_id": "uT5irSDdQopdCnpA",
+   "name": "Punch",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>3d6 + 4 bludgeoning damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "6CPbVEeWwZemwJS5": {
+      "_id": "6CPbVEeWwZemwJS5",
+      "type": "attack",
+      "name": "Punch",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 3,
+         "denomination": 6,
+         "bonus": "4",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 7
+    }
+   },
+   "sort": 400,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.uT5irSDdQopdCnpA"
+  },
+  {
+   "_id": "Y4GeZr99GAzCB6vD",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>2d6 + 4 piercing damage. The target makes a DC 15 Strength save or, as Ko-Guy chooses, falls prone or is pushed 5 ft.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "HYI7TUUC9HV5O6Mt": {
+      "_id": "HYI7TUUC9HV5O6Mt",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 6,
+         "bonus": "4",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "HIAWIf22YyJtV2er"
+     },
+     "HIAWIf22YyJtV2er": {
+      "_id": "HIAWIf22YyJtV2er",
+      "type": "save",
+      "name": "STR save or prone (or pushed 5 ft)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "k4rVSiaBV7DHwd8s",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "15"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [
+    {
+     "_id": "k4rVSiaBV7DHwd8s",
+     "name": "Prone (Bite)",
+     "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!6jzZuj6Xf3Obbg0b.Y4GeZr99GAzCB6vD.k4rVSiaBV7DHwd8s"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 7
+    }
+   },
+   "sort": 500,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.Y4GeZr99GAzCB6vD"
+  },
+  {
+   "_id": "bdSNd1AiTeYiCPPt",
+   "name": "Black Mucus",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>It spends 1 cursed energy to spit at a creature within 15 ft. DC 14 Dexterity save or 6d6 necrotic damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "lIIjn3EeawB2BjLM": {
+      "_id": "lIIjn3EeawB2BjLM",
+      "type": "save",
+      "name": "Black Mucus (1 CE): DEX save",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "15",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "14"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": [
+        {
+         "number": 6,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "lIIjn3EeawB2BjLM": 1
+     }
+    }
+   },
+   "sort": 600,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.bdSNd1AiTeYiCPPt"
+  },
+  {
+   "_id": "ed8meYMhE8Gzc2Nc",
+   "name": "Abdomen Strike",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reach 10 ft. 4d6 + 4 piercing damage and 2d6 necrotic damage. It can spend 2 cursed energy to have advantage on this attack.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "uTFKSudQk0jWp4T8": {
+      "_id": "uTFKSudQk0jWp4T8",
+      "type": "attack",
+      "name": "Abdomen Strike",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 4,
+         "denomination": 6,
+         "bonus": "4",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 2,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     },
+     "qIdV3pIF05asrdaN": {
+      "_id": "qIdV3pIF05asrdaN",
+      "type": "utility",
+      "name": "Before the attack: advantage (2 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [
+       {
+        "_id": "nq56KGd6edu2p4xS"
+       }
+      ]
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 10,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [
+    {
+     "_id": "nq56KGd6edu2p4xS",
+     "name": "Abdomen Strike: advantage",
+     "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.mwak",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "1Attack"
+       ]
+      }
+     },
+     "_key": "!actors.items.effects!6jzZuj6Xf3Obbg0b.ed8meYMhE8Gzc2Nc.nq56KGd6edu2p4xS"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 7,
+     "ceCosts": {
+      "qIdV3pIF05asrdaN": 2
+     }
+    }
+   },
+   "sort": 700,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.ed8meYMhE8Gzc2Nc"
+  },
+  {
+   "_id": "mO2KuRPYgS9kgNcW",
+   "name": "Flurry Attack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>It can spend 1 cursed energy to make two punch attacks as a bonus action.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "ZJc8Ig1dezq5Jol2": {
+      "_id": "ZJc8Ig1dezq5Jol2",
+      "type": "utility",
+      "name": "Two punches (1 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "ZJc8Ig1dezq5Jol2": 1
+     }
+    }
+   },
+   "sort": 800,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.mO2KuRPYgS9kgNcW"
+  },
+  {
+   "_id": "AURYfcdNvM2dxU9s",
+   "name": "Cursed Energy Affinity",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>Ko-Guy can spend up to 3 cursed energy to regain 5 hit points per cursed energy spent as a bonus action.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "RROH8yZoxIOmFAkl": {
+      "_id": "RROH8yZoxIOmFAkl",
+      "type": "heal",
+      "name": "Regain 5 hit points per CE (1 to 3 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "3"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "5 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "RROH8yZoxIOmFAkl": 1
+     },
+     "ceSteps": {
+      "RROH8yZoxIOmFAkl": 1
+     }
+    }
+   },
+   "sort": 900,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.AURYfcdNvM2dxU9s"
+  },
+  {
+   "_id": "hguWZYoCAgbCDo8Y",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ko-guy.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 1000,
+   "_key": "!actors.items!6jzZuj6Xf3Obbg0b.hguWZYoCAgbCDo8Y"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Ko-Guy",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 2,
+  "height": 2,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/ko-guy.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "2",
+    "kind": "imaginary",
+    "cr": 7
+   }
+  }
+ },
+ "folder": "KxlDabwYdMgKvWgw",
+ "sort": 1700,
+ "_key": "!actors!6jzZuj6Xf3Obbg0b"
+}

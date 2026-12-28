@@ -22,6 +22,7 @@
  *             worse / better  that roll is made with disadvantage or advantage      miss / win / fail   its result
  *             add             a formula added to it                                 less                damage that does not happen
  *             swing           one weapon attack against whoever called it           beats               an attack roll against the damage
+ *             catches         an attack roll against the roll of the attack: equal or higher, it misses
  *             again           the attack that missed, made again against somebody that many feet from its target
  *             redirect        the attack is against its owner instead (Mounted Combatant)
  *             negate          the save that the module asks for decides it (Cursed Shield)
@@ -158,6 +159,7 @@ export const MOMENTS = Object.freeze({
   CFKsJsRLJxkGgtY4: self(ATTACKED, { then: { ac: "parry" } }),
   lcujxNIodYoHszUf: self("hit", { feet: 20, ...FOE }),
   eYHaeArGgNPGancy: self("focus"),
+  rHlTLJMtTFdO5LcM: self("hit", { melee: true, weapon: true, ...FOE, then: { catches: true } }),
   JJKrCKMg9LPOlguH: self("missed", { who: "roll", ammo: true, then: { again: 15 } }),
   "9kDVMwHhVoxkAnBH": self("hurt", { types: ["piercing", "slashing"], feet: 5, ...FOE })
 });

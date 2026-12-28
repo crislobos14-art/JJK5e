@@ -3,7 +3,7 @@
  "name": "CyC: Cursed Tools (Special Grade)",
  "img": "modules/jjk5e/icons/items/cyc-cursed-tools-special-grade.svg",
  "description": "<p>Draw a random cursed tool from the Special Grade section of the supplement.</p>",
- "formula": "1d4",
+ "formula": "1d5",
  "replacement": true,
  "displayRoll": true,
  "results": [
@@ -70,6 +70,22 @@
    "drawn": false,
    "flags": {},
    "_key": "!tables.results!CyCToolRollTbl0S.idRH9Fu06o5H2f6S"
+  },
+  {
+   "_id": "GuzzUWfbXpGjHR8W",
+   "type": "document",
+   "name": "Ring of Lost Love",
+   "img": "modules/jjk5e/icons/items/ring-of-lost-love.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.GuzzUWfbXpGjHR8W",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl0S.GuzzUWfbXpGjHR8W"
   }
  ],
  "flags": {},

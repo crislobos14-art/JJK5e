@@ -6,7 +6,7 @@
  "folder": "TBXVbdCh1Kxu8AKz",
  "system": {
   "description": {
-   "value": "<p><em>Weapon(Katana), First Grade</em></p><p>You gain a +3 bonus to attack and damage rolls with this weapon. When you make an attack roll or saving throw, you can gain advantage on the roll as the tormented spirits within the blade grant you favor. You can use this a number of times equal to your proficiency bonus each long rest.</p>\n<p>Any cursed tool is imbued with a technique and has a +4 bonus to attack and damage rolls.</p>"
+   "value": "<p><em>Weapon(Katana), First Grade</em></p><p>You gain a +3 bonus to attack and damage rolls with this weapon. When you make an attack roll or saving throw, you can gain advantage on the roll as the tormented spirits within the blade grant you favor. You can use this a number of times equal to your proficiency bonus each long rest.</p>"
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
@@ -137,7 +137,7 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "037752fdf3",
+   "rev": "12dbaa12e3",
    "automation": "automated",
    "automationNotes": "Use it before the roll: it ends with your next attack or save. Proficiency bonus uses per long rest."
   }

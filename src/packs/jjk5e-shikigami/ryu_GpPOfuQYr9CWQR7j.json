@@ -1,0 +1,894 @@
+{
+ "_id": "GpPOfuQYr9CWQR7j",
+ "name": "Ryu",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/ryu.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 23,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 12,
+    "proficient": 1
+   },
+   "con": {
+    "value": 21,
+    "proficient": 1
+   },
+   "int": {
+    "value": 18,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 15,
+    "proficient": 1
+   },
+   "cha": {
+    "value": 17,
+    "proficient": 1
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 18
+   },
+   "hp": {
+    "value": 120,
+    "max": 120,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 40,
+    "climb": 40,
+    "fly": 80,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 60,
+     "darkvision": 120
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 14,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Ryu</em> — Auspicious Beast Summon. Hit points 120 + 5 × your proficiency bonus, and it uses your proficiency bonus. It lasts up to 10 minutes; command it as a bonus action.</p>"
+   }
+  },
+  "traits": {
+   "size": "huge",
+   "di": {
+    "value": [
+     "bludgeoning",
+     "piercing",
+     "slashing"
+    ],
+    "bypasses": [
+     "mgc"
+    ],
+    "custom": ""
+   },
+   "dr": {
+    "value": [
+     "necrotic"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "dec": {
+    "value": 1
+   },
+   "prc": {
+    "value": 2
+   },
+   "ste": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "oihQaxRQ97BYXohc",
+   "name": "Auspicious Bond",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ryu.svg",
+   "system": {
+    "description": {
+     "value": "<p>You can spend cursed energy to use features such as Cursed Strike, Cursed Reinforcement and Cursesight through its actions and attacks. Pay them on your own sheet.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 100,
+   "_key": "!actors.items!GpPOfuQYr9CWQR7j.oihQaxRQ97BYXohc"
+  },
+  {
+   "_id": "glywdUHVWsfhD1yK",
+   "name": "Multiattack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ryu.svg",
+   "system": {
+    "description": {
+     "value": "<p>It makes three attacks: one with its bite and two with its claws.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "1BLqIBUMsLJvgCsw": {
+      "_id": "1BLqIBUMsLJvgCsw",
+      "type": "utility",
+      "name": "Multiattack (bite and two claws)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!GpPOfuQYr9CWQR7j.glywdUHVWsfhD1yK"
+  },
+  {
+   "_id": "pFVB2Z4f8fqE0c6h",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ryu.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reach 10 ft. 2d10 + 6 piercing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "Z0tsLYDgxIyaiHeQ": {
+      "_id": "Z0tsLYDgxIyaiHeQ",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 10,
+         "bonus": "6",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 10,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 11
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!GpPOfuQYr9CWQR7j.pFVB2Z4f8fqE0c6h"
+  },
+  {
+   "_id": "irc85sCYTZrfFGXw",
+   "name": "Claw",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ryu.svg",
+   "system": {
+    "description": {
+     "value": "<p>2d6 + 6 slashing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "y2HDCOdXuS7f1ia3": {
+      "_id": "y2HDCOdXuS7f1ia3",
+      "type": "attack",
+      "name": "Claw",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 6,
+         "bonus": "6",
+         "types": [
+          "slashing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 11
+    }
+   },
+   "sort": 400,
+   "_key": "!actors.items!GpPOfuQYr9CWQR7j.irc85sCYTZrfFGXw"
+  },
+  {
+   "_id": "MLWy7d10UPOgSC0M",
+   "name": "Tail",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/ryu.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reach 15 ft. 2d8 + 6 bludgeoning damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "gkb474AO3A5PpjKo": {
+      "_id": "gkb474AO3A5PpjKo",
+      "type": "attack",
+      "name": "Tail",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 8,
+         "bonus": "6",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 15,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 11
+    }
+   },
+   "sort": 500,
+   "_key": "!actors.items!GpPOfuQYr9CWQR7j.MLWy7d10UPOgSC0M"
+  },
+  {
+   "_id": "MQsecqqkM28w6ibs",
+   "name": "Blast Breath (Recharge 6)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/ryu.svg",
+   "system": {
+    "description": {
+     "value": "<p>60-ft cone. Dexterity save: your CE modifier in d10 of necrotic damage and pushed back 20 feet, or half as much damage and not moved. You can spend cursed energy up to your CE modifier for one more die each: pay it on your own sheet and roll the extra dice. The manual gives no DC: the module uses your cursed energy save DC.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "zb75CcVE4y6Z5i7d": {
+      "_id": "zb75CcVE4y6Z5i7d",
+      "type": "save",
+      "name": "Blast Breath: DEX save",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "",
+         "value": "1",
+         "scaling": {}
+        }
+       ],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "cone",
+        "size": "60",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "8 + @prof + @flags.jjk5e.summonerCEMod"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "(max(1, @flags.jjk5e.summonerCEMod))d10"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     },
+     "DV1elLKjwCO2Ppcl": {
+      "_id": "DV1elLKjwCO2Ppcl",
+      "type": "damage",
+      "name": "Extra dice: 1d10 per CE you spend",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "max(1, @flags.jjk5e.summonerCEMod)"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "60",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 1,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "1",
+     "spent": 0,
+     "recovery": [
+      {
+       "period": "recharge",
+       "formula": "6",
+       "type": "recoverAll"
+      }
+     ]
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 600,
+   "_key": "!actors.items!GpPOfuQYr9CWQR7j.MQsecqqkM28w6ibs"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Ryu",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 3,
+  "height": 3,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/ryu.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!GpPOfuQYr9CWQR7j"
+}
