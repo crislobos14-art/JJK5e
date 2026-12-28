@@ -71,10 +71,10 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Skilled Cursed Energy Manipulation |  | EM, activación | V.6 | 16+ de EM; 1 breakthrough | 1+ EM | acción, libre o parte de otra |  |  |  | Automática |
 | Ability Improvement (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  | una cada 3 niveles | Automática |
 | Additional Limbs (3 PP) |  | Fisiología maldita, activación, movimiento | V.6 | Cursed Spirit; 3 PP |  | libre o parte de otra |  |  | sí, hasta 4 | Automática |
-| Alternate Movement (3 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 3 PP |  |  |  |  | sí | Automática |
-| Alternate Movement Improvement (2 PP) |  | Fisiología maldita, pasiva, movimiento | V.6 | Cursed Spirit; 2 PP |  |  |  |  | sí | Automática |
+| Alternate Movement (3 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 3 PP |  | libre o parte de otra |  |  | sí | Automática |
+| Alternate Movement Improvement (2 PP) |  | Fisiología maldita, activación, movimiento | V.6 | Cursed Spirit; 2 PP |  | libre o parte de otra |  |  | sí | Automática |
 | Ambush Predator (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  |  | Automática |
-| Curse Weapon (1 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 1 PP |  | acción |  |  | sí | Automática |
+| Curse Weapon (1 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 1 PP |  | acción, libre o parte de otra |  |  | sí | Automática |
 | Curse Weapon: Claw (2 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 2 PP | 1 EM | libre o parte de otra | 1 as. | una vez por turno |  | Automática |
 | Curse Weapon: Fangs (2 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 2 PP |  | libre o parte de otra |  | una vez por turno |  | Automática |
 | Curse Weapon: Gnarled Fist (2 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 2 PP |  | libre o parte de otra, acción |  | una vez por turno |  | Automática |
@@ -217,7 +217,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Hellscape | Disaster Flames | Técnica, activación | V.6 | Maximum: Meteor | 10 EM | acción, libre o parte de otra |  |  |  | Parcial |
 | Pyrokinesis | Disaster Flames | Técnica, activación | V.6 | Flames of Disaster |  | libre o parte de otra |  |  | sí | Asistida |
 | Shooting Star | Disaster Flames | Técnica, activación, movimiento | V.6 | Erupting Volcanoes | 1+ EM | adicional | 1 as. |  |  | Automática |
-| Aerokinesis | Disaster Storms | Técnica, activación | V.6 | Storms of Disaster | 2 EM | acción | concentración, 1 min |  | sí | Automática |
+| Aerokinesis | Disaster Storms | Técnica, activación | V.6 | Storms of Disaster | 2 EM | acción, libre o parte de otra | concentración, 1 min |  | sí | Automática |
 | Flying Nimbus | Disaster Storms | Técnica, activación, movimiento | V.6 | Storm Creation |  | libre o parte de otra |  |  |  | Automática |
 | Squall | Disaster Storms | Técnica, activación, movimiento, recursos | V.6 | Maximum: Divine Storm Sovereign |  | adicional, libre o parte de otra |  | 1 por descanso largo |  | Automática |
 | Hydrokinesis | Disaster Tides | Técnica, activación | V.6 | Tides of Disaster | 2 EM | libre o parte de otra, acción |  |  | sí | Automática |
@@ -275,7 +275,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Awakening | Idle Transfiguration | Técnica, activación | V.6 | Alteration | 10 EM | acción |  |  |  | Parcial |
 | Maximum: Instant Spirit Body of Distorted Killing | Idle Transfiguration | Técnica, activación | V.6 | Domain Expansion: Self Embodiment of Perfection | 8 / 1 EM | acción | 1 h, 1 as. |  |  | Automática |
 | Soul Alteration | Idle Transfiguration | Técnica, reacción, activación | V.6 | Body Clone | 1+ EM | reacción, libre o parte de otra |  |  |  | Automática |
-| Transfiguration Adept | Idle Transfiguration | Técnica, activación | V.6 | Transfiguration |  | acción, adicional, libre o parte de otra |  |  |  | Automática |
+| Transfiguration Adept | Idle Transfiguration | Técnica, activación | V.6 | Transfiguration |  | acción, adicional, libre o parte de otra |  |  | sí | Automática |
 | Cursed Tracking | Illusive Mirage | Técnica, activación | V.6 | Self Distortion | 5 / 3 EM | libre o parte de otra |  |  |  | Automática |
 | Funny Faces | Illusive Mirage | Técnica, activación | V.6 | Cursed Illusion | 2 / 1 EM | libre o parte de otra | 2 as. |  |  | Automática |
 | Maximum: Absolute Perspective | Illusive Mirage | Técnica, activación | V.6 | Illusive Terrain | 10 EM | acción, libre o parte de otra | 1 min | una vez por turno |  | Parcial |

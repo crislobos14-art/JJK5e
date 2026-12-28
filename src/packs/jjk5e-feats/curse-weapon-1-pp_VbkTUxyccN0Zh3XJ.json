@@ -95,6 +95,41 @@
       }
      ]
     }
+   },
+   "PickVbkTUxyccN0Z": {
+    "_id": "PickVbkTUxyccN0Z",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
@@ -108,7 +143,7 @@
      ]
     ]
    },
-   "rev": "54d7cd4243",
+   "rev": "915f8d7e87",
    "dmgScale": {
     "Dnk8EPIjpGsaSLZA": [
      [
@@ -125,10 +160,39 @@
      ]
     ]
    },
-   "automationNotes": "Pick the damage type of your weapon (claws slashing, fangs piercing, fists/tail bludgeoning) on the roll.",
+   "automationNotes": "It asks for the form of your weapon, and its attack deals only that damage type. Another copy offers the forms you do not have.",
    "automation": "automated",
    "repeat": {},
-   "naturalWeapon": true
+   "naturalWeapon": true,
+   "picks": {
+    "activity": "PickVbkTUxyccN0Z",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "weapon-claws",
+      "damage": {
+       "Dnk8EPIjpGsaSLZA": "slashing"
+      }
+     },
+     {
+      "id": "weapon-fangs",
+      "damage": {
+       "Dnk8EPIjpGsaSLZA": "piercing"
+      }
+     },
+     {
+      "id": "weapon-fists",
+      "damage": {
+       "Dnk8EPIjpGsaSLZA": "bludgeoning"
+      }
+     }
+    ]
+   }
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

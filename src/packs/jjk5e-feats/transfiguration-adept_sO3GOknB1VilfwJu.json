@@ -313,11 +313,46 @@
       "_id": "LatentEnergyFx01"
      }
     ]
+   },
+   "PicksO3GOknB1Vil": {
+    "_id": "PicksO3GOknB1Vil",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
    "level": null,
-   "repeatable": false
+   "repeatable": true
   }
  },
  "flags": {
@@ -332,9 +367,9 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "rev": "98f85c1403",
+   "rev": "212400702b",
    "automation": "automated",
-   "automationNotes": "Use the two ways you have learned. Remote Transfiguration: imprint a soul by touch, once for each creature, and Transfiguration reaches it at any distance. Wall of Flesh: choose the transfigured humans from your reserve; the wall stands on the map with your CE save DC as armor class and 5 × their combined CR in hit points, and moves 5 ft with a bonus action. Human Weapon: choose the creature and the weapon, with +1 for each 5 CR up to +4; ammunition is made by the table. People Spikes: place one 5-ft area for each human, and whoever walks through them takes 2d8 for each square. The table decides how long an imprint lasts.",
+   "automationNotes": "It asks for two ways each time you take it, and the sheet keeps only those. Remote Transfiguration: imprint a soul by touch, once for each creature, and Transfiguration reaches it at any distance. Wall of Flesh: choose the transfigured humans from your reserve; the wall stands on the map with your CE save DC as armor class and 5 × their combined CR in hit points, and moves 5 ft with a bonus action. Human Weapon: choose the creature and the weapon, with +1 for each 5 CR up to +4; ammunition is made by the table. People Spikes: place one 5-ft area for each human, and whoever walks through them takes 2d8 for each square. The table decides how long an imprint lasts.",
    "zones": {
     "PeopleSpikesCov1": {
      "when": [
@@ -352,6 +387,47 @@
     "imprint": "RemoteImprint001",
     "reaches": [
      "PDD97g8ETyVvBxYc"
+    ]
+   },
+   "repeat": {},
+   "picks": {
+    "activity": "PicksO3GOknB1Vil",
+    "count": [
+     [
+      1,
+      2
+     ]
+    ],
+    "options": [
+     {
+      "id": "adept-remote",
+      "acts": [
+       "RemoteImprint001"
+      ]
+     },
+     {
+      "id": "adept-wall",
+      "acts": [
+       "WallOfFleshMake1",
+       "WallOfFleshMove1"
+      ]
+     },
+     {
+      "id": "adept-weapon",
+      "acts": [
+       "HumanWeaponMake1"
+      ]
+     },
+     {
+      "id": "adept-spikes",
+      "acts": [
+       "PeopleSpikesCov1",
+       "BRAjjurH92eMbIxw"
+      ],
+      "flags": [
+       "zones"
+      ]
+     }
     ]
    }
   }

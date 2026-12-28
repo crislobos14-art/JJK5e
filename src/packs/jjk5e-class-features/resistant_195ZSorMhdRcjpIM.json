@@ -19,13 +19,105 @@
    "value": "class",
    "subtype": ""
   },
-  "requirements": "Heavenly Restriction 7"
+  "requirements": "Heavenly Restriction 7",
+  "activities": {
+   "Pick195ZSorMhdRc": {
+    "_id": "Pick195ZSorMhdRc",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "90cee783c9",
+   "rev": "55628205ae",
    "automation": "automated",
-   "automationNotes": "Enable the effect of each chosen saving throw."
+   "automationNotes": "It asks for one saving throw, and for one more at 14th and 20th level; the sheet keeps only those.",
+   "picks": {
+    "activity": "Pick195ZSorMhdRc",
+    "count": [
+     [
+      1,
+      1
+     ],
+     [
+      14,
+      2
+     ],
+     [
+      20,
+      3
+     ]
+    ],
+    "options": [
+     {
+      "id": "save-str",
+      "fx": [
+       "VncvltwFrwlJxrP0"
+      ]
+     },
+     {
+      "id": "save-dex",
+      "fx": [
+       "YcTFloILrrPpOCJ4"
+      ]
+     },
+     {
+      "id": "save-con",
+      "fx": [
+       "nnc0fM7eSQM89zyz"
+      ]
+     },
+     {
+      "id": "save-int",
+      "fx": [
+       "RsyrDmY2DKu00XPA"
+      ]
+     },
+     {
+      "id": "save-wis",
+      "fx": [
+       "CXyfCrVhywQw7wgo"
+      ]
+     },
+     {
+      "id": "save-cha",
+      "fx": [
+       "3P2hYUd7ca0K1oAT"
+      ]
+     }
+    ]
+   }
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

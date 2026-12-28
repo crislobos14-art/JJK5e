@@ -171,6 +171,41 @@
       }
      ]
     }
+   },
+   "PickBocQDFFBfRKX": {
+    "_id": "PickBocQDFFBfRKX",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -213,7 +248,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "6d416422cc",
+   "rev": "55b54c1278",
    "repeat": {},
    "swapScores": "80J8JI5DclCqX99g",
    "turnsDamage": {
@@ -227,7 +262,48 @@
      "thunder"
     ]
    },
-   "automationNotes": "Modify Attributes asks which two scores change places. Transmute Element changes the type of your next damage of one of those six types."
+   "automationNotes": "It asks for two formulae each time you take it, and the sheet keeps only those. Modify Attributes asks which two scores change places. Transmute Element changes the type of your next damage of one of those six types.",
+   "picks": {
+    "activity": "PickBocQDFFBfRKX",
+    "count": [
+     [
+      1,
+      2
+     ]
+    ],
+    "options": [
+     {
+      "id": "formula-explosion",
+      "acts": [
+       "0QQdgQ8sgzHC1Ilm"
+      ]
+     },
+     {
+      "id": "formula-attributes",
+      "acts": [
+       "80J8JI5DclCqX99g"
+      ],
+      "flags": [
+       "swapScores"
+      ]
+     },
+     {
+      "id": "formula-pressure",
+      "acts": [
+       "nN0ASUPPgFHscGrD"
+      ]
+     },
+     {
+      "id": "formula-element",
+      "acts": [
+       "obJj6z1U5ZX9b5vc"
+      ],
+      "flags": [
+       "turnsDamage"
+      ]
+     }
+    ]
+   }
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

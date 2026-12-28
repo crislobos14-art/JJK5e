@@ -1,6 +1,6 @@
 /**
  * JJK5e — the last things that a use left to the table (3.60): the body of a devoured creature, the rounds of a ritual, a surprise that a focus
- * breaks, the maneuvers of Martial Adept, the extra legs of a dash, the benefit of Refined Domain and the costume of Bestial Seance.
+ * breaks, the maneuvers of Martial Adept, the extra legs of a dash and the costume of Bestial Seance.
  * jjk5e.js calls connectLastCalls once.
  *
  * On an item, flags.jjk5e:
@@ -9,7 +9,6 @@
  *   breaksSurprise true                                   its owner acts normally in their first turn if they begin it with their focus
  *   maneuvers     { activity }                            two maneuvers written by the player, with their DC
  *   legsDash      { activity, feet }                      with a Dash, so many feet of walking speed for each additional leg
- *   oneOf         { activity, effects: [effectIds] }      chooses which of the effects of the item is on
  *   turnsOn       { [activityId]: effectId }              that effect of the item for a minute
  * On an effect: devouredForm { hands }, costume (hit points left), ritualFrom.
  */
@@ -170,15 +169,9 @@ export function connectLastCalls(d) {
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Last.Dash", { n: feet }), img: activity.item.img, origin: activity.item.uuid, transfer: false, disabled: false, duration: { rounds: 1, seconds: 6 }, changes: [{ key: "system.attributes.movement.walk", mode: 2, value: String(feet), priority: 20 }], flags: { dae: { specialDuration: ["turnEnd"] }, [ID]: { legsDashing: true } } })]);
   });
 
-  /* ---- one effect of several, and an effect for a minute ---- */
-  before("jjkOne", (activity) => flags(activity.item).oneOf?.activity === activity.id, async (activity) => {
-    const item = owned(activity), list = flags(item).oneOf.effects.map((id) => item.effects.get(id)).filter(Boolean), short = (e) => e.name.replace(/^[^:]+:\s*/, ""), on = list.find((e) => !e.disabled);
-    const id = await askInk({ title: item.name, width: 440, icon: "fas fa-circle-notch", action: t("Common.OK"), cancel: t("Common.Cancel"), content: inkGroup(t("Last.Benefit"), list.map((e, i) => inkCard({ type: "radio", name: "one", value: e.id, label: short(e), checked: on ? on === e : !i })).join("")), read: (form) => checked(form, "one") });
-    return id ? { value: id } : null;
-  });
+  /* ---- an effect for a minute ---- */
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
-    const actor = actorOf(activity), item = actor?.isOwner ? owned(activity) : null, rule = flags(item).oneOf, turned = item && flags(item).turnsOn?.[activity?.id];
-    if (rule?.activity === activity?.id && rule && usage?.jjkOne) await item.updateEmbeddedDocuments("ActiveEffect", rule.effects.filter((id) => item.effects.get(id)).map((id) => ({ _id: id, disabled: id !== usage.jjkOne })));
+    const actor = actorOf(activity), item = actor?.isOwner ? owned(activity) : null, turned = item && flags(item).turnsOn?.[activity?.id];
     const source = turned ? item.effects.get(turned) : null;
     if (!source || live(actor, (f) => f.turnedOn === source.id).length) return;
     const { _id, ...data } = source.toObject();

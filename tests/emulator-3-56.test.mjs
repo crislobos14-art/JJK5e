@@ -33,7 +33,7 @@ test("Pure rules: repeated feats, their cost, the maximum of 20, the tables of t
 });
 
 test("Every feat that the manual lets you take again is offered again", () => {
-  const again = /(can be taken|You can (select|choose|take) this (feat|attribute)) (more than once|multiple times)/i;
+  const again = /(can be taken|You can (select|choose|take) this (feat|attribute)) (more than once|multiple times)|this feat can be repeated/i;
   const wrong = docsOf("feats").filter((d) => again.test(d.system.description.value) !== !!d.flags.jjk5e.repeat || !!d.flags.jjk5e.repeat !== (d.system.prerequisites?.repeatable === true)).map((d) => d.name);
   assert.deepEqual(wrong, []);
 });

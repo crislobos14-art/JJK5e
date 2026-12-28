@@ -16,6 +16,9 @@
  * - ignoreCover: the creature's area saves ignore the target's cover bonus to Dexterity saves.
  * OverTime is handled by the nativeOverTime setting in jjk5e.js.
  */
+import { maximizeFormula } from "./jjk5e-rules.mjs";
+
+export { maximizeFormula };
 const ID = "jjk5e";
 const PREFIX = "flags.midi-qol.";
 
@@ -135,16 +138,6 @@ export function superSaverFactor(outcome) {
   if (outcome === "success") return 0;
   if (outcome === "failure") return 0.5;
   return 1;
-}
-
-/** Dice in a damage formula at their maximum (pure): "2d6 + 1d8[fire] + 3" → "12 + 8[fire] + 3". */
-export function maximizeFormula(formula) {
-  return String(formula ?? "").replace(/(\d*)d(\d+)((?:[a-z][a-z0-9<>=]*)?)/gi, (_, n, faces, mods) => {
-    let count = Number(n) || 1;
-    const keep = /k[h]?(\d+)/i.exec(mods ?? "");
-    if (keep) count = Math.min(count, Number(keep[1]));
-    return String(count * Number(faces));
-  });
 }
 
 /* ------------------------------------------------------------------ hooks */

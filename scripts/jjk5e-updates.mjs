@@ -6,6 +6,7 @@ import { MODULE_ID, techniqueLevel, characterLevel } from "./jjk5e-base.mjs";
 import { RETIRED } from "./jjk5e-retired.mjs";
 import { CURSED_STRIKE_ACTIVITY } from "./jjk5e-character-tools.mjs";
 import { chosenTrait, onlyTrait, traitOf } from "./jjk5e-energy-trait.mjs";
+import { chosenOptions, onlyOptions } from "./jjk5e-picks.mjs";
 import { featAsSpell } from "./jjk5e-technique-passives.mjs";
 
 let applyDataLanguage, confirmDialog, engineActors, ensureAllNpcCE, esc, integrationReport, isActiveGM, loadDataLanguage, promptField, refreshPanels, reportError, requireActor, setDamageTier, setting, showIntegrationDiagnostics, t, ui;
@@ -148,16 +149,25 @@ function freshData(item, fresh) {
     const trait = chosenTrait(old);
     if (trait) { flags.jjk5e.chosen = { ...flags.jjk5e.chosen, trait }; onlyTrait(data, trait); }
   }
+  if (flags.jjk5e.picks) {
+    const options = old.flags?.jjk5e?.chosen?.options ?? chosenOptions({ flags, effects: old.effects, actor: item.actor });
+    if (options) { flags.jjk5e.chosen = { ...flags.jjk5e.chosen, options }; onlyOptions(Object.assign(data, { flags: { ...data.flags, jjk5e: flags.jjk5e } }), options); }
+  }
   return { data, flags, old };
 }
 
 /** The entry of the compendium that an item comes from, or the one that ships with the module under its name. */
 export async function shippedItem(item) {
   const src = await itemSource(item), doc = src && await game.packs.get(src.pack)?.getDocument(src.id);
-  if (doc) return src.localize ? localizeAutomationSource(doc.toObject(), src.pack, loadDataLanguage()) : doc.toObject();
-  const response = await fetch(`modules/${MODULE_ID}/data/jjk5e-feats.json`), list = response.ok ? (await response.json()).documents : [];
-  const plain = String(item.name).replace(/\s*\([^)]*\)\s*$/, "");
-  return foundry.utils.deepClone(list.find((x) => x.name === plain)) ?? null;
+  let fresh = doc ? (src.localize ? await localizeAutomationSource(doc.toObject(), src.pack, loadDataLanguage()) : doc.toObject()) : null;
+  const plain = String(item.name).replace(/\s*\([^)]*\)\s*$/, ""), first = (x) => x.flags?.jjk5e?.picks?.options?.[0]?.id;
+  // Two techniques can have a feature with the same name: its options tell which one it is.
+  for (const file of fresh ? [] : ["feats", "techniques", "class-features", "equipment"]) {
+    const response = await fetch(`modules/${MODULE_ID}/data/jjk5e-${file}.json`), list = response.ok ? (await response.json()).documents : [];
+    fresh = foundry.utils.deepClone(list.find((x) => [plain, item.name].includes(x.name) && first(x) === first(item))) ?? null;
+    if (fresh) break;
+  }
+  return fresh && item.type === "spell" && fresh.type === "feat" ? featAsSpell(fresh, item.system?.level) : fresh;
 }
 
 export async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {

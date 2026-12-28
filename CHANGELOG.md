@@ -1,4 +1,30 @@
 # Changelog
+## 3.63.0 - Choose N of these
+
+The same error that Cursed Energy Trait had was looked for in the whole module: a text that says "choose one of these" while the sheet keeps every option.
+
+**Fixed: these now ask when you gain them, and your sheet keeps only what you chose**
+- **Feats:** Refined Domain, Pyrokinesis, Aerokinesis, Hydrokinesis, Chlorokinesis, Shadow User (both), Additional Formulae (2 of 4), Transfiguration Adept (2 of 4), Alternate Movement, Alternate Movement Improvement and Curse Weapon.
+- **Innate techniques:** First Core (three cores with Triple Threat), Upgraded Form (only among your cores), Rot Techniques (4, 6 and 8) and Blood Techniques (3, 5 and 7).
+- **Class features:** Resistant (1, 2 and 3) and Evasion (its second save at level 15).
+- **Equipment:** the grade of Cursed Tattoo.
+- **Claws Modifications and Ultimate Claws:** Absorbing and Barbed could be used without having chosen them. Now they are refused, and the window opens when you gain the feature.
+- **Rot Techniques** had a level written on each technique that V.6 does not give. It is gone: only the number that you know grows with your level.
+- **Transfiguration Adept** can be taken again, as its text says, to get the other two.
+
+**Fixed: dice whose number is a formula**
+- Severe Danification and Improved Technique of Refined Domain broke the damage of techniques such as Cleave, whose number of dice is "proficiency bonus + CE": they wrote a roll that Foundry cannot read. They now add the dice inside the count.
+- The effects that give maximum damage had the same problem with those techniques.
+
+**New**
+- *Choose your options* on each of these features changes the choice. A level that gives one more asks again.
+
+**After updating**
+- A character that had options on keeps them, and the rest leave with the automatic update.
+- A character without a choice is asked when its player enters. Until then nothing is blocked. The GM sees who is missing.
+- Creatures of the GM are not asked.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-63.md`.
+
 ## 3.62.1 - Cursed Energy Trait: one of the three
 
 **Fixed**

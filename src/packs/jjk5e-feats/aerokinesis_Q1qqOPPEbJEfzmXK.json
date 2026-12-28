@@ -89,6 +89,41 @@
       "onSave": false
      }
     ]
+   },
+   "PickQ1qqOPPEbJEf": {
+    "_id": "PickQ1qqOPPEbJEf",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -112,8 +147,32 @@
     "Disaster Storms"
    ],
    "automation": "automated",
-   "rev": "bf79598328",
-   "repeat": {}
+   "rev": "a2b73e80c9",
+   "repeat": {},
+   "picks": {
+    "activity": "PickQ1qqOPPEbJEf",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "aero-suffocation",
+      "acts": [
+       "LLpvCGK1cFWc0aJF"
+      ]
+     },
+     {
+      "id": "aero-resist",
+      "fx": [
+       "iDzG7YWFM0B53btr"
+      ]
+     }
+    ]
+   },
+   "automationNotes": "It asks for one benefit each time you take it, and the sheet keeps only that one."
   }
  },
  "effects": [

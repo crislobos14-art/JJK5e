@@ -199,8 +199,12 @@
    "spellFrom": "feat",
    "automationNotes": "Choose your options in the window, during a long rest: two, and one more at 6th, 11th and 18th level. Brutal, Elemental and Pure then act on the claws and on no other weapon. Absorbing and Barbed have their own activities after a hit: Absorbing heals the necrotic damage.",
    "automation": "automated",
-   "rev": "4f359b934a",
-   "clawChoice": "MjsiHNzAHZ8qqEhE"
+   "rev": "4ddab1c325",
+   "clawChoice": "MjsiHNzAHZ8qqEhE",
+   "clawNeeds": {
+    "55NndOxWTSkPhqhE": "absorbing",
+    "mPzLOB6LwDMub0oR": "barbed"
+   }
   }
  },
  "folder": "TJotg7cBr19cOkoJ",

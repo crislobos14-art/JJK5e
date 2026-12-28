@@ -16,7 +16,7 @@ import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVE
 import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, moneyChanges, TOOL_MULT, saleQuote, isAbyssFusion, summonDispellingCost, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, SHIKIGAMI_TOKEN_SIZES, isSummonDispelling, itemSeized277, confiscationOf, amberClawDamage, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, massDecrease, offBeatChangesV6, horizonCheckV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
 import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blackFlashTarget, blackFlashSucceeds, blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, understandingEfficiency, efficientCost, rctPoolFormula, rctUnitsFor, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, activeBarriers } from "./jjk5e-barrier-engine.mjs";
-import { countWords, activityCECost, ceTransaction, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS, reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
+import { countWords, activityCECost, ceTransaction, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS, reducedOutputLimits, reducedDamageDice, maximizeFormula, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { jjkUI } from "./jjk5e-notify.mjs";
 import { BODY, strengthTechniqueAllowance, martialDieStep, martialDieSteps, jumpMultiplier, reactionAttackRule, unseenAdvantageCleared, destructiveForceTargets, destructiveForceDamage, isStrengthWeaponAttack, greatWeaponParts, twoWeaponParts, fightingStyleLevels, brutalBlowsDice } from "./jjk5e-body.mjs";
@@ -66,6 +66,7 @@ import { connectGravity, rowAt } from "./jjk5e-gravity.mjs";
 import { connectReversals } from "./jjk5e-reversals.mjs";
 import { connectFollowups } from "./jjk5e-followups.mjs";
 import { connectEnergyTrait } from "./jjk5e-energy-trait.mjs";
+import { connectPicks } from "./jjk5e-picks.mjs";
 import { connectShade } from "./jjk5e-shade.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
 import { connectMastery } from "./jjk5e-mastery.mjs";
@@ -1612,7 +1613,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, ENERGY_TRAIT=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null, STARS = null, COMPANIONS = null;
+let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, ENERGY_TRAIT=null, PICKS=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null, STARS = null, COMPANIONS = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -8288,7 +8289,7 @@ Hooks.once("init", () => {
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
-    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, get tenShadows() { return REALM; }, get energyTrait() { return ENERGY_TRAIT; }, get places() { return PLACES; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
+    openGMStart, openGMDashboard: openGMTable, get rewind() { return REWIND; }, get leftovers() { return LEFTOVERS; }, get tenShadows() { return REALM; }, get energyTrait() { return ENERGY_TRAIT; }, get picks() { return PICKS; }, get places() { return PLACES; }, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
     techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState,
     careerSummary: (actor) => { const c = getCareer(actor); return { grade: c.grade, label: gradeLabel(c.grade), semi: !!c.semi }; }, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
@@ -15884,17 +15885,11 @@ onHook("dnd5e.postUseActivity", (activity) => {
 Hooks.on("dnd5e.preRollDamageV2", (config) => {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   if (!actor?.getFlag?.(MODULE_ID, "maximizeNextDamage")) return;
-  const max = (f) => String(f ?? "").replace(/(\d*)d(\d+)((?:[a-z][a-z0-9<>=]*)?)/gi, (_, n, faces, mods) => {
-    let count = Number(n) || 1;
-    const keep = /k[h]?(\d+)/i.exec(mods ?? "");
-    if (keep) count = Math.min(count, Number(keep[1]));
-    return String(count * Number(faces));
-  });
   let applied = false;
   for (const roll of config.rolls ?? []) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(part => {
     if (typeof part !== "string" || !/\d*d\d+/i.test(part)) return part;
     applied = true;
-    return max(part);
+    return maximizeFormula(part);
   });
   if (!applied) return;
   if (actor.isOwner) actor.unsetFlag(MODULE_ID, "maximizeNextDamage").catch((err) => reportError("maximize", err));
@@ -17058,6 +17053,8 @@ FOLLOW = connectFollowups({ MODULE_ID, t, esc, chat, onHook, reportError, isActi
 
 // 3.62.1: Cursed Energy Trait, one of three (scripts/jjk5e-energy-trait.mjs).
 ENERGY_TRAIT = connectEnergyTrait({ MODULE_ID, t, onHook, reportError, isActiveGM, shippedItem, updateItemAutomation, engineActors, damageTypes: () => Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([key, row]) => [key, row?.label ?? key])) });
+// 3.63: every other feature that says «choose N of these» (scripts/jjk5e-picks.mjs).
+PICKS = connectPicks({ MODULE_ID, t, onHook, reportError, isActiveGM, baseName, characterLevel, shippedItem, updateItemAutomation, engineActors, before: () => ENERGY_TRAIT.waiting() });
 
 // 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
 connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });

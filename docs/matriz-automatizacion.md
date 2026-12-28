@@ -36,7 +36,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Black Bird Manipulation | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 9 | 5 | 0 | 2 | 0 | 2 | 1 | 1 |
 | Blazing Courage | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
-| Blood Manipulation | 7 | 19 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Blood Manipulation | 7 | 20 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Body Manipulation | 4 | 3 | 2 | 0 | 2 | 0 | 1 | 0 | 0 |
 | Boogie Woogie | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Centipede Shroud | 6 | 13 | 5 | 0 | 1 | 0 | 1 | 0 | 1 |
@@ -93,7 +93,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Regalia | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Retrograde | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Rot | 7 | 22 | 7 | 0 | 0 | 0 | 1 | 1 | 1 |
+| Rot | 7 | 23 | 7 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Seance | 6 | 10 | 5 | 0 | 1 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
@@ -108,7 +108,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ten Shadows | 7 | 33 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Tool Manipulation | 9 | 13 | 9 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Triple Core | 6 | 15 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Triple Core | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Vairocana | 7 | 11 | 4 | 1 | 2 | 0 | 2 | 0 | 1 |
 | Vengeful Spirit Manipulation | 6 | 11 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Voracity | 6 | 12 | 4 | 1 | 1 | 0 | 1 | 1 | 1 |

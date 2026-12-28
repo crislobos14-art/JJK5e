@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": true
+  },
+  "activities": {
+   "PickJZKmqY7omGss": {
+    "_id": "PickJZKmqY7omGss",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -35,9 +72,39 @@
      ]
     ]
    },
-   "rev": "d0f4ab8e15",
+   "rev": "448e336ca7",
    "automation": "automated",
-   "repeat": {}
+   "repeat": {},
+   "picks": {
+    "activity": "PickJZKmqY7omGss",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "move-burrow",
+      "fx": [
+       "KYvStfKawYP3EVUd"
+      ]
+     },
+     {
+      "id": "move-climb",
+      "fx": [
+       "eCssOLhpXeeHVn3w"
+      ]
+     },
+     {
+      "id": "move-swim",
+      "fx": [
+       "6Rrt8zOIzKr0VusR"
+      ]
+     }
+    ]
+   },
+   "automationNotes": "It asks for one speed each time you take it; another copy offers the ones you do not have."
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

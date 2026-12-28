@@ -60,6 +60,9 @@ test("max damage turns dice into their maximum and keeps flavor and bonuses", ()
   assert.equal(maximizeFormula("2d6 + 1d8[fire] + 3"), "12 + 8[fire] + 3");
   assert.equal(maximizeFormula("d12 + @mod"), "12 + @mod");
   assert.equal(maximizeFormula("4d6kh3"), "18");
+  // 3.63: a count in parenthesis is part of the dice.
+  assert.equal(maximizeFormula("(@prof)d6 + 2"), "(@prof) * 6 + 2");
+  assert.equal(maximizeFormula("2 * (@prof)d6[fire]"), "2 * (@prof) * 6[fire]");
 });
 
 test("only applied, active effects count", () => {

@@ -13,7 +13,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | 711787eb3abb |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 87320bd3c12b |
 | Blazing Courage | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | rise | 32a6ca16c062 |
-| Blood Manipulation | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | drops | 4174170154da |
+| Blood Manipulation | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 6 | drops | 6d9cf58381e1 |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | da0870ac3489 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | 4606dbff4bb0 |
 | Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | dcd7e0e08a34 |
@@ -27,7 +27,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 2b14153eecab |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
 | Cursed Transmutation | 5 | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 | 7 | sigil | 72b063addde6 |
-| Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | f460fe267b98 |
+| Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | 95e35e894bfb |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 5964dbbd7157 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 937121189b6b |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 1 | 3 | rise | baf91a498133 |
@@ -70,7 +70,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 482830b52a36 |
 | Retrograde | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 1 | vortex | e5730bed41c2 |
 | Rockstar | 5 | 9 | 0 | 1 | 2 | 0 | 0 | 6 | 0 | 3 | ring | e5e67fb50df5 |
-| Rot | 6 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 3 | drops | 9f6dd9697277 |
+| Rot | 6 | 20 | 0 | 1 | 0 | 0 | 0 | 19 | 0 | 3 | drops | 655a1bcaf600 |
 | Schrift X | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 0 | slash | d2941c19d665 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | bb986c1aad96 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 21afab118bb1 |
@@ -85,7 +85,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
 | Ten Shadows | 6 | 28 | 0 | 1 | 0 | 0 | 0 | 27 | 14 | 0 | smoke | f46fed3b4695 |
 | Tool Manipulation | 6 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 1696438ebe11 |
-| Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | 895cdc1102de |
+| Triple Core | 3 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | burst | c8e304435150 |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | e2dc094e4eac |
 | Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 183036a8a007 |
 | Voracity | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | vortex | a20c2b969465 |

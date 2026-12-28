@@ -25,14 +25,79 @@
   "armor": {
    "value": null
   },
-  "activities": {}
+  "activities": {
+   "PickUGc2qzjHbSEW": {
+    "_id": "PickUGc2qzjHbSEW",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
    "grade": "Varies",
-   "rev": "c252fb7cde",
+   "rev": "ce90a8f113",
    "automation": "automated",
-   "automationNotes": "Enable the effect of your tattoo's grade."
+   "automationNotes": "It asks for the grade of your tattoo when you gain it, and the sheet keeps only that Armor Class.",
+   "picks": {
+    "activity": "PickUGc2qzjHbSEW",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "tattoo-3",
+      "fx": [
+       "uGUfBmIpjE7QncY4"
+      ]
+     },
+     {
+      "id": "tattoo-2",
+      "fx": [
+       "r7v5ZYWZgaksYJVg"
+      ]
+     },
+     {
+      "id": "tattoo-1",
+      "fx": [
+       "Cnf4OfMcIiu8IElI"
+      ]
+     }
+    ]
+   }
   }
  },
  "_key": "!items!UGc2qzjHbSEWHzax",

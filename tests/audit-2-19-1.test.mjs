@@ -80,7 +80,8 @@ test("2.19.1 · compendium fixes: ids, flat DC, Lock In save, Raven's Eye, level
   const raven = tech.find((d) => d._id === "VRx1ByQ8bVhRmbdx");
   assert.equal(raven.effects[0].changes[0].value, "@flags.jjk5e.techTrackers.crows.value");
   const rot = tech.find((d) => d.name === "Rot Techniques");
-  assert.equal(rot.flags.jjk5e.activityLevel.WOgVDndEdLBWSmr6, 11);
+  // 3.63: V.6 gives Rot four techniques, and two more at 6th and 11th level, without saying which: the owner chooses.
+  assert.deepEqual(rot.flags.jjk5e.picks.count, [[1, 4], [6, 6], [11, 8]]);
   const vs = tech.find((d) => d.name === "Vengeful Spirit Manifestation");
   assert.equal(vs.flags.jjk5e.activityLevel["6a1PKvsLrgOQ3ntG"], 11);
   assert.equal(vs.system.activities["6a1PKvsLrgOQ3ntG"].visibility?.level?.min, undefined, "dnd5e would compare it with the spell level");

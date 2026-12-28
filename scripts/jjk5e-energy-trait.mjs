@@ -108,7 +108,6 @@ export function connectEnergyTrait(d) {
     if (names.length) ui.notifications.info(t("Follow.TraitWaits", { names: names.join(", ") }));
     return names;
   }
-  // After the update of the compendium items, which starts four seconds after loading.
-  Hooks.once("ready", () => setTimeout(quiet("energy trait", waiting), 9000));
-  return { choose, settle, waiting };
+  // jjk5e-picks.mjs calls it after loading, before its own.
+  return { choose, settle, waiting: quiet("energy trait", waiting) };
 }

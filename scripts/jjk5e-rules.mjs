@@ -212,6 +212,38 @@ export function reducedDamageDice(formula, tiers) {
   ) : formula;
 }
 
+/** Each group of dice of a formula through `change(count, faces, modifiers)`. The count is a number, or the whole
+ *  parenthesis in "(@prof + 10)d10"; `first` stops after the first group. Text in brackets is left alone. Pure. */
+export function changeDice(formula, change, first = false) {
+  const text = String(formula ?? "");
+  let result = "", start = 0;
+  for (const match of text.matchAll(/\[[^\]]*\]|(?<![\w@.])(\d*)d(\d+)((?:[a-z][a-z0-9<>=]*)?)/gi)) {
+    if (!match[2]) continue;
+    let open = match.index, count = Number(match[1] || 1);
+    if (!match[1] && text[open - 1] === ")") {
+      let depth = 0, at = open - 1;
+      do { depth += text[at] === ")" ? 1 : text[at] === "(" ? -1 : 0; at--; } while (depth && at >= start);
+      if (depth) continue;
+      // The name of a function goes with its parenthesis: "max(1, @mod)d6".
+      while (at >= start && /[\w.]/.test(text[at])) at--;
+      count = text.slice(at + 1, open); open = at + 1;
+    }
+    result += text.slice(start, open) + change(count, Number(match[2]), match[3] ?? "");
+    start = match.index + match[0].length;
+    if (first) break;
+  }
+  return result + text.slice(start);
+}
+
+/** Dice in a damage formula at their maximum (pure): "2d6 + 1d8[fire] + 3" → "12 + 8[fire] + 3"; "(@prof)d6" → "(@prof) * 6". */
+export function maximizeFormula(formula) {
+  return changeDice(formula, (count, faces, mods) => {
+    const keep = /k[h]?(\d+)/i.exec(mods);
+    if (typeof count !== "number") return `${keep ? `min(${count}, ${keep[1]})` : count} * ${faces}`;
+    return String((keep ? Math.min(count, Number(keep[1])) : count) * faces);
+  });
+}
+
 /** Amplify literal dice and Foundry's parenthesized scaling counts within one damage roll. */
 export function maximumDamageDice(formula) {
   if (typeof formula !== "string") return formula;

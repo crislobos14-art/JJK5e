@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": true
+  },
+  "activities": {
+   "PickYfzZkjTf5W8l": {
+    "_id": "PickYfzZkjTf5W8l",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -35,9 +72,39 @@
      ]
     ]
    },
-   "rev": "74955acb2f",
+   "rev": "9f4d724def",
    "automation": "automated",
-   "repeat": {}
+   "repeat": {},
+   "picks": {
+    "activity": "PickYfzZkjTf5W8l",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "better-climb",
+      "fx": [
+       "iaHKJKG6ERPUfh2S"
+      ]
+     },
+     {
+      "id": "better-swim",
+      "fx": [
+       "b4zpU4yTxkpUhw5T"
+      ]
+     },
+     {
+      "id": "better-burrow",
+      "fx": [
+       "uxI18rLmtOS1JwHQ"
+      ]
+     }
+    ]
+   },
+   "automationNotes": "It asks for one speed each time you take it; another copy offers the ones you do not have."
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",
