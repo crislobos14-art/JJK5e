@@ -538,7 +538,8 @@ export async function personalShikigamiData(actor, src, userId, name) {
 export async function customizeShikigami(actor) {
   actor = requireActor(actor);
   if (!actor) return;
-  const list = summonProfiles(actor);
+  // One row for each creature of a technique, however many activities bring it.
+  const list = summonProfiles(actor).filter((e, i, all) => all.findIndex((x) => x.item.id === e.item.id && x.prof.uuid === e.prof.uuid) === i);
   if (!list.length) return ui.notifications.warn(t("Shikigami.None"));
   const options = list.map((e, i) => `<option value="${i}">${esc(e.src?.name ?? e.prof.name ?? "?")}${e.personal ? " ✎" : ""} — ${esc(e.item.name)}</option>`).join("");
   const pick = await promptField(t("Shikigami.Title"), `<p>${t("Shikigami.Hint")}</p><select name="s" style="width:100%">${options}</select>`, "s");

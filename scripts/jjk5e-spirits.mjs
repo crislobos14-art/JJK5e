@@ -425,7 +425,6 @@ function spiritHTML(caster) {
       ${r.deployed
         ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Spirits.Unsummon")}" aria-label="${t("Spirits.Unsummon")}"><i class="fas fa-box-archive"></i></button>`
         : `<button type="button" data-action="deploy" data-id="${r.id}" ${r.ready && canvas?.scene ? "" : "disabled"} title="${t("Spirits.Summon")}" aria-label="${t("Spirits.Summon")}"><i class="fas fa-person-walking-arrow-right"></i></button>`}
-      ${r.spare ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
       <button type="button" data-action="release" data-id="${r.id}" title="${t("Spirits.Release")}" aria-label="${t("Spirits.Release")}"><i class="fas fa-skull"></i></button>
     </li>`;
   }).join("");

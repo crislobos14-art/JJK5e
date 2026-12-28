@@ -61,9 +61,10 @@ test("3.24.2 · Perfect Form: golpe desarmado con FUE en sus tres etapas", async
 test("3.24.2 · las alas de Alteration suman +2 a la CA a 15 pies de altura o más (4,5 m)", async () => {
   const fs = await import("node:fs");
   const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+  const { heightFeet } = await import("../scripts/jjk5e-base.mjs"), metres = (elevation) => ({ elevation, parent: { grid: { units: "m", distance: 1.5 } } });
   const body = src.slice(src.indexOf("function wingsAloft("), src.indexOf("async function syncWingsAC("));
   const wingsAloft = new Function(`${body}; return wingsAloft;`)();
-  assert.deepEqual([wingsAloft(0), wingsAloft(10), wingsAloft(15), wingsAloft(30), wingsAloft(4, "m"), wingsAloft(4.5, "m")], [false, false, true, true, false, true]);
+  assert.deepEqual([wingsAloft(0), wingsAloft(10), wingsAloft(15), wingsAloft(30), wingsAloft(heightFeet(metres(4))), wingsAloft(heightFeet(metres(4.5)))], [false, false, true, true, false, true]);
   assert.match(src, /changes: \[\{ key: "system\.attributes\.ac\.bonus", mode: 2, value: "\+2" \}\]/);
   assert.match(src, /Hooks\.on\("updateToken", \(token, changes\) => \{ if \("elevation" in \(changes \?\? \{\}\) && token\.actor\) syncWingsAC\(token\.actor\); \}\);/);
 });

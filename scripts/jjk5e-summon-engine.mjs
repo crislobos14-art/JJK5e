@@ -157,7 +157,7 @@ export function totalityPlan(base, donor) {
   }
   const speedFeet = (profile, key) => {
     const value = n0(profile.speeds?.[key]);
-    return profile.speeds?.units === "m" ? value / 0.3048 : value;
+    return profile.speeds?.units === "m" ? value * 10 / 3 : value;
   };
   const speeds = Object.fromEntries(MOVEMENT_TYPES.map(key => [key, Math.round(100 * (speedFeet(base, key) + speedFeet(donor, key))) / 100]));
   return { abilities, speeds, ac: Math.max(base.ac, donor.ac), hp: base.hp + donor.hp,

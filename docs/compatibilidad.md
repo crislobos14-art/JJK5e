@@ -75,6 +75,10 @@ Versiones publicadas el 27-12-2026. La última fila son los que no han publicado
 | Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
 | Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
 
+## Migrar a 3.60.4
+
+Recarga con F5. Los pasos son los de la 3.60.2; ninguna ficha necesita nada más. En mapas en metros, algunas reglas alcanzan menos casillas que antes: ahora son las del manual.
+
 ## Migrar a 3.60.3
 
 Recarga con F5. Los pasos son los de la 3.60.2; ninguna ficha necesita nada más.

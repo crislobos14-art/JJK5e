@@ -2,7 +2,7 @@
  * JJK5e — geometry of templates, domains, curtains and clones on the scene.
  * Moved out of jjk5e.js in 3.28 without changes.
  */
-import { DOMAIN_PROFILE_CONDITIONS, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_TYPES, MODULE_ID, baseName, clamp, sourceItemId } from "./jjk5e-base.mjs";
+import { inFeet, DOMAIN_PROFILE_CONDITIONS, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_TYPES, MODULE_ID, baseName, clamp, sourceItemId } from "./jjk5e-base.mjs";
 import { readBarrierRegistry } from "./jjk5e-barrier-engine.mjs";
 
 // Read-only diagnostic: overlapping effects may be intentional. Never remove them.
@@ -140,7 +140,7 @@ export function tokenPoint(doc, at = {}) {
   const scene = doc?.parent;
   const size = Number(scene?.grid?.size) || 100;
   const x = Number(at.x ?? doc?.x) || 0, y = Number(at.y ?? doc?.y) || 0;
-  return { x: x + ((Number(doc?.width) || 1) * size) / 2, y: y + ((Number(doc?.height) || 1) * size) / 2, z: Number(at.elevation ?? doc?.elevation) || 0 };
+  return { x: x + ((Number(doc?.width) || 1) * size) / 2, y: y + ((Number(doc?.height) || 1) * size) / 2, z: inFeet(Number(at.elevation ?? doc?.elevation) || 0, scene) };
 }
 
 /** Curtain access presets: sealed (V.6 default: only the caster crosses), allies (same disposition), open. */

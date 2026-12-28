@@ -7,6 +7,7 @@
 import { askInk, inkGroup, inkStepper, inkTable } from "./jjk5e-ink-forms.mjs";
 import { activeBarriers, barrierContains, readBarrierRegistry } from "./jjk5e-barrier-engine.mjs";
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
+import { heightFeet } from "./jjk5e-base.mjs";
 
 export const SHIKIGAMI = ["Divine Dogs", "Gama", "Nue", "Great Serpent", "Rabbit Escape", "Mourn Tiger", "Max Elephant", "Round Deer", "Piercing Ox", "Divine General Mahoraga"];
 const plainName = (name) => String(name ?? "").trim().toLowerCase().replace("mourning tiger", "mourn tiger").replace(/^mahoraga/, "divine general mahoraga").replace(/^divine dog\b(?!s).*/, "divine dogs");
@@ -74,7 +75,7 @@ export function connectShadowRealm(d) {
 
   /* ---- the creature trapped in a shadow ---- */
   const trapOf = (item) => flags(item).shadowTrap ?? null;
-  const inVeil = (token) => { const scene = token.parent, c = tokenCenter(token); return activeBarriers(readBarrierRegistry(scene, ID)).some((b) => b.kind === "curtain" && barrierContains(b, { x: c.x, y: c.y, z: Number(token.elevation) || 0 }, ftToPx(scene, 1))); };
+  const inVeil = (token) => { const scene = token.parent, c = tokenCenter(token); return activeBarriers(readBarrierRegistry(scene, ID)).some((b) => b.kind === "curtain" && barrierContains(b, { x: c.x, y: c.y, z: heightFeet(token) }, ftToPx(scene, 1))); };
   /** Complete darkness: magical darkness, or a dark scene without a light that reaches the place. */
   const inDark = (token) => {
     if (canvas?.scene?.id !== token.parent?.id || !canvas?.effects) return false;

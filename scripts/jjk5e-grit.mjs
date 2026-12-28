@@ -9,6 +9,7 @@
  * On an actor: coup { target, at }, hunted (when somebody with Sorcerer Hunter hurt it).
  */
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
+import { heightFeet } from "./jjk5e-base.mjs";
 const GRIT_BPS = new Set(["bludgeoning", "piercing", "slashing"]);
 /** «Each time you use this feature after the first, the DC increases by 5». Pure. */
 export const lockInDC = (used) => 10 + 5 * Math.max(0, used);
@@ -158,7 +159,7 @@ export function connectGrit(d) {
   Hooks.on("dnd5e.preRollConcentrationV2", quiet("sorcerer hunter", (config) => { if (flags(config?.subject).hunted === stamp()) config.disadvantage = true; }));
 
   /* ---- Insect Cloak: «you can treat the Swarm's hit points as temporary hit points for yourself» ---- */
-  const together = (a, b) => a && b && a.parent === b.parent && feetBetween(a, b) < 5 && Math.abs((Number(a.elevation) || 0) - (Number(b.elevation) || 0)) < 5 && a.x < b.x + b.width * a.parent.grid.size && b.x < a.x + a.width * a.parent.grid.size && a.y < b.y + b.height * a.parent.grid.size && b.y < a.y + a.height * a.parent.grid.size;
+  const together = (a, b) => a && b && a.parent === b.parent && feetBetween(a, b) < 5 && Math.abs(heightFeet(a) - heightFeet(b)) < 5 && a.x < b.x + b.width * a.parent.grid.size && b.x < a.x + a.width * a.parent.grid.size && a.y < b.y + b.height * a.parent.grid.size && b.y < a.y + a.height * a.parent.grid.size;
   const swarms = (actor) => { const me = docOf(actorToken(actor)); return d.summonTokens(actor).filter((tk) => /Swarm/.test(tk.name) && Number(tk.actor?.system?.attributes?.hp?.value) > 0 && together(me, tk)); };
   onHook("dnd5e.preUseActivity", (activity) => { if (activity?.id && flags(activity.item).insectCloak === activity.id && !swarms(actorOf(activity)).length) return refuse("Grit.NoSwarm"); }, { priority: -91, label: "insect cloak" });
   onHook("dnd5e.postUseActivity", async (activity) => {

@@ -29,14 +29,14 @@ export function chimeraPlan(base, donors, sum) {
     return [key, others.reduce((n, x) => n + half(x), top)];
   }));
   const own = sum(base, { ...donors[0], fallen: true }), alone = Object.fromEntries(Object.keys(own.speeds).map((key) => [key, pairs.reduce((n, x) => n + x.speeds[key], 0)]));
-  const feet = (key) => { const v = Number(base.speeds?.[key]) || 0; return base.speeds?.units === "m" ? v / 0.3048 : v; };
+  const feet = (key) => { const v = Number(base.speeds?.[key]) || 0; return base.speeds?.units === "m" ? v * 10 / 3 : v; };
   return { abilities, hp: all.reduce((n, x) => n + x.hp, 0), ac: Math.max(...all.map((x) => x.ac)), cost: rest("ce", (x) => x / 2), cr: rest("cr", (x) => Math.ceil(x / 2)),
     speeds: Object.fromEntries(Object.entries(alone).map(([key, value]) => [key, Math.round(100 * (value - (pairs.length - 1) * feet(key))) / 100])),
     sizes: [...new Set(pairs.flatMap((x) => x.sizes))] };
 }
 /** What Embodiment takes from a shikigami: speeds that go up and one ability score. Pure. */
 export function embodyChanges(movement, ability, score) {
-  const speeds = movement?.speeds && typeof movement.speeds === "object" ? movement.speeds : movement ?? {}, k = movement?.units === "m" ? 1 / 0.3048 : 1;
+  const speeds = movement?.speeds && typeof movement.speeds === "object" ? movement.speeds : movement ?? {}, k = movement?.units === "m" ? 10 / 3 : 1;
   return [...["walk", "burrow", "climb", "fly", "swim"].filter((key) => Number(speeds[key]) > 0).map((key) => ({ key: `system.attributes.movement.${key}`, mode: 4, value: String(Math.round(Number(speeds[key]) * k)), priority: 20 })),
     ...(ability && Number.isFinite(Number(score)) ? [{ key: `system.abilities.${ability}.value`, mode: 5, value: String(score), priority: 20 }] : [])];
 }

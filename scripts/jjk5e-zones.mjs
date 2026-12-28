@@ -14,7 +14,7 @@
  *   endsIncapacitated true it ends when its bearer cannot act
  *   slowFall 60            its bearer comes down that many feet at the end of each of its turns
  */
-import { isCopy, isProp, turnStep } from "./jjk5e-base.mjs";
+import { feetPerUnit, heightFeet, isCopy, isProp, turnStep } from "./jjk5e-base.mjs";
 import { insideArea } from "./jjk5e-places.mjs";
 import { highest, lineOf } from "./jjk5e-space-light.mjs";
 
@@ -86,7 +86,7 @@ export function connectZones(d) {
   const reached = (zone, token) => {
     const mine = zone.caster.uuid === token.actor?.uuid, side = Number(docOf(actorToken(zone.caster))?.disposition);
     return !mine && !isProp(token) && !isCopy(token) && Number(token.actor?.system?.attributes?.hp?.value) > 0 && !(zone.rule.who === "foes" && Number(token.disposition) === side) && !(zone.rule.ground && Number(token.elevation) > 0)
-      && !(zone.rule.high && (Number(token.elevation) < zone.rule.high[0] || Number(token.elevation) > zone.rule.high[1]));
+      && !(zone.rule.high && (heightFeet(token) < zone.rule.high[0] || heightFeet(token) > zone.rule.high[1]));
   };
   const within = (area, token, at = token) => { const scene = token.parent, size = Number(scene.grid?.size) || 100, raw = area.toObject?.() ?? area, px = ftToPx(scene, 1); return filledSquares({ x: at.x, y: at.y, width: token.width, height: token.height }, size).some((p) => insideArea(raw, p, px)); };
   const SPOT = new Map(), remember = (doc) => { if (doc?.uuid) SPOT.set(doc.uuid, { x: doc.x, y: doc.y }); };
@@ -165,7 +165,7 @@ export function connectZones(d) {
   onHook("updateCombat", async (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
     const step = turnStep(combat), token = docOf(step.before?.token), rate = token?.actor && Math.max(0, ...[...token.actor.effects].filter((e) => liveWard(e)).map((e) => Number(flags(e).slowFall) || 0));
-    if (rate > 0 && Number(token.elevation) > 0) await token.update({ elevation: Math.max(0, Number(token.elevation) - rate * (/^m/i.test(token.parent?.grid?.units ?? "") ? 0.3048 : 1)) });
+    if (rate > 0 && Number(token.elevation) > 0) await token.update({ elevation: Math.max(0, Number(token.elevation) - rate / feetPerUnit(token.parent)) });
   });
 
   /* ---- objects and structures ---- */

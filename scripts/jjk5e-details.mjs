@@ -26,7 +26,7 @@
  * Change keys that the module adds up itself: flags.jjk5e.fx.techniqueBonus, .extraDice, .tempCE, .extraCE.
  * On an actor: ceTemp { [key]: { n, spent } }.
  */
-import { isCopy, turnStep } from "./jjk5e-base.mjs";
+import { inFeet, isCopy, turnStep } from "./jjk5e-base.mjs";
 const KEY = "flags.jjk5e.fx.";
 /** Statuses that also leave a creature incapacitated. */
 const DOWN = { incapacitated: ["incapacitated", "stunned", "paralyzed", "petrified", "unconscious"] };
@@ -221,9 +221,9 @@ export function connectDetails(d) {
   const remember = (doc) => { if (doc?.uuid) SPOT.set(doc.uuid, { x: doc.x, y: doc.y, elevation: doc.elevation, width: doc.width, height: doc.height, parent: doc.parent, actor: doc.actor }); };
   /** Feet from a token to a place where another one stood. */
   const feetFrom = (a, b) => {
-    const size = Number(a.parent?.grid?.size) || 100, scale = Number(a.parent?.grid?.distance) || 5, mid = (t, axis, side) => t[axis] + (Number(t[side]) || 1) * size / 2;
-    const extra = ((Math.max(Number(a.width) || 1, Number(a.height) || 1) - 1) + (Math.max(Number(b.width) || 1, Number(b.height) || 1) - 1)) / 2, unit = /^m/i.test(a.parent?.grid?.units ?? "") ? 0.3048 : 1;
-    return Math.max(0, Math.max(Math.abs(mid(a, "x", "width") - mid(b, "x", "width")), Math.abs(mid(a, "y", "height") - mid(b, "y", "height"))) / size - extra) * scale / unit;
+    const size = Number(a.parent?.grid?.size) || 100, scale = inFeet(Number(a.parent?.grid?.distance) || 5, a.parent), mid = (t, axis, side) => t[axis] + (Number(t[side]) || 1) * size / 2;
+    const extra = ((Math.max(Number(a.width) || 1, Number(a.height) || 1) - 1) + (Math.max(Number(b.width) || 1, Number(b.height) || 1) - 1)) / 2;
+    return Math.max(0, Math.max(Math.abs(mid(a, "x", "width") - mid(b, "x", "width")), Math.abs(mid(a, "y", "height") - mid(b, "y", "height"))) / size - extra) * scale;
   };
   const auras = (token, when) => live(token.actor, (f) => f.aura && [f.aura.when].flat().includes(when));
   const reach = (rule, effect) => rule.feet + (rule.step ? rule.step * Math.max(0, stepsOf(effect) - 1) : 0);
