@@ -149,10 +149,14 @@ Chimera Agito). The import also copies them to the world (folder *JJK 5e V.6*). 
 *Trial* and *Totality* have one summon activity per shikigami: casting it spends its CE cost and places the token with AC
 and hit points scaled by your proficiency bonus. Players without permission to create tokens get them placed by the GM.
 
-The same compendium has the other creatures the manual gives a stat block to: Moon and Sun Dregs, Fangs and Heads of Orochi,
+The same compendium has the other creatures the manual gives a stat block to: Ryu, Ember Insects, Polymorphic Soul Isomer, the
+Yamata no Orochi of Ama ga Fuchi, Moon and Sun Dregs, Fangs and Heads of Orochi,
 Yamata no Orochi, the Shikigami User companion, insect swarms and the Ootheca, the Cursed Centipede, Minor and Major Star
 Shikigami, foxes and Inari, ink wolves and crows, cursed crows and the four cursed puppets. Their technique or feat has a
 summon activity that spends the CE, places the tokens and gives them your proficiency bonus, hit points and save DC.
+
+The **JJK 5e: Bestiary (Creeps and Curses)** compendium has the 22 curses and enemies of Creeps and Curses. Only the GM sees it.
+Their cursed energy is spent by itself when an action of theirs has a price.
 
 ## Level up
 
@@ -289,7 +293,7 @@ Replaced: activities, effects, description and JJK flags.
   each short rest; *Lock In*, *Sharp Eyes*, *Unerring Blows* have their rolls / uses.
 
 **Equipment**
-- The full Creeps and Curses cursed tool compendium (76 tools by grade): weapons with their base stats and +bonus,
+- The full Creeps and Curses cursed tool compendium (79 tools by grade): weapons with their base stats and +bonus,
   potions that heal and are consumed, wearable items as equipment, activities and CE costs from their text.
 
 **Combat extras**
@@ -519,7 +523,7 @@ Version 3.57.2 gives every treatment of Reverse Cursed Technique the same action
 
 Version 3.58 renews the effect of a feature that is used again instead of adding a second one with Midi-QOL, offers one more reaction, and adds live tests for the combat engine.
 
-Version 3.61 automates more uses that ended at the table: Requiem of Retrograde, Deconstruction, the cursed corpse workshop and Cursed Lover, among others. Version 3.60.4 measures every rule in feet on maps in metres and brings back a summoned creature that was deleted. Version 3.60.3 corrects the AC of the wings of Alteration. Version 3.60.2 also updates the melee weapons of old sheets. Version 3.60.1 was read against the newest versions of the table's modules and lets a caster with a copy of Multilevel Tokens open its domain. Version 3.60 follows the order of the stars of Love Rendezvous, reverses pseudo-domains with Star Guardian, turns you into a devoured creature, shapes the companion of a Shikigami User, and plays the Jackpots of Joint Bankruptcy. Version 3.59 puts what a feature makes on the map as a token with its own armor class and hit points, and gives a result to the uses that only left a mark: escapes, mounts, sundered items, orbs and backup bodies.
+Version 3.62 adds the 22 creatures of Creeps and Curses, the summons that the manuals print as pictures (Ryu, Ember Insects, Polymorphic Soul Isomer and the Orochi of Ama ga Fuchi), three cursed tools and a picture of your own for your domain. Version 3.61 automates more uses that ended at the table: Requiem of Retrograde, Deconstruction, the cursed corpse workshop and Cursed Lover, among others. Version 3.60.4 measures every rule in feet on maps in metres and brings back a summoned creature that was deleted. Version 3.60.3 corrects the AC of the wings of Alteration. Version 3.60.2 also updates the melee weapons of old sheets. Version 3.60.1 was read against the newest versions of the table's modules and lets a caster with a copy of Multilevel Tokens open its domain. Version 3.60 follows the order of the stars of Love Rendezvous, reverses pseudo-domains with Star Guardian, turns you into a devoured creature, shapes the companion of a Shikigami User, and plays the Jackpots of Joint Bankruptcy. Version 3.59 puts what a feature makes on the map as a token with its own armor class and hit points, and gives a result to the uses that only left a mark: escapes, mounts, sundered items, orbs and backup bodies.
 
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 

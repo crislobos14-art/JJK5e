@@ -3,7 +3,7 @@
  "name": "CyC: Cursed Tools (3rd Grade)",
  "img": "modules/jjk5e/icons/items/cyc-cursed-tools-3rd-grade.svg",
  "description": "<p>Draw a random cursed tool from the 3rd Grade section of the supplement.</p>",
- "formula": "1d30",
+ "formula": "1d31",
  "replacement": true,
  "displayRoll": true,
  "results": [
@@ -486,6 +486,22 @@
    "drawn": false,
    "flags": {},
    "_key": "!tables.results!CyCToolRollTbl03.iVSTDndkLUGGJOwi"
+  },
+  {
+   "_id": "yf5sGIXskrtuzioY",
+   "type": "document",
+   "name": "Rumelian Blade",
+   "img": "modules/jjk5e/icons/items/rumelian-blade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.yf5sGIXskrtuzioY",
+   "weight": 1,
+   "range": [
+    31,
+    31
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.yf5sGIXskrtuzioY"
   }
  ],
  "flags": {},

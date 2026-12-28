@@ -1,0 +1,590 @@
+{
+ "_id": "FNTeY4FTvNKfv666",
+ "name": "Bag Eye Curse",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/bag-eye-curse.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 5,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 13,
+    "proficient": 0
+   },
+   "con": {
+    "value": 11,
+    "proficient": 0
+   },
+   "int": {
+    "value": 2,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 11,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 5,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 11
+   },
+   "hp": {
+    "value": 5,
+    "max": 5,
+    "formula": "2d4"
+   },
+   "movement": {
+    "walk": 25,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 60
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0,
+   "alignment": "Neutral Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Bag Eye Curse</em> — Imaginary Cursed Spirit, ungraded. Risk: low to none.</p>"
+   }
+  },
+  "traits": {
+   "size": "tiny",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [
+     "radiant"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "ste": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "bRshhYPtNHFag0zN",
+   "name": "Curse of Restlessness",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/bag-eye-curse.svg",
+   "system": {
+    "description": {
+     "value": "<p>When it curses a non-sorcerer, the target makes a DC 10 Constitution save or gains no benefit from a long rest. A creature gains 1 level of exhaustion at most this way, and only one creature can be cursed at a time. While it curses a creature, the curse gains 3 temporary hit points each day (6 at most).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "e8m8FFWqVMISKSIw": {
+      "_id": "e8m8FFWqVMISKSIw",
+      "type": "save",
+      "name": "Curse a non-sorcerer: CON save or no benefit from the long rest",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "hM6LX4nlnOug10Xt",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "con"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "10"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     },
+     "TNy2vqAyWPexMwIC": {
+      "_id": "TNy2vqAyWPexMwIC",
+      "type": "heal",
+      "name": "A day cursing a creature: 3 temporary hit points",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "temphp"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "3"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [
+    {
+     "_id": "hM6LX4nlnOug10Xt",
+     "name": "Curse of Restlessness: the next long rest gives nothing",
+     "img": "modules/jjk5e/icons/tokens/bag-eye-curse.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!FNTeY4FTvNKfv666.bRshhYPtNHFag0zN.hM6LX4nlnOug10Xt"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 100,
+   "_key": "!actors.items!FNTeY4FTvNKfv666.bRshhYPtNHFag0zN"
+  },
+  {
+   "_id": "OcBTbpYTG7J4OA35",
+   "name": "Cut",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/bag-eye-curse.svg",
+   "system": {
+    "description": {
+     "value": "<p>One target: 1 slashing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "Vee5moLfSrk98sbd": {
+      "_id": "Vee5moLfSrk98sbd",
+      "type": "attack",
+      "name": "Cut",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "slashing"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "1"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 3
+    }
+   },
+   "sort": 200,
+   "_key": "!actors.items!FNTeY4FTvNKfv666.OcBTbpYTG7J4OA35"
+  },
+  {
+   "_id": "mVvjxt2pOoE0KzH9",
+   "name": "Incorporeal",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/bag-eye-curse.svg",
+   "system": {
+    "description": {
+     "value": "<p>It moves through creatures and objects without cursed energy as if they were difficult terrain. It takes 1d10 force damage if it ends its turn inside an object.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "uprjPoU4PPEcNncU": {
+      "_id": "uprjPoU4PPEcNncU",
+      "type": "damage",
+      "name": "Ended its turn inside an object: 1d10 force",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "",
+         "types": [
+          "force"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 300,
+   "_key": "!actors.items!FNTeY4FTvNKfv666.mVvjxt2pOoE0KzH9"
+  },
+  {
+   "_id": "yJjyNMTf3jjHsZxO",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/bag-eye-curse.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 400,
+   "_key": "!actors.items!FNTeY4FTvNKfv666.yJjyNMTf3jjHsZxO"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Bag Eye Curse",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 0.5,
+  "height": 0.5,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/bag-eye-curse.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "4",
+    "kind": "imaginary",
+    "cr": 0
+   }
+  }
+ },
+ "folder": "y6CHMfDYjrO1VYUJ",
+ "sort": 200,
+ "_key": "!actors!FNTeY4FTvNKfv666"
+}

@@ -98,10 +98,23 @@
      "parts": [
       {
        "number": 4,
-       "denomination": 10,
-       "bonus": "",
+       "denomination": 6,
+       "bonus": "12",
        "types": [
         "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      },
+      {
+       "number": 6,
+       "denomination": 6,
+       "bonus": "",
+       "types": [
+        "poison"
        ],
        "custom": {
         "enabled": false,
@@ -111,6 +124,76 @@
       }
      ]
     }
+   },
+   "DIFqtH1NGSpz8Lgi": {
+    "_id": "DIFqtH1NGSpz8Lgi",
+    "type": "summon",
+    "name": "Initiative 20: Yamata no Orochi forms",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "175",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "IxHXMYDKymJ8f8su",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Yamata no Orochi",
+      "types": [],
+      "uuid": "Actor.QEYp11srpdgjgKd5"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -172,16 +255,31 @@
    },
    "domainActivity": "cPbKSWALLWbfQa6a",
    "spellFrom": "feat",
-   "automationNotes": "At initiative 20 the card rolls a d8 and asks for up to that many creatures: each one suffers a bite of Yamata no Orochi.",
+   "automationNotes": "At initiative 20, one use places the Yamata no Orochi of the manual, which takes no actions and leaves with the domain. The other rolls a d8 and asks for up to that many creatures: each one suffers its bite, 4d6 + 12 piercing and 6d6 poison.",
    "automation": "automated",
-   "rev": "c36aa67d29",
+   "rev": "59f8f920da",
    "domainSign": true,
    "domainPulse": {
     "ewxv9sb7AId0jioz": {
      "who": "choice",
      "max": "1d8"
+    },
+    "DIFqtH1NGSpz8Lgi": {
+     "who": "self"
     }
-   }
+   },
+   "summons": {
+    "DIFqtH1NGSpz8Lgi": {
+     "name": "Yamata no Orochi",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "DIFqtH1NGSpz8Lgi": {
+     "limit": 1
+    }
+   },
+   "summonEndsWithDomain": true
   }
  },
  "folder": "DMcMPNJMAkcTYNF8",

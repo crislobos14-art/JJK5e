@@ -323,6 +323,18 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     actor.prepare();
     return actor;
   }
+  // World creatures: `keepId` keeps the id of the source, as in Foundry; two documents cannot share one.
+  Actor.createDocuments = async (list = [], { keepId = false, ...options } = {}) => (options.pack ? game.packs.get(options.pack).put(list, { keepId }) : list.map((data) => {
+    if (keepId && game.actors.get(data._id)) throw new Error(`An Actor with the id ${data._id} already exists`);
+    const actor = env.addActor({ ...structuredClone(data), _id: keepId ? data._id : ctx.foundry.utils.randomID(), folder: game.folders.get(data.folder) ?? null });
+    env.Hooks.callAll("createActor", actor, options, game.user.id);
+    return actor;
+  }));
+  /** An actor gives its token whether or not a canvas is open. */
+  Actor.prototype.getTokenDocument = async function (extra = {}) {
+    const proto = structuredClone(this.prototypeToken ?? {});
+    return { toObject: () => ctx.foundry.utils.mergeObject({ ...proto, name: proto.name ?? this.name, actorId: this.id }, structuredClone(extra)) };
+  };
   function openCanvas() {
     const fromUuidBase = ctx.fromUuid, fromUuidSyncBase = ctx.fromUuidSync;
     // As Foundry: the areas of a scene answer by their uuid too.
@@ -337,17 +349,6 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       const actor = env.addActor({ ...data, ...updates, _id: ctx.foundry.utils.randomID(), folder: game.folders.get(updates.folder) ?? null });
       env.Hooks.callAll("createActor", actor, {}, game.user.id);
       return actor;
-    };
-    // World creatures: `keepId` keeps the id of the source, as in Foundry; two documents cannot share one.
-    Actor.createDocuments = async (list = [], { keepId = false, ...options } = {}) => (options.pack ? game.packs.get(options.pack).put(list, { keepId }) : list.map((data) => {
-      if (keepId && game.actors.get(data._id)) throw new Error(`An Actor with the id ${data._id} already exists`);
-      const actor = env.addActor({ ...structuredClone(data), _id: keepId ? data._id : ctx.foundry.utils.randomID(), folder: game.folders.get(data.folder) ?? null });
-      env.Hooks.callAll("createActor", actor, options, game.user.id);
-      return actor;
-    }));
-    Actor.prototype.getTokenDocument = async function (extra = {}) {
-      const proto = structuredClone(this.prototypeToken ?? {});
-      return { toObject: () => ctx.foundry.utils.mergeObject({ ...proto, name: proto.name ?? this.name, actorId: this.id }, structuredClone(extra)) };
     };
     const createOther = scene.createEmbeddedDocuments, deleteOther = scene.deleteEmbeddedDocuments;
     scene.createEmbeddedDocuments = async (type, list = [], options = {}) => {

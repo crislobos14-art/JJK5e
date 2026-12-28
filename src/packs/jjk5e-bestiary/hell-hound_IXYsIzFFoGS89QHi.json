@@ -1,0 +1,939 @@
+{
+ "_id": "IXYsIzFFoGS89QHi",
+ "name": "Hell Hound",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 21,
+    "proficient": 1
+   },
+   "dex": {
+    "value": 16,
+    "proficient": 1
+   },
+   "con": {
+    "value": 20,
+    "proficient": 0
+   },
+   "int": {
+    "value": 8,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 18,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 9,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 15
+   },
+   "hp": {
+    "value": 126,
+    "max": 126,
+    "formula": "12d10 + 60"
+   },
+   "movement": {
+    "walk": 50,
+    "climb": 50,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "darkvision": 120
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 6,
+   "alignment": "Chaotic Evil",
+   "type": {
+    "value": "undead",
+    "subtype": "Cursed Spirit",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Hell Hound</em> — Imaginary Cursed Spirit, Grade 2. Risk: mid.</p>"
+   }
+  },
+  "traits": {
+   "size": "lg",
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "ath": {
+    "value": 1
+   },
+   "itm": {
+    "value": 1
+   },
+   "prc": {
+    "value": 1
+   },
+   "ste": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "mkrJ6LZOEjMi1mkd",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Hell Hound has 21 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "21",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "sort": 100,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.mkrJ6LZOEjMi1mkd"
+  },
+  {
+   "_id": "c8Y4FE4evV03QOa1",
+   "name": "Keen Hearing and Smell",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>It has advantage on Wisdom (Perception) checks that rely on hearing or smell.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.c8Y4FE4evV03QOa1"
+  },
+  {
+   "_id": "3eogeyDZc6KQAzeT",
+   "name": "Cursed Energy Scent",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>It has advantage on Wisdom (Perception) checks to detect cursed energy within 1 mile.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 300,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.3eogeyDZc6KQAzeT"
+  },
+  {
+   "_id": "w7zrZestds7XCYGW",
+   "name": "Multiattack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>It makes one bite attack and one claw attack.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "cNaATDuaNrfoOUvz": {
+      "_id": "cNaATDuaNrfoOUvz",
+      "type": "utility",
+      "name": "Multiattack (bite and claw)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 400,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.w7zrZestds7XCYGW"
+  },
+  {
+   "_id": "4w3Y87uo4TwT9cTQ",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>1d8 + 5 piercing damage and 1d8 necrotic damage. A creature makes a DC 16 Strength save or falls prone.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "dHF4lxIvPjIaCO34": {
+      "_id": "dHF4lxIvPjIaCO34",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 8,
+         "bonus": "5",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 1,
+         "denomination": 8,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "fdU7SMwCWl0Wxd6o"
+     },
+     "fdU7SMwCWl0Wxd6o": {
+      "_id": "fdU7SMwCWl0Wxd6o",
+      "type": "save",
+      "name": "STR save or prone",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "ppjiOrf22RD91hjp",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "16"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [
+    {
+     "_id": "ppjiOrf22RD91hjp",
+     "name": "Prone (Bite)",
+     "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!IXYsIzFFoGS89QHi.4w3Y87uo4TwT9cTQ.ppjiOrf22RD91hjp"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 8
+    }
+   },
+   "sort": 500,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.4w3Y87uo4TwT9cTQ"
+  },
+  {
+   "_id": "WFbHoUKIqNQD6Tc7",
+   "name": "Claw",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>2d4 + 5 slashing damage and 1d8 necrotic damage. On a hit it can spend up to 4 cursed energy: the target is pushed 5 ft for each one, and takes 1d6 bludgeoning damage if it hits a creature or a solid object.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "qbCS6eLKvy20cHMo": {
+      "_id": "qbCS6eLKvy20cHMo",
+      "type": "attack",
+      "name": "Claw",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 4,
+         "bonus": "5",
+         "types": [
+          "slashing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 1,
+         "denomination": 8,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     },
+     "BrN8deYfATfSjfO2": {
+      "_id": "BrN8deYfATfSjfO2",
+      "type": "damage",
+      "name": "On a hit: push 5 ft per CE (1 to 4 CE), 1d6 if it hits something",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "4"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 8,
+     "ceCosts": {
+      "BrN8deYfATfSjfO2": 1
+     },
+     "ceSteps": {
+      "BrN8deYfATfSjfO2": 1
+     }
+    }
+   },
+   "sort": 600,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.WFbHoUKIqNQD6Tc7"
+  },
+  {
+   "_id": "4W5kas7FcYbNdl55",
+   "name": "Cursed Energy Affinity",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>Hell Hound can spend up to 4 cursed energy to regain 5 hit points per cursed energy spent as a bonus action.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {
+     "ju1QKBC3zWFLWHYf": {
+      "_id": "ju1QKBC3zWFLWHYf",
+      "type": "heal",
+      "name": "Regain 5 hit points per CE (1 to 4 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "4"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "5 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "ju1QKBC3zWFLWHYf": 1
+     },
+     "ceSteps": {
+      "ju1QKBC3zWFLWHYf": 1
+     }
+    }
+   },
+   "sort": 700,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.4W5kas7FcYbNdl55"
+  },
+  {
+   "_id": "6SwBZOIz5bwmT9Z1",
+   "name": "Invisibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/hell-hound.svg",
+   "system": {
+    "description": {
+     "value": "<p>It is made of cursed energy: creatures without cursed energy cannot see it. A creature in a life or death situation, at less than half its hit points, may gain the ability to see curses for a while or for good (GM).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Creeps and Curses V.3.1"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 800,
+   "_key": "!actors.items!IXYsIzFFoGS89QHi.6SwBZOIz5bwmT9Z1"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Hell Hound",
+  "actorLink": false,
+  "disposition": -1,
+  "width": 2,
+  "height": 2,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/hell-hound.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "curse": {
+    "grade": "2",
+    "kind": "imaginary",
+    "cr": 6
+   }
+  }
+ },
+ "folder": "KxlDabwYdMgKvWgw",
+ "sort": 1800,
+ "_key": "!actors!IXYsIzFFoGS89QHi"
+}

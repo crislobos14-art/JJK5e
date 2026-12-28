@@ -121,7 +121,7 @@ import { linkVowDesk, getVows, seedVowLedger, syncVowEffects, createVow, toggleV
 import { linkDomainField, DOMAIN_QUERY, canDirectDomain, requestDomainAuthority, domainActor, handleDomainAuthority, getDomain, refinementOf, squareFeet, feetToUnits, ftToPx, sceneDistance, tokenCenter, insideDomain, simpleDomainAt, SIMPLE_QUERY, simpleDomainIntercept, handleSimpleQuery, absorbSimpleDomain, endMovedSimpleDomain, claimFallingBlossomOffense, tokenLevelId, domainWard, antiDomainAt, activateDomainProtection, moveForcedSaves256, excludeDomainWardedTargets, sureHitBlocked, zoneVisibility, restyleDomainZones, domainZoneShape, fittedTemplateDistance, zoneFor278, sceneCasters278, restoreScene278, recoverScene278, installDomainObservers278, syncClashZones, setDomain, damageBarrier, guardBarrierMarker, barrierMarkerMeta, createBarrierMarker, ensureBarrierMarker, attackSelectedBarrier, darkCubeReinforcementCap, promptWeakHole, promptOutsideBlast, setMasteryActivations, domainActivationFor, syncDomainActivation, findWeakSpot, clashRounds, resolveOpeningV6, tickClashes, barrierlessHit, canRecoverBurnout, burnoutRecovery, checkEqualClash } from "./jjk5e-domain-field.mjs";
 import { linkDomainDesk, domainProfileTargets, recordDomainPulse, ownDomainSource, trueMutualLovePulse, postTrueMutualLovePulse, mutualLoveCastPlan, mutualLoveCastAllowed, castMutualLove, isZeroHourPulse, fireHeartPulseAllowed, postFireHeartPulse, applyFireHeartCard, zeroHourUseAllowed, zeroGravityMode, zeroGravityDisoriented, zeroGravityAllowsConcentration, zeroGravityUseAllowed, postZeroGravity, applyZeroGravityCard, theiaRollPenalty, tickRecurringChaos, resolveChaosUse, domainActivities, initiativePulse240, canUseDomainActivity, amberDomainTick, shadowTrapDomainAllowed, liveActor, refreshDomainApps, openDomainHUD } from "./jjk5e-domain-desk.mjs";
 import { linkManagers, breakthroughTotal, refreshBreakthroughManager, recordManualBreakthroughs, breakthroughView, repairBreakthroughs, openBreakthroughs, offerAwakenedUnderstanding, rollRCTAwakening, recordRCTDecision, regenRCTPools, BARRIER_QUERY, BARRIER_APPS, barrierFacts, barrierRequest, handleBarrierQuery, syncBarrierVows, expireBarriers, barrierIssues, repairBarriers, pureBarrierCurtainBase, barrierMoveCheck, BARRIER_LAST_POS, rawPos, rememberTokens, enforceBarrierMove, consumeBarrierPasses, activateBarrierFeature, weakBarrierBy, openBarriers, endDomainEnclosures } from "./jjk5e-managers.mjs";
-import { linkTransfigured, SOUL_FUSION, TRANSFIG_OFFERED, transfigOrigin, captureTransfiguration, resolveTransfiguration, TRANSFIG_WINDOW, noteTransfigCard, transfigKillEvidence, transfigHpDrop, midiTransfiguration, transfigCasterIds, transfigReserveOf, takeTransfigured, transfigCapOf, objectTransfigCost, objectTransfigure, applyObjectTransfig, undoObjectTransfig, techniqueUseNeedsGM, midiNeedsGMForArea, soulRepelTake, validFusionSelection269, soulFusionReady, ISOMER_ACTIVITY, spendSoulFusion, syncSoulsTracker, transfigureNow, ownsTransfigured, sweepIsomers, TRANSFIG_APP, openTransfigReserve } from "./jjk5e-transfigured.mjs";
+import { linkTransfigured, SOUL_FUSION, TRANSFIG_OFFERED, transfigOrigin, captureTransfiguration, resolveTransfiguration, TRANSFIG_WINDOW, noteTransfigCard, transfigKillEvidence, transfigHpDrop, midiTransfiguration, transfigCasterIds, transfigReserveOf, takeTransfigured, transfigCapOf, isomerSheet, objectTransfigCost, objectTransfigure, applyObjectTransfig, undoObjectTransfig, techniqueUseNeedsGM, midiNeedsGMForArea, soulRepelTake, validFusionSelection269, soulFusionReady, ISOMER_ACTIVITY, spendSoulFusion, syncSoulsTracker, transfigureNow, ownsTransfigured, sweepIsomers, TRANSFIG_APP, openTransfigReserve } from "./jjk5e-transfigured.mjs";
 import { linkShadowsTrials, findCursedSpirit, cursedUponDeath, weeklyMadnessSave, toughTrial, isTenShadowsRitual, gardenSummonFree, promptGardenCopies, placeGardenCopies, summonPresent277, tenShadowsCapacityReason, eligibleSummons, prepareTrialChoice, tenShadowsTrialAllowed, prepareTenShadowsRitualToken, shikigamiFusionProfiles, abyssAvailable, shadowTargets, shadowTargetKey, mortalityCritical, shadowAttackPlan, shadowOutcomeV6, settleShadow, applyShadowResult, promptAbyssFusion, postAbyssPlan, createAbyssDraft, registerAbyssTokens, promptTotalityPlan, createTotalityDraft, prepareSummonDispelling, dispellingTarget, postSummonDispelling, dispellingResolved, rollSummonDispelling, recallBlocked, recordFallenShikigami, prepareTrial277, trialActivity, AMBER_BEAM, AMBER_EXTRA, electricEnergySpent, amberUseAllowed, advanceAmber, captureAmberSuppression, loseAmberSuppression, amberActivity } from "./jjk5e-shadows-trials.mjs";
 import { linkClashOffer, deciders, reactionWindow, settleReactionWindow, offerDomainClash, promptDomainClash, reactDomainClash, rivalDomainFor } from "./jjk5e-clash-offer.mjs";
 import { linkContentTables, inkTables, disconnectInkTables, keyboardActions, TABLE_VIEWS, fitTables, fitTablesIn, disconnectTables275, applyTableView, bindNativeWorkflow } from "./jjk5e-content-tables.mjs";
@@ -492,7 +492,7 @@ async function importWorldCopies(only = null, ids = null) {
   }
 }
 
-const SHIKIGAMI_AUTOMATION = 328;
+const SHIKIGAMI_AUTOMATION = 362;
 /**
  * Bring the traits of a shikigami already in the world up to date, once per automation change. Statistics, names, images
  * and tokens stay as the table left them. A trait renamed, rewritten or with other base damage was edited: it is not touched.
@@ -7241,9 +7241,10 @@ GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, userId, cloneScen
 };
 
 /**
- * 2.34.2 Polymorphic Soul Isomer (V.6: 1 minute, one soul per fused creature). V.6 gives no stat block, so the Isomer
- * is built from the strongest fused creature's own sheet (no invented numbers), owned like the reserve, placed next to
- * the caster. The fused creatures are removed only after the Isomer and its token exist; on failure nothing changes.
+ * 2.34.2 Polymorphic Soul Isomer (V.6: 1 minute, one soul per fused creature). 3.62: V.6 prints its stat block as a
+ * picture, so it is now the creature of the compendium with the souls spent. Without it, the strongest fused creature
+ * lends its sheet, as before. The fused creatures are removed only after the Isomer and its token exist; on failure
+ * nothing changes.
  */
 GM_EXTRA.fuseIsomer = async ({ actorUuid, ids = [], sceneId, cloneSceneAllowed = true }) => {
   if (!game.user.isGM || !cloneSceneAllowed || !Array.isArray(ids) || new Set(ids).size!==ids.length) return false;
@@ -7255,10 +7256,12 @@ GM_EXTRA.fuseIsomer = async ({ actorUuid, ids = [], sceneId, cloneSceneAllowed =
   const source = cloneSourceToken(caster, scene);
   if (!source) return false;
   const base = [...copies].sort((a, b) => (Number(b.system?.attributes?.hp?.max) || 0) - (Number(a.system?.attributes?.hp?.max) || 0))[0];
-  const data = base.toObject();
+  const printed = (await fetchJSON("data/jjk5e-shikigami.json").catch((err) => { console.warn(`${MODULE_ID} | Soul Isomer sheet`, err); return null; }))?.documents?.find?.((d) => d.flags?.jjk5e?.soulIsomer);
+  const data = printed ? isomerSheet(printed, copies.length, Number(caster.system?.attributes?.prof) || 2) : base.toObject();
   delete data._id;
   data.name = t("Transfig.IsomerName", { n: copies.length });
-  data.flags = { ...(data.flags ?? {}), jjk5e: { isomer: { caster: caster.uuid, souls: copies.length, from: copies.map((c) => c.name),
+  if (printed) Object.assign(data, { ownership: foundry.utils.deepClone(base.ownership ?? {}), effects: data.effects.map((e) => fxData(e)) });
+  data.flags = { ...(data.flags ?? {}), jjk5e: { ...(printed ? { souls: copies.length } : {}), isomer: { caster: caster.uuid, souls: copies.length, from: copies.map((c) => c.name),
     expires: (Number(game.time?.worldTime) || 0) + 60, combat: game.combat?.id ?? null, round: (Number(game.combat?.round) || 0) + 10 } } };
   data.prototypeToken = { ...(data.prototypeToken ?? {}), name: data.name, actorLink: true };
   let isomer = null;

@@ -4684,6 +4684,8 @@
       "Worse": "{name}: la tirada tiene desventaja. El d20 vale {n}.",
       "SameDie": "{name}: el d20 no cambia.",
       "Less": "{name} recibe {n} de daño menos.",
+      "Caught": "{n} contra {attack} del ataque: el arma queda atrapada y el ataque falla.",
+      "NotCaught": "{n} contra {attack} del ataque: no la atrapas.",
       "Beats": "{n} contra {damage} de daño: el daño se anula.",
       "NotBeats": "{n} contra {damage} de daño: no alcanza.",
       "Pays": {
@@ -4729,6 +4731,7 @@
         "swing": "Un ataque con arma cuerpo a cuerpo contra esa criatura.",
         "again": "Repite ese ataque contra una criatura a {n} pies o menos de su objetivo.",
         "beats": "Tu tirada de ataque contra el daño: si es mayor, no hay daño.",
+        "catches": "Tu tirada de ataque contra la del ataque: si es igual o mayor, falla.",
         "adds": "Suma su bono a esa tirada.",
         "next": "Cambia esa tirada.",
         "negate": "Si lo superas, el efecto se anula y ganas su energía maldita; si fallas, te afecta.",

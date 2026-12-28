@@ -4684,6 +4684,8 @@
       "Worse": "{name}: the roll has disadvantage. The d20 counts as {n}.",
       "SameDie": "{name}: the d20 does not change.",
       "Less": "{name} takes {n} less damage.",
+      "Caught": "{n} against {attack} of the attack: the weapon is caught and the attack misses.",
+      "NotCaught": "{n} against {attack} of the attack: you do not catch it.",
       "Beats": "{n} against {damage} damage: the damage is nullified.",
       "NotBeats": "{n} against {damage} damage: it is not enough.",
       "Pays": {
@@ -4729,6 +4731,7 @@
         "swing": "One melee weapon attack against that creature.",
         "again": "Rolls that attack again against a creature up to {n} ft from its target.",
         "beats": "Your attack roll against the damage: if it is higher, there is no damage.",
+        "catches": "Your attack roll against the roll of the attack: equal or higher, it misses.",
         "adds": "Adds its bonus to that roll.",
         "next": "Changes that roll.",
         "negate": "If you succeed, the effect is negated and you gain its cursed energy; if you fail, it affects you.",

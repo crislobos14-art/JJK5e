@@ -87,10 +87,6 @@
   "where": "Fangs of Orochi | Summon Fangs (1 CE each, up to 8)",
   "reason": "Coste compuesto o variable (base + adicional, por unidad, por tamaño o por tabla); revisado contra el manual el 2026-12-13."
  },
- "XZKCNxG6TgtmJLys.ewxv9sb7AId0jioz.dice.4d10": {
-  "where": "Domain Expansion: Ama ga Fuchi | Orochi bite",
-  "reason": "El manual no da el daño del mordisco de Yamata no Orochi; 4d10 es un valor provisional documentado en automationNotes."
- },
  "Rzlgaj4eRo9sh64x.TOzGUgcqi0ZeeTd1.save.dex": {
   "where": "Domain Expansion: True Art | Initiative 20: detonate a creature's limb",
   "reason": "La salvación viene de la técnica base que esta actividad invoca; revisado contra el manual el 2026-12-13."
@@ -318,5 +314,17 @@
  "EJxDOAJZ1UjcbLR9.JackedAudioPush1.save.str": {
   "where": "Jacked Audio | Sound Blast push (STR or 10 ft)",
   "reason": "La descarga adicional es la de Sound Amplification, cuya descripción pide la salvación de Fuerza."
+ },
+ "XZKCNxG6TgtmJLys.ewxv9sb7AId0jioz.dice.4d6": {
+  "where": "Domain Expansion: Ama ga Fuchi | Orochi bites",
+  "reason": "El mordisco está en la ficha de Yamata no Orochi, que V.6 imprime como imagen: 4d6 + 12 perforante."
+ },
+ "XZKCNxG6TgtmJLys.ewxv9sb7AId0jioz.dice.6d6": {
+  "where": "Domain Expansion: Ama ga Fuchi | Orochi bites",
+  "reason": "El mordisco está en la ficha de Yamata no Orochi, que V.6 imprime como imagen: 6d6 de veneno."
+ },
+ "NxRALZHliXKjw5Xi.24jfgMV5b8eDEMyq.ce": {
+  "where": "Honoyagi | Store cursed energy in the blade",
+  "reason": "La hoja guarda hasta 10 de energía maldita: cada EM guardada la paga su dueño, de 1 en 1."
  }
 }

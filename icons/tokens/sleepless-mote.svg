@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="sleepless mote">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#a58adf" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#a58adf"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><circle cx="190" cy="128" r="34" fill="#efe6d6"/><circle cx="181.7" cy="157" r="29" fill="#b9ab96"/><circle cx="159" cy="178.2" r="24" fill="#efe6d6"/><circle cx="128" cy="186" r="34" fill="#b9ab96"/><circle cx="97" cy="178.2" r="29" fill="#efe6d6"/><circle cx="74.3" cy="157" r="24" fill="#b9ab96"/><circle cx="66" cy="128" r="34" fill="#efe6d6"/><circle cx="74.3" cy="99" r="29" fill="#b9ab96"/><circle cx="97" cy="77.8" r="24" fill="#efe6d6"/><circle cx="128" cy="70" r="34" fill="#b9ab96"/><circle cx="159" cy="77.8" r="29" fill="#efe6d6"/><circle cx="181.7" cy="99" r="24" fill="#b9ab96"/><circle cx="128" cy="128" r="58" fill="#efe6d6"/><path d="M86 124Q102 140 118 124M138 124Q154 140 170 124" fill="none" stroke="#121015" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 18H236L208 58H238V68H190L218 28H196Z" fill="#a58adf"/><circle cx="34" cy="54" r="7" fill="#a58adf"/><circle cx="26" cy="206" r="6" fill="#a58adf"/><circle cx="228" cy="210" r="8" fill="#a58adf"/></g>
+</svg>

@@ -167,9 +167,9 @@
    "technique": "Idle Transfiguration",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Scale +1d8 per extra transfigured creature; split dice for extra attacks. Self-Alteration is free on your turn.",
+   "automationNotes": "Scale +1d8 per extra transfigured creature; split dice for extra attacks. Self-Alteration is free on your turn. The Isomer uses the stat block of the manual: for every 2 souls after the first 2 it gains +2 to Strength, Dexterity and Constitution and one damage die, and loses 20 hit points.",
    "automation": "automated",
-   "rev": "323c30fc98"
+   "rev": "8d78c6711d"
   }
  },
  "folder": "sz7xFTLSgxx5bxtq",

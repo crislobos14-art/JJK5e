@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { createEnv } from "./harness/foundry-mock.mjs";
+import { createEnv, expectErrors } from "./harness/foundry-mock.mjs";
+// 3.62: this mock serves no files: the Isomer takes the way back, and says so.
+expectErrors(/Soul Isomer sheet/);
 
 const docs = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url), "utf8")).documents;
 const SOUL = docs.find((d) => d.name === "Soul Multiplicity");

@@ -744,6 +744,8 @@ export function installDnd5e(env) {
     const lvl = num(s.details?.level, 1);
     if (this.type === "character") attr.prof = Math.floor((lvl + 7) / 4);
     else if (s.details?.cr !== undefined) attr.prof = Math.max(2, Math.floor((num(s.details.cr) + 7) / 4));
+    // dnd5e works out the proficiency bonus before the effects: an effect that replaces it (match proficiency of a summon) wins.
+    for (const e of this.effects ?? []) if (!e.disabled) for (const c of e.system?.changes?.length ? e.system.changes : e.changes ?? []) if (c.key === "system.attributes.prof" && (c.type === "override" || Number(c.mode) === 5)) attr.prof = num(c.value, attr.prof);
     for (const [k, a] of Object.entries(s.abilities ??= {})) {
       a.value = num(a.value, 10);
       a.mod = Math.floor((a.value - 10) / 2);
@@ -770,7 +772,7 @@ export function installDnd5e(env) {
     attr.hp.value = num(attr.hp.value);
     attr.ac ??= {};
     // Armor Class: what the sheet had, plus the bonus and floor that effects add. A value written later is the new base.
-    const seen = armor.get(attr.ac), base = seen && attr.ac.value === seen.total ? seen.base : attr.ac.value ?? num(attr.ac.flat, 10 + num(s.abilities.dex?.mod));
+    const seen = armor.get(attr.ac), base = seen && attr.ac.value === seen.total ? seen.base : ["flat", "natural"].includes(attr.ac.calc) && num(attr.ac.flat, 0) ? num(attr.ac.flat) : attr.ac.value ?? num(attr.ac.flat, 10 + num(s.abilities.dex?.mod));
     attr.ac.value = Math.max(num(base) + num(simplify(String(attr.ac.bonus || 0).replace(/^\s*\+/, ""), this.getRollData())), num(attr.ac.min));
     armor.set(attr.ac, { base: num(base), total: attr.ac.value });
     attr.exhaustion = num(attr.exhaustion);

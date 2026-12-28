@@ -2,7 +2,7 @@
 
 Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jjk5e-moments-data.mjs` y del compendio. No editar a mano.
 
-135 se ofrecen en su momento y 37 se usan solo desde la ficha.
+136 se ofrecen en su momento y 37 se usan solo desde la ficha.
 
 ## Se ofrecen
 
@@ -111,6 +111,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Reverse Cursed Technique (Healing Pool) | Heal (reaction to damage, 1/round) | sí | se pierde vida, contra su dueño | — | Cura. |
 | Reversion · Retrograde | Reversion (1 CE): reroll your attack/save | sí | un ataque falla, se hace una salvación, un ataque impacta; en su propia tirada | — | Lo que dice la actividad. |
 | Rot Techniques · Rot | Blood Shield (reaction): 10 HP per CE, 2 HP per CE | sí | se pierde vida, contra su dueño | — | Absorbe ese daño; lo que sobra queda como puntos de golpe temporales. |
+| Rumelian Blade | Reaction: catch the weapon (attack roll, no damage) | sí | un ataque impacta; contra su dueño | cuerpo a cuerpo, con arma | Tu tirada de ataque contra la del ataque: si es igual o mayor, falla. |
 | Scorpion Tactics · Hair Manipulation | Barbed Defense: Scorpion Hair attack | sí | un ataque se declara; contra su dueño | 10 pies | Lo que dice la actividad. |
 | Sentinel | Reaction attack | sí | un ataque se declara; contra otra criatura | 5 pies | Lo que dice la actividad. |
 | Shadow User · Ten Shadows | Shadow Ridge (1 CE): DEX save, prone and disadvantage | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo, 10 pies | Si falla la salvación: Esa tirada tiene desventaja. |

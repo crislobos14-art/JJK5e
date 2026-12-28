@@ -19,11 +19,11 @@
    "bNBcgNDbBlDvJeU3": {
     "_id": "bNBcgNDbBlDvJeU3",
     "type": "save",
-    "name": "Action (10 CE): STR save, 8d10 piercing",
+    "name": "Landing on a creature: STR save, 8d10 piercing",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -81,7 +81,7 @@
     },
     "effects": [],
     "description": {
-     "chatFlavor": "Place Ryu within 30 feet. If a creature occupies the landing spot, resolve its Strength save against your CE save DC. Ryu lasts up to 10 minutes or until you fall unconscious, and defends itself unless commanded. After destruction, Ryu is unavailable for 10 minutes."
+     "chatFlavor": "Only if a creature is where Ryu lands."
     }
    },
    "xoaiDU0QadRwhNOW": {
@@ -120,18 +120,18 @@
     },
     "effects": [],
     "description": {
-     "chatFlavor": "Use only while your previously summoned Ryu remains active. Order Ryu to act. This command does not extend its duration."
+     "chatFlavor": "Order Ryu to act. Without an order it Dodges."
     }
    },
-   "HnPWofQwaz5yhyZX": {
-    "_id": "HnPWofQwaz5yhyZX",
-    "type": "utility",
-    "name": "Track Ryu after placing it",
-    "sort": 0,
+   "d2lQGQWcjbK8XSoB": {
+    "_id": "d2lQGQWcjbK8XSoB",
+    "type": "summon",
+    "name": "Summon Ryu (10 CE)",
+    "sort": -100,
     "img": null,
     "activation": {
-     "type": "special",
-     "value": null,
+     "type": "action",
+     "value": 1,
      "condition": "",
      "override": true
     },
@@ -144,28 +144,56 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
+     "value": "10",
+     "units": "minute",
+     "concentration": false,
      "override": true
     },
     "range": {
-     "units": "self",
+     "value": "30",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
-    "effects": [
+    "bonuses": {
+     "ac": "",
+     "hp": "5 * @prof",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
      {
-      "_id": "yNPPUiOLQN7dVIro",
-      "onSave": false
+      "_id": "7mlb96nEliNqpxpQ",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Ryu",
+      "types": [],
+      "uuid": "Actor.GpPOfuQYr9CWQR7j"
      }
     ],
-    "description": {
-     "chatFlavor": "After placing Ryu, apply this tracker once to the caster. Remove it if Ryu is destroyed or its caster becomes unconscious."
-    }
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -211,39 +239,32 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "bNBcgNDbBlDvJeU3": 10
+    "d2lQGQWcjbK8XSoB": 10
    },
    "technique": "Auspicious Beast Summon",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "9f17808240",
-   "automationNotes": "The action uses 10 CE, rolls 8d10 piercing on a failed Strength save and starts the ten minutes of Ryu, one at a time, until they pass or you drop to 0 hit points. The bonus action issues an order. The manual gives no stat block: the GM places the token, plays its Dodge and keeps the ten-minute lockout after its destruction."
+   "automation": "automated",
+   "rev": "dbe0ec57c2",
+   "automationNotes": "Summons the Ryu of the manual with your proficiency bonus and 5 more hit points for each point of it, one at a time and for 10 minutes. It leaves when you fall unconscious, and once destroyed it cannot be summoned for 10 minutes. If it lands on a creature, use the landing save. It Dodges unless commanded with a bonus action.",
+   "summons": {
+    "d2lQGQWcjbK8XSoB": {
+     "name": "Ryu",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "d2lQGQWcjbK8XSoB": {
+     "limit": 1
+    }
+   },
+   "summonWait": {
+    "seconds": 600,
+    "unconscious": true
+   }
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",
  "_key": "!items!NcFMNwa5YsVhp9y3",
- "effects": [
-  {
-   "_id": "yNPPUiOLQN7dVIro",
-   "name": "Ryu (summoned)",
-   "img": "modules/jjk5e/icons/techniques/auspicious-beast-summon.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Ryu stays up to 10 minutes or until you fall unconscious; command it as a bonus action, otherwise it Dodges. After it is destroyed you cannot summon it for 10 minutes.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 100
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Auspicious Beast Summon",
-     "ryu": true
-    }
-   },
-   "_key": "!items.effects!NcFMNwa5YsVhp9y3.yNPPUiOLQN7dVIro"
-  }
- ]
+ "effects": []
 }

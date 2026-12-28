@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="smallpox deity">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#9bc53d" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#9bc53d"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M88 14H168L206 84L176 246H80L50 84Z" fill="#b98552"/><path d="M98 30H158L188 86L164 230H92L68 86Z" fill="#121015"/><path d="M128 60Q164 62 162 102Q160 124 148 132V150H108V132Q96 124 94 102Q92 62 128 60Z" fill="#efe6d6"/><circle cx="112" cy="104" r="11" fill="#121015"/><circle cx="144" cy="104" r="11" fill="#121015"/><path d="M118 140V152M128 140V152M138 140V152" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="178" r="8" fill="#9bc53d"/><circle cx="146" cy="172" r="10" fill="#9bc53d"/><circle cx="128" cy="202" r="9" fill="#9bc53d"/><circle cx="150" cy="204" r="6" fill="#9bc53d"/><circle cx="106" cy="208" r="6" fill="#9bc53d"/></g>
+</svg>

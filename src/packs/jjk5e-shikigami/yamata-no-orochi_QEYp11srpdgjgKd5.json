@@ -1,0 +1,481 @@
+{
+ "_id": "QEYp11srpdgjgKd5",
+ "name": "Yamata no Orochi",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 34,
+    "proficient": 1
+   },
+   "dex": {
+    "value": 20,
+    "proficient": 0
+   },
+   "con": {
+    "value": 28,
+    "proficient": 1
+   },
+   "int": {
+    "value": 6,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 18,
+    "proficient": 1
+   },
+   "cha": {
+    "value": 8,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 20
+   },
+   "hp": {
+    "value": 465,
+    "max": 465,
+    "formula": "30d12 + 270"
+   },
+   "movement": {
+    "walk": 0,
+    "swim": 40,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 10,
+     "darkvision": 120
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 23,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Yamata no Orochi</em> — Eight Heads, Domain Expansion: Ama ga Fuchi. A false incarnation that exists only inside the domain. It takes no actions and has no turn in initiative.</p>"
+   }
+  },
+  "traits": {
+   "size": "huge",
+   "di": {
+    "value": [
+     "poison"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [
+     "acid",
+     "cold",
+     "fire",
+     "lightning"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [
+     "frightened",
+     "paralyzed",
+     "poisoned"
+    ],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "ath": {
+    "value": 1
+   },
+   "prc": {
+    "value": 1
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "oe1yqsKjCNwyBkQ7",
+   "name": "Magic Resistance",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg",
+   "system": {
+    "description": {
+     "value": "<p>It has advantage on saving throws against spells and other magical effects.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 100,
+   "_key": "!actors.items!QEYp11srpdgjgKd5.oe1yqsKjCNwyBkQ7"
+  },
+  {
+   "_id": "71Hdf1Z0H4xehpNe",
+   "name": "Multiple Heads",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg",
+   "system": {
+    "description": {
+     "value": "<p>It has advantage on Wisdom (Perception) checks and makes an ability check 8 times, taking the best result.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!QEYp11srpdgjgKd5.71Hdf1Z0H4xehpNe"
+  },
+  {
+   "_id": "HXGboFBnnVQJWBae",
+   "name": "Eight Lives",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg",
+   "system": {
+    "description": {
+     "value": "<p>When it drops to 0 hit points or is killed outright, you can spend one of your lives to bring it back with half its hit points, without injuries or harmful conditions. It loses a head, which takes one attack off the domain’s sure hit, and becomes immune to one damage type or condition that was used to kill it until the domain ends.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "kr4fqe9v6WblrO8M": {
+      "_id": "kr4fqe9v6WblrO8M",
+      "type": "heal",
+      "name": "Revive with half its hit points",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "floor(@attributes.hp.max / 2)"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 300,
+   "_key": "!actors.items!QEYp11srpdgjgKd5.HXGboFBnnVQJWBae"
+  },
+  {
+   "_id": "UXGZYsSzkFTfrLQD",
+   "name": "Poisonous Fang",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reach 20 ft. 4d6 + 12 piercing damage and 6d6 poison damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "hi293S1lWGcEpgHk": {
+      "_id": "hi293S1lWGcEpgHk",
+      "type": "attack",
+      "name": "Poisonous Fang",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": 4,
+         "denomination": 6,
+         "bonus": "12",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 6,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "poison"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 20,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 19
+    }
+   },
+   "sort": 400,
+   "_key": "!actors.items!QEYp11srpdgjgKd5.UXGZYsSzkFTfrLQD"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Yamata no Orochi",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 3,
+  "height": 3,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!QEYp11srpdgjgKd5"
+}

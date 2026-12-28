@@ -3,7 +3,7 @@
  "name": "CyC: Cursed Tools (1st Grade)",
  "img": "modules/jjk5e/icons/items/cyc-cursed-tools-1st-grade.svg",
  "description": "<p>Draw a random cursed tool from the 1st Grade section of the supplement.</p>",
- "formula": "1d10",
+ "formula": "1d11",
  "replacement": true,
  "displayRoll": true,
  "results": [
@@ -166,6 +166,22 @@
    "drawn": false,
    "flags": {},
    "_key": "!tables.results!CyCToolRollTbl01.3FJJtpPZUyrZ2uP5"
+  },
+  {
+   "_id": "NxRALZHliXKjw5Xi",
+   "type": "document",
+   "name": "Honoyagi",
+   "img": "modules/jjk5e/icons/items/honoyagi.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.NxRALZHliXKjw5Xi",
+   "weight": 1,
+   "range": [
+    11,
+    11
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.NxRALZHliXKjw5Xi"
   }
  ],
  "flags": {},

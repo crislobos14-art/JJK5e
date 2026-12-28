@@ -9,10 +9,10 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 
 | | Automáticas | Parciales | Asistidas | Manuales |
 |---|---|---|---|---|
-| Técnicas innatas | 461 | 23 | 20 | 1 |
+| Técnicas innatas | 463 | 21 | 20 | 1 |
 | Dotes | 352 | 25 | 13 | 7 |
 | Rasgos de clase | 116 | 5 | 1 | 1 |
-| Equipo | 74 | 9 | 0 | 5 |
+| Equipo | 75 | 11 | 0 | 5 |
 
 ## Técnicas innatas
 
@@ -20,7 +20,6 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 |---|---|---|---|
 | Antigravity | Antigravity System | Parcial | Quien falla sube hasta lo alto del cilindro: 30, 50, 100 o 200 pies según el nivel. Al terminar el efecto, el módulo lo baja y aplica el daño por caída, que nada reduce. Lasting Field escala este lanzamiento. Con Boosted System, los objetivos con una Destreza por debajo de tu CD de salvación de EM fallan solos. Parcial porque el mapa no tiene techos: bajo uno, el DJ baja el token y tira la caída por la altura que quede. |
 | Gravity System | Antigravity System | Parcial | Cuando recibes daño, la tarjeta ofrece la reacción: tira el daño de Gravity System y te devuelve esa cantidad, salvo en daño de trueno y psíquico; si no queda nada, los efectos de ese ataque desaparecen. Perfect Gravity (nivel 18) es automático: desventaja para las criaturas cuya Fuerza no supere tu CD, un nivel de agotamiento al fallar por 5 o más, y fallo automático de las salvaciones de Destreza mientras estén apresadas. El chat dice el daño doble, para objetos y estructuras. Queda para la mesa: si la gravedad afecta a un efecto, los ataques a distancia que fallan por debajo del doble de tu CD al entrar en el campo, y el daño reducido de las salvaciones de Destreza y Constitución de otras criaturas dentro. |
-| Auspicious Beast #4: Ryu | Auspicious Beast Summon | Parcial | La acción usa 10 EM, tira 8d10 de daño perforante si falla la salvación de Fuerza e inicia los diez minutos de Ryu, de uno en uno, hasta que pasen o caigas a 0 puntos de golpe. La acción adicional da una orden. El manual no trae bloque de estadísticas: el DJ coloca el token, lleva su Esquivar y aplica la espera de diez minutos tras su destrucción. |
 | Domain Expansion: Auspicious Beasts’ Realm | Auspicious Beast Summon | Parcial | Mientras estás dentro, tu velocidad se duplica, tienes +5 a la CA e ignoras el agotamiento, como con Reiki y Kirin. El cuerno de Kaichi no necesita invocación y siempre acierta. En la iniciativa 20, la tarjeta da los puntos de golpe temporales de Kirin. Ryu no tiene ficha en el manual: lo juega el DJ. |
 | White Bird Manipulation | Black Bird Manipulation | Parcial | El panel cuenta cuervos y palomas: domar, convertir cuervos en palomas y curar con una paloma cambian la cuenta. Quien recibe la protección tiene ventaja en salvaciones contra asustado o hechizado y se estabiliza al caer a 0 puntos de golpe. Una paloma también apaga lo que hechiza o asusta al objetivo; úsala otra vez y vuelve. Las palomas no tienen token: mide desde ellas los 5 pies de la curación y los 30 pies del resto. |
 | Dark Cube | Black Box | Asistida | Crea el cubo como barrera: CA = tu CD de salvación de EM + 5, PG = competencia × 2 × modificador de EM, 1 minuto, cubo de 10 pies, inmune a psíquico y veneno. Quien falla la salvación queda atrapado y cegado; quita la ceguera si hay una luz dentro. Con Black Box Reinforcement, EM adicional = refuerzos (Persistence: +10 PG cada uno, +1 CA por 2, +1 minuto por 3; Toughness: −1 al daño recibido cada uno; Size: +5 pies por 2, hasta 20 pies). |
@@ -39,7 +38,6 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | Domain Expansion: Deadly Sentencing | Deadly Sentencing | Parcial | Elige como objetivo al acusado y usa Juicio: el módulo saca la tabla de Pruebas (la mejor de 2 con Better Evidence, 3 a nivel 18), tira las dos pruebas enfrentadas de Persuasión y aplica la sentencia. Confiscación lista los objetos mágicos que el DJ retira; si no hay, bloquea la técnica innata, y si tampoco, la EM de la criatura, durante 1 minuto. Pena de muerte desbloquea la Espada del verdugo. Una condena con Confiscación o Pena de muerte te libra del Agotamiento de técnica. |
 | Gavel Improvements | Deadly Sentencing | Parcial | Mientras el mazo está agrandado, el martillo de asta tira 1d12. El golpe pregunta qué forma usas y tira el doble de sus dados y el doble de tu modificador de Fuerza. El manual no dice cómo suben la escala el martillo ligero y el mazo: el módulo tira 1d6 y 2d8, y decide el DJ. |
 | Proven Innocence | Deadly Sentencing | Asistida | El botón cobra 20 EM y tu reacción. El juicio se juega en la mesa: abre el dominio, revive al acusado mientras dure y aplica el veredicto con el DJ. |
-| Ember Insects | Disaster Flames | Parcial | El manual no da estadísticas del Ember Insects Swarm: el DJ coloca la ficha. Actúa justo después de tu turno. |
 | Flower Field | Disaster Verdure | Asistida | La criatura hechizada repite la salvación de Sabiduría al empezar su turno y cada vez que recibe daño. Sus otras salvaciones tienen desventaja y los ataques contra ella tienen ventaja. La mesa decide qué acciones suyas ayudarían en la batalla. |
 | Dustify | Earth Manipulation | Parcial | Marca a la criatura y elige su herramienta maldita: cada toque quita 1 a su bono, y en −3 queda destruida. El DJ decide si es de tierra, piedra o metal, y qué pasa con los objetos pequeños. |
 | Sgraffito | Esoteric Art | Parcial | Manipular la pintura pasa a ser una acción adicional; trampas +2 dados (+4 a nivel 11); terreno de 30 pies; estructuras más resistentes. El manual usa el lobo invernal joven para el Greater Ink Wolf: su bloque no está en el SRD, así que coloca esa criatura a mano. |
@@ -138,8 +136,10 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | Cursed Zipper |  | Parcial | Elige qué brazo o pierna perdidos sujeta: vuelves a usarlo hasta que borres el efecto. El agujero de 5 pies en un objeto queda para la mesa. |
 | Cursewrought Weapon |  | Parcial | Cuando un personaje la recibe, elige una de sus armas: se vuelve mágica. Todo impacto contra un constructo es crítico. Con objetos y munición, márcalo en la tirada de ataque. |
 | Hand Sword |  | Parcial | El golpe a distancia usa tu modificador de energía maldita y no suma modificador de característica al daño. La ventaja contra que te desarmen se aplica en la mesa. |
+| Honoyagi |  | Parcial | Sus usos son la energía maldita que hay en la hoja: vacía al principio, 10 como máximo. Sácala justo antes de usar Simple Domain o Maculation; la mesa vigila que no se gaste en otra cosa. |
 | Inverted Spear of Heaven |  | Parcial | Con Midi-QOL, Infinity no detiene esta arma. A nadie se le ofrece una técnica, ni una reacción que cueste energía maldita, contra sus ataques. La mesa apaga el resto de la magia que toca, como la CA de una técnica. |
 | Lesser Sealing Talisman |  | Manual | Cerradura mágica menor durante 8 horas, CD 18. |
 | Nyoi Staff |  | Parcial | El impacto suma 1d12 de relámpago. El panel de Mythical Beast Amber cuenta las cargas (una por turno) y el rayo tira 1d12 por cada una y las gasta todas. Elige las criaturas entre tú y el bastón. |
 | Purified Salt |  | Manual | La bolsa tiene 1d4+1 pizcas. El DJ decide qué espíritus malditos se niegan a cruzar la línea. |
+| Ring of Lost Love |  | Parcial | La posesión tira los días que deben pasar para volver a usar el anillo. El DJ devuelve su uso cuando pasan. |
 | Trick Mirror |  | Manual | Muestra maldiciones en su reflejo. |

@@ -72,7 +72,8 @@ test("Soul Bound Treasure: the Regalia hovers with its own armor class and its p
     go2([1000, 900]); warned.length = 0; await use(act(a, "Soul Bound Treasure", "Attack")); await calm(20); res.far = [t.x, h - hp(e) > 0];
     await t.actor.applyDamage([{ value: 10, type: "slashing" }]); await calm(8); res.hurt = [life(t), pool.system.uses.spent]; await a.effects.find(x => x.name === "Regalia hovering").delete(); await calm(10); res.back = [props().length, pool.system.uses.spent, text()]; return res;`);
   assert.deepEqual({ at: out.at, fx: out.fx, struck: out.struck, hurt: out.hurt, back: out.back }, { at: [1000, 900, 60], fx: ["Regalia hovering"], struck: [1900, 9], hurt: [50, 10], back: [0, 10, "Soul Regalia comes back."] });
-  assert.equal(out.ac, 12 + 5 - 2 + 0, "12 + CE modifier + proficiency of this sheet");
+  // 3.62: the emulator reads the flat Armor Class of a creature; before, this was the 15 of its default sheet.
+  assert.equal(out.ac, 12 + 5 + 4, "12 + CE modifier + proficiency of this sheet");
 });
 
 test("The Regalia breaks at 0, falls when its minute ends too far away, and nothing hurts it inside the domain of its owner", { skip }, () => {

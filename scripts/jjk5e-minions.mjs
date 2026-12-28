@@ -7,6 +7,7 @@
  *   puppetArmor  activityId                      wearing a puppet
  *   summonWait   { seconds, each, unconscious }  a destroyed one cannot be called for that long; `each`: it takes one place of the
  *                                                limit instead; `unconscious`: they leave when their summoner falls
+ *   summonEndsWithDomain true                    it leaves when its summoner's domain closes
  *   summonNotWith { names: [item], until: 18 }   not while a summon of those items is out, before that level
  *   resizeSummon activityId                      a new size for the summon of this item
  *   prized / mutate  activityId                  Prized Creation, and a rolled mutation, on the targeted cursed corpse
@@ -225,6 +226,13 @@ export function connectMinions(d) {
   };
   onHook("createActiveEffect", (effect) => ([...(effect?.statuses ?? [])].includes("unconscious") ? fainted(effect.parent) : undefined));
   onHook("updateActor", (actor, changes) => (Number(foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value") ?? 1) <= 0 ? fainted(actor) : undefined));
+
+  /* ---- a summon that exists only inside its summoner's domain (Ama ga Fuchi) ---- */
+  onHook("updateActor", async (actor, changes) => {
+    const mine = changes?.flags?.[ID];
+    if (!isActiveGM() || !mine || !("domainState" in mine || "-=domainState" in mine) || actor.flags?.[ID]?.domainState?.open) return;
+    for (const e of activeEntries(summons.readRegistry(actor))) if (flags(actor.items?.get?.(e.itemId)).summonEndsWithDomain) await summons.dismiss(actor, e.id);
+  });
 
   /* ---- Lunar Jellyfish: its size ---- */
   const sizes = { tiny: 0.5, sm: 1, med: 1, lg: 2 };

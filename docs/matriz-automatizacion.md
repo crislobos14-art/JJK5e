@@ -18,10 +18,10 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 461 | 0 | 23 | 20 | 1 | 0 | 81 | 91 % automatizado, 100 % con ayuda |
+| Técnicas innatas | 586 | 463 | 0 | 21 | 20 | 1 | 0 | 81 | 92 % automatizado, 100 % con ayuda |
 | Dotes | 397 | 352 | 0 | 25 | 13 | 7 | 0 | 0 | 89 % automatizado, 98 % con ayuda |
 | Rasgos de clase | 142 | 116 | 0 | 5 | 1 | 1 | 0 | 19 | 94 % automatizado, 99 % con ayuda |
-| Equipo | 150 | 74 | 35 | 9 | 0 | 5 | 0 | 27 | 89 % automatizado, 96 % con ayuda |
+| Equipo | 153 | 75 | 35 | 11 | 0 | 5 | 0 | 27 | 87 % automatizado, 96 % con ayuda |
 | Orígenes | 48 | 29 | 0 | 3 | 0 | 1 | 0 | 15 | 88 % automatizado, 97 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
@@ -32,7 +32,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Técnica | Rasgos | Acciones | Automatizado | Parcial | Asistido / manual | Pendiente | Inversiones | Maximum | Dominio |
 |---|---|---|---|---|---|---|---|---|---|
 | Antigravity System | 6 | 15 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Auspicious Beast Summon | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Auspicious Beast Summon | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Black Bird Manipulation | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 9 | 5 | 0 | 2 | 0 | 2 | 1 | 1 |
 | Blazing Courage | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
@@ -53,7 +53,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Dark and Light | 8 | 19 | 8 | 0 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
-| Disaster Flames | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
+| Disaster Flames | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Storms | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Disaster Tides | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Verdure | 6 | 14 | 5 | 0 | 1 | 0 | 1 | 0 | 1 |
@@ -61,7 +61,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Divergent Fist | 5 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Dragon Vein | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Earth Manipulation | 8 | 21 | 7 | 1 | 0 | 0 | 3 | 0 | 1 |
-| Eight Heads | 6 | 8 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
+| Eight Heads | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Esoteric Art | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Explosive Flesh | 6 | 20 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
@@ -118,7 +118,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en la tabla de la técnica, explica qué hacer.
 
 - **Antigravity System**: Antigravity (parcial), Gravity System (parcial).
-- **Auspicious Beast Summon**: Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial).
+- **Auspicious Beast Summon**: Domain Expansion: Auspicious Beasts’ Realm (parcial).
 - **Black Bird Manipulation**: White Bird Manipulation (parcial).
 - **Black Box**: Dark Cube (asistido), Perfect Cube (asistido).
 - **Body Manipulation**: Immortality (manual), Skill Theft (asistido).
@@ -131,7 +131,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Perfect Creations (asistido).
 - **Cursed Transmutation**: Cursed Immutation (asistido).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial), Proven Innocence (asistido).
-- **Disaster Flames**: Ember Insects (parcial).
 - **Disaster Verdure**: Flower Field (asistido).
 - **Earth Manipulation**: Dustify (parcial).
 - **Esoteric Art**: Sgraffito (parcial).

@@ -1,0 +1,399 @@
+{
+ "_id": "0FCMPxzmBiE8elYz",
+ "name": "Polymorphic Soul Isomer",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/tokens/polymorphic-soul-isomer.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 18,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 18,
+    "proficient": 0
+   },
+   "con": {
+    "value": 18,
+    "proficient": 0
+   },
+   "int": {
+    "value": 4,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 4,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 4,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 15
+   },
+   "hp": {
+    "value": 100,
+    "max": 100,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 60,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {},
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "undead",
+    "subtype": "",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Polymorphic Soul Isomer</em> — Idle Transfiguration, Soul Multiplicity. It lasts 1 minute. The manual gives no challenge rating (N/A).</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "di": {
+    "value": [
+     "necrotic"
+    ],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dr": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "dv": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   },
+   "ci": {
+    "value": [
+     "charmed",
+     "frightened"
+    ],
+    "custom": ""
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  }
+ },
+ "items": [
+  {
+   "_id": "Ukv79m5fZxZNpNIs",
+   "name": "Soul Incompatibility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/polymorphic-soul-isomer.svg",
+   "system": {
+    "description": {
+     "value": "<p>For every 2 additional souls used to create it: +2 to Strength, Dexterity and Constitution, one more damage die on a hit and 20 fewer hit points at most. Each transfigured creature is one soul.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 100,
+   "_key": "!actors.items!0FCMPxzmBiE8elYz.Ukv79m5fZxZNpNIs"
+  },
+  {
+   "_id": "1IUdb6aL8zCRN4B6",
+   "name": "Multiattack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/tokens/polymorphic-soul-isomer.svg",
+   "system": {
+    "description": {
+     "value": "<p>It makes two slam attacks.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "cQxnN02mSVcgx6QY": {
+      "_id": "cQxnN02mSVcgx6QY",
+      "type": "utility",
+      "name": "Multiattack (two slams)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "sort": 200,
+   "_key": "!actors.items!0FCMPxzmBiE8elYz.1IUdb6aL8zCRN4B6"
+  },
+  {
+   "_id": "QMbSCFp2bNik5WnT",
+   "name": "Slam",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/tokens/polymorphic-soul-isomer.svg",
+   "system": {
+    "description": {
+     "value": "<p>1d12 + its Strength modifier + the souls used bludgeoning damage, with one more die for every 2 additional souls.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e V.6"
+    },
+    "activities": {
+     "lSZyN27U9mszZE5A": {
+      "_id": "lSZyN27U9mszZE5A",
+      "type": "attack",
+      "name": "Slam",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false,
+        "max": ""
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "(1 + floor(max(0, @flags.jjk5e.souls - 2) / 2))d12 + @abilities.str.mod + @flags.jjk5e.souls"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "properties": [],
+    "uses": {
+     "max": "",
+     "spent": 0,
+     "recovery": []
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "magicalBonus": null,
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "printedHit": 6
+    }
+   },
+   "sort": 300,
+   "_key": "!actors.items!0FCMPxzmBiE8elYz.QMbSCFp2bNik5WnT"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Polymorphic Soul Isomer",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/tokens/polymorphic-soul-isomer.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true,
+   "soulIsomer": true,
+   "souls": 2
+  }
+ },
+ "folder": null,
+ "_key": "!actors!0FCMPxzmBiE8elYz"
+}
