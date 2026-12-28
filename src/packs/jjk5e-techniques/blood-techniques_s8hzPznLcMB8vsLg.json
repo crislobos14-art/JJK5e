@@ -556,6 +556,41 @@
       "onSave": false
      }
     ]
+   },
+   "Picks8hzPznLcMB8": {
+    "_id": "Picks8hzPznLcMB8",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -621,9 +656,9 @@
     "r1ByqvEfwSQ6F5Cy": 1,
     "pyzvctFBrnf7glUx": 1
    },
-   "automationNotes": "You know three techniques, five from level 6 and seven from level 11: the first use asks which ones and refuses the rest. Quick Convergence (level 6, with Convergence): spend extra CE in the use dialog, 1, 2 from level 11 and 3 from level 18, for +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone. Blood Bags or Blood Production pay the hit points when you give them priority in the table.",
+   "automationNotes": "You know three techniques, five from level 6 and seven from level 11: it asks which ones, and the sheet keeps only those. Quick Convergence (level 6, with Convergence): spend extra CE in the use dialog, 1, 2 from level 11 and 3 from level 18, for +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone. Blood Bags or Blood Production pay the hit points when you give them priority in the table.",
    "automation": "automated",
-   "rev": "d6c2a64346",
+   "rev": "be9783ba22",
    "stepsRequire": {
     "LQwCsS5mLRIqnXs9": "Convergence",
     "PmibjlGyLJHcNUUJ": "Convergence",
@@ -634,6 +669,69 @@
    },
    "dcSteps": {
     "pyzvctFBrnf7glUx": 1
+   },
+   "picks": {
+    "activity": "Picks8hzPznLcMB8",
+    "count": [
+     [
+      1,
+      3
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      7
+     ]
+    ],
+    "mirror": "bloodKnownV6",
+    "options": [
+     {
+      "id": "blood-binding",
+      "acts": [
+       "pyzvctFBrnf7glUx"
+      ]
+     },
+     {
+      "id": "blood-rain",
+      "acts": [
+       "F4wHJtXWhPY2U4aV",
+       "RBa0n2oiJOFQG2xH"
+      ]
+     },
+     {
+      "id": "blood-slicing",
+      "acts": [
+       "LQwCsS5mLRIqnXs9"
+      ]
+     },
+     {
+      "id": "blood-edge",
+      "acts": [
+       "fGNq4PZAPtSUfT4N"
+      ]
+     },
+     {
+      "id": "blood-burst",
+      "acts": [
+       "PmibjlGyLJHcNUUJ"
+      ]
+     },
+     {
+      "id": "blood-meteorite",
+      "acts": [
+       "mTfa2oqNcRd1A2Rq"
+      ]
+     },
+     {
+      "id": "blood-geyser",
+      "acts": [
+       "r1ByqvEfwSQ6F5Cy"
+      ]
+     }
+    ]
    }
   }
  },

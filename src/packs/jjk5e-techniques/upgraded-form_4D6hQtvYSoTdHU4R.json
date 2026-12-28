@@ -150,6 +150,41 @@
       }
      ]
     }
+   },
+   "Pick4D6hQtvYSoTd": {
+    "_id": "Pick4D6hQtvYSoTd",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -193,13 +228,57 @@
    "technique": "Triple Core",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Energy Blast upgrade: add CE mod once per turn to ranged CE damage. Upgrades always on unless in another core's form.",
+   "automationNotes": "It asks for one of your core options to upgrade, and for one more at 11th and 18th level; the sheet keeps only those. Energy Blast upgrade: add your CE modifier once per turn to ranged CE damage. Upgrades are always on unless you are in the form of another core.",
    "automation": "automated",
-   "rev": "305e589849",
+   "rev": "3c20aafa11",
    "damageReaction": {
     "activity": "dfrlhJiaXp7FReb7",
     "formula": "@jjk.cemod + @prof",
     "label": "Defensive Form"
+   },
+   "picks": {
+    "activity": "Pick4D6hQtvYSoTd",
+    "count": [
+     [
+      6,
+      1
+     ],
+     [
+      11,
+      2
+     ],
+     [
+      18,
+      3
+     ]
+    ],
+    "options": [
+     {
+      "id": "core-unblockable",
+      "acts": [
+       "plhNIcwccxFsLMJP"
+      ]
+     },
+     {
+      "id": "core-blast"
+     },
+     {
+      "id": "core-defensive",
+      "acts": [
+       "dfrlhJiaXp7FReb7"
+      ],
+      "flags": [
+       "damageReaction"
+      ]
+     },
+     {
+      "id": "core-divebomb",
+      "acts": [
+       "w2tmNpEIdLgXtUyG"
+      ]
+     }
+    ],
+    "within": "First Core"
    }
   }
  },

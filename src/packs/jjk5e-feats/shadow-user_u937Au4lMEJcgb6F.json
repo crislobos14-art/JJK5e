@@ -199,6 +199,41 @@
      "override": true
     },
     "effects": []
+   },
+   "Picku937Au4lMEJc": {
+    "_id": "Picku937Au4lMEJc",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -222,9 +257,9 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "f54fe1b78f",
+   "rev": "996aa2b457",
    "automation": "assisted",
-   "automationNotes": "Use the option you chose. Shadow Skulker gives full cover for your CE modifier in rounds; one action moves you to a shadow within 10 ft, and coming out ends the cover. Shadow Envoy charges its CE: you and the GM set the trigger, and then you use Shadow Strike, with advantage if the target is unaware, or read the five words. The two spells are chosen in the compendium browser and cost their level in CE.",
+   "automationNotes": "It asks for one option each time you take it, and the sheet keeps only that one. Shadow Skulker gives full cover for your CE modifier in rounds; one action moves you to a shadow within 10 ft, and coming out ends the cover. Shadow Envoy charges its CE: you and the GM set the trigger, and then you use Shadow Strike, with advantage if the target is unaware, or read the five words. The two spells are chosen in the compendium browser and cost their level in CE.",
    "goes": {
     "ShadowSkulkMove1": {
      "feet": 10,
@@ -243,7 +278,41 @@
     "n": 2,
     "max": 4
    },
-   "repeat": {}
+   "repeat": {},
+   "picks": {
+    "activity": "Picku937Au4lMEJc",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "killer-skulker",
+      "acts": [
+       "uzaPSkvTozqMkPuD",
+       "ShadowSkulkMove1",
+       "ShadowSkulkExit2"
+      ]
+     },
+     {
+      "id": "killer-envoy",
+      "acts": [
+       "ShadowEnvoyAct01"
+      ]
+     },
+     {
+      "id": "killer-spells",
+      "acts": [
+       "ShadowUserSpell2"
+      ],
+      "flags": [
+       "learnSpells"
+      ]
+     }
+    ]
+   }
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",

@@ -17,6 +17,7 @@
  * On an effect, flags.jjk5e: depletion (CE lost at the start of its bearer's turns by whoever fails).
  */
 import { isCopy, turnStep } from "./jjk5e-base.mjs";
+import { changeDice } from "./jjk5e-rules.mjs";
 export const TWENTY = 20;
 /** Whether the turn order has just gone past initiative 20 (losing ties): the first turn at 20 or less of the round. Pure. */
 export function passesTwenty(turns, turn) {
@@ -31,8 +32,8 @@ export function straightRun(run, from, to, feetPerPixel, key) {
   const same = run && run.key === key && run.dir.x * dir.x + run.dir.y * dir.y > 0.999;
   return { key, dir, feet: Math.round(((same ? run.feet : 0) + feet) * 100) / 100 };
 }
-/** "1d8 + 3" with two more dice: "3d8 + 3". Text without dice stays as it is. Pure. */
-export const moreDice = (part, extra) => String(part).replace(/(\d*)d(\d+)/, (_m, n, faces) => `${(Number(n) || 1) + extra}d${faces}`);
+/** "1d8 + 3" with two more dice: "3d8 + 3"; "(@prof)d6": "(@prof + 2)d6". Text without dice stays as it is. Pure. */
+export const moreDice = (part, extra) => changeDice(part, (count, faces, mods) => (typeof count === "number" ? `${count + extra}d${faces}${mods}` : `(${/^\(/.test(count) ? count.slice(1, -1) : count} + ${extra})d${faces}${mods}`), true);
 /** The properties of a weapon made of two (Construct); light and heavy exclude each other and `keep` decides. Pure. */
 export function mixedProperties(a, b, keep = "heavy") {
   const out = new Set([...a, ...b]);

@@ -73,11 +73,22 @@ export function connectDamageRules(d) {
   };
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity);
-    if (!activity?.id || flags(activity.item).clawChoice !== activity.id || !actor?.isOwner) return;
+    if (activity?.id && flags(activity.item).clawChoice === activity.id && actor?.isOwner) await chooseClaws(actor, activity.item);
+  });
+  // 3.63: Absorbing and Barbed are options too: once its owner has chosen, the ones left out cannot be used.
+  onHook("dnd5e.preUseActivity", (activity) => {
+    const actor = actorOf(activity), need = ruleOf(activity, "clawNeeds"), list = flags(actor).darkClaws?.list;
+    return !need || !list?.length || list.includes(need) ? undefined : warn("ClawOption.NotYours", { name: t(`ClawOption.${need.replace("+", "")}`) });
+  }, { priority: 92, label: "claw options" });
+  Hooks.on("createItem", (item, options, userId) => {
+    const actor = item?.actor;
+    if (userId === game.user?.id && actor?.type === "character" && flags(item).clawChoice && !options?.jjk5eSync) chooseClaws(actor, item).catch((err) => reportError("claws", err));
+  });
+  async function chooseClaws(actor, item) {
     const level = characterLevel(actor), room = clawRoom(level, hasFeatureNamed(actor, "Ultimate Claws")), own = { options: readClaws(flags(actor).darkClaws?.list), element: flags(actor).darkClaws?.element };
     const read = (form) => ({ options: Object.fromEntries(CLAWS.map((key) => [key, Number([...form.querySelectorAll(`input[name="${key}"]`)].find((x) => x.checked)?.value) || 0]).filter(([, n]) => n)), element: [...form.querySelectorAll('input[name="element"]')].find((x) => x.checked)?.value ?? ELEMENTS[0] });
     const note = (key) => (room.upgraded ? `${t(`ClawOption.Note.${key}`)} ${t("ClawOption.Up", { text: t(`ClawOption.NoteUp.${key}`, { n: level >= 11 ? 3 : 2 }) })}` : t(`ClawOption.Note.${key}`));
-    const out = await askInk({ title: activity.item.name, width: 560, action: t("ClawOption.Save"), cancel: t("Common.Cancel"), read,
+    const out = await askInk({ title: item.name, width: 560, action: t("ClawOption.Save"), cancel: t("Common.Cancel"), read,
       content: inkTable(t("ClawOption.Option"), [[0, t("ClawOption.State0")], [1, t("ClawOption.State1")], ...(room.upgraded ? [[2, t("ClawOption.State2")]] : [])], CLAWS.map((key) => ({ key, label: t(`ClawOption.${key}`), note: note(key), state: Math.min(Number(own.options?.[key]) || 0, room.upgraded ? 2 : 1) })))
         + inkGroup(t("ClawOption.Element"), ELEMENTS.map((x, i) => inkCard({ type: "radio", name: "element", value: x, label: CONFIG.DND5E?.damageTypes?.[x]?.label ?? x, checked: own.element ? own.element === x : !i })).join(""), { key: "element" }),
       check: (form) => {
@@ -92,7 +103,7 @@ export function connectDamageRules(d) {
     const old = [...actor.effects].filter((e) => e.name === "Brutal Claws").map((e) => e.id);
     if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
     await chat(actor, `<p>${t("ClawOption.Chosen", { list: esc(Object.entries(out.options).map(([key, n]) => `${t(`ClawOption.${key}`)}${n === 2 ? ` (${t("ClawOption.State2")})` : ""}`).join(", ") || "—") })}</p>`);
-  });
+  }
   Hooks.on("dnd5e.preRollAttackV2", quiet("claws", (config) => {
     const activity = config?.subject, actor = actorOf(activity), roll = config?.rolls?.[0];
     if (!roll || !isClaw(activity)) return;

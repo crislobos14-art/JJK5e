@@ -19,12 +19,95 @@
    "value": "class",
    "subtype": ""
   },
-  "requirements": "Scout 7"
+  "requirements": "Scout 7",
+  "activities": {
+   "Pickjv8dWt6Y6uG5": {
+    "_id": "Pickjv8dWt6Y6uG5",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "16df0a77f7",
-   "automation": "automated"
+   "rev": "2e5d21f073",
+   "automation": "automated",
+   "picks": {
+    "activity": "Pickjv8dWt6Y6uG5",
+    "count": [
+     [
+      1,
+      0
+     ],
+     [
+      15,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "save-str",
+      "fx": [
+       "EvasionSecondStr"
+      ]
+     },
+     {
+      "id": "save-con",
+      "fx": [
+       "EvasionSecondCon"
+      ]
+     },
+     {
+      "id": "save-int",
+      "fx": [
+       "EvasionSecondInt"
+      ]
+     },
+     {
+      "id": "save-wis",
+      "fx": [
+       "EvasionSecondWis"
+      ]
+     },
+     {
+      "id": "save-cha",
+      "fx": [
+       "EvasionSecondCha"
+      ]
+     }
+    ]
+   },
+   "automationNotes": "Dexterity saves from the start. At 15th level it asks for a second saving throw."
   }
  },
  "folder": "Jrayu2BI11U3R1zF",
@@ -54,6 +137,131 @@
     }
    },
    "_key": "!items.effects!jv8dWt6Y6uG50XnX.tveiIcPZGRvhCZdS"
+  },
+  {
+   "_id": "EvasionSecondStr",
+   "name": "Evasion (STR)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "<p>DEX saves for half damage: none on a success, half on a failure.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.superSaver.str",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!jv8dWt6Y6uG50XnX.EvasionSecondStr"
+  },
+  {
+   "_id": "EvasionSecondCon",
+   "name": "Evasion (CON)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "<p>DEX saves for half damage: none on a success, half on a failure.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.superSaver.con",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!jv8dWt6Y6uG50XnX.EvasionSecondCon"
+  },
+  {
+   "_id": "EvasionSecondInt",
+   "name": "Evasion (INT)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "<p>DEX saves for half damage: none on a success, half on a failure.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.superSaver.int",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!jv8dWt6Y6uG50XnX.EvasionSecondInt"
+  },
+  {
+   "_id": "EvasionSecondWis",
+   "name": "Evasion (WIS)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "<p>DEX saves for half damage: none on a success, half on a failure.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.superSaver.wis",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!jv8dWt6Y6uG50XnX.EvasionSecondWis"
+  },
+  {
+   "_id": "EvasionSecondCha",
+   "name": "Evasion (CHA)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "<p>DEX saves for half damage: none on a success, half on a failure.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.superSaver.cha",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!jv8dWt6Y6uG50XnX.EvasionSecondCha"
   }
  ]
 }

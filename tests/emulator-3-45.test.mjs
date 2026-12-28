@@ -82,10 +82,15 @@ test("Rock Squad and Exploding Fighting Spirit", { skip }, () => {
 });
 
 test("Refined Domain: faster actions, doubled limits and more dice, only with the domain open", { skip }, () => {
-  const out = run(HELP + SWORD + `const [a, e] = kit("Shrine", ["Refined Domain"], { level: 20 }); const feat = a.items.find(i => i.name === "Refined Domain"); for (const x of feat.effects) await x.update({ disabled: !["Lightning", "Multiplication", "Severe"].some(k => x.name.includes(k)) });
+  // 3.63: the feat gives one of its six benefits, so each one is looked at on a character of its own.
+  const one = (key) => run(HELP + SWORD + `const [a, e] = kit("Shrine", ["Refined Domain"], { level: 20 }); const feat = a.items.find(i => i.name === "Refined Domain"); await [...feat.effects].find(x => x.name.includes("${key}")).update({ disabled: false }); await calm(20);
     let seen; w.Hooks.on("dnd5e.preActivityConsumption", x => { seen = { type: x.activation.type, max: String(x.consumption.scaling?.max ?? "") }; }); const cleave = act(a, "Cleave", "Cleave (1"); await use(cleave); const shut = seen; const dom = await expand(a); await use(cleave); const open = seen;
-    const pulse = act(a, dom.name, "Initiative 20: max Cleave"), plain = pulse.toObject?.().damage ?? pulse.damage, dice = await rolled(() => pulse.rollDamage({}, { configure: false }, {})); return { shut, open, dice, plain: JSON.stringify(plain).slice(0, 200), mod: Math.max(a.system.abilities.wis.mod, a.system.abilities.cha.mod) };`);
-  assert.equal(out.shut.type, "action"); assert.equal(out.open.type, "bonus"); assert.equal(out.open.max, `2 * (${out.shut.max})`);
+    const pulse = act(a, dom.name, "Initiative 20: max Cleave"), dice = await rolled(() => pulse.rollDamage({}, { configure: false }, {})); return { shut, open, dice, left: [...a.items.get(feat.id).effects].map(x => x.name), mod: Math.max(a.system.abilities.wis.mod, a.system.abilities.cha.mod) };`);
+  const fast = one("Lightning"), wide = one("Multiplication"), hard = one("Severe");
+  assert.deepEqual([fast.left, wide.left, hard.left].map((x) => x.length), [1, 1, 1]);
+  assert.equal(fast.shut.type, "action"); assert.equal(fast.open.type, "bonus"); assert.equal(fast.open.max, fast.shut.max);
+  assert.equal(wide.open.type, "action"); assert.equal(wide.open.max, `2 * (${wide.shut.max})`);
+  assert.deepEqual([fast.dice[0][0], hard.dice[0][0]], ["(@prof + 10)d10", `(@prof + 10 + ${hard.mod})d10`]);
 });
 
 test("Overgeneration and Healing Incompatibility", { skip }, () => {

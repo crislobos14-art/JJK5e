@@ -16,6 +16,7 @@
  *   hitDieCE     [activityId]        spends a hit die of the sheet and gives back the CE modifier
  */
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
+import { moreDice } from "./jjk5e-advanced.mjs";
 export const FASTER = Object.freeze({ action: "bonus", bonus: "reaction", reaction: "special" });
 /** Hours that have passed whole, and the seconds that wait for the next one. Pure. */
 export function wholeHours(waiting, seconds) {
@@ -128,7 +129,6 @@ export function connectExtras(d) {
     const rule = ruleOf(config?.subject), magic = rule?.magic ? Number(heldOf(config.subject, rule)?.system?.magicalBonus) || 0 : 0;
     if (magic && config.rolls?.[0]) (config.rolls[0].parts ??= []).push(String(magic));
   }));
-  const moreDice = (part, extra) => String(part).replace(/(\d*)d(\d+)/, (_m, n, faces) => `${(Number(n) || 1) + extra}d${faces}`);
   const TURNED = new WeakSet(), PAID = new WeakMap();
   Hooks.on("dnd5e.preRollDamageV2", quiet("extra damage", (config) => {
     const activity = config?.subject, actor = actorOf(activity), rolls = config?.rolls;

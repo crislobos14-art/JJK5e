@@ -271,6 +271,41 @@
      "override": true
     },
     "effects": []
+   },
+   "PicklLGj4BOM4kCm": {
+    "_id": "PicklLGj4BOM4kCm",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -296,9 +331,9 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "70ea367651",
+   "rev": "f2b0740542",
    "automation": "assisted",
-   "automationNotes": "Use the option you chose. Shadow Skulker gives full cover; at the start of your turn a card offers to stay for 1 CE, and coming out moves your token up to 10 ft and ends the cover. Shadow Ridge is used before the attack is rolled: a failed save leaves the attacker prone and with disadvantage on that attack. The two spells are chosen in the compendium browser and cost their level in CE. The table decides whether a spell is about shadows and whether light forces you out.",
+   "automationNotes": "It asks for one option each time you take it, and the sheet keeps only that one. Shadow Skulker gives full cover; at the start of your turn a card offers to stay for 1 CE, and coming out moves your token up to 10 ft and ends the cover. Shadow Ridge is used before the attack is rolled: a failed save leaves the attacker prone and with disadvantage on that attack. The two spells are chosen in the compendium browser and cost their level in CE. The table decides whether a spell is about shadows and whether light forces you out.",
    "saveHarder": {
     "FnR02810yOmG8buU": true
    },
@@ -322,7 +357,45 @@
     "n": 2,
     "max": 4
    },
-   "repeat": {}
+   "repeat": {},
+   "picks": {
+    "activity": "PicklLGj4BOM4kCm",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "shadows-skulker",
+      "acts": [
+       "kuA3cfcogTqEo5lL",
+       "ciXDfDhKit2nz2JO",
+       "ShadowSkulkExit1"
+      ],
+      "flags": [
+       "turnAsk"
+      ]
+     },
+     {
+      "id": "shadows-ridge",
+      "acts": [
+       "ob4aL0vEOTKn1k5C",
+       "FnR02810yOmG8buU"
+      ]
+     },
+     {
+      "id": "shadows-spells",
+      "acts": [
+       "ShadowUserSpell1"
+      ],
+      "flags": [
+       "learnSpells"
+      ]
+     }
+    ]
+   }
   }
  },
  "effects": [

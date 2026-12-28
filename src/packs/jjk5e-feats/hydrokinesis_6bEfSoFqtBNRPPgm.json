@@ -222,6 +222,41 @@
      "override": true
     },
     "effects": []
+   },
+   "Pick6bEfSoFqtBNR": {
+    "_id": "Pick6bEfSoFqtBNR",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -245,14 +280,41 @@
     "Disaster Tides"
    ],
    "automation": "automated",
-   "rev": "08802b43db",
+   "rev": "1d85c929a4",
    "learnSpells": {
     "activity": "HydroSpellLearn1",
     "n": 2,
     "max": 4
    },
-   "automationNotes": "Choose one benefit each time you take it. Piercing Water attacks and, on a hit, asks for the Constitution save. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they are about water.",
-   "repeat": {}
+   "automationNotes": "It asks for one benefit each time you take it, and the sheet keeps only that one. Piercing Water attacks and, on a hit, asks for the Constitution save. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they are about water.",
+   "repeat": {},
+   "picks": {
+    "activity": "Pick6bEfSoFqtBNR",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "hydro-water",
+      "acts": [
+       "SM2Tpg4qknauYJaJ",
+       "gOiOwfrOjKWkbqPB"
+      ]
+     },
+     {
+      "id": "hydro-spells",
+      "acts": [
+       "HydroSpellLearn1"
+      ],
+      "flags": [
+       "learnSpells"
+      ]
+     }
+    ]
+   }
   }
  },
  "effects": [

@@ -323,7 +323,7 @@
    "M4koMpds2bkyDNdV": {
     "_id": "M4koMpds2bkyDNdV",
     "type": "attack",
-    "name": "Homing Blood Missile (4 CE, 5 HP; 6th)",
+    "name": "Homing Blood Missile (4 CE, 5 HP)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -398,7 +398,7 @@
    "79Ig7qRY4aiwWyWO": {
     "_id": "79Ig7qRY4aiwWyWO",
     "type": "utility",
-    "name": "Blood Soak (3 CE, 3 HP; 6th)",
+    "name": "Blood Soak (3 CE, 3 HP)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -445,7 +445,7 @@
    "WOgVDndEdLBWSmr6": {
     "_id": "WOgVDndEdLBWSmr6",
     "type": "attack",
-    "name": "Crimson Spear (2 CE, 3 HP; 11th)",
+    "name": "Crimson Spear (2 CE, 3 HP)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -534,7 +534,7 @@
    "cXkMDciIera9V8e3": {
     "_id": "cXkMDciIera9V8e3",
     "type": "save",
-    "name": "Crimson Rain (2 CE, 3 HP; 11th)",
+    "name": "Crimson Rain (2 CE, 3 HP)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -740,6 +740,41 @@
      ]
     },
     "useConditionText": "reaction === \"isHit\""
+   },
+   "Pick8ob4DIhgqqlu": {
+    "_id": "Pick8ob4DIhgqqlu",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -801,16 +836,9 @@
    "ceSteps": {
     "uzDaQvE1ULCQVbLA": 1
    },
-   "automationNotes": "HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
+   "automationNotes": "It asks for four techniques, and for two more at 6th and 11th level; the sheet keeps only those. HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
    "automation": "automated",
-   "rev": "dc4cc85120",
-   "activityLevel": {
-    "M4koMpds2bkyDNdV": 6,
-    "79Ig7qRY4aiwWyWO": 6,
-    "WOgVDndEdLBWSmr6": 11,
-    "cXkMDciIera9V8e3": 11,
-    "BloodSoakStrike1": 6
-   },
+   "rev": "c0ae408a4d",
    "needsEffect": {
     "names": [
      "Blood Soak"
@@ -829,6 +857,86 @@
     "per": 10,
     "hpPer": 2,
     "soak": true
+   },
+   "picks": {
+    "activity": "Pick8ob4DIhgqqlu",
+    "count": [
+     [
+      1,
+      4
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      11,
+      8
+     ]
+    ],
+    "options": [
+     {
+      "id": "rot-spit",
+      "acts": [
+       "qxxP5amKeMAIfMMb"
+      ]
+     },
+     {
+      "id": "rot-burst",
+      "acts": [
+       "A9PRkjaMadqhfm1a"
+      ]
+     },
+     {
+      "id": "rot-beam",
+      "acts": [
+       "8zWFYBZ1VR5WcSpF"
+      ]
+     },
+     {
+      "id": "rot-wave",
+      "acts": [
+       "fNVarqp5f4sxgdef"
+      ]
+     },
+     {
+      "id": "rot-shield",
+      "acts": [
+       "uzDaQvE1ULCQVbLA"
+      ],
+      "flags": [
+       "damageReaction"
+      ]
+     },
+     {
+      "id": "rot-missile",
+      "acts": [
+       "M4koMpds2bkyDNdV"
+      ]
+     },
+     {
+      "id": "rot-soak",
+      "acts": [
+       "79Ig7qRY4aiwWyWO",
+       "BloodSoakStrike1"
+      ],
+      "flags": [
+       "needsEffect"
+      ]
+     },
+     {
+      "id": "rot-spear",
+      "acts": [
+       "WOgVDndEdLBWSmr6"
+      ]
+     },
+     {
+      "id": "rot-rain",
+      "acts": [
+       "cXkMDciIera9V8e3"
+      ]
+     }
+    ]
    }
   }
  },

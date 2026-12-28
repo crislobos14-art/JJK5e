@@ -106,18 +106,57 @@
     ],
     "refinement": 400
    },
-   "automationNotes": "Choose your benefit with its button; it works while your domain is open. Severe Danification adds your CE modifier in dice to the damage of initiative 20. Lightning Speed Release turns the actions of your technique into bonus actions, and those into reactions. Multiplication doubles the CE limits. For Improved Technique, choose the feature with its action. Cost Reduction halves the costs. Non-Lethality is agreed with the GM.",
+   "automationNotes": "It asks for your benefit and the sheet keeps only that one; it works while your domain is open. Severe Danification adds your CE modifier in dice to the damage of initiative 20. Lightning Speed Release turns the actions of your technique into bonus actions, and those into reactions. Multiplication doubles the CE limits. For Improved Technique, choose the feature with its action. Cost Reduction halves the costs. Non-Lethality is agreed with the GM.",
    "automation": "partial",
-   "rev": "faa25b7a06",
-   "oneOf": {
+   "rev": "3e496a11f5",
+   "picks": {
     "activity": "RefinedPickOne01",
-    "effects": [
-     "YaSWzgwCPu1JXbwy",
-     "dZ3Jpa8EaJot6Rfv",
-     "MTGoZX0a5SDHUywe",
-     "pkLppwuNGzpn2y2N",
-     "22sGq40kt5w1BWwp",
-     "6b2gdGGL2HS8iSTu"
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "refined-dice",
+      "fx": [
+       "YaSWzgwCPu1JXbwy"
+      ]
+     },
+     {
+      "id": "refined-nonlethal",
+      "fx": [
+       "dZ3Jpa8EaJot6Rfv"
+      ]
+     },
+     {
+      "id": "refined-cost",
+      "fx": [
+       "MTGoZX0a5SDHUywe"
+      ]
+     },
+     {
+      "id": "refined-speed",
+      "fx": [
+       "pkLppwuNGzpn2y2N"
+      ]
+     },
+     {
+      "id": "refined-output",
+      "fx": [
+       "22sGq40kt5w1BWwp"
+      ]
+     },
+     {
+      "id": "refined-technique",
+      "acts": [
+       "RefinedTechPick1"
+      ],
+      "fx": [
+       "6b2gdGGL2HS8iSTu"
+      ]
+     }
     ]
    }
   }

@@ -280,6 +280,41 @@
       }
      ]
     }
+   },
+   "PickbWsg0w91O42m": {
+    "_id": "PickbWsg0w91O42m",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -329,9 +364,48 @@
    "technique": "Triple Core",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "One core form at a time (1 minute). Unblockable Blows waits for your next melee hit: resistances do not count, or the target counts as vulnerable. Defensive Form reads your cursed energy pool.",
+   "automationNotes": "It asks for one core option, and for two more with Triple Threat; the sheet keeps only those. One core form at a time (1 minute). Unblockable Blows waits for your next melee hit: resistances do not count, or the target counts as vulnerable. Defensive Form reads your cursed energy pool.",
    "automation": "automated",
-   "rev": "480f7a64fb"
+   "rev": "cb85235f60",
+   "picks": {
+    "activity": "PickbWsg0w91O42m",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "core-unblockable",
+      "acts": [
+       "ttjyPQhLJHFeGaog"
+      ]
+     },
+     {
+      "id": "core-blast",
+      "acts": [
+       "2lr4Xtp24Jv8ajRW"
+      ]
+     },
+     {
+      "id": "core-defensive",
+      "acts": [
+       "1lDXWLqUokGXp06u"
+      ]
+     },
+     {
+      "id": "core-divebomb",
+      "acts": [
+       "QpQH07Xh1euY8cqp",
+       "DivebombStraight"
+      ]
+     }
+    ],
+    "bonus": {
+     "Triple Threat": 2
+    }
+   }
   }
  },
  "folder": "IyJg53UICeEoqtxa",

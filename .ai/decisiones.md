@@ -979,3 +979,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Al elegir, la copia del personaje pierde los otros dos rasgos y sus actividades (`onlyTrait` en `scripts/jjk5e-energy-trait.mjs`). «Elegir tu rasgo» lee de nuevo el compendio. La actualización de objetos respeta lo elegido (`chosen.trait`).
 - `traitActs` dice qué actividad es de un solo rasgo. Sirve para la dote, su Mastery y el Ultimate.
 - El +1 al ataque de Rough: Cursed Strike se gasta después de impactar y no tiene tirada propia. Se suma a los ataques cuerpo a cuerpo que pueden llevar Cursed Strike, aunque luego no se gaste. El manual no aclara ese orden.
+
+## 3.63.0 · «Elige N de estas»
+- Un solo motor, `scripts/jjk5e-picks.mjs`, para los rasgos cuyo texto da N opciones. El objeto lo declara en `flags.jjk5e.picks`; lo elegido queda en `flags.jjk5e.chosen.options`. La copia del personaje pierde lo no elegido y «Elegir tus opciones» lee de nuevo el compendio. Cursed Energy Trait conserva su ventana propia.
+- No elegir no bloquea: la ficha queda como estaba hasta que el jugador decide. Al DJ se le permite pasar del límite. A los PNJ no se les pregunta.
+- Rot Techniques: V.6 da cuántas se conocen (4, 6 y 8), no un nivel por técnica. Se quitó el nivel que habíamos puesto en cada una.
+- Blood Techniques guarda además lo elegido en `bloodKnownV6` (`picks.mirror`), que ya usaban su panel y su regla de primer uso.
+- Dark Claw conserva su ventana, porque también guarda mejoras y elemento. `clawNeeds` dice qué actividad exige qué opción.
+- No se tocaron las elecciones que el texto permite en cada uso (por ejemplo Circuit o Ground Control).
+- `changeDice` (`scripts/jjk5e-rules.mjs`) es la única forma de cambiar los dados de una fórmula: entiende un número de dados entre paréntesis, como `(@prof + 10)d10`.

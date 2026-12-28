@@ -59,6 +59,41 @@
      "override": true
     },
     "effects": []
+   },
+   "PickSzB2M3uQ7Dye": {
+    "_id": "PickSzB2M3uQ7Dye",
+    "type": "utility",
+    "name": "Choose your options",
+    "sort": 950000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
@@ -74,9 +109,9 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "6975d2a405",
+   "rev": "ca29b6d77d",
    "automation": "assisted",
-   "automationNotes": "Choose one benefit each time you take it. Resistance: enable the effect; the 1s on fire damage of your techniques are rerolled once. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they deal fire damage.",
+   "automationNotes": "It asks for one benefit each time you take it, and the sheet keeps only that one. Resistance: the 1s on fire damage of your techniques are rerolled once. Spells: choose two in the compendium browser; each costs its level in CE. The table checks that they deal fire damage.",
    "rerollLow": {
     "max": 1,
     "only": "fire"
@@ -86,7 +121,36 @@
     "n": 2,
     "max": 4
    },
-   "repeat": {}
+   "repeat": {},
+   "picks": {
+    "activity": "PickSzB2M3uQ7Dye",
+    "count": [
+     [
+      1,
+      1
+     ]
+    ],
+    "options": [
+     {
+      "id": "pyro-resist",
+      "fx": [
+       "gwMVMPF0pwvuVxKi"
+      ],
+      "flags": [
+       "rerollLow"
+      ]
+     },
+     {
+      "id": "pyro-spells",
+      "acts": [
+       "PyroSpellsLearn1"
+      ],
+      "flags": [
+       "learnSpells"
+      ]
+     }
+    ]
+   }
   }
  },
  "effects": [

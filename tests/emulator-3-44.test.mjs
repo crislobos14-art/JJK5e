@@ -58,6 +58,9 @@ test("Pure rules: initiative 20, straight lines, dice and mixed weapons", () => 
   assert.equal(straightRun(b, { x: 300, y: 0 }, { x: 300, y: 100 }, 0.05, "k").feet, 5);
   assert.equal(straightRun(b, { x: 300, y: 0 }, { x: 400, y: 0 }, 0.05, "other").feet, 5);
   assert.deepEqual(["1d6 + @mod", "d8", "3"].map((p) => moreDice(p, 2)), ["3d6 + @mod", "3d8", "3"]);
+  // 3.63: the count of the dice can be a parenthesis or a function, and a name with a "d" is not dice.
+  assert.deepEqual(["(@prof + 10)d10", "(2 * max(@a.mod, @b.mod) + @prof)d12 + 1", "max(1, @mod)d6", "4d6kh3", "@prod2 + 1d4"].map((p) => moreDice(p, 2)),
+    ["(@prof + 10 + 2)d10", "(2 * max(@a.mod, @b.mod) + @prof + 2)d12 + 1", "(max(1, @mod) + 2)d6", "6d6kh3", "@prod2 + 3d4"]);
   assert.deepEqual(mixedProperties(["lgt", "fin"], ["hvy", "two"]), ["fin", "hvy", "two"]);
   assert.deepEqual(mixedProperties(["lgt"], ["hvy", "two"], "light"), ["lgt", "two"]);
 });
