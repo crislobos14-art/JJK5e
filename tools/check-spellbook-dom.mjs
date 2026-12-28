@@ -76,9 +76,10 @@ assert.equal(visible().length,1);
 assert.ok(visible()[0].textContent.includes("V · Verbal"));
 filter("input","","input");
 filter("select","material","change");
-assert.equal(visible().length,5);
+// 3.61: the workshop of Cursed Corpse Creation is one more row that needs materials.
+assert.equal(visible().length,6);
 filter("input","nucleo","input");
-assert.equal(visible().length,1);
+assert.equal(visible().length,2);
 filter("select","","change");
 filter("input","Divine Dogs","input");
 assert.ok(visible().some(row => row.textContent.includes("2 × Divine Dogs")));
