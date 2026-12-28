@@ -175,7 +175,7 @@ test("Martial Adept keeps the two maneuvers, says the DC and spends the die", { 
 });
 test("Refined Domain turns on the chosen benefit alone, Mantle of Courage its resistances, and Flash Regress the DC", { skip }, () => {
   const out = both(`const res = {}; { const [a] = kit(null, ["Refined Domain"], { level: 18 }); for (const n of [3, 0]) { w.foundryExtra.autoDialogs({ pick: form => { [...form.querySelectorAll('[name="one"]')].forEach((x, i) => { x.checked = i === n; }); } }); await use(act(a, "Refined Domain", "Choose your")); await calm(6); } res.refined = item(a, "Refined Domain").effects.map(x => x.disabled); }
-    { const n = "Blazing Courage (Major Innate Technique)", [a] = kit(null, [n], { level: 18 }); await use(act(a, n, "Special")); await calm(6); res.mantle = [...a.system.traits.dr.value].sort(); }
+    { const n = "Blazing Courage (Major Innate Technique)", [a] = kit(null, [n], { level: 18 }); await use(act(a, n, "Ignition")); await use(act(a, n, "Mantle of Courage")); await calm(6); res.mantle = [...a.system.traits.dr.value].sort(); }
     { const [a] = kit("Retrograde", ["Flash Regress"], { level: 7 }), save = act(a, "Regression", "Blocking"), seen = []; w.Hooks.on("dnd5e.postUseActivity", x => { if (x.id === save.id) seen.push(Number(x.save.dc.formula) || x.save.dc.value); }); await use(save); await use(act(a, "Flash Regress", ""), { scaling: 2 }); await calm(6); await grant(a, item(a, "Flash Regress"), "Flash Regress"); await use(save); res.flash = seen[1] - seen[0]; } return res;`);
   assert.deepEqual(out, { refined: [false, true, true, true, true, true], mantle: ["cold", "fire"], flash: 3 });
 });

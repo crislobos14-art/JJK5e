@@ -68,9 +68,10 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "455358ee92",
+   "rev": "c14d18bd63",
    "automation": "partial",
-   "automationNotes": "The table turns off the magic and the cursed energy features that this weapon touches."
+   "automationNotes": "With Midi-QOL, Infinity does not stop this weapon. Nobody is offered a technique, or a reaction that costs cursed energy, against its attacks. The table turns off the other magic that it touches, such as the AC of a technique.",
+   "nullifies": true
   }
  },
  "_key": "!items!lxAhc2L4bHVYA1Xs"

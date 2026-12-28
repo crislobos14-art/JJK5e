@@ -954,3 +954,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Foundry 14 no tiene `User#updateTokenTargets`: usa `setTargets(ids)`. El emulador tampoco lo tiene ya.
 - Los perfiles de invocación del compendio apuntan a actores del mundo (`Actor.<id>`). Si falta uno, se restaura con su id antes de pagar (`restoreCreatures`). No se restaura al entrar: el DJ puede haberlo borrado a propósito y no usarlo.
 - `tools/emulator/windows.mjs` dibuja las ventanas y pulsa sus botones. Una ventana nueva entra en la lista de `tests/emulator-3-60-4.test.mjs`.
+
+## 3.61 · Lo que quedaba en la mesa
+- Se releyeron los 87 rasgos parciales y manuales. Solo se automatizó lo que el manual dice con claridad (`scripts/jjk5e-handiwork.mjs`). Siguen en la mesa lo narrativo, el tiempo libre sin tirada (Imbue, Soul Imbuement, Memory Bank…) y lo que depende del mapa (techos, luz, muros).
+- La oscuridad de Heavenly Star of Darkness no se crea sola: Foundry cegaría también a quien el manual deja ver dentro.
+- Lesser Sealing Talisman es un objeto de tipo `loot`, que en dnd5e no tiene actividades. Cambiar su tipo rompería las copias que ya están en las fichas.
+- Requiem no deja empezar la primera acción, en vez de deshacerla: el resultado es el mismo y no hay daño que devolver. El coste en EM no se cobra; el manual no lo dice.
+- `nullifies` en un arma: Infinity no la detiene y no se ofrecen reacciones de técnica ni de EM contra ella. La CA que da una técnica queda para la mesa.
+- `noRevival` impide curar con técnicas, no la curación natural ni la del DJ.
+- El emulador tiene `RollTable`, `Macro`, compendios del mundo y `game.settings.settings`. Calendaria se añade con `installCalendaria(w)`, escrita según su versión 1.5.

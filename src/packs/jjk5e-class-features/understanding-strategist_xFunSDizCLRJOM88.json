@@ -89,9 +89,9 @@
    "costMinusNext": [
     "3IhKwxq48YQPOpid"
    ],
-   "automationNotes": "Use it before a technique: its CE cost drops by 1 (min 1). The two extra Technique Creativity options are chosen by hand.",
-   "automation": "partial",
-   "rev": "8f2c2dd76f"
+   "automationNotes": "Use it before a technique: its CE cost drops by 1 (min 1). The creativity window lets you choose two more options.",
+   "automation": "automated",
+   "rev": "ae8b177019"
   }
  },
  "_key": "!items!xFunSDizCLRJOM88"

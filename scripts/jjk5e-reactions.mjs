@@ -77,6 +77,7 @@ export function connectReactions(d) {
   }
   const OPTIONAL = { shield: (actor) => [...actor.items].some((i) => i.system?.equipped && i.system?.type?.value === "shield"), guard: (actor) => [...actor.items].some((i) => i.system?.equipped && (i.type === "weapon" && !flags(i).basicStrike && i.system?.type?.value !== "natural" || i.system?.type?.value === "shield")),
     fin: (actor) => [...actor.items].some((i) => i.type === "weapon" && i.system?.equipped && (i.system.properties?.has?.("fin") ?? [...(i.system.properties ?? [])].includes("fin"))) };
+  const powered = (activity) => !!flags(activity?.item).technique || Number(flags(activity?.item).ceCosts?.[activity?.id]) > 0;
   /** Why that creature cannot answer that moment with that activity; null when it can. */
   function refusal(actor, activity, rule, ev) {
     const me = tokenOf(actor), source = get(ev.source), subject = get(ev.subject), rolls = ev.kind === "saved" ? subject : source, there = tokenOf(rule.to === "subject" ? subject : rule.to === "roller" || rule.who === "roller" ? rolls : source), hp = Number(actor.system?.attributes?.hp?.value);
@@ -86,6 +87,8 @@ export function connectReactions(d) {
     if (rule.ok !== undefined && ev.kind === "saved" && !!ev.ok !== rule.ok) return "result";
     if (rule.melee && ev.range !== "melee" || rule.ranged && ev.range !== "ranged" || rule.weapon && !ev.weapon || rule.technique && !ev.technique || rule.attack && !ev.attack || rule.sure && ev.kind !== "domain" && !ev.sure) return "moment";
     if (rule.ammo && ev.ammo !== activity.item.id) return "moment";
+    // «All magic and cursed energy-related features are deactivated against this weapon.»
+    if (powered(activity) && source !== actor && ["aimed", "hit", "missed", "hurt"].includes(ev.kind) && flags(get(ev.item)).nullifies) return "moment";
     if (rule.types && !ev.types?.some((x) => rule.types.includes(x)) || rule.shape && !rule.shape.includes(ev.shape) || rule.ability && !rule.ability.includes(ev.ability) || rule.saved && !(ev.saved?.ability === rule.saved && ev.saved.ok)) return "moment";
     if (rule.being && !(rule.being === "spirit" ? d.isSpirit(subject) : d.isSpirit(subject) || !!summonedBy(subject) || /cursed corpse|shikigami/i.test(subject.system?.details?.type?.subtype ?? ""))) return "who";
     if (rule.marked && !live(rule.who === "roller" ? rolls : subject, (e) => (e.name?.startsWith(rule.marked) || flags(e).technique === rule.marked) && originActor(e)?.uuid === actor.uuid)) return "marked";
@@ -265,7 +268,7 @@ export function connectReactions(d) {
   }
   /** GM: the card of whoever was hurt has its reductions, its healing and what answers the hit; the others get their own. */
   async function hurt(ev) {
-    const actor = get(ev.subject), rows = actor ? d.damageRows(actor, ev) : [], made = rows.map((r) => rowHTML({ item: r.item, uuid: r.activity?.uuid ?? "", name: r.name, cost: r.cost ?? 0, kind: r.free ? "free" : "reaction", does: r.does ?? [], target: null, lasts: null, limits: r.limits ?? [], button: r.button }));
+    const actor = get(ev.subject), rows = actor ? d.damageRows(actor, ev).filter((x) => !(flags(get(ev.item)).nullifies && powered(x.activity))) : [], made = rows.map((r) => rowHTML({ item: r.item, uuid: r.activity?.uuid ?? "", name: r.name, cost: r.cost ?? 0, kind: r.free ? "free" : "reaction", does: r.does ?? [], target: null, lasts: null, limits: r.limits ?? [], button: r.button }));
     Hooks.callAll("jjk5e.moment", { kind: "hurt", source: ev.source, subject: ev.subject, activity: ev.activity ?? null, root: ev.root });
     const mineToo = on() && actor ? quiet("reactions", optionsFor)(actor, ev) ?? {} : {};
     if (made.length || Object.keys(mineToo).length) await post(actor, ev.root, mineToo, { rows: made.join(""), title: t("DamageReaction.Prompt", { name: esc(actor.name), n: ev.amount }), from: ev.card, flags: { damageOffer: { damage: ev.loss.hp + ev.loss.temp, types: ev.types, at: ev.at, before: ev.before, clash: ev.clash } } });

@@ -162,9 +162,9 @@
    },
    "domainActivity": "Z20EDNbUB9Sz5WZN",
    "spellFrom": "feat",
-   "automationNotes": "Your Reversion rerolls are guaranteed hits and the chosen creature is marked. The table undoes its first act, with the undo of its card if it has one.",
-   "automation": "partial",
-   "rev": "380bb38424",
+   "automationNotes": "Your Reversion rerolls are guaranteed hits. The first thing that the chosen creature does on its turn is lost: a movement goes back to where it began, and an action or a bonus action has no effect and is spent.",
+   "automation": "automated",
+   "rev": "d540df60bd",
    "domainSign": true,
    "domainPulse": {
     "pfI8SVbvyNVoDQgU": {
@@ -192,7 +192,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Retrograde"
+     "technique": "Retrograde",
+     "reversesFirst": true
     },
     "dae": {
      "specialDuration": [

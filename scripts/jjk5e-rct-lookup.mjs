@@ -22,7 +22,7 @@ export function soulInjury(actor) {
 export const soulDamageOf = actor => soulInjury(actor).total;
 
 export function healingProhibited(actor, { natural = false } = {}) {
-  return actor?.effects?.some(effect => liveWard(effect) && (effect.flags?.jjk5e?.noHealing ||
+  return actor?.effects?.some(effect => liveWard(effect) && (effect.flags?.jjk5e?.noHealing || (!natural && effect.flags?.jjk5e?.noRevival) ||
     (baseName(effect) === "Mortal" && effect.flags?.jjk5e?.technique === "Eight Heads"))) ||
     (!natural && !!findItemByName(actor, "Heavenly Pact: Healing Incompatibility"));
 }

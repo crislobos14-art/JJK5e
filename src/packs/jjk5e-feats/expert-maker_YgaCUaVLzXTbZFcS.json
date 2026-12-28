@@ -30,7 +30,7 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "rev": "f09e43ad49",
+   "rev": "d32db82133",
    "prereq": {
     "techniques": [
      [
@@ -38,8 +38,9 @@
      ]
     ]
    },
-   "automationNotes": "Downtime: cursed cores and bodies cost a third of the cost or time.",
-   "automation": "manual"
+   "automationNotes": "The workshop of Cursed Corpse Creation asks if you take a third of the cost or of the time.",
+   "automation": "automated",
+   "thirdOf": true
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

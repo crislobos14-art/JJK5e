@@ -25,7 +25,7 @@ test("V.6 maps only the supported components, including per-activity exceptions"
   assert.deepEqual(parts(spell("Divine Flame Open")), [["vocal"]]);
   assert.deepEqual(parts(spell("Boogie")), [["somatic"], ["somatic"], ["somatic"]]);
   assert.deepEqual(parts(spell("Forbidden Zone")), [["vocal","somatic"], []]);
-  assert.deepEqual(parts(spell("Cursed Corpse Creation")), [["material"]]);
+  assert.deepEqual(parts(spell("Cursed Corpse Creation")), [["material"], ["material"]]);
   assert.deepEqual(parts(spell("Resonance")), [[], ["material"], ["material"], ["material"], ["material"]]);
   assert.ok(parts(spell("Transfiguration")).every(x => !x.length));
   for (const item of docs) for (const id of Object.keys(item.flags.jjk5e.activityComponents ?? {})) {

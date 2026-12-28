@@ -20,7 +20,8 @@ test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () 
 
 test("3.13 · los rasgos reclasificados son parciales y conservan su nota traducida", () => {
   // 3.55: Flower Field does all its rolls; the table only says which actions would help in the battle.
-  for (const [name, state] of [["Flower Field", "assisted"], ["Enhanced Creativity", "partial"]]) {
+  // 3.61: the creativity window counts the two options of Enhanced Creativity by itself (creativityState).
+  for (const [name, state] of [["Flower Field", "assisted"], ["Enhanced Creativity", "automated"]]) {
     const flags = all.find(d => d.name === name).flags.jjk5e;
     assert.equal(flags.automation, state, name);
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, `${name}: traducción`);

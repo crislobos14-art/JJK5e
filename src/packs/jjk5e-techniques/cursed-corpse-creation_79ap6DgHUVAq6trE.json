@@ -54,6 +54,42 @@
      "override": true
     },
     "effects": []
+   },
+   "CorpseWorkshop01": {
+    "_id": "CorpseWorkshop01",
+    "type": "utility",
+    "name": "Workshop: cost and time of a core or a body",
+    "sort": 100000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -96,9 +132,10 @@
    "technique": "Cursed Corpse Creation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Automated: target your cursed corpse (an actor with its own CE pool as the core) and choose how much CE to transfer; the core's free capacity is the limit. Daily upkeep, construction costs and mutations are handled by the GM.",
+   "automationNotes": "Target your cursed corpse (an actor with its own CE pool as the core) and choose how much CE to transfer; the core's free capacity is the limit. The workshop gives the cost, the time and the capacity of a core and of a body by size, up to your level, and can take the money if the world uses the money rules. The GM makes the sheet of the corpse and takes its daily CE.",
    "automation": "partial",
-   "rev": "be9871f587"
+   "rev": "9a26e1db4c",
+   "workshop": "CorpseWorkshop01"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",

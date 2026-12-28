@@ -231,9 +231,10 @@
      ]
     ]
    },
-   "automationNotes": "It also works as a bonus action or a reaction. The button charges the energy of each size; the GM removes the object. Destroying your own Construction tool gives back half its CE, and a 4th-grade tool gives 5 CE, 5 more per grade: add it in the panel.",
+   "automationNotes": "It also works as a bonus action or a reaction. Against a magical item or a cursed tool, choose it on your sheet or on that of the target: the module rolls the CE check against its grade, destroys it and gives you back 5 CE per grade. The GM removes the objects that are on no sheet, and gives back half the CE of a tool that you made.",
    "automation": "partial",
-   "rev": "8f54fe6e0b"
+   "rev": "01952c52b4",
+   "dissolves": "VJVQ8pefr46RHrBe"
   }
  },
  "folder": "sHDJB680OC5pd1by",

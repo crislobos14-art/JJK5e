@@ -180,6 +180,45 @@
     "description": {
      "chatFlavor": "Mark allies within 30 feet of the dove. Apply advantage only against being charmed or frightened. Adjudicate stabilization and suppression at the table."
     }
+   },
+   "DoveQuietsFear01": {
+    "_id": "DoveQuietsFear01",
+    "type": "utility",
+    "name": "Dove: suppress a charm or a fright (again: it resumes)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": []
    }
   }
  },
@@ -209,9 +248,9 @@
      ]
     ]
    },
-   "automationNotes": "The panel counts crows and doves: taming, turning crows into doves and healing with a dove change the count. Whoever receives the ward has advantage on saves against being frightened or charmed, and is stabilized when it drops to 0 hit points. Measure the 5 ft of the healing and the 30 ft of the ward from the dove. The GM suppresses a charm or a fear while the dove stays near.",
+   "automationNotes": "The panel counts crows and doves: taming, turning crows into doves and healing with a dove change the count. Whoever receives the ward has advantage on saves against being frightened or charmed, and is stabilized when it drops to 0 hit points. A dove also turns off what charms or frightens the target; use it again and it resumes. The doves have no token: measure the 5 ft of the healing and the 30 ft of the rest from the dove.",
    "automation": "partial",
-   "rev": "28f67214ae",
+   "rev": "5bbbdad0de",
    "ceModCaps": {
     "xX0DRqjTwBBubzWs": 2,
     "R0kHEutSLm5A1lhi": 2
@@ -244,7 +283,8 @@
      "n": -1,
      "need": 1
     }
-   }
+   },
+   "suppresses": "DoveQuietsFear01"
   }
  },
  "effects": [

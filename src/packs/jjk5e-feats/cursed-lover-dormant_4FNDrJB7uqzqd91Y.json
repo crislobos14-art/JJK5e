@@ -24,7 +24,7 @@
    "NCbBrxA6yXpLpfKl": {
     "_id": "NCbBrxA6yXpLpfKl",
     "type": "utility",
-    "name": "Action (3 CE): Cursed Lover (Dormant)",
+    "name": "Action (3 CE): summon your Vengeful Spirit",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -59,9 +59,10 @@
    "prereq": {
     "level": 1
    },
-   "rev": "7737025b30",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "f66aef2502",
+   "automation": "partial",
+   "automationNotes": "The first time, choose the sheet of the Vengeful Spirit that the GM has prepared. From then on the action brings it to your side. If it falls, the module rolls the 1d4 long rests that you wait. The GM decides its technique.",
+   "boundLove": "NCbBrxA6yXpLpfKl"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

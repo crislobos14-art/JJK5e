@@ -6,9 +6,10 @@
 export const infinityNeeds = (level) => (level >= 11 ? 2 : level >= 6 ? 3 : 4);
 
 /** Why Infinity does not answer this use, or null when it rolls. */
-export function infinityBypass({ level = 1, seen = true, poison = false, amplified = false, sureHit = false, own = false, type = "attack", melee = false }) {
+export function infinityBypass({ level = 1, seen = true, poison = false, amplified = false, sureHit = false, own = false, nullified = false, type = "attack", melee = false }) {
   if (own) return "own";
   if (!["attack", "save"].includes(type)) return "other";
+  if (nullified) return "weapon";   // Inverted Spear of Heaven: «All magic and cursed energy-related features are deactivated against this weapon»
   if (sureHit) return "domain";
   if (amplified && melee) return "amplification";
   return level < 6 && (poison || !seen) ? (poison ? "poison" : "unseen") : null;
@@ -56,7 +57,7 @@ export function connectInfinity(d) {
       const actor = coverOf(token), level = minor(actor) ? 6 : characterLevel(actor);
       const damage = new Set((activity.damage?.parts ?? []).flatMap((p) => [...(p.types ?? [])]));
       let seen = true; try { seen = globalThis.MidiQOL?.canSense?.(docOf(token), workflow.token ?? workflow.tokenUuid) !== false; } catch { seen = true; }
-      if (infinityBypass({ level, seen, poison: damage.size === 1 && damage.has("poison"), own: attacker.uuid === actor.uuid || attacker.uuid === docOf(token).actor?.uuid, type, melee: activity.attack?.type?.value === "melee",
+      if (infinityBypass({ level, seen, poison: damage.size === 1 && damage.has("poison"), own: attacker.uuid === actor.uuid || attacker.uuid === docOf(token).actor?.uuid, type, melee: activity.attack?.type?.value === "melee", nullified: !!activity.item?.flags?.[ID]?.nullifies,
         amplified: hasKind(attacker, "domainAmplification"), sureHit: sureHit(workflow, token) })) continue;
       if (await d6(actor, activity.item?.name)) stopped.push(docOf(token).uuid);
     }

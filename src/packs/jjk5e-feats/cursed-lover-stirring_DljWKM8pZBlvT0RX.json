@@ -62,9 +62,10 @@
    "prereq": {
     "level": 6
    },
-   "rev": "a37fbc6e0a",
-   "automation": "manual",
-   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
+   "rev": "72ccfccadb",
+   "automation": "partial",
+   "automationNotes": "When you summon it, your Vengeful Spirit has your proficiency bonus in its AC. When it fails a save, the card offers you the reaction that adds the bonus. The critical range of Vengeful Love is applied at the table.",
+   "boundLoveAC": true
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
