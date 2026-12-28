@@ -75,6 +75,10 @@ Versiones publicadas el 27-12-2026. La última fila son los que no han publicado
 | Revisión del código, sin ejecutar | Monk's Active Tile Triggers, Point of Interest Teleporter, Beneos |
 | Pendiente | Monk's Enhanced Journal, Sheet Tailor, System Abstraction, Visual Active Effects, 3DS: ATLAS, Bar Brawl, D&D5e Animations, Dice So Nice |
 
+## Migrar a 3.60.3
+
+Recarga con F5. Los pasos son los de la 3.60.2; ninguna ficha necesita nada más.
+
 ## Migrar a 3.60.2
 
 Vale también si vienes directamente de la 3.14 o posterior. Haz una copia del mundo y actualiza fuera de combate. Unos segundos después de entrar el DJ, las fichas reciben la automatización nueva y un aviso dice cuántos objetos cambiaron. Se conservan los usos gastados, lo equipado, las cantidades y las elecciones. Si un objeto tiene una acción o un efecto que añadió tu mesa, espera a que lo confirmes con «Actualizar automatizaciones».

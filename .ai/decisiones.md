@@ -943,3 +943,7 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 ## 3.60.2 · Actualizar un mundo antiguo
 - `jjkCursedStrike1` la pone el módulo en las armas. El actualizador la conserva con su coste y no la toma por algo de la mesa. Si el módulo añade otra acción propia a un objeto, `freshData` debe conservarla igual.
 - La actualización automática repite hasta tres pasadas por ficha: un objeto que cambia mientras se escribe ya no espera a la versión siguiente.
+
+## 3.60.3 · Constantes de Foundry 14
+- Foundry 14 no tiene `CONST.ACTIVE_EFFECT_MODES`. Un efecto creado por código pasa por `fxData` con `mode` numérico; una prueba rechaza constantes de `CONST` que no estén en su API.
+- Una prueba que solo busca texto en el código no demuestra que la función corra: un arreglo de la mesa necesita una prueba que use la acción.

@@ -5465,8 +5465,8 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
       const delta = {};
       inheritSummonDelta(delta, actor, summoner, controlledItem, activityId);
       // The same proficiency override dnd5e's own summon activity writes.
-      if (srcAct?.match?.proficiency) delta.effects = [{ _id: "dnd5eMatchProfic", name: t("Summon.Proficiency"), img: actor.img,
-        changes: [{ key: "system.attributes.prof", mode: 5, value: String(Number(summoner.system?.attributes?.prof) || 2), priority: 20 }] }];
+      if (srcAct?.match?.proficiency) delta.effects = [fxData({ _id: "dnd5eMatchProfic", name: t("Summon.Proficiency"), img: actor.img,
+        changes: [{ key: "system.attributes.prof", mode: 5, value: String(Number(summoner.system?.attributes?.prof) || 2), priority: 20 }] })];
       const size = [...(srcAct?.creatureSizes ?? [])][0];
       if (size && SHIKIGAMI_TOKEN_SIZES[size]) {
         delta["system.traits.size"] = size;
@@ -9721,6 +9721,10 @@ Hooks.once("ready", () => {
     if (a.items.some((i) => cursedStrikeTier([baseName(i)]))) syncCursedStrikesSoon(a);
     if (isActiveGM() && a.type === "character") ensureUnarmedStrike(a).catch(err => reportError("unarmed",err));
     if (isActiveGM() && a.type === "character") ensureClash(a).catch(err => reportError("Clash",err));
+  }
+  // A token of its own keeps its own copy of a weapon that was equipped or changed on it: the world actor does not reach it.
+  for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) {
+    if (!token.actorLink && (token._source?.delta?.items ?? []).some((i) => i.system?.activities?.[CURSED_STRIKE_ACTIVITY])) syncCursedStrikesSoon(token.actor);
   }
 });
 
@@ -14374,10 +14378,10 @@ async function syncWingsAC(actor) {
     const high = wings && !!token && wingsAloft(token.elevation, token.parent?.grid?.units);
     const mine = [...actor.effects].filter((e) => e.flags?.[MODULE_ID]?.wingsAloft);
     if (high && !mine.length) {
-      await actor.createEmbeddedDocuments("ActiveEffect", [{ name: qol("Wings: aloft (+2 AC)", "Alas: en el aire (+2 CA)"),
+      await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: qol("Wings: aloft (+2 AC)", "Alas: en el aire (+2 CA)"),
         img: "icons/creatures/abilities/wing-batlike-white-blue.webp", transfer: false,
-        changes: [{ key: "system.attributes.ac.bonus", mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: "+2" }],
-        flags: { [MODULE_ID]: { wingsAloft: true } } }]);
+        changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+2" }],
+        flags: { [MODULE_ID]: { wingsAloft: true } } })]);
     } else if (!high && mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map((e) => e.id));
   } catch (err) { reportError("Wings AC", err); }
   finally { WINGS_ALOFT_BUSY.delete(actor.uuid); }
@@ -16724,11 +16728,11 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
     const ability = await reflexAbility(item);
     if (!ability) return;
     const label = CONFIG.DND5E?.abilities?.[ability]?.label ?? ability.toUpperCase();
-    await actor.createEmbeddedDocuments("ActiveEffect", [{
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
       name: `${item.name} · ${label}`, img: item.img, origin: item.uuid, duration: { rounds: 1 },
       changes: [{ key: `flags.midi-qol.advantage.ability.check.${ability}`, mode: 5, value: "1" }],
       flags: { dae: { specialDuration: ["isCheck"] }, [MODULE_ID]: { kind: "bodyReflex" } }
-    }]);
+    })]);
     await chat(actor, `<p>${t("Body.ReflexReady", { name: esc(item.name), ability: esc(label) })}</p>`);
   })().catch(err => reportError("body reflexes", err));
 });
@@ -16908,9 +16912,9 @@ Hooks.on("dnd5e.rollFormulaV2", (rolls, { subject } = {}) => {
   (async () => {
     const ally = [...(game.user?.targets ?? [])][0]?.actor;
     if (!ally || ally === actor) { ui.notifications.warn(t("Audit.InterceptTarget")); return; }
-    const effect = { name: `${item.name} · −${total}`, img: item.img, origin: item.uuid, duration: { rounds: 1 },
+    const effect = fxData({ name: `${item.name} · −${total}`, img: item.img, origin: item.uuid, duration: { rounds: 1 },
       changes: [{ key: "flags.midi-qol.DR.all", mode: 2, value: String(Math.max(0, total)) }],
-      flags: { dae: { specialDuration: ["isDamaged"] }, [MODULE_ID]: { kind: "interception" } } };
+      flags: { dae: { specialDuration: ["isDamaged"] }, [MODULE_ID]: { kind: "interception" } } });
     if (ally.isOwner) await ally.createEmbeddedDocuments("ActiveEffect", [effect]);
     else if (typeof MidiQOL?.createEffects === "function") await MidiQOL.createEffects({ actorUuid: ally.uuid, effects: [effect], options: {} });
     else { ui.notifications.warn(t("Audit.NoGM")); return; }
