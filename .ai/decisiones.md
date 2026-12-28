@@ -974,3 +974,8 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `summonEndsWithDomain`: esa invocación se va cuando se cierra el dominio de su dueño.
 - La imagen propia del dominio es un `Tile`, no un `Drawing`: el dibujo repite el patrón al tamaño del archivo.
 - El emulador respeta la CA fija, los efectos con los que nace un actor y el bonificador por competencia que da una invocación.
+
+## 3.62.1 · Cursed Energy Trait: «elige uno»
+- Al elegir, la copia del personaje pierde los otros dos rasgos y sus actividades (`onlyTrait` en `scripts/jjk5e-energy-trait.mjs`). «Elegir tu rasgo» lee de nuevo el compendio. La actualización de objetos respeta lo elegido (`chosen.trait`).
+- `traitActs` dice qué actividad es de un solo rasgo. Sirve para la dote, su Mastery y el Ultimate.
+- El +1 al ataque de Rough: Cursed Strike se gasta después de impactar y no tiene tirada propia. Se suma a los ataques cuerpo a cuerpo que pueden llevar Cursed Strike, aunque luego no se gaste. El manual no aclara ese orden.

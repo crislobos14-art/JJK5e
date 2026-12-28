@@ -5,6 +5,7 @@
 import { MODULE_ID, techniqueLevel, characterLevel } from "./jjk5e-base.mjs";
 import { RETIRED } from "./jjk5e-retired.mjs";
 import { CURSED_STRIKE_ACTIVITY } from "./jjk5e-character-tools.mjs";
+import { chosenTrait, onlyTrait, traitOf } from "./jjk5e-energy-trait.mjs";
 import { featAsSpell } from "./jjk5e-technique-passives.mjs";
 
 let applyDataLanguage, confirmDialog, engineActors, ensureAllNpcCE, esc, integrationReport, isActiveGM, loadDataLanguage, promptField, refreshPanels, reportError, requireActor, setDamageTier, setting, showIntegrationDiagnostics, t, ui;
@@ -142,10 +143,24 @@ function freshData(item, fresh) {
     if (old.flags?.jjk5e?.rawCEActivities?.includes(CURSED_STRIKE_ACTIVITY)) flags.jjk5e.rawCEActivities = [...new Set([...(flags.jjk5e.rawCEActivities ?? []), CURSED_STRIKE_ACTIVITY])];
   }
   if (flags.jjk5e.reversal && old.flags?.jjk5e?.reversal && old.flags.jjk5e.gmGranted === true) flags.jjk5e.gmGranted = true;
+  // «Choose one»: an update does not bring back the traits of cursed energy that were not chosen.
+  if (flags.jjk5e.traitActs) {
+    const trait = chosenTrait(old);
+    if (trait) { flags.jjk5e.chosen = { ...flags.jjk5e.chosen, trait }; onlyTrait(data, trait); }
+  }
   return { data, flags, old };
 }
 
-async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
+/** The entry of the compendium that an item comes from, or the one that ships with the module under its name. */
+export async function shippedItem(item) {
+  const src = await itemSource(item), doc = src && await game.packs.get(src.pack)?.getDocument(src.id);
+  if (doc) return src.localize ? localizeAutomationSource(doc.toObject(), src.pack, loadDataLanguage()) : doc.toObject();
+  const response = await fetch(`modules/${MODULE_ID}/data/jjk5e-feats.json`), list = response.ok ? (await response.json()).documents : [];
+  const plain = String(item.name).replace(/\s*\([^)]*\)\s*$/, "");
+  return foundry.utils.deepClone(list.find((x) => x.name === plain)) ?? null;
+}
+
+export async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
   const { data, flags, old } = freshData(item, fresh);
   if (item.actor && flags.jjk5e.dmgScale) {
     const level = techniqueLevel(item.actor) || characterLevel(item.actor);
@@ -158,7 +173,7 @@ async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
   const forced = (v) => (R ? R.create(v) : v);
   // Embedded effects: the compendium ones, keeping the on/off state of toggles the player set.
   const keepDisabled = new Map((old.effects ?? []).map((e) => [e._id, e.disabled]));
-  const effects = [...(data.effects ?? []).map((e) => (keepDisabled.has(e._id) && e.transfer ? { ...e, disabled: keepDisabled.get(e._id) } : e)), ...(old.effects ?? []).filter(ownEffect)];
+  const effects = [...(data.effects ?? []).map((e) => (keepDisabled.has(e._id) && e.transfer && !(traitOf(e) && flags.jjk5e.chosen?.trait) ? { ...e, disabled: keepDisabled.get(e._id) } : e)), ...(old.effects ?? []).filter(ownEffect)];
   try {
     if (!R) throw new Error("ForcedReplacement unavailable");
     await item.update({

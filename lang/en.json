@@ -3571,7 +3571,8 @@
         "smooth": "+1 AC, +5 ft of speed and a reaction for more AC.",
         "elemental": "Raw cursed energy deals your element, plus your proficiency bonus."
       },
-      "TraitHint": "It stays on until you choose another.",
+      "TraitHint": "You will have only this one. To change it, use \"Choose your trait\" on the feat.",
+      "TraitWaits": "{names}: a cursed energy trait is still to be chosen. Use \"Choose your trait\" on the feat.",
       "Reads": "{n} — understands the technique of {name}.",
       "NoReads": "{n} — does not understand the technique of {name}.",
       "Wakes": "{n} — the potential of {name} wakes. It grows for {days} days.",

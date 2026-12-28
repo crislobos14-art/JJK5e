@@ -72,9 +72,12 @@
    "prereq": {
     "level": 20
    },
-   "rev": "3662238c07",
+   "rev": "1d44480f41",
    "automation": "automated",
-   "automationNotes": "Keep your Cursed Energy Trait and its Mastery enabled and enable the matching Ultimate effect: its numbers replace theirs. With Elemental, the penalties of the Mastery rider last until the target finishes a long rest. The penalty also applies when the creature succeeds on the save: use the rider anyway."
+   "automationNotes": "It follows the trait you chose and keeps only its part: its numbers replace those of the Trait and its Mastery. With Elemental, the penalties of the Mastery rider last until the target finishes a long rest. The penalty also applies when the creature succeeds on the save: use the rider anyway.",
+   "traitActs": {
+    "m8yLfY2XwWJwr41w": "smooth"
+   }
   }
  },
  "folder": "BuykVM3mAwDd71E2",

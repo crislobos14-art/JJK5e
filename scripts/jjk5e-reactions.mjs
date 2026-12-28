@@ -13,6 +13,7 @@
 import { isProp } from "./jjk5e-base.mjs";
 import { MOMENTS } from "./jjk5e-moments-data.mjs";
 import { askInk, inkPick } from "./jjk5e-ink-forms.mjs";
+import { traitFits } from "./jjk5e-energy-trait.mjs";
 
 /** What disadvantage (−1) or advantage (+1) does to a d20 that is already on the table. `dice`: its d20s in the order they fell. Pure. */
 export function tilted({ dice = [], advantage = false, disadvantage = false, natural = null }, side, fresh) {
@@ -46,10 +47,11 @@ export function connectReactions(d) {
   const KNOWN = new WeakMap();
   function answersOf(actor) {
     let rows = KNOWN.get(actor);
-    if (!rows) { rows = [...(actor.items ?? [])].flatMap((item) => activitiesOf(item).filter((a) => MOMENTS[a.id]?.on).map((activity) => ({ id: activity.id, item: item.id, rule: MOMENTS[activity.id] }))); KNOWN.set(actor, rows); }
+    if (!rows) { rows = [...(actor.items ?? [])].flatMap((item) => activitiesOf(item).filter((a) => MOMENTS[a.id]?.on && traitFits(item, a.id)).map((activity) => ({ id: activity.id, item: item.id, rule: MOMENTS[activity.id] }))); KNOWN.set(actor, rows); }
     return rows;
   }
   for (const name of ["createItem", "updateItem", "deleteItem"]) Hooks.on(name, (item) => { const actor = item?.actor ?? item?.parent; if (actor?.documentName === "Actor") KNOWN.delete(actor); });
+  Hooks.on("updateActiveEffect", (effect) => { const actor = effect?.parent?.documentName === "Item" ? effect.parent.actor : null; if (actor) KNOWN.delete(actor); });
   const wants = (kind) => [...mine()].some((a) => answersOf(a).some((r) => r.rule.on.includes(kind)));
   /** Whether somebody can change a roll: jjk5e-table-wiring.mjs keeps the last ones only then. */
   const wantsRolls = (actor) => answersOf(actor).some((r) => r.rule.then || r.rule.adds || r.rule.on.some((k) => ["hit", "missed", "saved"].includes(k)));
