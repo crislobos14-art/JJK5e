@@ -11,7 +11,7 @@ const both = (body) => { const a = run(body, true), b = run(body, false); assert
 test("Wings of Alteration: +2 AC from 15 ft of height, once, and gone on landing or without wings", { skip }, () => {
   const out = both(`const [a] = kit("Idle Transfiguration", [], { level: 12 }), errors = []; { const o = w.context.ui.notifications.error; w.context.ui.notifications.error = (m, ...x) => { errors.push(String(m)); return o?.call(w.context.ui.notifications, m, ...x); }; }
     const mine = () => [...a.effects].filter(e => e.flags?.jjk5e?.wingsAloft).flatMap(e => (e.system?.changes ?? e.changes ?? []).map(c => [c.key, String(c.type ?? c.mode), c.value].join(" ")));
-    const fly = async (elevation) => { await tokenOf(a).update({ elevation }); await calm(8); return mine(); };
+    const fly = async (elevation) => { await tokenOf(a).update({ elevation: up(elevation) }); await calm(8); return mine(); };
     await fly(15); const without = mine(); await fly(0);
     await use([...a.items.find(i => i.name === "Alteration").system.activities].find(x => /Wings/.test(x.name))); await calm(12);
     const ground = mine(), low = await fly(10), high = await fly(15), higher = await fly(40), down = await fly(0); await fly(20); await [...a.effects].find(e => e.name === "Wings").delete(); await calm(12);

@@ -2,7 +2,7 @@
  * JJK5e — the domain window and what single domains do when they are used. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainDesk at the end of its own file and hands over what these functions share with the rest.
  */
-import { isCopy, isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
+import { setTargets, isCopy, isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
 import { validateDomainProfile } from "./jjk5e-areas.mjs";
 import { ignitionDie, PACHINKO_GAIN } from "./jjk5e-technique-passives.mjs";
 import { chaosEffect, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY, chaosActivity } from "./jjk5e-chaos.mjs";
@@ -248,14 +248,14 @@ export async function castMutualLove(message) {
     let result;
     try {
       // Native dnd5e reads the current targets. Midi-QOL also receives the same explicit target set.
-      if (!midiActive()) await game.user.updateTokenTargets(ids);
+      if (!midiActive()) setTargets(ids);
       result = await activity.use(usage, { configure: false }, {
         ...(targets.some(doc => doc.hidden) ? { rollMode: "gm" } : {}),
         data: { speaker: docClass("ChatMessage").getSpeaker({ actor, token }) }
       });
     } finally {
       if (!midiActive() && [...(game.user.targets ?? [])].map(target => target.id).sort().join("|") === ids.slice().sort().join("|")) {
-        await game.user.updateTokenTargets(selected);
+        setTargets(selected);
       }
     }
     if (!result) {

@@ -9,7 +9,8 @@ export const skip = !hasJsdom && "jsdom not installed";
 const root = new URL("../../", import.meta.url);
 /** The emulator links ES modules through node:vm, which needs its flag: each scenario runs in its own process. */
 /** `expect`: a pattern for the errors that a scenario makes on purpose and the module catches. */
-export function run(body, midi = true, player = false, { expect = null } = {}) {
+/** `metres`: the same squares on a map of 1.5 m each. `up(15)` is a height of 15 feet in the units of the map. */
+export function run(body, midi = true, player = false, { expect = null, metres = false } = {}) {
   const code = `import fs from "node:fs";
     import { createWorld, addCharacter, addTarget, ceOf } from ${JSON.stringify(new URL("tools/emulator/world.mjs", root).href)};
     const docs = pack => JSON.parse(fs.readFileSync(new URL("data/jjk5e-" + pack + ".json", ${JSON.stringify(root.href)}))).documents;
@@ -38,11 +39,12 @@ export function run(body, midi = true, player = false, { expect = null } = {}) {
     /** The usage cards of an actor, and the changes of one that the undo ticks by itself. */
     const cards = (a) => [...w.game.messages.values()].filter(m => m.flags?.jjk5e?.use?.actor === a.uuid), sure = (c) => (api.rewind.lines(c.id) ?? []).filter(l => l.sure).map(l => l.key);
     const undo = async (c, keys = sure(c)) => { const r = await api.rewind.apply(c.id, keys); await calm(); return r; };
+    const up = (feet) => (w.foundryExtra.scene.grid.units === "m" ? Math.round(feet * 300) / 1000 : feet);
     const dice = (...n) => { w.dice.length = 0; w.dice.push(...n); };
     const out = await (async () => { ${body} })();
     console.log("RESULT" + JSON.stringify({ out, errors: w.errors.map(e => String(e?.stack ?? e)), caught: w.log.filter(l => l.level === "error").map(l => l.text) }));`;
   const text = execFileSync(process.execPath, ["--experimental-vm-modules", "--no-warnings", "--input-type=module", "-e", code],
-    { cwd: fileURLToPath(root), encoding: "utf8" });
+    { cwd: fileURLToPath(root), encoding: "utf8", env: { ...process.env, ...(metres ? { JJK_GRID: "m" } : {}) } });
   const { out, errors, caught } = JSON.parse(text.split("RESULT").at(-1));
   assert.deepEqual(errors, []);
   // What the module catches and writes to the console counts too.

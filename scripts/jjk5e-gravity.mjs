@@ -6,6 +6,8 @@
  * technique level of its origin, the damage of the way down, and whether the height counts from the floor of the caster.
  * `lifted` { from, to, dice, token } is what the module wrote when the effect appeared.
  */
+import { feetPerUnit } from "./jjk5e-base.mjs";
+
 /** The last row that a level reaches. Pure. */
 export const rowAt = (rows, level) => (rows ?? []).filter(([n]) => level >= n).at(-1)?.[1] ?? null;
 
@@ -19,7 +21,7 @@ export function connectGravity(d) {
     if (!caster || flags(effect).lifted) return;
     const level = levelOf(caster) || 1, feet = Number(rowAt(rule.rows, level)) || 0, from = Number(token.elevation) || 0, floor = rule.base === "caster" ? Number(docOf(actorToken(caster))?.elevation) || 0 : from;
     // A second field finds the creature already up: it keeps the floor it left.
-    const before = others(effect.parent, effect).map((e) => flags(e).lifted)[0], to = Math.max(from, floor + feet);
+    const before = others(effect.parent, effect).map((e) => flags(e).lifted)[0], to = Math.max(from, floor + Math.round(feet / feetPerUnit(token.parent) * 1000) / 1000);
     await effect.setFlag(ID, "lifted", { from: before?.from ?? from, to, dice: rowAt(rule.fall, level), token: token.uuid });
     if (to !== from) await token.update({ elevation: to }, { jjkPush: true, animate: true });
   });

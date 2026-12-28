@@ -9,7 +9,7 @@
  *   points); punishDC n (its bearer's technique save DC is that much lower).
  */
 import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
-import { isCopy } from "./jjk5e-base.mjs";
+import { inFeet, isCopy } from "./jjk5e-base.mjs";
 /** What the reinforcements of Midnight Armor give. Pure. */
 export const armorSplit = (persistence, toughness) => ({ hp: 10 * persistence, ac: Math.floor(persistence / 2), minutes: 1 + Math.floor(persistence / 3), reduce: toughness });
 /** Whether a square token stands within `feet` of a cube, and whether it is inside. Pixels; `c` and `p` are centres. Pure. */
@@ -148,7 +148,7 @@ export function connectReversals(d) {
   const BROKEN = new Map();
   Hooks.on("jjk5e.barrierEnded", (scene, b, reason) => {
     if (b?.kind !== "glassBox" || reason !== "destroyed" || !isActiveGM()) return;
-    const size = Number(scene.grid?.size) || 100, foot = size / (Number(scene.grid?.distance) || 5), near = [], inside = [];
+    const size = Number(scene.grid?.size) || 100, foot = size / inFeet(Number(scene.grid?.distance) || 5, scene), near = [], inside = [];
     for (const tk of scene.tokens ?? []) {
       if (!tk.actor || tk.hidden) continue;
       const spot = besideCube({ x: b.x, y: b.y }, (Number(b.size) || 10) * foot, tokenCenter(tk), (Number(tk.width) || 1) * size, 5, foot);

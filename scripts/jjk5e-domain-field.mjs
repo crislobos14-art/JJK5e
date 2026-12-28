@@ -2,7 +2,7 @@
  * JJK5e — a domain on the map: zone, wards, barrier, weak points, clashes. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainField at the end of its own file and hands over what these functions share with the rest.
  */
-import { bodies, isCopy, isProp, MODULE_ID, clamp, ceMod, hasFeatureNamed, liveWard, baseName, characterLevel, findItemByName } from "./jjk5e-base.mjs";
+import { feetPerUnit, bodies, isCopy, isProp, MODULE_ID, clamp, ceMod, hasFeatureNamed, liveWard, baseName, characterLevel, findItemByName } from "./jjk5e-base.mjs";
 import { simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { regionShape, clippedDomainPolygon, sceneRectOf, clashPeers256, domainFits, CLASH_ZONE_COLOR } from "./jjk5e-areas.mjs";
 import { reinforcementCap } from "./jjk5e-technique-passives.mjs";
@@ -85,12 +85,6 @@ export const refinementOf = (actor) => clamp(Number(actor?.getFlag?.(MODULE_ID, 
  * 2.34.2: feet in one unit of the scene's grid (dnd5e's own factors: 1 m = 10/3 ft, so 5 ft = 1.5 m). JJK distances
  * stay in feet as in the manual and are converted once here; a 1.5 m grid no longer reads 175 ft as 175 m.
  */
-const UNIT_FEET = { ft: 1, feet: 1, m: 10 / 3, meter: 10 / 3, meters: 10 / 3, km: 10000 / 3, mi: 5280, yd: 3 };
-function feetPerUnit(scene) {
-  const units = String(scene?.grid?.units ?? "ft").trim().toLowerCase().replace(/\.$/, "");
-  const conv = Number(globalThis.CONFIG?.DND5E?.movementUnits?.[units]?.conversion);
-  return conv > 0 ? conv : (UNIT_FEET[units] ?? 1);
-}
 /** Feet covered by one grid square of the scene (5 at 5 ft, 10 at 10 ft, 5 at 1.5 m). */
 export const squareFeet = (scene) => (Number(scene?.grid?.distance) || 5) * feetPerUnit(scene);
 /** Feet into the scene's own units (for templates and labels). */

@@ -24,7 +24,7 @@ export function connectRitual(d) {
     return doc?.documentName === "Actor" ? doc : doc?.actor ?? doc?.item?.actor ?? null;
   }
   const helpersOf = (token, summoner) => [...(token.parent?.tokens ?? [])].filter((o) => o.id !== token.id && o.actor && summonerOf(o)?.uuid === summoner?.uuid).map((o) => o.actor.uuid);
-  const near = (token) => [...(token.parent?.tokens ?? [])].filter((o) => o.id !== token.id && o.actor && !o.hidden && tokenDistance(token.object ?? token, o.object ?? o) <= 50 * (/^m/i.test(token.parent?.grid?.units ?? "") ? 0.3048 : 1))
+  const near = (token) => [...(token.parent?.tokens ?? [])].filter((o) => o.id !== token.id && o.actor && !o.hidden && tokenDistance(token.object ?? token, o.object ?? o) <= 50)
     .map((o) => ({ uuid: o.actor.uuid, name: o.name }));
   const merge = (a, b) => [...new Map([...(a ?? []), ...b].map((x) => [x.uuid, x])).values()];
 

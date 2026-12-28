@@ -947,3 +947,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 ## 3.60.3 · Constantes de Foundry 14
 - Foundry 14 no tiene `CONST.ACTIVE_EFFECT_MODES`. Un efecto creado por código pasa por `fxData` con `mode` numérico; una prueba rechaza constantes de `CONST` que no estén en su API.
 - Una prueba que solo busca texto en el código no demuestra que la función corra: un arreglo de la mesa necesita una prueba que use la acción.
+
+## 3.60.4 · Pies, metros y criaturas borradas
+- Las reglas se escriben en pies. Una distancia medida en el mapa pasa por `inFeet`, una elevación por `heightFeet`, y lo que se escribe en el mapa se divide por `feetPerUnit`. `tokenDistance` devuelve pies. No compares una medida del mapa con un número del manual.
+- `JJK_GRID=m` hace que el emulador use casillas de 1,5 m; `run(..., { metres: true })` hace lo mismo en una prueba y `up(pies)` da una altura en las unidades del mapa.
+- Foundry 14 no tiene `User#updateTokenTargets`: usa `setTargets(ids)`. El emulador tampoco lo tiene ya.
+- Los perfiles de invocación del compendio apuntan a actores del mundo (`Actor.<id>`). Si falta uno, se restaura con su id antes de pagar (`restoreCreatures`). No se restaura al entrar: el DJ puede haberlo borrado a propósito y no usarlo.
+- `tools/emulator/windows.mjs` dibuja las ventanas y pulsa sus botones. Una ventana nueva entra en la lista de `tests/emulator-3-60-4.test.mjs`.

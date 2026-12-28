@@ -9,6 +9,7 @@
  *   noRegain true (no cursed energy comes back), immutable true (no limb damage while its temporary hit points last).
  */
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
+import { inFeet } from "./jjk5e-base.mjs";
 /** Where a hand goes when it is too far: on the same line, at the limit. Pure; same units for everything. */
 export function leash(owner, hand, limit) {
   const dx = hand.x - owner.x, dy = hand.y - owner.y, far = Math.hypot(dx, dy);
@@ -31,7 +32,7 @@ export function connectFinishers(d) {
     if (options?.jjkLeash || !isHand(token?.actor) || !("x" in (changes ?? {}) || "y" in (changes ?? {}))) return;
     const caster = fromUuidSync(flags(token).summonedBy ?? ""), body = docOf(actorToken(caster?.actor ?? caster));
     if (!body || body.parent !== token.parent) return;
-    const size = Number(token.parent.grid?.size) || 100, foot = size / (Number(token.parent.grid?.distance) || 5), a = tokenCenter(body), b = { x: Number(changes.x ?? token.x) + (Number(token.width) || 1) * size / 2, y: Number(changes.y ?? token.y) + (Number(token.height) || 1) * size / 2 };
+    const size = Number(token.parent.grid?.size) || 100, foot = size / (inFeet(Number(token.parent.grid?.distance) || 5, token.parent)), a = tokenCenter(body), b = { x: Number(changes.x ?? token.x) + (Number(token.width) || 1) * size / 2, y: Number(changes.y ?? token.y) + (Number(token.height) || 1) * size / 2 };
     // Counted like the ruler of the scene: the longer side, less the two halves of a square.
     if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / foot > reach(caster?.actor ?? caster) + 0.5) return refuse("Finish.Leash", { n: reach(caster?.actor ?? caster) });
   }));
@@ -39,7 +40,7 @@ export function connectFinishers(d) {
     if (!isActiveGM() || !token?.actor || isHand(token.actor) || !("x" in (changes ?? {}) || "y" in (changes ?? {}))) return;
     const hands = handTokens(token.actor).filter((tk) => tk.parent === token.parent);
     if (!hands.length) return;
-    const size = Number(token.parent.grid?.size) || 100, foot = size / (Number(token.parent.grid?.distance) || 5), at = { x: Number(changes.x ?? token.x) + (Number(token.width) || 1) * size / 2, y: Number(changes.y ?? token.y) + (Number(token.height) || 1) * size / 2 }, limit = reach(token.actor), updates = [];
+    const size = Number(token.parent.grid?.size) || 100, foot = size / (inFeet(Number(token.parent.grid?.distance) || 5, token.parent)), at = { x: Number(changes.x ?? token.x) + (Number(token.width) || 1) * size / 2, y: Number(changes.y ?? token.y) + (Number(token.height) || 1) * size / 2 }, limit = reach(token.actor), updates = [];
     const taken = new Set([...token.parent.tokens].filter((tk) => !hands.includes(tk)).map((tk) => (tk.id === token.id ? `${Math.round((at.x - size / 2) / size)}|${Math.round((at.y - size / 2) / size)}` : `${Math.round(tk.x / size)}|${Math.round(tk.y / size)}`)));
     for (const hand of hands) {
       const c = tokenCenter(hand), to = leash(at, c, limit * foot);

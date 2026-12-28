@@ -945,9 +945,9 @@ test("True Mutual Love casts one eligible copy against the current domain hostil
   const ally = addToken(env.addActor(), "Ally", 1, 100);
   addToken(env.addActor(), "Far", -1, 2000);
   env.game.scenes.set(scene.id, scene);
-  env.context.canvas = { scene };
   env.game.user.targets = new Set([ally.object]);
-  env.game.user.updateTokenTargets = async ids => { env.game.user.targets = new Set(scene.tokens.filter(doc => ids.includes(doc.id)).map(doc => doc.object)); };
+  env.context.canvas = { scene, tokens: {} };
+  env.context.canvas.tokens.setTargets = ids => { env.game.user.targets = new Set(scene.tokens.filter(doc => ids.includes(doc.id)).map(doc => doc.object)); };
   env.game.combat = { id: "combat", started: true, round: 1, turn: 0, combatant: { id: "caster-turn", actor: caster } };
   await env.jjk.setKindEffect(caster, "domain", { name: domain.name, flags: { jjk5e: { domainOpen: true } } });
   await env.settle();
@@ -1208,6 +1208,8 @@ test("Ten Shadows has a free hostile ritual, a tamed paid path, and a GM overrid
   const paid = { ...source.system.activities[first], id: first, actor, item };
   const profile = ritual.profiles.find(entry => rules.profiles[entry._id] === "Gama");
   assert.equal(ritual.profiles.length, 9);
+  // The world has the creatures that its GM imported.
+  for (const { uuid, name } of ritual.profiles) if (!env.game.actors.get(uuid.split(".").at(-1))) env.addActor({ _id: uuid.split(".").at(-1), name, type: "npc" });
   for (const name of Object.values(rules.paid)) assert.ok(Object.values(rules.profiles).includes(name));
   assert.equal(ritual.range.value, "30");
   assert.equal(env.jjk.activityEnergyProfile(actor, ritual).cost, 0);

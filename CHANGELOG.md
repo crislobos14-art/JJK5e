@@ -1,4 +1,19 @@
 # Changelog
+## 3.60.4 - Maps in metres, and what nobody had pressed yet
+
+**Fixed**
+- **Distances on maps in metres.** The manual counts in feet, and several rules compared those feet with the metres of the map: «within 5 feet» reached 5 metres. The same squares now give the same result on both. It affected the disadvantage of the Lance, flanking, the riposte of a clash, Rumination, Summon Dispelling, swarms that merge, rerolls within 30 feet, the leash of the Love Hands, Piercing Burst, Glass Box, and the heights of Antigravity, the wings, slow fall and the crash of a star.
+- **Summons whose creature is missing.** If someone deleted a shikigami or a puppet from the sidebar, its summon charged Cursed Energy and then failed. Now the creature comes back from the module first, and only then is the summon paid. If it was a creature of your own, a warning says so and nothing is charged.
+- **True Mutual Love** without Midi-QOL: the button of its card failed on Foundry 14.
+- **Personal shikigami:** the copy you customize answers every activity of its technique. Before, «Summon 2 Divine Dogs» still brought the original ones.
+
+**Checked in the emulator**
+- 175 windows drawn and every button pressed, as the GM and as a player: the panel, vows, breakthroughs, career, barriers, domain, setup, health, GM Dashboard, and the table and guide of each technique.
+- Contractual Recreation: its eight activities, their costs and its range match V.6.
+
+**After updating**
+- Reload with F5. The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-60-4.md`.
+
 ## 3.60.3 - What the first session reported, used from start to finish
 
 **Fixed**

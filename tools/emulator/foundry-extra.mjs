@@ -7,6 +7,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+
+const METRES = globalThis.process?.env?.JJK_GRID === "m";
 export function installFoundryExtra(env, { ROOT, MANIFEST }) {
   const { context: ctx, game, Actor, Item } = env;
   const { Collection } = collectionOf(game);
@@ -152,7 +154,8 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
 
   let tokenN = 0;
   const scene = { id: "emuScene00000001", _id: "emuScene00000001", name: "Emulator", uuid: "Scene.emuScene00000001", active: true,
-    grid: { size: 100, distance: 5, units: "ft" }, dimensions: { size: 100, distance: 5 }, tokens: new Collection(), regions: new Collection(),
+    // JJK_GRID=m: the same squares on a map in metres (1.5 m each). A rule of the manual must not notice.
+    grid: METRES ? { size: 100, distance: 1.5, units: "m" } : { size: 100, distance: 5, units: "ft" }, dimensions: { size: 100, distance: METRES ? 1.5 : 5 }, tokens: new Collection(), regions: new Collection(),
     templates: new Collection(), getFlag() { return undefined; } };
   // Scene document methods the module calls (barriers, domains): updates and embedded documents are stored, not drawn.
   let embN = 0;
@@ -244,7 +247,8 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
   };
   Object.defineProperty(Actor.prototype, "token", { configurable: true, get() { return null; } });
   game.user.targets ??= new Set();
-  game.user.updateTokenTargets = (ids = []) => {
+  // Foundry 14 has it on the token layer only: a call to game.user.updateTokenTargets must fail here as it does there.
+  const setTargets = (ids = []) => {
     game.user.targets.clear();
     for (const id of ids) { const t = scene.tokens.get(id); if (t) game.user.targets.add(t.object); }
   };
@@ -307,6 +311,13 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       env.Hooks.callAll("createActor", actor, {}, game.user.id);
       return actor;
     };
+    // World creatures: `keepId` keeps the id of the source, as in Foundry; two documents cannot share one.
+    Actor.createDocuments = async (list = [], { keepId = false, ...options } = {}) => list.map((data) => {
+      if (keepId && game.actors.get(data._id)) throw new Error(`An Actor with the id ${data._id} already exists`);
+      const actor = env.addActor({ ...structuredClone(data), _id: keepId ? data._id : ctx.foundry.utils.randomID(), folder: game.folders.get(data.folder) ?? null });
+      env.Hooks.callAll("createActor", actor, options, game.user.id);
+      return actor;
+    });
     Actor.prototype.getTokenDocument = async function (extra = {}) {
       const proto = structuredClone(this.prototypeToken ?? {});
       return { toObject: () => ctx.foundry.utils.mergeObject({ ...proto, name: proto.name ?? this.name, actorId: this.id }, structuredClone(extra)) };
@@ -339,7 +350,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
         measurePath: (points) => ({ distance: points.slice(1).reduce((sum, p, i) =>
           sum + Math.max(Math.abs(p.x - points[i].x), Math.abs(p.y - points[i].y)) / size * distance, 0) }) },
       tokens: { get placeables() { return placeables(); }, controlled: [], get: (id) => scene.tokens.get(id)?.object ?? null,
-        setTargets: (ids) => game.user.updateTokenTargets(ids) },
+        setTargets },
       stage: { scale: { x: 1 }, pivot: { x: 0, y: 0 } }, interface: { addChild() {} }, animatePan: async () => {}
     };
     return ctx.canvas;

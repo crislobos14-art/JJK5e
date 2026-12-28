@@ -21,6 +21,24 @@ export function copyFlags(token) {
   return own && BELONGS.some((key) => key in own) ? Object.fromEntries(Object.entries(own).filter(([key]) => !BELONGS.includes(key))) : null;
 }
 
+/**
+ * Feet in one unit of the scene's grid (dnd5e's own factors: 1 m = 10/3 ft, so 5 ft = 1.5 m). The rules of the manual are in feet: what is
+ * measured on the map becomes feet here, and only then meets a number of the manual.
+ */
+const UNIT_FEET = { ft: 1, feet: 1, m: 10 / 3, meter: 10 / 3, meters: 10 / 3, metre: 10 / 3, metres: 10 / 3, metro: 10 / 3, metros: 10 / 3, km: 10000 / 3, mi: 5280, yd: 3 };
+export function feetPerUnit(scene) {
+  const units = String(scene?.grid?.units ?? "ft").trim().toLowerCase().replace(/\.$/, "");
+  const conv = Number(globalThis.CONFIG?.DND5E?.movementUnits?.[units]?.conversion);
+  return conv > 0 ? conv : (UNIT_FEET[units] ?? 1);
+}
+/** A distance of the scene in feet, without the noise of the division: 1.5 m is 5, not 4.9999. */
+export const inFeet = (distance, scene) => Math.round(Number(distance) * feetPerUnit(scene) * 1000) / 1000;
+/** How high a token is, in feet. */
+export const heightFeet = (token) => { const doc = token?.document ?? token; return inFeet(Number(doc?.elevation) || 0, doc?.parent); };
+
+/** Targets of this user. Foundry 14 has no User#updateTokenTargets: they belong to the token layer. */
+export const setTargets = (ids) => globalThis.canvas?.tokens?.setTargets?.([...ids]);
+
 /** The tokens of an actor on the canvas without those copies, unless copies are all there is (its original stands in another scene). */
 export const bodies = (actor, ...how) => { const all = [...(actor?.getActiveTokens?.(...how) ?? [])], own = all.filter((token) => !isCopy(token)); return own.length ? own : all; };
 

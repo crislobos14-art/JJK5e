@@ -2,7 +2,7 @@
  * JJK5e — the managers of breakthroughs and of barriers. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkManagers at the end of its own file and hands over what these functions share with the rest.
  */
-import { bodies, MODULE_ID, clamp, baseName, ceAbility, isCursedSpiritPC, ceMod, characterLevel, liveWard } from "./jjk5e-base.mjs";
+import { heightFeet, bodies, MODULE_ID, clamp, baseName, ceAbility, isCursedSpiritPC, ceMod, characterLevel, liveWard } from "./jjk5e-base.mjs";
 import { readLedger, ledgerTotal, blackFlashCount, blackFlashTarget, understandingStatus, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG } from "./jjk5e-breakthrough-engine.mjs";
 import { rctCapacity, supportSpecialistLevel } from "./jjk5e-rct-lookup.mjs";
 import { sceneBarriers, domainFits, tokenPoint, curtainRules, clonePositions } from "./jjk5e-areas.mjs";
@@ -322,7 +322,7 @@ export async function handleBarrierQuery(msg, { user } = {}) {
   try { return await op(scene, msg, user); } catch (err) { reportError(`barrier ${msg.op}`, err); return { refused: true }; }
 }
 /** Where an attacker stands on the scene of the barrier (null when it has no token there). */
-const seekerPoint = (scene, actor) => { const tk = [...(scene?.tokens ?? [])].find((x) => x.actor?.uuid === actor?.uuid); return tk ? { ...tokenPoint(tk), z: Number(tk.elevation) || 0 } : null; };
+const seekerPoint = (scene, actor) => { const tk = [...(scene?.tokens ?? [])].find((x) => x.actor?.uuid === actor?.uuid); return tk ? { ...tokenPoint(tk), z: heightFeet(tk) } : null; };
 const BARRIER_OPS = {
   /** Curtain or Glass Box from an activity the user's actor just used. The GM recomputes every value. */
   async create(scene, msg, user) {
@@ -383,7 +383,7 @@ const BARRIER_OPS = {
     const lasting = ["curtain", "classBarrier"].includes(msg.kind) && actor.items.some((i) => baseName(i) === "Permanent Techniques");
     const b = cleanBarrier({ id, kind: msg.kind, resistOutside: stats.resistOutside === true, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
-      x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
+      x: at.x, y: at.y, elevation: heightFeet(token), radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
       expiresAt: lasting ? null : now + outputRounds(actor, stats.minutes * 10) * 6, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
       rules: curtainRules(["curtain", "classBarrier"].includes(msg.kind) ? msg.access : "sealed", token) }, id);

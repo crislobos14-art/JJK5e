@@ -19,7 +19,7 @@
  * }
  * On an effect: standing { by, opening, id }; endsWithDomain true: it goes away with the domain of its caster; senseLost true: a Cursed Energy check at the end of each turn brings it back.
  */
-import { isCopy, turnStep } from "./jjk5e-base.mjs";
+import { heightFeet, isCopy, turnStep } from "./jjk5e-base.mjs";
 /** "2d10" for each of `n` steps. Pure. */
 export const stepDice = (dice, n) => String(dice).replace(/^(\d+)d/, (_m, k) => `${Number(k) * n}d`);
 /** Whole steps in what was moved before and now, and the feet left over. Pure. */
@@ -139,7 +139,7 @@ export function connectStanding(d) {
 
   /* ---- movement and actions ---- */
   const PLACE = new Map(), LEFT = new Map();
-  const remember = (doc) => { if (doc?.uuid) PLACE.set(doc.uuid, { ...tokenCenter(doc), up: Number(doc.elevation) || 0 }); };
+  const remember = (doc) => { if (doc?.uuid) PLACE.set(doc.uuid, { ...tokenCenter(doc), up: heightFeet(doc) }); };
   Hooks.on("canvasReady", () => { PLACE.clear(); for (const tk of tokensOf(canvas?.scene)) remember(tk); });
   Hooks.on("createToken", remember);
   Hooks.on("deleteToken", (doc) => { PLACE.delete(doc.uuid); });
@@ -147,7 +147,7 @@ export function connectStanding(d) {
   onHook("updateToken", async (doc, changes, options) => {
     // Every GM remembers the place, so that whoever is the active one knows where it was.
     if (!game.user?.isGM || !["x", "y", "elevation", "disposition", "width", "height"].some((k) => k in (changes ?? {}))) return;
-    const from = PLACE.get(doc.uuid), to = { ...tokenCenter(doc), up: Number(doc.elevation) || 0 };
+    const from = PLACE.get(doc.uuid), to = { ...tokenCenter(doc), up: heightFeet(doc) };
     PLACE.set(doc.uuid, to);
     if (!isActiveGM() || !doc.actor) return;
     const list = casters(doc.parent), scale = (Number(squareFeet(doc.parent)) || 5) / (Number(doc.parent?.grid?.size) || 100);

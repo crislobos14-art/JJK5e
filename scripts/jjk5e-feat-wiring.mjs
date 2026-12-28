@@ -17,6 +17,7 @@
  * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), punishTechnique "effect name" (the same for a technique without an attack roll), whileCentipede true.
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
+import { inFeet } from "./jjk5e-base.mjs";
 
 /** Things that nobody bumps into: the way out of a painting, a rope, an arrow in the air. */
 const THIN_THINGS = new Set(["exit", "rope", "projectile"]);
@@ -24,7 +25,7 @@ const THIN_THINGS = new Set(["exit", "rope", "projectile"]);
 export function spaceTaken(scene, token, center, tokenCenter, foot = 5) {
   const size = Number(scene.grid?.size) || 100, w = Number(token.width) || 1, h = Number(token.height) || 1;
   return [...scene.tokens].some((o) => {
-    if (o.id === token.id || o.hidden || THIN_THINGS.has(o.flags?.jjk5e?.prop?.kind) || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false;
+    if (o.id === token.id || o.hidden || THIN_THINGS.has(o.flags?.jjk5e?.prop?.kind) || Math.abs(inFeet((Number(o.elevation) || 0) - (Number(token.elevation) || 0), scene)) >= foot) return false;
     const m = tokenCenter(o);
     return Math.abs(m.x - center.x) / size < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y - center.y) / size < (h + (Number(o.height) || 1)) / 2 - 0.01;
   });
@@ -55,7 +56,7 @@ export function connectFeats(d) {
   };
   Hooks.on("midi-qol.preTargetSave", quiet("maximum output", (target, workflow, details) => {
     const harder = details && flagOf(workflow?.activity, "maxOutputHarder");
-    if (harder && atMaximum(workflow.activity) && tokenDistance(actorToken(actorOf(workflow.activity)), target?.object ?? target) / (/^m/i.test(docOf(target)?.parent?.grid?.units ?? "") ? 0.3048 : 1) <= harder.within) {
+    if (harder && atMaximum(workflow.activity) && tokenDistance(actorToken(actorOf(workflow.activity)), target?.object ?? target) <= harder.within) {
       details.disadvantage = true;
       for (const choice of [details, ...Object.values(details.advantageByChoice ?? {})]) { choice.hasDisadvantage = true; (choice.modifierTracker ?? choice.tracker)?.addAttribution?.("DIS", "jjk5e.maximum", t("Output.Max")); }
     }
@@ -72,7 +73,7 @@ export function connectFeats(d) {
     const user = actorOf(activity), failed = results.filter((r) => r.failed).map((r) => r.token), limb = flagOf(activity, "limbFail"), temp = Number(flagOf(activity, "tempPerFail")) || 0;
     const maximum = !limb?.maximum || (typeof limb.maximum === "string" ? MAXED.has(`${originalOf(activity).item?.uuid}.Activity.${limb.maximum}`) : atMaximum(activity));
     if (limb && maximum) for (const token of failed) {
-      const near = !limb.within || tokenDistance(actorToken(user), token.object ?? token) / (/^m/i.test(token.parent?.grid?.units ?? "") ? 0.3048 : 1) <= limb.within;
+      const near = !limb.within || tokenDistance(actorToken(user), token.object ?? token) <= limb.within;
       if (near) for (let i = 0; i < (Number(limb.times) || 1); i++) await rollLimb(token.actor, { limitToLimbs: !limb.any, bare: true });
     }
     if (temp && failed.length && user.isOwner) {
@@ -134,7 +135,7 @@ export function connectFeats(d) {
   Hooks.on("midi-qol.RollComplete", (workflow) => {
     const rule = stepRule(workflow?.activity), hits = [...(workflow?.hitTargets?.documents ?? workflow?.hitTargets ?? [])].map(docOf);
     // Only a melee hit: the same weapon can be thrown.
-    if (!rule || workflow.aborted || !hits.some((tk) => tokenDistance(actorToken(actorOf(workflow.activity)), tk.object ?? tk) <= (rule.reach ?? 5) * (/^m/i.test(tk.parent?.grid?.units ?? "") ? 0.3048 : 1) + 0.01)) return;
+    if (!rule || workflow.aborted || !hits.some((tk) => tokenDistance(actorToken(actorOf(workflow.activity)), tk.object ?? tk) <= (rule.reach ?? 5) + 0.01)) return;
     offerStep(workflow.activity, rule.feet).catch((err) => reportError("teleport", err));
   });
 

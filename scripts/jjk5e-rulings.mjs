@@ -2,7 +2,7 @@
  * JJK5e — rules that used to be left to the GM: mindsets, creativity, movement, mass strikes. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkRulings at the end of its own file and hands over what these functions share with the rest.
  */
-import { MODULE_ID, liveWard, hasFeatureNamed, baseName, characterLevel, ceMod } from "./jjk5e-base.mjs";
+import { inFeet, MODULE_ID, liveWard, hasFeatureNamed, baseName, characterLevel, ceMod } from "./jjk5e-base.mjs";
 import { pendingInterjections, isWordV6, v6Scaling, resonanceThresholdsV6, shadowWeaponAttacks, offBeatChangesV6, activeEffectNamed, itemSeized277, metalDiceV6 } from "./jjk5e-technique-numbers.mjs";
 import { poolHealActivity } from "./jjk5e-rct-lookup.mjs";
 import { PACHINKO_BET } from "./jjk5e-technique-passives.mjs";
@@ -460,8 +460,7 @@ function travelOffsetV6(scene,docs,x,y,feet,px=false) {
   if (!size || !bounds || !docs.length || docs.some(d=>!d?.id) || new Set(docs.map(d=>d.id)).size!==docs.length || !(feet>0) || !(px?Number.isFinite:Number.isSafeInteger)(x) || !(px?Number.isFinite:Number.isSafeInteger)(y) || !(x||y)) return null;
   const holds=(px,py)=>typeof bounds.contains==="function"?bounds.contains(px,py):px>=bounds.x&&px<bounds.x+bounds.width&&py>=bounds.y&&py<bounds.y+bounds.height;
   const distance=globalThis.canvas?.grid?.measurePath?.([{x:docs[0].x,y:docs[0].y},{x:docs[0].x+x*size,y:docs[0].y+y*size}])?.distance;
-  const factor=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?0.3048:1;
-  if (!(distance>0 && distance<=feet*factor+0.00001)) return null;
+  if (!(distance>0 && inFeet(distance,scene)<=feet+0.00001)) return null;
   const moves=docs.map(d=>({_id:d.id,x:d.x+x*size,y:d.y+y*size}));
   // On the map the GM moves whoever is not yours: a willing ally.
   return moves.every((m,i)=>(px || docs[i].isOwner) && docs[i].parent===scene && holds(m.x,m.y) &&
@@ -514,8 +513,7 @@ async function prepareTravel237(actor,act,usage) {
   const next={...usage,jjkTravel237:{scene:scene.id,start,dx:pick[0],dy:pick[1]}};
   if (!validTravel237(actor,act,next,false)) return ui.notifications.warn(esFive()?"Destino inválido.":"Invalid destination.");
   const distance=canvas.grid.measurePath([{x:start[0].x,y:start[0].y},{x:start[0].x+pick[0]*scene.grid.size,y:start[0].y+pick[1]*scene.grid.size}]).distance;
-  const step=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?3.048:10;
-  next.scaling=Math.max(0,Math.ceil(distance/step-0.000001)-1);
+  next.scaling=Math.max(0,Math.ceil(inFeet(distance,scene)/10-0.000001)-1);
   return await act.use(next,{configure:true},{});
   } finally { SIX_PENDING.delete(actor); }
 }

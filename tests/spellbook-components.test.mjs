@@ -83,6 +83,8 @@ test("Trial narrows the temporary native dialog, preserves the original and resp
   const item = actor.items.get(spell("Trial")._id);
   const rules = item.flags.jjk5e.tenShadowsTrial;
   const act = item.system.activities[rules.ritual];
+  // The world has the creatures that its GM imported.
+  for (const { uuid, name } of act.profiles) if (!env.game.actors.get(uuid.split(".").at(-1))) env.addActor({ _id: uuid.split(".").at(-1), name, type: "npc" });
   const list = { Gama: "tamed", Nue: "out" };
   await actor.setFlag("jjk5e", "techTrackers", { shadows: { list } });
   const clone = { ...act, item: { id:item.id, actor, flags:item.flags, name:item.name, system:item.system },

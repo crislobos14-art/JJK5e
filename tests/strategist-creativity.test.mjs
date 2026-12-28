@@ -161,6 +161,8 @@ test("The GM reservation recomputes the modification and the committed receipt d
 test("Distant summons retain the native profile and the original number of creatures",async()=>{
   const {env,actor,native,temporary,J} = await setup({name:"Divine Dogs"});
   const act=temporary();
+  // The world has the creatures that its GM imported.
+  for (const { uuid, name } of act.profiles) if (!env.game.actors.get(uuid.split(".").at(-1))) env.addActor({ _id: uuid.split(".").at(-1), name, type: "npc" });
   const config={...usage("distant"),summons:{profile:act.profiles[0]._id}};
   assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,config,{},{}),true);
   assert.equal(act.range.value,"20");

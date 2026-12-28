@@ -13,6 +13,7 @@
  */
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
+import { inFeet } from "./jjk5e-base.mjs";
 
 const PLACE_COMPASS = { nw: [-1, -1], n: [0, -1], ne: [1, -1], w: [-1, 0], e: [1, 0], sw: [-1, 1], s: [0, 1], se: [1, 1] };
 /** Is a point inside an area of the scene (a Foundry 14 region or a measured template)? Holes count as outside. Pure. */
@@ -54,7 +55,7 @@ export function connectPlaces(d) {
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return null; };
   const sizeOf = (token) => { const size = Number(token.parent?.grid?.size) || 100; return { w: (Number(token.width) || 1) * size, h: (Number(token.height) || 1) * size }; };
-  const feetTo = (token, centre) => { const c = tokenCenter(token), path = canvas?.grid?.measurePath?.([c, centre])?.distance; return Number.isFinite(path) ? path * (/^m/i.test(token.parent?.grid?.units ?? "") ? 1 / 0.3048 : 1) : (Math.max(Math.abs(centre.x - c.x), Math.abs(centre.y - c.y)) / ftToPx(token.parent, 1)); };
+  const feetTo = (token, centre) => { const c = tokenCenter(token), path = canvas?.grid?.measurePath?.([c, centre])?.distance; return Number.isFinite(path) ? inFeet(path, token.parent) : (Math.max(Math.abs(centre.x - c.x), Math.abs(centre.y - c.y)) / ftToPx(token.parent, 1)); };
   /** Where a token goes when its centre is asked to be at a point: { x, y, centre }. */
   function landing(token, point) {
     const { w, h } = sizeOf(token), raw = { x: point.x - w / 2, y: point.y - h / 2 }, size = Number(token.parent?.grid?.size) || 100;

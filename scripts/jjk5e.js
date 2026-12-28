@@ -9,7 +9,7 @@
  * - JJK panel on character sheets, Spanish / English UI, effect expiry (unless Times Up is active).
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
-import { bodies, copyFlags, isCopy, isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
+import { setTargets, inFeet, heightFeet, bodies, copyFlags, isCopy, isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
 import { limbCause, limbRestriction, causeAfter, limbPrice, rctPlan, touchGap, withinTouch, soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, domainFits, validateDomainProfile, sceneBarriers } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
@@ -459,7 +459,7 @@ function applyDataLanguage(data, packName, langData) {
 }
 
 /** Roll tables and macros also go to the world sidebar, so they can be rolled and dragged to the hotbar directly. */
-async function importWorldCopies(only = null) {
+async function importWorldCopies(only = null, ids = null) {
   for (const [type, file] of [["RollTable", "data/jjk5e-tables.json"], ["Macro", "data/jjk5e-macros.json"],
     ["Actor", "data/jjk5e-shikigami.json"]]) {
     if (only && type !== only) continue;
@@ -473,7 +473,7 @@ async function importWorldCopies(only = null) {
     if (old.length) await Cls.deleteDocuments(old);
     let folder = game.folders.find((f) => f.type === type && f.name === FOLDER_NAME);
     if (!folder) folder = await docClass("Folder").create({ name: FOLDER_NAME, type, color: "#4b1d6e" });
-    const docs = data.documents.filter((d) => !keepIds.has(d._id)).map((d) => {
+    const docs = data.documents.filter((d) => !keepIds.has(d._id) && (!ids || ids.includes(d._id))).map((d) => {
       const o = foundry.utils.deepClone(d);
       if (!keepId) delete o._id;
       o.folder = folder?.id ?? null;
@@ -484,7 +484,7 @@ async function importWorldCopies(only = null) {
       return o;
     });
     if (docs.length) await Cls.createDocuments(docs, { keepId });
-    if (keepId) for (const d of data.documents) if (keepIds.has(d._id)) {
+    if (keepId && !ids) for (const d of data.documents) if (keepIds.has(d._id)) {
       const actor = coll.get(d._id);
       try { await refreshShikigamiCopy(actor, d); } catch (err) { console.error(`${MODULE_ID} | shikigami copy ${d.name}`, err); }
     }
@@ -1910,7 +1910,7 @@ function lapseBlueMoveAllowed(actor, activity) {
   });
 }
 /** Feet between two tokens, whatever the units of their scene. */
-const tokenFeet = (a, b) => (a && b ? tokenDistance(a.object ?? a, b.object ?? b) / (/^m/i.test((b.document ?? b).parent?.grid?.units ?? "") ? 0.3048 : 1) : Infinity);
+const tokenFeet = (a, b) => (a && b ? tokenDistance(a.object ?? a, b.object ?? b) : Infinity);
 function partialClaw237(act) {
   return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
 }
@@ -2001,11 +2001,10 @@ function targetAdvice(actor, activity, distance) {
   if (tokens.length !== 1) return "";
   const source = tokens[0], doc = source.document ?? source;
   const feet = Math.max(Number(distance), Number(activity.range?.long)||0, Number(activity.item.system?.range?.long)||0);
-  const scale = /^m(?:eters?|etres?|etros?)?$/i.test(doc.parent?.grid?.units ?? "") ? 0.3048 : 1;
   return targets.some(tk => {
     const other = tk.document ?? tk;
     return doc.parent?.id && (other.parent?.id !== doc.parent.id || tokenLevelId(doc)!==tokenLevelId(other) ||
-      tokenDistance(source,tk) > feet * scale);
+      tokenDistance(source,tk) > feet);
   }) ? qol("Check range and line of sight","Revisa alcance y línea de visión") : "";
 }
 function activityRequirement(actor,activity) {
@@ -2198,7 +2197,7 @@ async function resolveClash(actor) {
   if (Object.keys(update).length) await actor.update(update, { jjk5eClash: true });
   let excess = hit.attack && hit.reducible === total ? Math.max(0, rolled - total) : 0;
   const attacker = excess && hit.attackerUuid ? await fromUuid(hit.attackerUuid).catch(() => null) : null;
-  const reach = Number(weapon.item.system?.range?.reach ?? weapon.item.system?.range?.value) || 5;
+  const reach = (Number(weapon.item.system?.range?.reach ?? weapon.item.system?.range?.value) || 5) * (weapon.item.system?.range?.units === "m" ? 10 / 3 : 1);
   const me = bodies(actor)[0], them = bodies(attacker)[0];
   if (!attacker || !me || !them || !(tokenDistance(me, them) <= reach)) excess = 0;
   const type = [...(weapon.item.system?.damage?.base?.types ?? [])][0] ?? "bludgeoning";
@@ -5349,6 +5348,32 @@ async function summonDoc(profile) {
   return found?.actor ?? (found?.pack ? await found.pack.getDocument(found.id).catch(() => null) : null);
 }
 
+/**
+ * The compendium summons name creatures of the world («Actor.<id>»). With one of them deleted from the world, dnd5e failed after the energy
+ * was paid. The missing creature comes back first, from the module's own data and with its id, and then the use goes on.
+ */
+const missingCreatures = (activity) => (activity?.type !== "summon" || activity.summon?.mode === "cr" ? [] : [...new Set([...(activity.profiles ?? [])]
+  .map((profile) => /^Actor\.([A-Za-z0-9]{16})$/.exec(profile.uuid ?? "")?.[1]).filter((id) => id && !game.actors?.get?.(id)))]);
+let creaturesComing = Promise.resolve();
+GM_EXTRA_LATE.restoreCreatures = async ({ actorUuid, itemId, activityId }) => {
+  const actor = await fromUuid(actorUuid), activity = actor?.items?.get?.(itemId)?.system?.activities?.get?.(activityId);
+  // One at a time: two summoners can ask for the same creature.
+  creaturesComing = creaturesComing.catch(() => null).then(async () => { const ids = missingCreatures(activity); if (ids.length) await importWorldCopies("Actor", ids); });
+  await creaturesComing;
+  return !!activity && !missingCreatures(activity).length;
+};
+onHook("dnd5e.preUseActivity", (activity, usage, dialog, message) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || usage?.jjkCreatures || !missingCreatures(activity).length) return;
+  const { workflow: _old, ...rest } = usage ?? {}, name = activity.profiles.find((p) => missingCreatures(activity).some((id) => p.uuid === `Actor.${id}`))?.name || activity.item.name;
+  Promise.resolve(viaTech("restoreCreatures", { actorUuid: actor.uuid, itemId: activity.item.id, activityId: activity.id })).then((ok) => {
+    // Nothing has been paid yet.
+    if (ok !== true) return ui.notifications.warn(t("Summon.NotFound", { name }));
+    return actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id)?.use({ ...rest, jjkCreatures: true }, dialog, message);
+  }).catch((err) => reportError("missing creature", err));
+  return false;
+}, { priority: HOOK_PRIORITY.gate + 2, label: "missing creature" });
+
 /** Apply the V.6 manifestation stats to an independent token, using the summoner's current proficiency. */
 function scaleVengefulSpirit(delta, spirit, summoner) {
   const proficiency = Number(summoner?.system?.attributes?.prof);
@@ -5526,7 +5551,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer", "loveHands", "loveHandShare", ...TECH_ACTIONS_LATE]);
+const TECH_ACTIONS = new Set(["restoreCreatures","mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer", "loveHands", "loveHandShare", ...TECH_ACTIONS_LATE]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -6775,7 +6800,7 @@ function touchBetween(source, target) {
   let measured=null;
   try { measured=globalThis.MidiQOL?.computeDistance?.(asToken(source),asToken(target),{wallsBlock:true}) ?? null; } catch { measured=null; }
   if (measured===-1) return "far";
-  if (typeof measured==="number" && Number.isFinite(measured) && measured>=0) return measured<=(metric?1.524:5) ? "ok" : "far";
+  if (typeof measured==="number" && Number.isFinite(measured) && measured>=0) return inFeet(measured,doc.parent)<=5 ? "ok" : "far";
   const box=d=>({x:d.x,y:d.y,w:(Number(d.width)||0)*(Number(grid.sizeX??grid.size)||0),h:(Number(d.height)||0)*(Number(grid.sizeY??grid.size)||0),elevation:d.elevation});
   const gap=touchGap(box(doc),box(other),{size:Number(grid.size),distance:Number(grid.distance),square:Number(grid.type??1)===1});
   if (gap===null) return "unknown";
@@ -7354,8 +7379,7 @@ function targetSelfArea(activity, created) {
   const areas = [created].flat().map((c) => c?.document ?? c).filter(Boolean);
   if (!areas.length) return;
   const ids = areaTargets(activity, areas).map((tk) => tk.id);
-  if (typeof canvas?.tokens?.setTargets === "function") canvas.tokens.setTargets(ids);
-  else game.user?.updateTokenTargets?.(ids);
+  setTargets(ids);
 }
 function midiDropCaster(workflow) {
   if (!setting("selfAreaTargets") || !selfAreaActivity(workflow?.activity)) return;
@@ -8569,7 +8593,7 @@ function versusOriginPlan(actor, targets) {
 /** Midi 14.7+ hands workflows TokenDocuments (14.8+ always); older builds hand Token placeables. */
 function asToken(t) { return t?.object ?? t ?? null; }
 
-/** Distance in scene units between two tokens: Midi's own measure when present, else Foundry's grid. */
+/** Distance in feet between two tokens, whatever the units of the scene: Midi's own measure when present, else Foundry's grid. */
 function tokenDistance(a, b) {
   a = asToken(a); b = asToken(b);
   if (!a || !b) return NaN;
@@ -8579,7 +8603,7 @@ function tokenDistance(a, b) {
       // Midi-QOL 14.7: -1 when walls block (out of reach), Infinity when it can't measure (use the grid).
       const d = M.computeDistance(a, b, { wallsBlock: true });
       if (d === -1) return Infinity;
-      if (Number.isFinite(d)) return d;
+      if (Number.isFinite(d)) return inFeet(d, (a.document ?? a).parent);
     }
   } catch { /* fall through to the grid measure */ }
   try {
@@ -8587,7 +8611,7 @@ function tokenDistance(a, b) {
     const size = canvas.scene?.grid?.distance ?? 5;
     // Edge-to-edge for adjacent large tokens: subtract half of each footprint beyond one square.
     const extra = ((Math.max(a.document.width, a.document.height) - 1) + (Math.max(b.document.width, b.document.height) - 1)) / 2 * size;
-    return Math.max(0, path.distance - extra);
+    return inFeet(Math.max(0, path.distance - extra), (a.document ?? a).parent);
   } catch { return NaN; }
 }
 
@@ -8595,8 +8619,7 @@ function tokenWithinFeet(source, target, feet) {
   const from = source?.document ?? source;
   const to = target?.document ?? target;
   if (!from?.parent?.id || from.parent.id !== to?.parent?.id || tokenLevelId(from) !== tokenLevelId(to)) return false;
-  const metric = /^m(?:eters?|etres?|etros?)?$/i.test(from.parent.grid?.units ?? "");
-  return tokenDistance(source, target) <= feet * (metric ? 0.3048 : 1);
+  return tokenDistance(source, target) <= feet;
 }
 
 function lightFallAllowed(actor, activity) {
@@ -11372,12 +11395,18 @@ GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId,
   const item = actor?.items.get(itemId);
   const act = item?.system?.activities?.get?.(activityId) ?? item?.system?.activities?.[activityId];
   const prof = act?.profiles?.find((p) => p._id === profileId);
-  const src = prof?.uuid ? await fromUuid(prof.uuid) : null;
+  const src = prof?.uuid ? await summonDoc(prof) : null;
   if (!src) return ui.notifications.warn(t("Summon.NotFound", { name: prof?.name ?? "?" }));
   const copy = await docClass("Actor").create(await personalShikigamiData(actor, src, userId, `${src.name} (${actor.name})`));
-  const profiles = act.toObject ? act.toObject().profiles : foundry.utils.deepClone(act.profiles);
-  for (const p of profiles) if (p._id === profileId) { p.uuid = copy.uuid; p.name = copy.name; }
-  await item.update({ [`system.activities.${activityId}.profiles`]: profiles });
+  // Every activity of the technique that brings the same creature: «Summon 1» and «Summon 2 Divine Dogs» are two.
+  const changes = {};
+  for (const other of item.system.activities?.values?.() ?? [act]) {
+    if (!other.profiles?.some?.((p) => p.uuid === prof.uuid)) continue;
+    const profiles = other.toObject ? other.toObject().profiles : foundry.utils.deepClone(other.profiles);
+    for (const p of profiles) if (p.uuid === prof.uuid) { p.uuid = copy.uuid; p.name = copy.name; }
+    changes[`system.activities.${other.id ?? activityId}.profiles`] = profiles;
+  }
+  await item.update(changes);
   ui.notifications.info(t("Shikigami.Created", { name: copy.name }));
   if (userId === game.user.id) copy.sheet?.render(true);
 };
@@ -14364,10 +14393,9 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
 
 /* ---- 3.24.2: Self-Alteration Wings (V.6): +2 AC while at least 15 feet away. Read as 15 ft of elevation. ---- */
 const WINGS_ALOFT_BUSY = new Set();
-/** Pure: does a token at this elevation (scene units) count as 15 ft away? */
-function wingsAloft(elevation, units = "ft") {
-  const metric = /^m(?:eters?|etres?|etros?)?$/i.test(String(units ?? ""));
-  return Number(elevation) >= (metric ? 4.5 : 15);
+/** Pure: does a token at this elevation (feet) count as 15 ft away? */
+function wingsAloft(feet) {
+  return Number(feet) >= 15;
 }
 async function syncWingsAC(actor) {
   if (!isActiveGM() || !actor?.effects || WINGS_ALOFT_BUSY.has(actor.uuid)) return;
@@ -14375,7 +14403,7 @@ async function syncWingsAC(actor) {
   try {
     const wings = [...actor.effects].some((e) => liveWard(e) && baseName(e) === "Wings" && !e.flags?.[MODULE_ID]?.wingsAloft);
     const token = bodies(actor, false, true)[0];
-    const high = wings && !!token && wingsAloft(token.elevation, token.parent?.grid?.units);
+    const high = wings && !!token && wingsAloft(heightFeet(token));
     const mine = [...actor.effects].filter((e) => e.flags?.[MODULE_ID]?.wingsAloft);
     if (high && !mine.length) {
       await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: qol("Wings: aloft (+2 AC)", "Alas: en el aire (+2 CA)"),
@@ -16314,8 +16342,7 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
   const item = effect ? originItem(effect) : activity?.item ?? null;
   const source = effect ? originActor(effect) : activity?.actor ?? activity?.item?.actor ?? null;
   const from = sourceToken ?? source?.token?.object ?? actorToken(source), to = saverToken ?? saver?.token?.object ?? actorToken(saver);
-  const metric = /^m(?:eters?|etres?|etros?)?$/i.test((to?.document ?? to)?.parent?.grid?.units ?? "");
-  return { saver, source, item, spirit: isCursedSpiritData(saver), flying: !!source && (["flying", "hovering"].some((s) => source.statuses?.has?.(s)) || Number((from?.document ?? from)?.elevation) > 0), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1), dc: source ? jjkRollData(source).cedc : NaN,
+  return { saver, source, item, spirit: isCursedSpiritData(saver), flying: !!source && (["flying", "hovering"].some((s) => source.statuses?.has?.(s)) || Number((from?.document ?? from)?.elevation) > 0), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to), dc: source ? jjkRollData(source).cedc : NaN,
     statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
 }
 const saveEdgesOf = (cause) => {
@@ -16942,7 +16969,7 @@ ADVANCED = connectAdvanced({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   isSpirit: isCursedSpiritData, spirits: spiritReserveOf, usesLeft: damageReactionUses, activityLabel, changesOf: effChanges, seconds: secondsMarked, steps: (effect) => originScaling(effect),
   poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; },
   absorb: (caster, token) => GM_EXTRA.absorbSpirit({ actorUuid: caster.uuid, targetUuid: token.uuid }, { forced: true }),
-  aim: async (ids) => (typeof canvas?.tokens?.setTargets === "function" ? canvas.tokens.setTargets(ids) : game.user?.updateTokenTargets?.(ids)) });
+  aim: async (ids) => setTargets(ids) });
 
 // 3.45: one-roll effects, the weapon behind a technique, Refined Domain and two Heavenly Pacts (scripts/jjk5e-extras.mjs).
 EXTRAS = connectExtras({ eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, negated: (...args) => REACTIONS?.negated(...args), answersDomain: (actor, activity) => isClaimedDomainReaction(actor, activity), fxData, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, originActor, baseName, ceMod, jjkRollData, spendCE, activityCost, updateOutputActivity,
@@ -17013,7 +17040,7 @@ function saveTargets(config, message) {
   const list = card?.system?.targets ?? card?.flags?.dnd5e?.targets;
   return list ? [...list].map((x) => { try { const doc = fromUuidSync(x.uuid ?? x); return (doc?.actor ?? doc)?.uuid; } catch { return null; } }).filter(Boolean) : null;
 }
-const aimAt = async (ids) => (typeof canvas?.tokens?.setTargets === "function" ? canvas.tokens.setTargets(ids) : game.user?.updateTokenTargets?.(ids));
+const aimAt = async (ids) => setTargets(ids);
 // 3.49: creatures held in the air (jjk5e-gravity), reversals that ask one more thing (jjk5e-reversals), feats that add a step (jjk5e-followups).
 connectGravity({ MODULE_ID, t, esc, chat, setting, onHook, isActiveGM, actorToken, originActor, levelOf: technicalLevel, liveWard });
 REVERSALS = connectReversals({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf: effChanges, liveWard, ceMod, ceDC: ceSaveDCOf, actorToken, feetBetween: tokenFeet, tokenCenter, originItem, baseName, aim: aimAt, damageSource: damageSourceOf,

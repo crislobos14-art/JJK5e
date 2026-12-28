@@ -18,7 +18,7 @@ import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 import { flanks } from "./jjk5e-minions.mjs";
 import { SIZES } from "./jjk5e-contests.mjs";
 import { moreDice } from "./jjk5e-advanced.mjs";
-import { isCopy } from "./jjk5e-base.mjs";
+import { inFeet, isCopy } from "./jjk5e-base.mjs";
 
 /**
  * The creatures a shot goes through, nearest first. Everything in feet from the shooter: `target` is a point,
@@ -227,9 +227,9 @@ export function connectMastery(d) {
     const activity = config?.subject, actor = actorOf(activity), [target, ...more] = targets(), mine = docOf(actorToken(actor));
     SHOT.delete(actor?.uuid);
     if (!actor?.isOwner || !target || more.length || !mine || activity.attack?.type?.value !== "ranged" || !itemNamed(actor, "Piercing Burst") || !live(actor, (f, e) => e.name === "Piercing shot").length) return;
-    const scene = target.parent, foot = (Number(scene?.grid?.size) || 100) / (Number(scene?.grid?.distance) || 5), a = tokenCenter(mine), at = (tk) => { const c = tokenCenter(tk); return { x: (c.x - a.x) / foot, y: (c.y - a.y) / foot }; };
+    const scene = target.parent, deck = inFeet(Number(scene?.grid?.distance) || 5, scene), foot = (Number(scene?.grid?.size) || 100) / deck, a = tokenCenter(mine), at = (tk) => { const c = tokenCenter(tk); return { x: (c.x - a.x) / foot, y: (c.y - a.y) / foot }; };
     const range = Math.max(Number(activity.range?.value) || 0, Number(activity.range?.long) || 0, feetBetween(mine, target)), rows = [...scene.tokens].filter((tk) => !isCopy(tk) && tk.id !== mine.id && tk.id !== target.id && tk.actor && !tk.hidden && Number(tk.disposition) !== Number(mine.disposition) && Number(tk.actor.system?.attributes?.hp?.value) > 0);
-    const ids = inPath(at(target), rows.map((tk) => ({ id: tk.id, ...at(tk), half: (Number(tk.width) || 1) * (Number(scene.grid?.distance) || 5) / 2 })), range, prof(actor));
+    const ids = inPath(at(target), rows.map((tk) => ({ id: tk.id, ...at(tk), half: (Number(tk.width) || 1) * deck / 2 })), range, prof(actor));
     if (ids.length) SHOT.set(actor.uuid, { activity: activity.id, item: activity.item.id, tokens: ids.map((id) => scene.tokens.get(id)), hit: null, stamp: stamp() });
   }));
   onHook("dnd5e.rollAttackV2", async (rolls, data) => {
