@@ -73,8 +73,8 @@ test("A personal shikigami answers every activity that brings it", { skip }, () 
 const DRIVER = `const { windowDriver } = await import(${JSON.stringify(new URL("../tools/emulator/windows.mjs", import.meta.url).href)}); const { apps, pressAll } = windowDriver(w, { calm }); const bad = {}; let windows = 0, pressed = 0;
   const go = async (name, open, skip) => { apps.clear(); await open(); await calm(8); for (const app of [...apps.values()]) { windows++; const r = await pressAll(app, { skip }); pressed += r.pressed; for (const [key, why] of Object.entries(r.bad)) bad[name + " " + key] = why; await app.close(); } };`;
 test("Windows: every button of the panel and the desks answers", { skip }, () => {
-  // Left out: what draws from a roll table or makes macros (the emulator has neither), the self-test, which needs a real world, and the calendar.
-  const body = `const [a, e] = kit("Ten Shadows", ["Reverse Cursed Technique"], { level: 17 }); await a.setFlag("jjk5e", "breakthroughs", 3); ${DRIVER} const skip = ["limbRoll", "hotbar", "test", "maintain", "tokyo", "table"];
+  // The self-test counts what the emulator is not: it runs, and its result is not read here. The calendar needs Calendaria (tests/emulator-3-61.test.mjs).
+  const body = `const [a, e] = kit("Ten Shadows", ["Reverse Cursed Technique"], { level: 17 }); await a.setFlag("jjk5e", "breakthroughs", 3); ${DRIVER} const skip = [];
     const list = { panel: () => api.openPanel(a), vows: () => api.openVows(a), breakthroughs: () => api.openBreakthroughs(a), career: () => api.openCareer(a), barriers: () => api.openBarriers(), setup: () => api.setup.openSetup(), dashboard: () => api.openGMDashboard(), rules: () => api.openOptionalRules(), inspector: () => api.inspector.openActor(a), health: () => api.setup.openHealth() };
     for (const [name, open] of Object.entries(list)) await go(name, open, skip);
     await a.setFlag("jjk5e", "refinement", 700); w.foundryExtra.target(e); for (const x of [...a.effects]) await x.delete(); await use(act(a, "Domain Expansion: Chimera Shadow Garden", "Expand")); await calm(30); await go("domain", () => api.openDomainHUD(a), skip);

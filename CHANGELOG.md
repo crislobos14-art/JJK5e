@@ -1,4 +1,29 @@
 # Changelog
+## 3.61.0 - What still ended at the table
+
+The 87 features marked partial or manual were read again against the manuals. The ones with a clear rule got it; the rest stay with the GM.
+
+**New**
+- **Requiem of Retrograde:** the first movement of the chosen creature goes back by itself, and its first action or bonus action has no effect and is spent.
+- **Heavenly Pact: Limited Physical Potential:** choose the techniques that get 30 ft more of range for each limitation.
+- **Cursed Corpse Creation:** a workshop with the cost, the time and the capacity of each core and body. Expert Maker takes its third there, and the money can be paid if the world uses the money rules.
+- **Deconstruction:** choose a magical item or a cursed tool: the module rolls the CE check, destroys it and gives back its energy.
+- **White Bird Manipulation:** a dove turns off what charms or frightens a creature, and lets it resume.
+- **Cursed Lover:** the action summons the Vengeful Spirit that you bind to you, with the AC of Mutual Union, and counts the long rests after its death.
+- **Blazing Courage, the example of Creeps and Curses:** Ignition adds its fire to every hit, its mantle burns by itself whoever enters, and Burning Rend attacks at 30 ft.
+- **Worshipper of Kalyan:** only you are told when a curse dies within a mile.
+- **Super Gag:** Costume Switch marks its targets for the right time.
+
+**Fixed**
+- **Inverted Spear of Heaven:** Infinity stopped it, and techniques were offered against it.
+- **Shears of Three Fates:** a cursed technique could heal whoever had died of them.
+
+**For who develops**
+- The emulator has roll tables, macros, world compendiums and the part of Calendaria that the module uses. The 20 tables, the 19 macros, the whole import and the Tokyo calendar are tested in it.
+
+**After updating**
+- Reload with F5. The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-61.md`.
+
 ## 3.60.4 - Maps in metres, and what nobody had pressed yet
 
 **Fixed**

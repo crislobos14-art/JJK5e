@@ -10,6 +10,7 @@
  *   egg           { lay, birth }                  the egg costs 1 less for each creature devoured; `birth` is offered when its owner dies
  *   writesReceipt { [activityId]: size key }      asks the name of the object and leaves its receipt on the sheet
  *   burnsReceipt  { [activityId]: size key }      asks which receipt of that size is burnt, if there is one
+ *   dissolves     activityId                      a CE check to destroy a magical item or a cursed tool, whose energy comes back
  *   regress       { [activityId]: 0 | 1 }         back to where its user began this turn, or the one before
  *   spares        activityId                      the area that its user has just saved against hurts nobody
  *   swapScores    activityId                      two of Strength, Dexterity and Constitution change places for a minute
@@ -31,6 +32,9 @@ import { pachinkoEvent, pachinkoMultiplier, jackpotTriple } from "./jjk5e-techni
 const TOOL_GRADES = { "4th Grade": 1, "3rd Grade": 2, "Grade 3": 2, "2nd Grade": 3, "1st Grade": 4, "Special Grade": 5 };
 /** 1 (4th) to 5 (Special); 0 when it is not a graded cursed tool. Pure. */
 export const toolGrade = (item) => (["weapon", "equipment", "tool"].includes(item?.type) ? TOOL_GRADES[item.flags?.jjk5e?.grade] ?? 0 : 0);
+const RARITY = { common: 1, uncommon: 2, rare: 3, veryRare: 4, legendary: 5 };
+/** V.6, Deconstruction: 1 for a common item or a 4th grade tool, to 5 for a legendary one or a special grade; its DC is five times that. 0 when it is not magical. Pure. */
+export const magicRank = (item) => toolGrade(item) || (["weapon", "equipment", "tool", "consumable", "loot", "container"].includes(item?.type) ? RARITY[item.system?.rarity] ?? 0 : 0);
 /** «double the damage dice»: every die of a part, written (2d6) or computed ((@mod)d6). Pure. */
 export function doubledDice(part) {
   const text = String(part);
@@ -294,6 +298,24 @@ export function connectPayoffs(d) {
     return true;
   };
   TECH_ACTIONS.add("wearTool");
+
+  /* ---- Deconstruction: «10 cursed energy in the attempt of destroying a magical or cursed energy-filled object upon succeeding on a CE check» ---- */
+  const loose = (value) => Number(/^loose:([1-5])$/.exec(String(value))?.[1]) || 0;
+  before("jjkDissolve", (activity) => flags(activity?.item).dissolves === activity?.id && !!activity?.id, async (activity, actor) => {
+    const holder = targets()[0]?.actor ?? actor, list = [...holder.items].filter((i) => magicRank(i) && !flags(i).sealedTool && (Number(i.system.quantity ?? 1) || 0) > 0 && i.id !== activity.item.id), dc = (n) => t("Payoff.DissolveDC", { dc: 5 * n });
+    return pickOne(activity, t("Payoff.Dissolve", { name: holder.name }), [...list.map((i) => ({ value: i.uuid, label: i.name, note: dc(magicRank(i)), figure: t(`Payoff.Grade.${magicRank(i)}`) })),
+      ...[1, 2, 3, 4, 5].map((n) => ({ value: `loose:${n}`, label: t("Payoff.Loose"), note: dc(n), figure: t(`Payoff.Grade.${n}`) }))]);
+  });
+  onHook("dnd5e.postUseActivity", async (activity, usage) => { const actor = actorOf(activity); if (usage?.jjkDissolve && flags(activity?.item).dissolves === activity.id && actor?.isOwner) await viaTech("dissolveTool", { actorUuid: actor.uuid, itemId: activity.item.id, what: usage.jjkDissolve }); });
+  GM_EXTRA.dissolveTool = async ({ actorUuid, itemId, what }) => {
+    const actor = await fromUuid(actorUuid).catch(() => null), tool = loose(what) ? null : await fromUuid(what).catch(() => null), rank = loose(what) || magicRank(tool);
+    if (!flags(actor?.items?.get?.(itemId)).dissolves || !rank || (!loose(what) && !tool?.actor)) return false;
+    const roll = await new Roll(`1d20 + ${d.checkBonus(actor)}`).evaluate(), won = roll.total >= 5 * rank, gain = won && (loose(what) || toolGrade(tool)) ? 5 * rank : 0;
+    await chat(actor, `<p>${t(won ? "Payoff.Dissolved" : "Payoff.Resisted", { name: esc(tool?.name ?? t("Payoff.Loose")), n: roll.total, dc: 5 * rank })}</p>${gain ? `<p>${t(loose(what) ? "Payoff.LooseGain" : "Payoff.DissolveGain", { n: gain })}</p>` : ""}`, { rolls: [roll] });
+    if (won && tool) { await crumble(tool, actor, actor.items.get(itemId).uuid); if (gain) await d.spendCE(actor, -gain, t("Payoff.DissolveGain", { n: gain })); }
+    return true;
+  };
+  TECH_ACTIONS.add("dissolveTool");
   /**
    * Weapon Breaker against an unarmed strike: «it is treated as a limb damaging effect using the Limb Damage table. Roll critical damage with your
    * weapon. If you deal the required damage, you break the limb. Either way, the target takes no damage and this feature cannot remove a limb».

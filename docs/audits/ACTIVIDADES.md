@@ -23,7 +23,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 0e964d41f835 |
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 28d628cd7a4c |
 | Cursed Circuitry | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | arcs | 214d102a0a89 |
-| Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | b4ac7a7052db |
+| Cursed Corpse Creation | 3 | 8 | 0 | 0 | 2 | 0 | 0 | 6 | 0 | 0 | sigil | 2c0167021000 |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 2b14153eecab |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
 | Cursed Transmutation | 5 | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 | 7 | sigil | 72b063addde6 |
@@ -68,7 +68,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 4 | 0 | frames | b3dd81420d1f |
 | Ratio | 3 | 3 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 1 | slash | ed24809e1dd5 |
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 482830b52a36 |
-| Retrograde | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 1 | vortex | a085af346632 |
+| Retrograde | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 1 | vortex | e5730bed41c2 |
 | Rockstar | 5 | 9 | 0 | 1 | 2 | 0 | 0 | 6 | 0 | 3 | ring | e5e67fb50df5 |
 | Rot | 6 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 3 | drops | 9f6dd9697277 |
 | Schrift X | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 0 | slash | d2941c19d665 |

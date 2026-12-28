@@ -74,7 +74,7 @@ import { connectDamageRules } from "./jjk5e-damage-rules.mjs";
 import { connectSpaceLight } from "./jjk5e-space-light.mjs";
 import { connectFeatGain } from "./jjk5e-feat-gain.mjs";
 import { connectFeatSteps } from "./jjk5e-feat-steps.mjs";
-import { connectFeatChoices } from "./jjk5e-feat-choices.mjs";
+import { limitedBody, connectFeatChoices } from "./jjk5e-feat-choices.mjs";
 import { connectPlaces } from "./jjk5e-places.mjs";
 import { connectZones } from "./jjk5e-zones.mjs";
 import { connectProps } from "./jjk5e-props.mjs";
@@ -82,6 +82,7 @@ import { connectRescues } from "./jjk5e-rescues.mjs";
 import { connectStars } from "./jjk5e-stars.mjs";
 import { connectCompanions } from "./jjk5e-companions.mjs";
 import { connectLastCalls } from "./jjk5e-lastcalls.mjs";
+import { connectHandiwork } from "./jjk5e-handiwork.mjs";
 import { connectArcana, spellForEnergy } from "./jjk5e-arcana.mjs";
 import { connectOddities } from "./jjk5e-oddities.mjs";
 import { connectPayoffs } from "./jjk5e-payoffs.mjs";
@@ -11578,10 +11579,10 @@ function resolveOverTimeDC(effect, data) {
     } else upd["duration.rounds"] = rounds;
     if (rounds > 1) upd["flags.dae.specialDuration"] = [];
   }
-  if (effect.flags?.jjk5e?.durationCEModRounds) {
+  if (effect.flags?.jjk5e?.durationCEModRounds || effect.flags?.jjk5e?.durationCEModMinutes) {
     // Lasts rounds equal to the caster's CE modifier (Irradiated Light).
     const caster = originItem(effect)?.actor;
-    const rounds = Math.max(1, caster ? ceMod(caster) : 1);
+    const rounds = Math.max(1, caster ? ceMod(caster) : 1) * (effect.flags.jjk5e.durationCEModMinutes ? 10 : 1);
     // Ultimate Cursed Energy Trait, Elemental: «the penalties a creature suffers now last until the target finishes a long rest».
     if (effect.flags.jjk5e.traitPenalty && caster && traitChoice(caster, "ceUltimate") === "elemental") { upd["flags.jjk5e.untilLongRest"] = true; if (fxV14()) { upd["duration.value"] = null; upd["duration.units"] = "seconds"; } else upd["duration.rounds"] = null; }
     else if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
@@ -17137,7 +17138,7 @@ connectOddities({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaT
   rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), attacksOf: (actor) => 1 + extraAttacks(actor) });
 
 // 3.57: Chanting, blows that nothing resists, sealed and broken tools, receipts, the insect egg (scripts/jjk5e-payoffs.mjs).
-PAYOFFS = connectPayoffs({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, updateActivity: updateOutputActivity, offer: OPENINGS.offer, hasFeatureNamed, ceMod, ceDC: ceSaveDCOf, characterLevel, originItem, originActor,
+PAYOFFS = connectPayoffs({ checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, actorToken, updateActivity: updateOutputActivity, offer: OPENINGS.offer, hasFeatureNamed, ceMod, ceDC: ceSaveDCOf, characterLevel, originItem, originActor,
   midiActive, activityCost, activityLabel, spendCE, receiptPace: (activity) => (isRecreation(activity) ? QUICKEN?.receiptPace(activity) ?? null : null), rewind: REWIND, eventOf: (activity) => REACTIONS?.eventOf(activity) ?? null, maximumMode: (activity, usage) => maximumModeFor(activity, usage),
   sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
   insideOwnDomain: (actor) => { const state = domainOpen(actor) ? getDomain(actor) : null; return state ? [...(canvas?.scene?.tokens ?? [])].filter((tk) => tk.actor && !isCopy(tk) && !barrierMarkerMeta(tk) && !isProp(tk) && insideDomain(state, tk)) : null; },
@@ -17156,6 +17157,12 @@ STARS = connectStars({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM,
 COMPANIONS = connectCompanions({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, actorToken, feetBetween: tokenFeet, tokenCenter, places: placesEngine, offer: OPENINGS.offer, runners: OPENINGS.runners, summonTokens, summonDoc, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1 });
 connectLastCalls({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, characterLevel, ceMod, actorToken, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1, offer: OPENINGS.offer, limbsOf: (actor) => ENCORE.limbsOf(actor), updateActivity: updateOutputActivity, ceDC: ceSaveDCOf,
   poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
+
+// 3.61: uses that still ended at the table (scripts/jjk5e-handiwork.mjs).
+connectHandiwork({ MODULE_ID, t, esc, chat, privateTo, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, characterLevel, actorToken, feetBetween: tokenFeet, isSpirit: isCursedSpiritBeing,
+  waste: (activity) => recordTurnActivity(activity, {}), updateActivity: updateOutputActivity, limits: (chosen, actor) => limitedBody(chosen, Number(actor?.system?.abilities?.con?.mod) || 0).rows, fmtMoney, setting, place: gmSummon,
+  purseOf: (actor) => (optOn("moneyRules") ? money(actor) : null),
+  pay: (actor, n, why) => queueCE(actor, async () => { if (!optOn("moneyRules") || !(money(actor) >= n)) return false; await actor.update(moneyChanges(actor, -n, why)); return true; }) });
 
 // 3.55: Mental Corruption at each turn and the bodies that a brain wears (scripts/jjk5e-minds.mjs).
 connectMinds({ MODULE_ID, t, esc, chat, onHook, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, actorToken, feetBetween: tokenFeet, tokenCenter, offer: OPENINGS.offer, levelOf: technicalLevel, madness: (actor) => !!activeMadnessInducement(actor),

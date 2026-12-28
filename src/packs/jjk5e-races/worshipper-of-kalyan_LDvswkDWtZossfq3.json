@@ -66,9 +66,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "d583d29723",
-   "automationNotes": "Use it before the check. Without DAE, remove the effect after the roll. How unintelligent curses react and the warning of a death are up to the GM.",
-   "automation": "partial"
+   "rev": "9f332e1699",
+   "automationNotes": "Use it before the check. Without DAE, remove the effect after the roll. When a curse falls to 0 hit points in the scene, within 1 mile, only you get the warning. The GM decides how unintelligent curses react.",
+   "automation": "partial",
+   "mourns": 5280
   }
  },
  "folder": "cUxhy4eiPJek1pHp",

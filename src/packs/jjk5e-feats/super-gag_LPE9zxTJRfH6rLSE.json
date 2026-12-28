@@ -62,7 +62,7 @@
    "w5K5QTjL35xhH2GJ": {
     "_id": "w5K5QTjL35xhH2GJ",
     "type": "utility",
-    "name": "Action (2 CE): Super Gag",
+    "name": "Action (2 CE): Costume Switch",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -77,17 +77,26 @@
     },
     "range": {
      "value": "30",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "max(1, @jjk.cemod)",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "h5oXQWE4SJ4KJbNY",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -111,9 +120,9 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "24cdb61620",
-   "automation": "partial",
-   "automationNotes": "Written on your Face applies its disadvantage. The costume is resolved at the table."
+   "rev": "2dc50f90d4",
+   "automation": "automated",
+   "automationNotes": "Written on your Face applies its disadvantage. Costume Switch marks up to your CE modifier in creatures for as many minutes; it is only cosmetic."
   }
  },
  "folder": "ofzydWsjnAAHHzU3",
@@ -142,6 +151,27 @@
    "description": "<p>Disadvantage on attack rolls against anyone who can see its face; its intentions show as doodles.</p>",
    "flags": {},
    "_key": "!items.effects!LPE9zxTJRfH6rLSE.OX6xWlRwdfooWae5"
+  },
+  {
+   "_id": "h5oXQWE4SJ4KJbNY",
+   "name": "Costume Switch",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>A costume, or extra eyes and arms that do nothing. An action and a Wisdom (Perception) or Intelligence (Investigation) check against the CE save DC show that it is fake.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModMinutes": true
+    }
+   },
+   "_key": "!items.effects!LPE9zxTJRfH6rLSE.h5oXQWE4SJ4KJbNY"
   }
  ]
 }

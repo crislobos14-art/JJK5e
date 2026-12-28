@@ -47,6 +47,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       let doc;
       if (this.documentName === "Item") doc = new Item(structuredClone(data), null);
       else if (this.documentName === "Actor") doc = new Actor(structuredClone(data));
+      else if (env.documents?.[this.documentName]) { doc = new env.documents[this.documentName](structuredClone(data)); doc.pack = pack.collection; return doc; }
       else doc = { ...structuredClone(data), id: data._id, documentName: this.documentName, toObject() { const o = { ...this }; delete o.pack; return structuredClone(o); } };
       Object.defineProperty(doc, "uuid", { value: uuid, configurable: true });
       Object.defineProperty(doc, "pack", { value: pack.collection, configurable: true });
@@ -63,6 +64,32 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     get size() { return this._load().size; }
     configure() {} render() {}
   }
+  /** A compendium of the world: empty until documents are created with `{ pack }`. */
+  class WorldPack extends EmuPack {
+    constructor(meta) { super(meta); this.metadata = { ...meta, id: `world.${meta.name}`, packageName: "world", packageType: "world" }; this.collection = this.metadata.id; this.locked = false; this._docs = new Map(); }
+    put(list, { keepId = false } = {}) {
+      if (this.locked) throw new Error(`You may not create documents in the locked compendium "${this.collection}"`);
+      return list.map((data) => { const _id = keepId && data._id ? data._id : ctx.foundry.utils.randomID(), row = { ...structuredClone(data), _id };
+        this._docs.set(_id, row); this.index.set(_id, { _id, name: row.name, type: row.type, img: row.img, uuid: this.getUuid(_id), system: row.system, flags: row.flags, folder: row.folder }); return row; });
+    }
+    drop(ids) { for (const id of ids) { this._docs.delete(id); this.index.delete(id); } return ids; }
+    async configure(o = {}) { if ("locked" in o) this.locked = o.locked; }
+    async setFolder(folder) { this.folder = folder; }
+  }
+  /** `{ pack }` in createDocuments and deleteDocuments writes in that compendium, as in Foundry. */
+  function intoPacks(Cls, folders = false) {
+    const create = Cls.createDocuments, drop = Cls.deleteDocuments;
+    Cls.createDocuments = async (list = [], options = {}) => { const pack = options.pack && game.packs.get(options.pack);
+      if (!pack) return create ? create.call(Cls, list, options) : Promise.all(list.map((data) => Cls.create(data)));
+      if (!folders) return pack.put(list, options);
+      return list.map((data) => { const row = { ...structuredClone(data), id: data._id }; pack.folders.set(row.id, row); return row; }); };
+    Cls.deleteDocuments = async (ids = [], options = {}) => { const pack = options.pack && game.packs.get(options.pack); if (!pack) return drop?.call(Cls, ids, options); if (folders) for (const id of ids) pack.folders.delete(id); else pack.drop(ids); return ids; };
+    return Cls;
+  }
+  ctx.CompendiumCollection = { createCompendium: async (meta) => { const pack = new WorldPack(meta); game.packs.set(pack.collection, pack); return pack; } };
+  for (const type of ["Item", "RollTable", "Macro", "JournalEntry"]) { const known = ctx.CONFIG?.[type]?.documentClass ?? ctx[type]; const Cls = intoPacks(known ?? { documentName: type }); if (!known) ctx.CONFIG[type] = { ...(ctx.CONFIG[type] ?? {}), documentClass: Cls }; }
+  intoPacks(ctx.CONFIG.Folder.documentClass, true);
+
   game.packs.clear?.();
   for (const meta of MANIFEST.packs) game.packs.set(`${MANIFEST.id}.${meta.name}`, new EmuPack(meta));
 
@@ -312,12 +339,12 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       return actor;
     };
     // World creatures: `keepId` keeps the id of the source, as in Foundry; two documents cannot share one.
-    Actor.createDocuments = async (list = [], { keepId = false, ...options } = {}) => list.map((data) => {
+    Actor.createDocuments = async (list = [], { keepId = false, ...options } = {}) => (options.pack ? game.packs.get(options.pack).put(list, { keepId }) : list.map((data) => {
       if (keepId && game.actors.get(data._id)) throw new Error(`An Actor with the id ${data._id} already exists`);
       const actor = env.addActor({ ...structuredClone(data), _id: keepId ? data._id : ctx.foundry.utils.randomID(), folder: game.folders.get(data.folder) ?? null });
       env.Hooks.callAll("createActor", actor, options, game.user.id);
       return actor;
-    });
+    }));
     Actor.prototype.getTokenDocument = async function (extra = {}) {
       const proto = structuredClone(this.prototypeToken ?? {});
       return { toObject: () => ctx.foundry.utils.mergeObject({ ...proto, name: proto.name ?? this.name, actorId: this.id }, structuredClone(extra)) };

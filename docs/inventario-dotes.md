@@ -2,7 +2,7 @@
 
 Las 397 dotes del compendio, una por una. Se genera con `node tools/feat-inventory.mjs --write` a partir de los datos: no se escribe a mano.
 
-Automáticas: 348. Parciales: 26. Asistidas: 13. Manuales: 10. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
+Automáticas: 352. Parciales: 25. Asistidas: 13. Manuales: 7. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
 
 Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo dice el texto de la dote. «+» en el coste quiere decir que se puede gastar más. PP son Puntos Profanos.
 
@@ -82,8 +82,8 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Cursed Energy Understanding (6 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 6 PP |  | libre o parte de otra |  |  | sí | Automática |
 | Cursed Inventory (3 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 3 PP |  |  |  |  |  | Automática |
 | Cursed Lover (Awakened) |  | Fisiología maldita | Creeps and Curses | nivel 14 |  |  |  |  |  | Manual |
-| Cursed Lover (Dormant) |  | Fisiología maldita, activación, invocación | Creeps and Curses | nivel 1 | 3 EM | acción |  |  |  | Manual |
-| Cursed Lover (Stirring) |  | Fisiología maldita, reacción, activación | Creeps and Curses | nivel 6 | 1 EM | reacción |  |  |  | Manual |
+| Cursed Lover (Dormant) |  | Fisiología maldita, activación, invocación | Creeps and Curses | nivel 1 | 3 EM | acción |  |  |  | Parcial |
+| Cursed Lover (Stirring) |  | Fisiología maldita, reacción, activación | Creeps and Curses | nivel 6 | 1 EM | reacción |  |  |  | Parcial |
 | Cursed Weapon: Tail (2 PP) |  | Fisiología maldita, reacción, activación | V.6 | Cursed Spirit; 2 PP | 1 EM | reacción |  |  |  | Automática |
 | Darkvision (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  |  | Automática |
 | Flight (6 PP) |  | Fisiología maldita, pasiva, movimiento | V.6 | Cursed Spirit; 6 PP |  |  |  |  |  | Automática |
@@ -177,7 +177,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Unstoppable Legion | Clone | Técnica, activación | V.6 | Three is a Crowd | 4+ EM | adicional |  |  |  | Automática |
 | Lasting Laughs | Comedian | Técnica, activación | V.6 | Comedy | 2 EM | libre o parte de otra |  |  |  | Automática |
 | Maximum: Laugh Track | Comedian | Técnica, activación, invocación | V.6 | Maximum: Peak Comedy | 3 EM | adicional | 1 min |  |  | Automática |
-| Super Gag | Comedian | Técnica, activación | V.6 | Commit to the Bit | 3 / 2 EM | acción | 1 min |  |  | Parcial |
+| Super Gag | Comedian | Técnica, activación | V.6 | Commit to the Bit | 3 / 2 EM | acción | 1 min |  |  | Automática |
 | Imbue | Construction | Técnica, herramientas malditas | V.6 | Cursed Creation |  |  |  |  |  | Manual |
 | Maximum: Perfect Sphere | Construction | Técnica, activación | V.6 | Insectoid Armor | 10 EM | acción, adicional |  |  |  | Automática |
 | Subtle Constructs | Construction | Técnica, activación | V.6 | Construct |  | libre o parte de otra | 1 min |  |  | Automática |
@@ -192,7 +192,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Layered Grid | Cursed Circuitry | Técnica, activación | V.6 | Pure Energy Efficiency | 1+ EM | libre o parte de otra |  |  |  | Automática |
 | Maximum: Overclock | Cursed Circuitry | Técnica, activación | V.6 | Circuit Breaker |  | libre o parte de otra | 1 min |  |  | Automática |
 | Cursed Tactician | Cursed Corpse Creation | Técnica, activación | V.6 | Corpse Tactics | 1+ EM | libre o parte de otra |  |  |  | Automática |
-| Expert Maker | Cursed Corpse Creation | Técnica | V.6 | Cursed Corpse Creation |  |  |  |  |  | Manual |
+| Expert Maker | Cursed Corpse Creation | Técnica | V.6 | Cursed Corpse Creation |  |  |  |  |  | Automática |
 | Mutate Specialist | Cursed Corpse Creation | Técnica, activación | V.6 | Cursed Corpse Mutation |  | libre o parte de otra |  |  |  | Automática |
 | Soul Imbuement | Cursed Corpse Creation | Técnica | V.6 | Cursed Corpse Creation |  |  |  |  |  | Manual |
 | Fighting Words | Cursed Speech | Técnica, activación | V.6 | Power of Words |  | libre o parte de otra |  |  |  | Automática |
@@ -255,7 +255,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | True Mania | Faceless God | Técnica | V.6 | Maximum: Rumination |  |  |  |  |  | Automática |
 | Veil of the Faceless God | Faceless God | Técnica, activación | V.6 | Madness Inducement | 3 EM | adicional | 1 min |  |  | Automática |
 | Destined One | Fate | Técnica, activación | V.6 | Fate Manipulation |  | libre o parte de otra | 1 as. | una vez por asalto |  | Automática |
-| Maximum: Shears of Three Fates | Fate | Técnica, activación | V.6 | Domain Expansion: Road of Karma | 15 EM | acción, libre o parte de otra |  |  |  | Parcial |
+| Maximum: Shears of Three Fates | Fate | Técnica, activación | V.6 | Domain Expansion: Road of Karma | 15 EM | acción, libre o parte de otra |  |  |  | Automática |
 | Web of Fate | Fate | Técnica | V.6 | Cursed Eyes of Fate |  |  |  |  |  | Automática |
 | GG True Warstaff | G Warstaff | Técnica, activación | V.6 | Precognition | 4 EM | adicional | 1 min |  |  | Automática |
 | Greater Foresight | G Warstaff | Técnica | V.6 | Predictable Strikes |  |  |  |  |  | Automática |
@@ -397,7 +397,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Cannibalism | Voracity | Técnica, dominio | V.6 | Hunger of the Accursed |  |  |  |  |  | Automática |
 | Gourmand | Voracity | Técnica, activación | V.6 | Maximum: Body of the Devourer |  | libre o parte de otra |  |  |  | Automática |
 | Necrophage | Voracity | Técnica, activación | V.6 | Regurgitation | 3 EM | acción |  |  |  | Automática |
-| Blazing Courage (Major Innate Technique) |  | Técnica maldita menor o mayor, activación | Creeps and Curses |  | 3 / 1 / 1+ EM | libre o parte de otra, acción, adicional | 1 as. |  |  | Parcial |
+| Blazing Courage (Major Innate Technique) |  | Técnica maldita menor o mayor, activación | Creeps and Curses |  | 3 / 1 / 1+ EM | libre o parte de otra, acción, adicional | 1 min |  |  | Automática |
 | Cursed Lotus |  | Técnica maldita menor o mayor, activación | Creeps and Curses |  | 2 EM | libre o parte de otra, adicional | 1 min |  |  | Automática |
 | Falling Blossom Emotion (Major Cursed Technique) |  | Técnica maldita menor o mayor, reacción, activación | Creeps and Curses |  | 5 / 4 EM | reacción, acción |  |  |  | Automática |
 | Flow Technique |  | Técnica maldita menor o mayor, reacción, activación | Creeps and Curses |  |  | reacción | 1 as. |  |  | Automática |

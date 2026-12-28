@@ -23,8 +23,8 @@
   "activities": {
    "2d71dBWNOR7QBdAg": {
     "_id": "2d71dBWNOR7QBdAg",
-    "type": "save",
-    "name": "Special (3 CE): CON save",
+    "type": "utility",
+    "name": "Mantle of Courage (3 CE, free action)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,44 +38,30 @@
      }
     },
     "range": {
-     "value": "10",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
-     "value": "1",
-     "units": "minute",
-     "concentration": false
-    },
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "half",
-     "parts": []
+     "units": "inst",
+     "override": true
     },
     "effects": [
      {
-      "_id": "WC7ehsH56mxOZovJ",
+      "_id": "tu5IqUCvxcCFc1tW",
       "onSave": false
      }
     ]
    },
    "Qdo8ya8fv7uRRg6k": {
     "_id": "Qdo8ya8fv7uRRg6k",
-    "type": "utility",
-    "name": "Action (1 CE): Blazing Courage (Major Innate Technique)",
+    "type": "attack",
+    "name": "Burning Rend (1 CE): a melee attack at 30 ft",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -89,17 +75,57 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "30",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "attack": {
+     "ability": "",
+     "bonus": "",
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": true,
+     "critical": {},
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "effects": []
    },
    "9CcGcgFfjpTUGers": {
     "_id": "9CcGcgFfjpTUGers",
-    "type": "damage",
-    "name": "Bonus Action (1+ CE): fire damage",
+    "type": "utility",
+    "name": "Ignition (1+ CE): the weapon burns",
     "sort": 200000,
     "activation": {
      "type": "bonus",
@@ -114,33 +140,88 @@
      }
     },
     "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "yfcVjJPDbjoKbHdB",
+      "onSave": false
+     }
+    ]
+   },
+   "BlazingBurnSave1": {
+    "_id": "BlazingBurnSave1",
+    "type": "save",
+    "name": "Mantle: burn (enters it or starts its turn there)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
      "value": "10",
      "units": "ft",
      "override": true
     },
-    "target": {},
-    "duration": {
-     "value": "1",
-     "units": "minute",
-     "concentration": false
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
     },
     "damage": {
+     "onSave": "half",
      "parts": [
       {
-       "number": 1,
-       "denomination": 8,
+       "number": null,
+       "denomination": null,
        "bonus": "",
        "types": [
         "fire"
        ],
        "custom": {
-        "enabled": false,
-        "formula": ""
+        "enabled": true,
+        "formula": "(@flags.jjk5e.ignition)d8"
        },
-       "scaling": {
-        "mode": "whole",
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
     }
@@ -161,64 +242,99 @@
     "Qdo8ya8fv7uRRg6k": 1,
     "9CcGcgFfjpTUGers": 1
    },
-   "rev": "1cd2643498",
-   "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Mantle of Courage puts its resistances on you for 1 minute. Use its save for whoever enters the mantle or starts its turn there.",
-   "turnsOn": {
-    "2d71dBWNOR7QBdAg": "9QgbfM5ItoBWZRE2"
+   "rev": "d6757161f7",
+   "automation": "automated",
+   "automationNotes": "Ignition adds its fire damage to every hit for 1 minute. Mantle of Courage and Burning Rend need it: whoever goes into the mantle or starts its turn there rolls the save by itself, and Burning Rend attacks at 30 ft with the melee weapon you have equipped. The manual does not say at which level that becomes 60 ft.",
+   "weaponStrike": {
+    "Qdo8ya8fv7uRRg6k": {}
+   },
+   "needsEffect": {
+    "names": [
+     "Ignition"
+    ],
+    "activities": [
+     "2d71dBWNOR7QBdAg",
+     "Qdo8ya8fv7uRRg6k"
+    ]
    }
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",
  "effects": [
   {
-   "_id": "9QgbfM5ItoBWZRE2",
-   "name": "Blazing Courage (Major Innate Technique) (toggle)",
-   "img": "modules/jjk5e/icons/feat.svg",
-   "changes": [
-    {
-     "key": "system.traits.dr.value",
-     "mode": 2,
-     "value": "fire",
-     "priority": null
-    },
-    {
-     "key": "system.traits.dr.value",
-     "mode": 2,
-     "value": "cold",
-     "priority": null
-    }
-   ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
-   "flags": {
-    "jjk5e": {
-     "auto": "toggle"
-    }
-   },
-   "_key": "!items.effects!jZnNIRzHDCSBUeCQ.9QgbfM5ItoBWZRE2"
-  },
-  {
-   "_id": "WC7ehsH56mxOZovJ",
-   "name": "Failed save: Special (3 CE)",
+   "_id": "yfcVjJPDbjoKbHdB",
+   "name": "Ignition",
    "img": "modules/jjk5e/icons/feat.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Failed save: apply the result described in the feature.</p>",
-   "changes": [],
+   "description": "<p>Your melee weapon, or your unarmed strikes, burn for 1 minute: 1d8 fire damage on a hit for each CE spent.</p>",
+   "changes": [
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "+ (JJKSCALING)d8[fire]",
+     "priority": 20
+    },
+    {
+     "key": "flags.jjk5e.ignition",
+     "mode": 5,
+     "value": "JJKSCALING",
+     "priority": 20
+    }
+   ],
    "duration": {
-    "rounds": 1
+    "rounds": 10
    },
    "flags": {
     "jjk5e": {
      "technique": null
     }
    },
-   "_key": "!items.effects!jZnNIRzHDCSBUeCQ.WC7ehsH56mxOZovJ"
+   "_key": "!items.effects!jZnNIRzHDCSBUeCQ.yfcVjJPDbjoKbHdB"
+  },
+  {
+   "_id": "tu5IqUCvxcCFc1tW",
+   "name": "Mantle of Courage",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Flames within 10 ft for 1 minute: resistance to fire and cold damage.</p>",
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "fire",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "cold",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "aura": {
+      "feet": 10,
+      "when": [
+       "enter",
+       "start"
+      ],
+      "who": "others",
+      "activity": "BlazingBurnSave1"
+     }
+    }
+   },
+   "_key": "!items.effects!jZnNIRzHDCSBUeCQ.tu5IqUCvxcCFc1tW"
   }
  ],
  "sort": 700,

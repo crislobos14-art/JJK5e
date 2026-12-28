@@ -330,6 +330,8 @@ export function connectLimits(d) {
       await effect.delete();
       await actor.update({ "system.attributes.hp.value": 0, "system.attributes.hp.temp": 0 });
       await actor.toggleStatusEffect?.("dead", { active: true, overlay: true });
+      // «They are unable to be revived by cursed techniques.»
+      await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Hand.FateCut"), img: effect.img, origin: effect.origin, transfer: false, disabled: false, flags: { [ID]: { noRevival: true } } })]);
     } else if (next.end === "free") await freeFromShears(actor, effect);
     else await effect.setFlag(ID, "shearsCount", { success: next.success, failure: next.failure });
   }

@@ -120,9 +120,9 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "42e192da87",
-   "automation": "partial",
-   "automationNotes": "At the start of each of the target's turns the module rolls the death save, with no advantage or bonus, counts successes and failures and adds the exhaustion (a natural 1 is two failures). Three failures kill it; three successes, or dropping you to 0 hit points, end the technique and make it immune for 3 days. The ban on being revived by cursed techniques is up to the GM."
+   "rev": "dc3d1924f5",
+   "automation": "automated",
+   "automationNotes": "At the start of each of the target's turns the module rolls the death save, with no advantage or bonus, counts successes and failures and adds the exhaustion (a natural 1 is two failures). Three failures kill it, and then no cursed technique heals it. Three successes, or dropping you to 0 hit points, end the technique and make it immune for 3 days."
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",

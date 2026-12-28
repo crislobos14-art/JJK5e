@@ -62,5 +62,5 @@ export function windowDriver(w, { calm, dialogs = 12 } = {}) {
     }
     return { pressed: seen.size, bad };
   }
-  return { apps, pressAll };
+  return { apps, pressAll, patience: () => { limit(); asked = 0; } };
 }

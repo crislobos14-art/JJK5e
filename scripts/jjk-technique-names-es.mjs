@@ -668,6 +668,8 @@ export const ACTIVITY_ES = Object.freeze({
   "Rumination (6 CE): 1d10 per 10% corruption": "Rumiación (6 EM): 1d10 por cada 10 % de corrupción",
   "Run Away (2+ CE)": "Huye (2+ EM)",
   "Ryu: command (bonus action)": "Ryu: orden (acción adicional)",
+  "Dove: suppress a charm or a fright (again: it resumes)": "Paloma: apagar un hechizo o un miedo (otra vez: vuelve)",
+  "Workshop: cost and time of a core or a body": "Taller: coste y tiempo de un núcleo o un cuerpo",
   "Sacrifice a dove: heal (1+ CE)": "Sacrificar una paloma: curar (1+ EM)",
   "Sacrifice a spirit: reduce damage (X CE)": "Sacrificar un espíritu: reducir el daño (X EM)",
   "Sacrifice barrier (6 CE, needs 3+ Fangs)": "Barrera de sacrificio (6 EM, requiere 3+ colmillos)",

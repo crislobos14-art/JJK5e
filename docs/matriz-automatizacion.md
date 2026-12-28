@@ -18,9 +18,9 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 460 | 0 | 24 | 20 | 1 | 0 | 81 | 91 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 348 | 0 | 26 | 13 | 10 | 0 | 0 | 88 % automatizado, 97 % con ayuda |
-| Rasgos de clase | 142 | 115 | 0 | 6 | 1 | 1 | 0 | 19 | 93 % automatizado, 99 % con ayuda |
+| Técnicas innatas | 586 | 461 | 0 | 23 | 20 | 1 | 0 | 81 | 91 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 352 | 0 | 25 | 13 | 7 | 0 | 0 | 89 % automatizado, 98 % con ayuda |
+| Rasgos de clase | 142 | 116 | 0 | 5 | 1 | 1 | 0 | 19 | 94 % automatizado, 99 % con ayuda |
 | Equipo | 150 | 74 | 35 | 9 | 0 | 5 | 0 | 27 | 89 % automatizado, 96 % con ayuda |
 | Orígenes | 48 | 29 | 0 | 3 | 0 | 1 | 0 | 15 | 88 % automatizado, 97 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
@@ -33,7 +33,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 |---|---|---|---|---|---|---|---|---|---|
 | Antigravity System | 6 | 15 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Auspicious Beast Summon | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Black Bird Manipulation | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Black Bird Manipulation | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 9 | 5 | 0 | 2 | 0 | 2 | 1 | 1 |
 | Blazing Courage | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Blood Manipulation | 7 | 19 | 7 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -46,7 +46,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Contractual Recreation | 6 | 20 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Cannon | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Cursed Circuitry | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Cursed Corpse Creation | 5 | 10 | 3 | 1 | 1 | 0 | 0 | 1 | 0 |
+| Cursed Corpse Creation | 5 | 11 | 3 | 1 | 1 | 0 | 0 | 1 | 0 |
 | Cursed Speech | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Spirit Manipulation | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Cursed Transmutation | 6 | 24 | 5 | 0 | 1 | 0 | 1 | 1 | 1 |
@@ -91,7 +91,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Puppet Manipulation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ratio | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Regalia | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Retrograde | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Retrograde | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Rot | 7 | 22 | 7 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
@@ -141,7 +141,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Illusive Mirage**: Domain Expansion: House of Mirrors (parcial), Object Distortion (asistido).
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
 - **Love Rendezvous**: Hate Separation (parcial), Love Rendezvous (parcial).
-- **Retrograde**: Domain Expansion: Requiem of Retrograde (parcial).
 - **Seance**: Blessing of the Grateful Dead (asistido).
 - **Shadow Killer**: Void Steps (parcial).
 - **Sky Manipulation**: Sky Shape Improvement (parcial).

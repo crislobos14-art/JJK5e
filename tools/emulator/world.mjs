@@ -22,6 +22,7 @@ import { JSDOM } from "jsdom";
 import { createEnv } from "../../tests/harness/foundry-mock.mjs";
 import { installDnd5e } from "./dnd5e-lite.mjs";
 import { installFoundryExtra } from "./foundry-extra.mjs";
+import { installWorldDocuments } from "./extras.mjs";
 import { installAdvancement } from "./advancement.mjs";
 import { installMidi } from "./midi-lite.mjs";
 
@@ -62,8 +63,7 @@ const DOM_GLOBALS = ["window", "document", "navigator", "HTMLElement", "Element"
  * @param {boolean} [o.randomDice=false]    Unscripted dice roll at random (default: each die gives its average, rounded up).
  * @param {(env) => void} [o.onEnv]       Called before any esmodule loads (instrumentation, e.g. tools/emulator/audit.mjs).
  * @param {(rel, src) => string} [o.transform]  Rewrites a script's source in memory before it loads (try a fix without editing files).
- * @param {boolean} [o.firstRun=false]      Run the first-start world import (tables, macros). Off by default, as in the tests:
- *                                          the mock has no RollTable/Macro documents, so it fails for emulator reasons.
+ * @param {boolean} [o.firstRun=false]      Run the first-start world import (tables, macros and creatures). Off by default, as in the tests.
  */
 export async function createWorld({ profile = "v14", midi = true, user = "gm", gmClient = false, modules = [], lang = "en", settings = {}, only, firstRun = false, dnd5e = true, randomDice = false, onEnv, transform } = {}) {
   const prof = PROFILES[profile];
@@ -76,6 +76,7 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
   env.randomDice = randomDice;
   if (dnd5e) {
     env.dnd5e = installDnd5e(env);
+    Object.assign(env, { documents: installWorldDocuments(env) });
     env.foundryExtra = installFoundryExtra(env, { ROOT, MANIFEST });
     env.advancement = installAdvancement(env);
   }
@@ -116,6 +117,7 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
 
   // gmClient: the GM's own client also hears what a player's client writes, and answers its queries. The same handlers run a
   // second time as the GM, with the player's id as the author; whatever they await goes on as the GM (AsyncLocalStorage).
+  env.documents?.hotbar(game.user);
   if (user === "player" && gmClient) {
     const client = new AsyncLocalStorage(), player = game.user, gm = { ...game.users.activeGM, isGM: true, targets: player.targets };
     Object.defineProperty(gm, "isSelf", { get: () => client.getStore() === "gm" });
