@@ -67,6 +67,7 @@ import { connectReversals } from "./jjk5e-reversals.mjs";
 import { connectFollowups } from "./jjk5e-followups.mjs";
 import { connectEnergyTrait } from "./jjk5e-energy-trait.mjs";
 import { connectPicks } from "./jjk5e-picks.mjs";
+import { connectConjured } from "./jjk5e-conjured.mjs";
 import { connectShade } from "./jjk5e-shade.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
 import { connectMastery } from "./jjk5e-mastery.mjs";
@@ -8334,7 +8335,7 @@ Hooks.once("ready", async () => {
   Hooks.on("createItem", (item, options, userId) => {
     if (userId === game.user.id && item.actor && ["equipment", "weapon"].includes(item.type)) syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     if (userId === game.user.id && item.actor) warnManualHitPoints(item);
-    if (userId !== game.user.id || !item.actor || !item.flags?.jjk5e) return;
+    if (userId !== game.user.id || !item.actor || !item.flags?.jjk5e || item.flags.jjk5e.conjured) return;
     if (baseName(item) === "Heavenly Pact: Reverse Cursed Energy Generation") {
       queueCE(item.actor, () => syncReverseEnergyPact(item.actor)).catch(err => reportError("reverse CE pact", err));
     }
@@ -17055,6 +17056,9 @@ FOLLOW = connectFollowups({ MODULE_ID, t, esc, chat, onHook, reportError, isActi
 ENERGY_TRAIT = connectEnergyTrait({ MODULE_ID, t, onHook, reportError, isActiveGM, shippedItem, updateItemAutomation, engineActors, damageTypes: () => Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([key, row]) => [key, row?.label ?? key])) });
 // 3.63: every other feature that says «choose N of these» (scripts/jjk5e-picks.mjs).
 PICKS = connectPicks({ MODULE_ID, t, onHook, reportError, isActiveGM, baseName, characterLevel, shippedItem, updateItemAutomation, engineActors, before: () => ENERGY_TRAIT.waiting() });
+
+// 3.64: a bar of light or darkness is a weapon of the inventory while it lasts (scripts/jjk5e-conjured.mjs).
+connectConjured({ t, esc, chat, onHook, reportError, isActiveGM, liveWard, originItem, ceAbility, engineActors });
 
 // 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
 connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });

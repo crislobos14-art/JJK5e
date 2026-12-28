@@ -28,7 +28,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
 | Cursed Transmutation | 5 | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 | 7 | sigil | 72b063addde6 |
 | Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | 95e35e894bfb |
-| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 5964dbbd7157 |
+| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 2ce34152e9d7 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 937121189b6b |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 1 | 3 | rise | baf91a498133 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 3fd1eaeee1d3 |

@@ -988,3 +988,9 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Dark Claw conserva su ventana, porque también guarda mejoras y elemento. `clawNeeds` dice qué actividad exige qué opción.
 - No se tocaron las elecciones que el texto permite en cada uso (por ejemplo Circuit o Ground Control).
 - `changeDice` (`scripts/jjk5e-rules.mjs`) es la única forma de cambiar los dados de una fórmula: entiende un número de dados entre paréntesis, como `(@prof + 10)d10`.
+
+## 3.64.0 · Armas hechas de energía maldita
+- `scripts/jjk5e-conjured.mjs`: el objeto declara `flags.jjk5e.conjures` y el inventario sigue a su efecto. El arma lleva `flags.jjk5e.conjured` y conserva los ids de las actividades del rasgo, así que costes, animaciones y seguimientos no se duplican.
+- El arma la crea o la borra un solo cliente: el DJ, o quien hizo el cambio si no hay DJ.
+- 1 minuto son 10 asaltos. Un efecto del módulo contado en asaltos no se acorta por un calendario que corre durante el combate (`roundsStillLeft`). El tiempo que el DJ avanza a mano sí cuenta.
+- La habilidad del ataque se elige al formar la barra: la mejor entre EM, Destreza y Fuerza («you can use your Cursed Energy modifier»).

@@ -86,6 +86,12 @@ export function effectRanOut(changes, options) {
   return changes?.duration?.expired === true || changes?.["duration.expired"] === true ||
     ((changes?.disabled === true) && !!options?.["expiry-reason"]);
 }
+/** Rounds of this combat that an effect of so many rounds still has when only the world clock ended it; 0 when its rounds did pass. Pure. */
+export function roundsStillLeft(effect, combat) {
+  const { value, rounds, units } = effect?.duration ?? {}, total = units === "rounds" || units === undefined ? Number(value ?? rounds) || 0 : 0, start = effect?.start ?? {};
+  if (!combat?.started || !total || (start.combat?.id ?? start.combat) !== combat.id || !Number.isFinite(Number(start.round ?? NaN))) return 0;
+  return Math.max(0, total - (Number(combat.round) - Number(start.round)));
+}
 /** Seconds an effect lasts in total, or null when it has no fixed length. */
 export function effectSeconds(duration) {
   const unit = { seconds: 1, second: 1, rounds: 6, round: 6, turns: 6, turn: 6, minutes: 60, minute: 60, hours: 3600, hour: 3600, days: 86400, day: 86400 };
