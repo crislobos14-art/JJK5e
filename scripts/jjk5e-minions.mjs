@@ -153,7 +153,7 @@ export function connectMinions(d) {
     const actor = await fromUuid(actorUuid).catch(() => null), token = await fromUuid(tokenUuid).catch(() => null), puppet = token?.actor, item = actor?.items?.get(itemId);
     if (!puppet || !item || !flags(puppet).puppetDie || !activeEntries(summons.readRegistry(actor)).some((e) => e.tokenUuid === tokenUuid) || wornBy(actor).length) return false;
     const traits = [...puppet.items].filter((i) => TIER.test(i.name) && i.type === "feat").flatMap((i) => [...i.effects].filter((e) => !e.disabled)).flatMap((e) => { const data = e.toObject(); return data.system?.changes ?? data.changes ?? []; })
-      .filter((c) => !/traits\.size/.test(c.key)).map((c) => ({ key: c.key, mode: c.mode ?? 2, value: String(c.value).replaceAll("@flags.jjk5e.summonerCEMod", String(ceMod(actor))), priority: 25 }));
+      .filter((c) => !/traits\.size/.test(c.key)).map((c) => ({ key: c.key, type: c.type, mode: c.mode ?? 2, value: String(c.value).replaceAll("@flags.jjk5e.summonerCEMod", String(ceMod(actor))), priority: 25 }));
     const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Minion.Worn", { name: token.name }), img: item.img, origin: item.uuid, transfer: false, disabled: false,
       changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+2", priority: 20 }, ...["str", "dex", "con"].map((key) => ({ key: `system.abilities.${key}.value`, mode: 5, value: String(puppet.system.abilities[key].value), priority: 20 })), ...traits], flags: { [ID]: { technique: "Puppet Manipulation", worn: { token: token.uuid } } } })]);
     if (!effect) return false;

@@ -64,6 +64,6 @@ test("3.24.2 Â· las alas de Alteration suman +2 a la CA a 15 pies de altura o mÃ
   const body = src.slice(src.indexOf("function wingsAloft("), src.indexOf("async function syncWingsAC("));
   const wingsAloft = new Function(`${body}; return wingsAloft;`)();
   assert.deepEqual([wingsAloft(0), wingsAloft(10), wingsAloft(15), wingsAloft(30), wingsAloft(4, "m"), wingsAloft(4.5, "m")], [false, false, true, true, false, true]);
-  assert.match(src, /changes: \[\{ key: "system\.attributes\.ac\.bonus", mode: CONST\.ACTIVE_EFFECT_MODES\.ADD, value: "\+2" \}\]/);
+  assert.match(src, /changes: \[\{ key: "system\.attributes\.ac\.bonus", mode: 2, value: "\+2" \}\]/);
   assert.match(src, /Hooks\.on\("updateToken", \(token, changes\) => \{ if \("elevation" in \(changes \?\? \{\}\) && token\.actor\) syncWingsAC\(token\.actor\); \}\);/);
 });

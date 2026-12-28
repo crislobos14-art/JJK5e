@@ -1,4 +1,17 @@
 # Changelog
+## 3.60.3 - What the first session reported, used from start to finish
+
+**Fixed**
+- **Wings of Alteration** give their +2 AC from 15 feet of height. 3.24.2 said so, but on Foundry 14 the module asked for a constant that no longer exists: an error appeared and the AC did not change. That test only read the code; the new one takes off and lands.
+- **Cursed Strike by itself:** an unlinked token that keeps its own copy of a weapon gets the correction too. Before, only the actors of the sidebar did.
+- Body Reflex, Interception and the proficiency of some summons write their effects the way Foundry 14 stores them.
+- A worn puppet passes on the traits that replace a value, not only those that add.
+
+**Checked again**, with sheets made with 3.14 and then updated: death marks when entering a scene, attacks that do not roll Cursed Strike, Perfect Form in its three stages, the hands of Heart Catch and Recreation.
+
+**After updating**
+- Reload with F5. The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-60-3.md`.
+
 ## 3.60.2 - Worlds that come from an old version
 
 **Fixed**
