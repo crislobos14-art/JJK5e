@@ -523,7 +523,7 @@ Version 3.57.2 gives every treatment of Reverse Cursed Technique the same action
 
 Version 3.58 renews the effect of a feature that is used again instead of adding a second one with Midi-QOL, offers one more reaction, and adds live tests for the combat engine.
 
-Version 3.64 turns the bars of Light Constructs and Dark Constructs into weapons of the inventory while they last, for their full 10 rounds. See the [live test guide](docs/testing/prueba-en-vivo-3-64.md).
+Version 3.65 turns the ten abilities of Soul Awareness into features of the sheet, with their costs, uses and effects. See the [live test guide](docs/testing/prueba-en-vivo-3-65.md).
 
 Version 3.63 looks for features that say "choose one of these" and left every option on the sheet: 19 of them now ask and keep only what you chose, and Dark Claw refuses the claws that you did not choose. See the [live test guide](docs/testing/prueba-en-vivo-3-63.md).
 

@@ -1,0 +1,43 @@
+{
+ "_id": "SoulAwareLevel03",
+ "name": "Medium Soul Perception",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 3</em></p><p>While physically touching a target, you can differentiate their soul from others via color or quality. If you are familiar with a creature’s soul, you can recognize it via touch.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 3",
+  "activities": {},
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  }
+ },
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 3
+   },
+   "automation": "manual",
+   "automationNotes": "The GM says what the soul you touch is like. There is nothing to roll.",
+   "rev": "af3c488d84"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 300,
+ "_key": "!items!SoulAwareLevel03"
+}

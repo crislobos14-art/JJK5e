@@ -2,7 +2,7 @@
 
 Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jjk5e-moments-data.mjs` y del compendio. No editar a mano.
 
-136 se ofrecen en su momento y 37 se usan solo desde la ficha.
+138 se ofrecen en su momento y 37 se usan solo desde la ficha.
 
 ## Se ofrecen
 
@@ -66,6 +66,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Gradient · Esoteric Art | Reaction: +CE mod to AC (or an attack/save) | sí | un ataque se declara, se pide una salvación, un ataque falla; contra su dueño o en un ataque suyo | durante Gradient (active) | Suma mod. de EM a la CA contra ese ataque. |
 | Gradient Armor of Curse Resistance | Hit by necrotic or a technique: −4d4 damage (reaction) | sí | se pierde vida, contra su dueño | necrotic | Reduce ese daño. |
 | Gravity System · Antigravity System | Reaction (6 CE): Gravity System | sí | se pierde vida, contra su dueño | acid o bludgeoning o cold o fire o force o lightning o necrotic o piercing o poison o radiant o slashing | Reduce ese daño. |
+| Greater Soul Guard | Against Soul Damage: 10 less per CE | no | se pierde vida, contra su dueño | — | Reduce ese daño. |
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Large part (arm, leg) (6 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Medium part (hand, foot) (4 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
 | Guerilla Tactics · Explosive Flesh | Instant explosion: Small part (ear, nose) (2 CE + HP) | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo | Lo que dice la actividad. |
@@ -87,6 +88,7 @@ Generado por `node tools/reaction-inventory.mjs --write` a partir de `scripts/jj
 | Invert Causality · Retrograde | Invert Causality (8 CE): rewind the damage | sí | se pierde vida, contra su dueño | — | No recibes ese daño. |
 | Kinetic Absorption · Fa Jin | Reaction (1 CE): Kinetic Absorption | sí | se pierde vida, contra su dueño | bludgeoning o piercing o slashing | Reduce ese daño. |
 | Leg Aegis · Missile Fist | Leg Aegis (CE up to 2× mod): 10 HP per CE | sí | se pierde vida, contra su dueño | — | Absorbe ese daño; lo que sobra queda como puntos de golpe temporales. |
+| Lesser Soul Guard | Against Soul Damage: 5 less per CE | no | se pierde vida, contra su dueño | — | Reduce ese daño. |
 | Ley Line Command · Dragon Vein | Reinforce: resist triggering damage (1 CE) | sí | se pierde vida, contra su dueño | — | Reduce ese daño a la mitad. |
 | Light Manipulation · Ten Shadows | Light Ridge (2 CE): against a melee attack | sí | un ataque se declara; contra su dueño | cuerpo a cuerpo, 10 pies | Si falla la salvación: El ataque falla. |
 | Maculation · New Shadow Style | Maculation guard (reaction): +3 AC | sí | un ataque se declara; contra su dueño | durante Maculation (active) | Suma 3 a la CA contra ese ataque. |

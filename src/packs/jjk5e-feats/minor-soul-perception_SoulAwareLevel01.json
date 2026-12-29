@@ -1,0 +1,133 @@
+{
+ "_id": "SoulAwareLevel01",
+ "name": "Minor Soul Perception",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 1</em></p><p>Once per turn you can cause a melee attack to count as affecting the soul for effects that require it to count as such. You can use this a number of times equal to your proficiency bonus per long rest.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 1",
+  "activities": {
+   "SoulTouchNextAt1": {
+    "_id": "SoulTouchNextAt1",
+    "type": "utility",
+    "name": "The next melee attack reaches the soul",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "SoulTouchEffect1",
+      "onSave": false
+     }
+    ]
+   }
+  },
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "recoverAll"
+    }
+   ]
+  }
+ },
+ "effects": [
+  {
+   "_id": "SoulTouchEffect1",
+   "name": "Minor Soul Perception",
+   "img": "modules/jjk5e/icons/soul.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "soulTouch": true
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ],
+     "stackable": "noneName"
+    }
+   },
+   "_key": "!items.effects!SoulAwareLevel01.SoulTouchEffect1"
+  }
+ ],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 1
+   },
+   "automation": "automated",
+   "automationNotes": "Use it before the attack: your next melee attack this turn reaches the soul. If it hits, it cuts the threads of Fate on the target. The other effects that ask for it are read by the table.",
+   "rev": "9e99e4c111"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 100,
+ "_key": "!items!SoulAwareLevel01"
+}

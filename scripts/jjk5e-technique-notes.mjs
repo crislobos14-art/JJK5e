@@ -1,6 +1,16 @@
 // Spanish automation notes of techniques, class features, feats, equipment, races and summons (2.98), keyed by a hash of the English note so world copies of an item match.
 // A changed English note falls back to English until this list is updated (tools/ui-qa/technique-tables.mjs reports it).
 export const NOTES_ES = Object.freeze({
+  "a69638d2": "Úsala antes del ataque: tu próximo ataque cuerpo a cuerpo de este turno alcanza el alma. Si impacta, corta los hilos de Fate del objetivo. Los demás efectos que lo piden los lee la mesa.",
+  "c5b04bfc": "La tarjeta de un golpe con daño al alma la ofrece: eliges cuánta EM y te devuelve 5 PG por EM y los mismos PG máximos. No gasta tu reacción.",
+  "76973038": "El DJ dice cómo es el alma que tocas. No hay nada que tirar.",
+  "2b0f482e": "Úsala antes del ataque. Cuando tu próximo ataque cuerpo a cuerpo de este turno impacta, gasta 5 EM y un uso e ignora las resistencias. Si falla, no gasta nada. Cuenta como alcanzar el alma y no baja los PG máximos.",
+  "bc64a327": "Tira la prueba contra su CD y cuenta el mes tras un fallo. El voto se escribe en la ventana de votos vinculantes.",
+  "e462a688": "Pasiva: cada ataque que impacta corta los hilos de Fate del objetivo. Con este nivel, el RCT también devuelve los PG máximos que quitó el daño al alma. Los demás efectos que lo piden los lee la mesa.",
+  "0cbb7585": "Úsala antes de una salvación contra posesión o contra algo que cambie o mueva tu alma: +4 a esa salvación.",
+  "704aa880": "La tarjeta de un golpe con daño al alma la ofrece: eliges cuánta EM y te devuelve 10 PG por EM y los mismos PG máximos. No gasta tu reacción.",
+  "3c6c4db3": "Úsala antes del ataque. Cuando tu próximo ataque de este turno impacta, gasta 5 EM y un uso: ignora resistencias, inmunidades, PG temporales y lo que reduciría el daño. Si falla, no gasta nada.",
+  "0e3d6b8a": "Importa cuando mueres: la mesa decide con este texto.",
   "0049b7c5": "Juegan todas las criaturas dentro de tu dominio: el módulo tira el evento, el multiplicador y los dados de Jackpot de cada una. Un Jackpot da 10 EM; el resto la pierde toda y no puede recuperarla durante 1 minuto. La expectativa empieza en 0. También puedes marcar tú un resultado.",
   "89ff02ed": "Seance también ofrece bestias muertas de VD hasta tu bonificador por competencia, para ti y solo para el cuerpo: ganas sus velocidades, sentidos, rasgos y ataques. El módulo dice cuánto cuesta su disfraz y cuenta el daño que recibe, salvo psíquico: a 3 veces tu nivel queda inservible y la bestia se va.",
   "ec320fdd": "Úsalo antes de Regression: con más de 1 EM, la CD de su salvación sube 1 por cada EM hasta el final del turno. Nadie hace ataques de oportunidad contra ese movimiento, y desde nivel 11 también empuja a criaturas Enormes: la mesa aplica ambas cosas.",

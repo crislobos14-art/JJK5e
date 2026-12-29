@@ -1,8 +1,8 @@
 # Inventario de dotes
 
-Las 397 dotes del compendio, una por una. Se genera con `node tools/feat-inventory.mjs --write` a partir de los datos: no se escribe a mano.
+Las 407 dotes del compendio, una por una. Se genera con `node tools/feat-inventory.mjs --write` a partir de los datos: no se escribe a mano.
 
-Automáticas: 352. Parciales: 25. Asistidas: 13. Manuales: 7. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
+Automáticas: 360. Parciales: 25. Asistidas: 13. Manuales: 9. El motivo de cada una que no es automática está en [pendientes-mesa.md](pendientes-mesa.md).
 
 Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo dice el texto de la dote. «+» en el coste quiere decir que se puede gastar más. PP son Puntos Profanos.
 
@@ -61,14 +61,24 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Cursed Enhancement |  | EM, activación | V.6 |  | 1+ EM | adicional |  |  |  | Automática |
 | Cursed Imbuement |  | EM, activación | V.6 |  | 1 EM | acción |  |  |  | Automática |
 | Cursed Projectiles |  | EM, activación, recursos | V.6 |  |  | acción, adicional, libre o parte de otra |  | max(1, @abilities.wis.mod, @abilities.cha.mod) por descanso largo |  | Automática |
+| Greater Soul Guard |  | EM, activación, recursos | V.6 |  |  | libre o parte de otra |  | 2 por descanso largo |  | Automática |
+| Greater Soul Harming |  | EM, activación, recursos | V.6 |  |  | libre o parte de otra | 1 as. | @prof por descanso largo; una vez por turno |  | Automática |
 | Immense Cursed Energy |  | EM, recursos | V.6 | 15+ de EM |  |  |  |  |  | Automática |
 | Improved Cursed Energy Output |  | EM, reacción, activación | V.6 | 18+ de EM | 1 EM | reacción | 1 as. |  |  | Automática |
+| Lesser Soul Guard |  | EM, activación, recursos | V.6 |  |  | libre o parte de otra |  | 2 por descanso largo |  | Automática |
+| Major Soul Perception |  | EM | V.6 |  |  |  |  |  |  | Automática |
 | Malevolent Cursed Energy |  | EM, activación | V.6 | 20+ de EM |  | acción | 1 min |  |  | Automática |
 | Mastered Cursed Energy Manipulation |  | EM, activación, recursos | V.6 | Advanced Cursed Energy Manipulation; 8 breakthrough | 1+ EM | libre o parte de otra | 1 as. |  |  | Automática |
+| Medium Soul Perception |  | EM | V.6 |  |  |  |  |  |  | Manual |
+| Minor Soul Perception |  | EM, activación, recursos | V.6 |  |  | libre o parte de otra | 1 as. | @prof por descanso largo; una vez por turno |  | Automática |
 | One In A Billion |  | EM, activación, invocación, RCT, recursos | V.6 | nivel 15; 20+ de EM; 1 breakthrough |  | libre o parte de otra |  | 1 por descanso largo |  | Automática |
 | Pact Maker |  | EM | V.6 |  |  |  |  |  |  | Automática |
 | Shikigami Specialist |  | EM, activación, invocación | V.6 |  |  | libre o parte de otra |  |  |  | Automática |
 | Skilled Cursed Energy Manipulation |  | EM, activación | V.6 | 16+ de EM; 1 breakthrough | 1+ EM | acción, libre o parte de otra |  |  |  | Automática |
+| Soul Anchoring |  | EM, activación | V.6 |  |  | libre o parte de otra | 1 as. |  |  | Automática |
+| Soul Harming |  | EM, activación, recursos | V.6 |  |  | libre o parte de otra | 1 as. | @prof por descanso largo; una vez por turno |  | Automática |
+| Soul Knowledge |  | EM, activación | V.6 |  |  | libre o parte de otra |  |  |  | Automática |
+| Soul Removal |  | EM | V.6 |  |  |  |  |  |  | Manual |
 | Ability Improvement (1 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 1 PP |  |  |  |  | una cada 3 niveles | Automática |
 | Additional Limbs (3 PP) |  | Fisiología maldita, activación, movimiento | V.6 | Cursed Spirit; 3 PP |  | libre o parte de otra |  |  | sí, hasta 4 | Automática |
 | Alternate Movement (3 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 3 PP |  | libre o parte de otra |  |  | sí | Automática |

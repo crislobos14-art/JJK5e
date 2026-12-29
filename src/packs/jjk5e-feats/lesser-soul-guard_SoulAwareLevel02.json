@@ -1,0 +1,102 @@
+{
+ "_id": "SoulAwareLevel02",
+ "name": "Lesser Soul Guard",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 2</em></p><p>When hit with Soul Damage, you can spend up to CE modifier in CE to reduce the damage by 5 per CE spent. You can use this twice per long rest.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 2",
+  "activities": {
+   "SoulGuardLesser1": {
+    "_id": "SoulGuardLesser1",
+    "type": "utility",
+    "name": "Against Soul Damage: 5 less per CE",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
+   }
+  },
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  },
+  "uses": {
+   "max": "2",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "recoverAll"
+    }
+   ]
+  }
+ },
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 2
+   },
+   "automation": "automated",
+   "automationNotes": "The card of a hit of Soul Damage offers it: choose how much CE, and it gives back 5 hit points per CE and the same maximum hit points. It does not spend your reaction.",
+   "damageReaction": {
+    "activity": "SoulGuardLesser1",
+    "choose": {
+     "max": "@jjk.cemod"
+    },
+    "formula": "0",
+    "per": 5,
+    "label": "Lesser Soul Guard",
+    "uses": true,
+    "free": true,
+    "soul": true
+   },
+   "rev": "aed183d0be"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 200,
+ "_key": "!items!SoulAwareLevel02"
+}

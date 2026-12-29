@@ -1,4 +1,22 @@
 # Changelog
+## 3.65.0 - Soul Awareness as features
+
+The ten abilities of Soul Awareness were only text in an effect. They had nothing to press and did nothing.
+
+**New: raising Soul Awareness puts its abilities on the sheet, and lowering it takes them away**
+- **Soul Harming:** ready it, and your next melee hit of the turn spends 5 CE and one use, and ignores resistances. A miss spends nothing.
+- **Greater Soul Harming** takes its place at level 9: any attack, and it also ignores immunities, temporary hit points and what would reduce the damage.
+- **Lesser and Greater Soul Guard:** the card of a hit with Soul Damage offers them. You choose the CE, and it gives back 5 or 10 hit points for each, and the same maximum hit points. It does not spend your reaction.
+- **Minor Soul Perception:** your next melee attack reaches the soul. **Major Soul Perception** does it with all your attacks. A hit of that kind cuts the threads of Fate.
+- **Soul Knowledge:** the Arcana check against its DC, which goes down with your level, and the month of waiting after a failure.
+- **Soul Anchoring:** +4 to the next save against possession or against something that changes or moves your soul.
+- Medium Soul Perception and Soul Removal are on the sheet with their text. The table resolves them.
+
+**After updating**
+- Characters that already have Soul Awareness receive their features when the GM enters.
+- The checks that raise the level (Soul Interaction, Spiritual Teaching and Two Souls) stay with the GM, who changes it in the JJK panel.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-65.md`.
+
 ## 3.64.0 - Bars of light and darkness as weapons
 
 **New**

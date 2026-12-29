@@ -1,0 +1,43 @@
+{
+ "_id": "SoulAwareLevel06",
+ "name": "Major Soul Perception",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 6</em></p><p>All of your attacks count as targeting the soul for effects that require them to be.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 6",
+  "activities": {},
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  }
+ },
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 6
+   },
+   "automation": "automated",
+   "automationNotes": "Passive: every attack that hits cuts the threads of Fate on the target. With this level RCT also gives back the maximum hit points that Soul Damage took. The other effects that ask for it are read by the table.",
+   "rev": "913457449d"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 600,
+ "_key": "!items!SoulAwareLevel06"
+}

@@ -1,4 +1,4 @@
-// docs/inventario-dotes.md: the 397 feats, one by one, with what the module knows of each one. Everything comes from the data.
+// docs/inventario-dotes.md: the feats, one by one, with what the module knows of each one. Everything comes from the data.
 // node tools/feat-inventory.mjs --write | --check
 import fs from "node:fs";
 import { USE_LIMITS } from "../scripts/jjk5e-limit-rules.mjs";

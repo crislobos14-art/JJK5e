@@ -43,6 +43,8 @@ export const USE_LIMITS = Object.freeze({
   SiejWGgxs13QdBxS: round(),
   // 3.57: «you can launch up to two Sound Blasts […] At 11th level you can make up to three»: the first one is the action (Jacked Audio).
   QZslfH06BotZdDRL: turn({ levels: { 11: 2 } }),
+  // 3.65: Soul Awareness, «once per turn».
+  SoulTouchNextAt1: turn(), SoulHarmReadyAt1: turn(), SoulHarmReadyAt2: turn(),
   piercer: turn()
 });
 /** Uses that take the place of one attack of the Attack action: they spend an attack, not an action (3.32). */

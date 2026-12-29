@@ -264,7 +264,7 @@ export function connectReactions(d) {
   /** What `dnd5e.applyDamage` says, once for each creature and hit. */
   function damaged(actor, amount, options, loss) {
     const activity = d.sourceActivity(options), from = options?.originatingMessage?.id ?? options?.origin?.id ?? "", saved = SAVED.get(actor.uuid);
-    const ev = { ...(activity ? about(activity) : { source: d.damageSource(options).actor?.uuid ?? null }), kind: "hurt", subject: actor.uuid, amount: Math.floor(Number(amount) || 0), loss: { hp: Math.floor(loss?.hp ?? amount), temp: Math.floor(loss?.temp ?? 0) }, types: options?.jjk5eDamageTypes ?? [], card: from,
+    const ev = { ...(activity ? about(activity) : { source: d.damageSource(options).actor?.uuid ?? null }), kind: "hurt", subject: actor.uuid, amount: Math.floor(Number(amount) || 0), loss: { hp: Math.floor(loss?.hp ?? amount), temp: Math.floor(loss?.temp ?? 0) }, types: options?.jjk5eDamageTypes ?? [], soul: options?.jjk5eSoul ?? null, pierces: !!options?.jjk5ePierces, card: from,
       saved: saved && activity && saved.activity === activity.uuid ? { ability: saved.ability, ok: saved.ok } : null, before: options?.jjk5eBefore ?? null, clash: options?.jjk5eClash ?? null, at: Date.now(), root: `hurt|${from}|${actor.uuid}|${foundry.utils.randomID?.() ?? Date.now()}` };
     return raise(actor, [ev]);
   }
@@ -273,7 +273,7 @@ export function connectReactions(d) {
     const actor = get(ev.subject), rows = actor ? d.damageRows(actor, ev).filter((x) => !(flags(get(ev.item)).nullifies && powered(x.activity))) : [], made = rows.map((r) => rowHTML({ item: r.item, uuid: r.activity?.uuid ?? "", name: r.name, cost: r.cost ?? 0, kind: r.free ? "free" : "reaction", does: r.does ?? [], target: null, lasts: null, limits: r.limits ?? [], button: r.button }));
     Hooks.callAll("jjk5e.moment", { kind: "hurt", source: ev.source, subject: ev.subject, activity: ev.activity ?? null, root: ev.root });
     const mineToo = on() && actor ? quiet("reactions", optionsFor)(actor, ev) ?? {} : {};
-    if (made.length || Object.keys(mineToo).length) await post(actor, ev.root, mineToo, { rows: made.join(""), title: t("DamageReaction.Prompt", { name: esc(actor.name), n: ev.amount }), from: ev.card, flags: { damageOffer: { damage: ev.loss.hp + ev.loss.temp, types: ev.types, at: ev.at, before: ev.before, clash: ev.clash } } });
+    if (made.length || Object.keys(mineToo).length) await post(actor, ev.root, mineToo, { rows: made.join(""), title: t("DamageReaction.Prompt", { name: esc(actor.name), n: ev.amount }), from: ev.card, flags: { damageOffer: { damage: ev.loss.hp + ev.loss.temp, types: ev.types, soul: ev.soul ?? null, at: ev.at, before: ev.before, clash: ev.clash } } });
     if (!on()) return;
     for (const other of mine()) if (other !== actor && answersOf(other).some((r) => r.rule.on.includes("hurt"))) { const options = quiet("reactions", optionsFor)(other, ev) ?? {}; if (Object.keys(options).length) await post(other, ev.root, options); }
   }

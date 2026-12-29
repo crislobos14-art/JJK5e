@@ -1,0 +1,43 @@
+{
+ "_id": "SoulAwareLevel10",
+ "name": "Soul Removal",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 10</em></p><p>Upon dying, you place your soul outside the cycle of reincarnation until you decide to rejoin. This prevents any resurrection, preservation, resuscitation, or techniques that would affect your soul against your will.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 10",
+  "activities": {},
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  }
+ },
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 10
+   },
+   "automation": "manual",
+   "automationNotes": "It matters when you die: the table decides with this text.",
+   "rev": "9b77bf8f73"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 1000,
+ "_key": "!items!SoulAwareLevel10"
+}

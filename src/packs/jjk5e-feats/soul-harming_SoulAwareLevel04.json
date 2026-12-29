@@ -1,0 +1,126 @@
+{
+ "_id": "SoulAwareLevel04",
+ "name": "Soul Harming",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 4</em></p><p>Once per turn you can spend 5 CE to ignore damage resistances when you hit with a melee attack. You can use this feature a number of times equal to your proficiency bonus each long rest.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 4",
+  "activities": {
+   "SoulHarmReadyAt1": {
+    "_id": "SoulHarmReadyAt1",
+    "type": "utility",
+    "name": "On your next melee hit (5 CE): ignore resistances",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "SoulHarmEffect01",
+      "onSave": false
+     }
+    ]
+   }
+  },
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "recoverAll"
+    }
+   ]
+  }
+ },
+ "effects": [
+  {
+   "_id": "SoulHarmEffect01",
+   "name": "Soul Harming",
+   "img": "modules/jjk5e/icons/soul.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "soulBlow": {
+      "cost": 5
+     }
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ],
+     "stackable": "noneName"
+    }
+   },
+   "_key": "!items.effects!SoulAwareLevel04.SoulHarmEffect01"
+  }
+ ],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 4,
+    "until": 8
+   },
+   "automation": "automated",
+   "automationNotes": "Use it before the attack. When your next melee attack this turn hits, it spends 5 CE and one use and ignores resistances. A miss spends nothing. It counts as reaching the soul and does not lower maximum hit points.",
+   "rev": "ef575e34f5"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 400,
+ "_key": "!items!SoulAwareLevel04"
+}

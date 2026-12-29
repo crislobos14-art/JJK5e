@@ -994,3 +994,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - El arma la crea o la borra un solo cliente: el DJ, o quien hizo el cambio si no hay DJ.
 - 1 minuto son 10 asaltos. Un efecto del módulo contado en asaltos no se acorta por un calendario que corre durante el combate (`roundsStillLeft`). El tiempo que el DJ avanza a mano sí cuenta.
 - La habilidad del ataque se elige al formar la barra: la mejor entre EM, Destreza y Fuerza («you can use your Cursed Energy modifier»).
+
+## 3.65.0 · Soul Awareness en la ficha
+- `scripts/jjk5e-soul.mjs`: cada habilidad es un objeto del compendio de dotes con `flags.jjk5e.soulLevel { from, until? }`. El nivel del panel las da y las quita; lo que el jugador borra a mano no vuelve hasta que cambie el nivel.
+- Soul Harming se prepara antes del ataque y se paga al impactar, porque el texto dice «when you hit». Ignora las resistencias, no las inmunidades. No baja los PG máximos (Lesser Soul Damage).
+- Soul Guard no gasta la reacción: V.6 no lo pide. Devuelve también los PG máximos, porque reduce el daño.
+- «Contar como alcanzar el alma» solo tiene un efecto automático, cortar los hilos de Fate. Los demás los lee la mesa.
+- V.6 no dice cuándo se suma el +4 de Soul Anchoring más allá de su texto: el jugador lo marca antes de esa salvación.
+- Las habilidades de nivel 1 y 2 para objetos (Object Soul Awareness) siguen a mano.
