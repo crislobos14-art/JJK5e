@@ -84,7 +84,7 @@
    "damageReaction": {
     "activity": "SoulGuardLesser1",
     "choose": {
-     "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+     "max": "@jjk.cemod"
     },
     "formula": "0",
     "per": 5,
@@ -93,7 +93,7 @@
     "free": true,
     "soul": true
    },
-   "rev": "7651c3737a"
+   "rev": "aed183d0be"
   }
  },
  "folder": "SoulAwarenessFld",

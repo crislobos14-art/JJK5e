@@ -15,6 +15,7 @@ const MODES = [[true, false], [true, true], [false, false]];
 test("The compendium has one feature for each level of Soul Awareness, and level 9 takes the place of 4", () => {
   assert.deepEqual(feats.map((d) => [d.name, d.flags.jjk5e.soulLevel.from, d.flags.jjk5e.soulLevel.until]).sort((a, b) => a[1] - b[1]), SOUL_ROWS.map((r) => [r.name, r.from, r.until]));
   assert.ok(soulNames(SOUL_ROWS, 8).includes("Soul Harming")); assert.ok(!soulNames(SOUL_ROWS, 9).includes("Soul Harming")); assert.equal(soulNames(SOUL_ROWS, 0).length, 0); assert.equal(soulNames(SOUL_ROWS, 10).length, 9);
+  assert.deepEqual(feats.filter((d) => d.flags.jjk5e.damageReaction).map((d) => d.flags.jjk5e.damageReaction.choose.max), ["@jjk.cemod", "@jjk.cemod"], "up to the CE modifier, whichever ability gives it");
   assert.deepEqual([5, 6, 10].map(studyDC), [25, 23, 15]);
   assert.deepEqual(pastTemp({ value: 50, temp: 20 }, { value: 50, temp: 11 }), { value: 41, temp: 20 }); assert.deepEqual(pastTemp({ value: 5, temp: 20 }, { value: 5, temp: 0 }), { value: 0, temp: 20 });
 });
