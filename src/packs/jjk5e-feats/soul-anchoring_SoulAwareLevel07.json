@@ -1,0 +1,112 @@
+{
+ "_id": "SoulAwareLevel07",
+ "name": "Soul Anchoring",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 7</em></p><p>You gain a +4 bonus to saves against effects that would possess you or change/move your soul.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 7",
+  "activities": {
+   "SoulAnchorSave01": {
+    "_id": "SoulAnchorSave01",
+    "type": "utility",
+    "name": "+4 to the next save (possession or your soul)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "SoulAnchorEffect",
+      "onSave": false
+     }
+    ]
+   }
+  },
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  }
+ },
+ "effects": [
+  {
+   "_id": "SoulAnchorEffect",
+   "name": "Soul Anchoring: +4 to the next save",
+   "img": "modules/jjk5e/icons/soul.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "formula": "4",
+      "kinds": [
+       "save"
+      ]
+     }
+    }
+   },
+   "_key": "!items.effects!SoulAwareLevel07.SoulAnchorEffect"
+  }
+ ],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 7
+   },
+   "automation": "automated",
+   "automationNotes": "Use it before a save against possession or against something that would change or move your soul: +4 to that save.",
+   "rev": "50bcc19648"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 700,
+ "_key": "!items!SoulAwareLevel07"
+}

@@ -3,6 +3,13 @@
  * The names of technique activities are in jjk-technique-names-es.mjs. A name missing here is shown in English.
  */
 export const OTHER_ACTIVITY_ES = Object.freeze({
+  "The next melee attack reaches the soul": "El próximo ataque cuerpo a cuerpo alcanza el alma",
+  "Against Soul Damage: 5 less per CE": "Contra daño al alma: 5 menos por EM",
+  "Against Soul Damage: 10 less per CE": "Contra daño al alma: 10 menos por EM",
+  "On your next melee hit (5 CE): ignore resistances": "En tu próximo impacto cuerpo a cuerpo (5 EM): ignora resistencias",
+  "Arcana check: a vow relating to souls": "Prueba de Arcanos: un voto sobre las almas",
+  "+4 to the next save (possession or your soul)": "+4 a la próxima salvación (posesión o tu alma)",
+  "On your next hit (5 CE): ignore resistances, immunities and temporary HP": "En tu próximo impacto (5 EM): ignora resistencias, inmunidades y PG temporales",
   "Make doses (1 hour, poisoner's kit, 50 gp)": "Preparar dosis (1 hora, kit de envenenador, 50 po)",
   "Action (3 CE): difficult terrain within 30 ft": "Acción (3 EM): terreno difícil a 30 pies",
   "Action (3 CE): wave of earth, 20 ft": "Acción (3 EM): ola de tierra, 20 pies",

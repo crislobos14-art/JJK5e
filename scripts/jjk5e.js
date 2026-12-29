@@ -68,6 +68,7 @@ import { connectFollowups } from "./jjk5e-followups.mjs";
 import { connectEnergyTrait } from "./jjk5e-energy-trait.mjs";
 import { connectPicks } from "./jjk5e-picks.mjs";
 import { connectConjured } from "./jjk5e-conjured.mjs";
+import { connectSoul, SOUL_ROWS, soulNames } from "./jjk5e-soul.mjs";
 import { connectShade } from "./jjk5e-shade.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
 import { connectMastery } from "./jjk5e-mastery.mjs";
@@ -5232,10 +5233,9 @@ async function recordMaximumOutput(actor, ro, extra, choice) {
 /*  Soul Awareness                               */
 /* -------------------------------------------- */
 
-const SOUL_ABILITIES = [
-  "Minor Soul Perception", "Lesser Soul Guard", "Medium Soul Perception", "Soul Harming", "Soul Knowledge",
-  "Major Soul Perception", "Soul Anchoring", "Greater Soul Guard", "Greater Soul Harming", "Soul Removal"
-];
+const SOUL_ABILITIES = SOUL_ROWS.map((row) => row.name);
+/** 3.65: each ability is a feature of the sheet (scripts/jjk5e-soul.mjs). */
+let SOUL = null;
 
 async function setSoulAwareness(actor, level) {
   level = clamp(Number(level) || 0, 0, 10);
@@ -5245,6 +5245,7 @@ async function setSoulAwareness(actor, level) {
     name: `${t("Soul.Awareness")} ${level}`, img: `${ICONS}/soul.svg`,
     description: `<ul>${list}</ul>`
   } : null);
+  await SOUL?.sync(actor)?.catch((err) => reportError("soul awareness", err));
   return level;
 }
 
@@ -6058,7 +6059,7 @@ function panelHTML(actor, tab = "combat") {
     return `<tr class="limb-${st}"><td><b>${t(`Limb.${l.key}`)}</b>${why}${why && cause?.source ? `<small class="jjk-limb-why">${esc(cause.source)}</small>` : ""}</td><td class="num">${limbThreshold(actor, l)}</td>`
       + `<td class="num">${limbThreshold(actor, l) * 2}</td><td class="btns">${cell}</td></tr>`;
   }).join("");
-  const soulList = SOUL_ABILITIES.slice(0, soul).map((n) => `<li>${n}</li>`).join("");
+  const soulList = soulNames(SOUL_ROWS, soul).map((n) => `<li>${n}</li>`).join("");
   const suggestions = [...new Set([...Object.keys(SUMMON_ALIASES).map((k) => k.replace(/\b\w/g, (c) => c.toUpperCase())),
     ...game.actors.filter((a) => a.folder?.name === SUMMON_FOLDER || a.folder?.name === "JJK Shikigami").map((a) => a.name)])]
     .map((n) => `<option value="${esc(n)}"></option>`).join("");
@@ -7167,6 +7168,7 @@ function captureSoulHit(actor, amount, updates, options) {
     let targets = pendingSoulHits.get(options);
     if (!targets) pendingSoulHits.set(options, targets = new Map());
     targets.set(actor.uuid, { before, after, hit, cause: item?.uuid ?? null });
+    options.jjk5eSoul = hit.lasting ? "lasting" : "rest";
   }
 }
 
@@ -14032,6 +14034,8 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
 function damageReactionFits(actor, item, ev) {
   const r = item.flags[MODULE_ID].damageReaction, types = ev.types ?? [];
   if ((r.melee && ev.range !== "melee") || (r.attack && !ev.attack)) return false;
+  // Soul Guard: only against Soul Damage. Greater Soul Harming ignores «effects that would reduce damage».
+  if ((r.soul && !ev.soul) || ev.pierces) return false;
   // «that would reduce you to 0 hit points»
   if (r.lethal && Number(actor.system?.attributes?.hp?.value) > (characterLevel(actor) >= (r.halfFrom ?? Infinity) ? Math.floor(healthMax262(actor.system.attributes.hp) / 2) : 0)) return false;
   // Gradient Armor: «hit by necrotic damage or a cursed technique».
@@ -14096,6 +14100,8 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const types = lost.types ?? [], only = (list) => !!list && types.length > 0 && types.every((x) => list.includes(x)), weaker = only(r.stops) ? lostHP + lostTemp : only(r.halves) ? lostHP + lostTemp - Math.floor((lostHP + lostTemp) / 2) : 0;
   const taken = Math.max(0, Math.min(lostHP + lostTemp - weaker, Math.floor(roll.total))), back = weaker + taken;
   const hpBack = Math.min(back, lostHP), tempBack = back - hpBack;
+  // The part of the Soul Damage that is prevented never reached the maximum hit points.
+  if (lost.soul && hpBack > 0) await takeBackLoss(actor, { soulDamage: hpBack, soulLastingDamage: lost.soul === "lasting" ? hpBack : 0 });
   const hp = actor.system?.attributes?.hp ?? {};
   const max = healthMax262(hp);
   const upd = {};
@@ -14140,7 +14146,7 @@ function bindDamage(message, html) {
     const buttons=[...(b.parentElement?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? [b])].filter(x=>!x.disabled);
     for (const x of buttons) x.disabled=true;
     const restore=()=>{ for (const x of buttons) x.disabled=false; };
-    const reacts = () => useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, types: damageTypesOf(message), round:b.dataset.round, cycle:b.dataset.cycle, from: b.dataset.from });
+    const reacts = () => useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, types: damageTypesOf(message), soul: message?.flags?.[MODULE_ID]?.damageOffer?.soul ?? null, round:b.dataset.round, cycle:b.dataset.cycle, from: b.dataset.from });
     // One reaction for each hit, whoever clicks: the player, the GM or both.
     (CARDS && message?.id ? CARDS.once(message, "damage", { uuid: b.dataset.jjk5eDmgreact }, reacts) : reacts())
       .then(ok=>{ if (!ok) restore(); })
@@ -17059,6 +17065,13 @@ PICKS = connectPicks({ MODULE_ID, t, onHook, reportError, isActiveGM, baseName, 
 
 // 3.64: a bar of light or darkness is a weapon of the inventory while it lasts (scripts/jjk5e-conjured.mjs).
 connectConjured({ t, esc, chat, onHook, reportError, isActiveGM, liveWard, originItem, ceAbility, engineActors });
+
+// 3.65: the abilities of Soul Awareness (scripts/jjk5e-soul.mjs).
+SOUL = connectSoul({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, baseName, hasFeatureNamed, midiActive, spendCE, usesLeft: damageReactionUses, grantByName, engineActors, cutThreads: (actor) => FATE.cutThreads(actor),
+  energyOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : null; },
+  // «When making a check relating to souls, you use your Soul Awareness level instead»: only with that optional rule on.
+  soulCheck: async (actor, dc) => { if (optOn("soulChecks")) return (await soulCheck(actor))?.total ?? null; const roll = await actor.rollSkill?.({ skill: "arc", ability: "int", target: dc }); return (Array.isArray(roll) ? roll[0] : roll)?.total ?? null; },
+  sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } } });
 
 // 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
 connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });

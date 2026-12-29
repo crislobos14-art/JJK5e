@@ -1,0 +1,81 @@
+{
+ "_id": "SoulAwareLevel05",
+ "name": "Soul Knowledge",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 5</em></p><p>You can now attempt to make a DC 25 Intelligence (Arcana) check to make a binding vow relating to souls. A natural 20 is not an automatic success. On a failure, you cannot reattempt for 1 month. The DC decreases by 2 per level of Soul Awareness you have above 5.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 5",
+  "activities": {
+   "SoulStudyCheck01": {
+    "_id": "SoulStudyCheck01",
+    "type": "utility",
+    "name": "Arcana check: a vow relating to souls",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
+   }
+  },
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  }
+ },
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 5
+   },
+   "automation": "automated",
+   "automationNotes": "It rolls the check against its DC and counts the month after a failure. The vow itself is written in the Binding Vows window.",
+   "soulStudy": "SoulStudyCheck01",
+   "rev": "acd7e23bea"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 500,
+ "_key": "!items!SoulAwareLevel05"
+}

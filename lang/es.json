@@ -431,6 +431,11 @@
       "SealAsk": "¿Sellar la salida de {name}? Gana 6 niveles de Reduced Output mientras esté atrapada."
     },
     "Soul": {
+      "NoUses": "{name}: no quedan usos hasta un descanso largo.",
+      "GuardWaits": "{name} se ofrece sola cuando recibes daño al alma, en la tarjeta del golpe.",
+      "StudyWait": "Todavía no puedes volver a intentarlo: faltan {days} días.",
+      "StudyDone": "{name} saca {total} contra CD {dc}. Puede hacer un voto vinculante sobre las almas.",
+      "StudyFailed": "{name} saca {total} contra CD {dc}. No puede volver a intentarlo hasta dentro de un mes.",
       "Name": "Daño al alma",
       "MaxHP": "PG máx.",
       "Description": "Daño al alma: PG máximos −{total} hasta un descanso largo. Reverse Cursed Technique y la regeneración no lo restauran.",

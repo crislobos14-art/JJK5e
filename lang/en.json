@@ -431,6 +431,11 @@
       "SealAsk": "Seal {name}'s output? It gains 6 levels of Reduced Output while trapped."
     },
     "Soul": {
+      "NoUses": "{name}: no uses left until a long rest.",
+      "GuardWaits": "{name} is offered by itself when you take Soul Damage, on the card of the hit.",
+      "StudyWait": "You cannot try again yet: {days} days left.",
+      "StudyDone": "{name} rolls {total} against DC {dc} and can make a binding vow relating to souls.",
+      "StudyFailed": "{name} rolls {total} against DC {dc} and cannot try again for a month.",
       "Name": "Soul Damage",
       "MaxHP": "max HP",
       "Description": "Soul Damage: maximum HP −{total} until a long rest. Reverse Cursed Technique and regeneration cannot restore it.",

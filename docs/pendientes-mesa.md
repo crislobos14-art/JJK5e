@@ -10,7 +10,7 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | | Automáticas | Parciales | Asistidas | Manuales |
 |---|---|---|---|---|
 | Técnicas innatas | 463 | 21 | 20 | 1 |
-| Dotes | 352 | 25 | 13 | 7 |
+| Dotes | 360 | 25 | 13 | 9 |
 | Rasgos de clase | 116 | 5 | 1 | 1 |
 | Equipo | 75 | 11 | 0 | 5 |
 
@@ -77,11 +77,13 @@ Lista generada con `node tools/table-report.mjs --write`. Cada razón es la nota
 | Heavenly Pact: Limited Physical Potential |  | Parcial | Elige las limitaciones: el módulo aplica las características perdidas, los puntos de golpe, la velocidad y las vulnerabilidades, la EM que ganas, y +1 a la CD de EM y a los ataques de EM por cada una. Después elige la técnica que gana 30 pies de alcance por cada limitación. La técnica mantenida a 600 millas, con todas las limitaciones, se resuelve en la mesa. |
 | Living Prison (Awakened) |  | Parcial | Los PG, la velocidad, las resistencias y Correr como acción adicional son automáticos. Carved Technique pide 6 meses como recipiente: cuando el DJ lo diga, añade ese rasgo innato a la ficha. |
 | Martial Adept |  | Parcial | Escribe una vez tus dos maniobras. Cada uso tira el dado de superioridad, dice qué maniobra es y su CD, y gasta el dado hasta que descanses. Los manuales del módulo no traen el texto de las maniobras: su efecto se resuelve en la mesa. |
+| Medium Soul Perception |  | Manual | El DJ dice cómo es el alma que tocas. No hay nada que tirar. |
 | Mobile |  | Parcial | Las mejoras son automáticas. Levantarse, trepar, saltar y los ataques de oportunidad se resuelven en el mapa. |
 | Perfect Form (Awakened) |  | Parcial | Las técnicas cuestan un paso menos, también de reacción a nada. Si el paso más barato ya está gastado, conservan su coste. La acción de Atacar tiene dos ataques más, y tiras dos veces para agarrar o para resistirte. El golpe sin armas sube a 2d8 + FUE; los PG y las características son automáticos. Ignorar las limitaciones del cántico queda para la mesa. |
 | Perfect Form (Stirring) |  | Parcial | Las técnicas cuestan un paso menos, también de acción adicional a reacción. Si el paso más barato ya está gastado, conservan su coste. La acción de Atacar tiene un ataque más y la acción adicional tira el agarre. El golpe sin armas sube a 1d12 + FUE; los PG y las características son automáticos. Qué limitación del cántico ignoras queda para la mesa. |
 | Refined Domain |  | Parcial | Pide tu beneficio y la ficha se queda solo con ese; funciona mientras tu dominio está abierto. Severe Danification suma tu modificador de EM en dados al daño de iniciativa 20. Lightning Speed Release convierte las acciones de tu técnica en adicionales, y estas en reacciones. Multiplication duplica los límites de EM. Para Improved Technique, elige el rasgo con su acción. Cost Reduction reduce los costes a la mitad. Non-Lethality se acuerda con el DJ. |
 | Skulker |  | Manual | El DJ aplica las reglas de ocultación y luz tenue. |
+| Soul Removal |  | Manual | Importa cuando mueres: la mesa decide con este texto. |
 | Stone Cutting Style |  | Parcial | El golpe sin armas de 1d8, los 10 de daño extra tras impactar y los dos ataques de Swift Fury tiran por sí solos. El manual no dice a qué nivel el daño extra pasa a 15: lo decide el DJ. El daño doble a objetos y el daño máximo de las técnicas contra ellos se aplican en la mesa. |
 | Tool Maker |  | Asistida | La Arcana es automática. La acción dice qué grados puedes hacer a tu nivel, con las horas y los días de trabajo. Con las reglas de dinero activas, puedes venderlas desde el panel. El DJ fija el coste de los materiales y cuenta los días. |
 | Voracity (Minor Innate Technique) |  | Asistida | Marca a la criatura a 0 puntos de golpe y elige qué tomas de su ficha: dura 1 hora. Hasta tu bonificador de competencia de una criatura, y de tantas criaturas como tu modificador de EM. Tú compruebas que era un espíritu maldito, un shikigami o un cadáver maldito que derribaste tú. |

@@ -262,15 +262,20 @@ export function connectFate(d) {
   const cut = async (effect, before = 0) => {
     const actor = effect?.parent, wound = Number(flags(effect).soulDamage) || 0;
     if (!isActiveGM() || actor?.documentName !== "Actor" || !(wound > before)) return;
+    await cutThreads(actor);
+  };
+  /** 3.65: an attack that reaches the soul cuts them too, with or without Soul Damage. */
+  async function cutThreads(actor) {
     const mine = [...actor.effects].filter((e) => typeof flags(e).fate === "string"), ids = new Set(mine.map((e) => flags(e).fateLink?.id).filter(Boolean));
-    if (!mine.length) return;
+    if (!mine.length) return false;
     const ends = new Map([[actor.uuid, actor], ...mine.flatMap((e) => (flags(e).fateLink?.others ?? []).map(from).filter(Boolean).map((a) => [a.uuid, a]))]);
     for (const who of ends.values()) {
       const gone = [...who.effects].filter((e) => typeof flags(e).fate === "string" && (who === actor || ids.has(flags(e).fateLink?.id))).map((e) => e.id);
       if (gone.length) await who.deleteEmbeddedDocuments("ActiveEffect", gone);
     }
     await chat(actor, `<p>${t("Fate.Cut", { name: esc(actor.name) })}</p>`);
-  };
+    return true;
+  }
   onHook("createActiveEffect", (effect) => (flags(effect).soulDamage ? cut(effect) : undefined));
   const WOUNDS = new WeakMap();
   Hooks.on("preUpdateActiveEffect", (effect) => { if (flags(effect).soulDamage) WOUNDS.set(effect, Number(flags(effect).soulDamage)); });
@@ -306,5 +311,5 @@ export function connectFate(d) {
     await chat(actor, `<p>${t("Fate.DestinedOne", { name: esc(target.name) })}</p>`);
   });
   const nearDestined = (actor) => { const one = from(actor?.getFlag?.(ID, "destinedOne") ?? ""), a = one && tokenOf(actor), b = one && tokenOf(one); return !!(a && b && tokenWithinFeet(a, b, 30)); };
-  return { versus, foeOf, nearDestined, linkedTo, refresh };
+  return { versus, foeOf, nearDestined, linkedTo, refresh, cutThreads };
 }

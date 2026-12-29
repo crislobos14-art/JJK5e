@@ -1,0 +1,127 @@
+{
+ "_id": "SoulAwareLevel09",
+ "name": "Greater Soul Harming",
+ "type": "feat",
+ "img": "modules/jjk5e/icons/soul.svg",
+ "system": {
+  "description": {
+   "value": "<p><em>Soul Awareness — Level 9</em></p><p>Once per turn you can spend 5 CE to cause an attack to ignore temporary hit points, damage resistances/immunities or effects that would reduce damage. You can use this feature a number of times equal to your proficiency bonus each long rest. Replaces Soul Harming.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e V.6",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": "jjkCursedEnergy"
+  },
+  "requirements": "Soul Awareness 9",
+  "activities": {
+   "SoulHarmReadyAt2": {
+    "_id": "SoulHarmReadyAt2",
+    "type": "utility",
+    "name": "On your next hit (5 CE): ignore resistances, immunities and temporary HP",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "SoulHarmEffect02",
+      "onSave": false
+     }
+    ]
+   }
+  },
+  "prerequisites": {
+   "level": null,
+   "repeatable": false
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "recoverAll"
+    }
+   ]
+  }
+ },
+ "effects": [
+  {
+   "_id": "SoulHarmEffect02",
+   "name": "Greater Soul Harming",
+   "img": "modules/jjk5e/icons/soul.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "soulBlow": {
+      "cost": 5,
+      "any": true,
+      "all": true
+     }
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ],
+     "stackable": "noneName"
+    }
+   },
+   "_key": "!items.effects!SoulAwareLevel09.SoulHarmEffect02"
+  }
+ ],
+ "flags": {
+  "jjk5e": {
+   "soulLevel": {
+    "from": 9
+   },
+   "automation": "automated",
+   "automationNotes": "Use it before the attack. When your next attack this turn hits, it spends 5 CE and one use: it ignores resistances, immunities, temporary hit points and what would reduce the damage. A miss spends nothing.",
+   "rev": "8978d63f39"
+  }
+ },
+ "folder": "SoulAwarenessFld",
+ "sort": 900,
+ "_key": "!items!SoulAwareLevel09"
+}
