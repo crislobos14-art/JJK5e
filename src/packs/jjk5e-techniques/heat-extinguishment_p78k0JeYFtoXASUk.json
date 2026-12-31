@@ -362,7 +362,7 @@
    },
    "automationNotes": "When you take fire damage, the card offers the reaction (2 CE) and gives back 6d8 of it; if nothing is left, the effects of that attack go away. Against an area of fire, place the 10-ft cube: the next cursed technique that deals fire damage does nothing to whoever is inside. Failing Hypothermic Touch by 5 or more leaves its speed at 0 until the end of its turn.",
    "automation": "automated",
-   "rev": "901c2c1918",
+   "rev": "95ff13ed3e",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {
@@ -404,11 +404,19 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "rounds": 1,
-    "turns": 1
+    "rounds": 1
    },
    "description": "<p>Failed the save by 5 or more: speed 0 until the end of its turn.</p>",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "until": "bearerTurn"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
    "_key": "!items.effects!p78k0JeYFtoXASUk.HeatFrozenStill1"
   },
   {
@@ -429,7 +437,8 @@
      "technique": "Disaster Flames",
      "quench": {
       "type": "fire"
-     }
+     },
+     "until": "casterEnd"
     },
     "dae": {
      "specialDuration": [

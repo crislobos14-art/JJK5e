@@ -110,7 +110,7 @@
    ],
    "automationNotes": "Extra damage = one more weapon damage die (d6 shown: use your gavel's).",
    "automation": "automated",
-   "rev": "88dd85558f"
+   "rev": "e62aba8d02"
   }
  },
  "folder": "cq0B0G5hxGuaBi5H",
@@ -129,9 +129,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": null

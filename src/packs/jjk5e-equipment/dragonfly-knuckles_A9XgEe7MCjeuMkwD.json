@@ -91,7 +91,7 @@
   "jjk5e": {
    "grade": "2nd Grade",
    "fist": true,
-   "rev": "1a72790bf3",
+   "rev": "d6a24c25da",
    "automation": "automated",
    "automationNotes": "The Attack action gives one more attack with them, once per turn. The first damage of each turn adds 1d6 necrotic. After a critical hit, the creature has disadvantage on attacks against you until the end of its turn.",
    "turnBonus": {
@@ -125,7 +125,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "versusOrigin": "disadvantage"
+     "versusOrigin": "disadvantage",
+     "until": "bearerTurn"
     },
     "dae": {
      "specialDuration": [

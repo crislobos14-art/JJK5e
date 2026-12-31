@@ -255,7 +255,7 @@
    "spellFrom": "feat",
    "automationNotes": "Painting manipulation is now a bonus action; traps +2 dice (+4 at 11th); 30-ft terrain; sturdier structures. The manual uses the young winter wolf for the Greater Ink Wolf: its stat block is not in the SRD, so place that creature by hand.",
    "automation": "partial",
-   "rev": "2c64d99d1b",
+   "rev": "4cb6ef4064",
    "summons": {
     "eDs9XGrpWdPma7os": {
      "name": "Ink Crow",
@@ -281,7 +281,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "blinded"
+     "condition": "blinded",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

@@ -127,7 +127,7 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "rev": "dbe46e22fb",
+   "rev": "030f198346",
    "automation": "automated",
    "automationNotes": "The save after the swap is automatic and counts once per round for each creature. Whoever succeeds has advantage on its next save against this feat within 1 minute. The fake clap works on a creature that you have already swapped: if its Insight loses against your Deception or Performance, its next attack is lost.",
    "contest": {
@@ -170,7 +170,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!pnmkM59H5o15rIF7.6IqziTBHpWIo8Bew"

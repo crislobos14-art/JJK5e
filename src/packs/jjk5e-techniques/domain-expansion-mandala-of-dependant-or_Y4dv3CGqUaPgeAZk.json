@@ -456,7 +456,7 @@
    "spellFrom": "feat",
    "automationNotes": "At initiative 20, choose one Areal Transmute for the whole domain: Slippery, Explosive (8d6 fire), Spikey (2d4 piercing for every 5 ft moved) or Shifting (difficult terrain). Spikey and Shifting last until you choose another. Harden, Slick and Shell have their own activity here for the willing creatures you target.",
    "automation": "automated",
-   "rev": "1549538db7",
+   "rev": "d4bc60f6d8",
    "domainSign": true,
    "domainPulse": {
     "4i3XvqQROHCh2yK8": {
@@ -510,9 +510,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Cursed Transmutation"
@@ -567,7 +565,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Transmutation"
+     "technique": "Cursed Transmutation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -599,7 +598,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Transmutation"
+     "technique": "Cursed Transmutation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

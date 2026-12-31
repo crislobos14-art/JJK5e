@@ -200,7 +200,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "9f49c4ec22"
+   "rev": "07d285505a"
   }
  },
  "effects": [
@@ -214,9 +214,7 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {
@@ -247,7 +245,13 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Disaster Flames"
+     "technique": "Disaster Flames",
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!uJD8rltKMIu5fwrr.AZdBIINEuxOqK4Rk"

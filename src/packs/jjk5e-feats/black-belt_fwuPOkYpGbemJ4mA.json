@@ -173,7 +173,7 @@
     "Divergent Fist"
    ],
    "automation": "automated",
-   "rev": "b8dd3f8f5a",
+   "rev": "de2121ec43",
    "contest": {
     "BlackBeltTakedwn": {
      "mine": [
@@ -211,9 +211,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": null
@@ -238,7 +236,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

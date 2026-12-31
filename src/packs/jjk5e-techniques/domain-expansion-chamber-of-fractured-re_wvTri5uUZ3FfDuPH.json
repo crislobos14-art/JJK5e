@@ -171,7 +171,7 @@
    "spellFrom": "feat",
    "automationNotes": "Guaranteed hit: domain effect (no save). Line of sight can't be broken inside.",
    "automation": "automated",
-   "rev": "8b67667a27",
+   "rev": "22529c794f",
    "domainSign": true,
    "domainPulse": {
     "EyAMdB7UC5d9f9qy": {
@@ -236,7 +236,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Paralyzing Gaze"
+     "technique": "Paralyzing Gaze",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

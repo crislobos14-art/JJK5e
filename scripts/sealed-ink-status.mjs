@@ -5,6 +5,7 @@
  * here that a rules engine also computes, and nothing is written. A chip appears only when it says something the native
  * sheet does not (native HP, AC, class and level stay where dnd5e shows them; the CE meter is already in the sidebar).
  */
+import { stillRuns } from "./jjk5e-turns.mjs";
 const ID = "jjk5e";
 const L = (key, data) => {
   const i18n = globalThis.game?.i18n;
@@ -13,7 +14,7 @@ const L = (key, data) => {
 };
 
 const activeEffects = (actor) => Array.from(actor?.effects ?? []).filter((e) => !e.disabled && !e.isSuppressed &&
-  e.duration?.expired !== true && (e.duration?.remaining == null || e.duration.remaining > 0));
+  stillRuns(e.duration));
 
 /** The Reverse Cursed Technique healing pool, when the actor has it. */
 function rctPool(actor) {

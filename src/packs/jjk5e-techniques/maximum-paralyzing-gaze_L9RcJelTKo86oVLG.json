@@ -50,7 +50,8 @@
     "duration": {
      "units": "spec",
      "override": true,
-     "concentration": true
+     "concentration": true,
+     "value": ""
     },
     "save": {
      "ability": [
@@ -156,7 +157,7 @@
    "spellFrom": "feat",
    "automationNotes": "At the end of its turn the creature rolls Athletics: a success ends the paralysis and hurts your eyes, 2 for each point above your DC.",
    "automation": "automated",
-   "rev": "b6f36434de",
+   "rev": "5d4f8165e6",
    "onSuccess": {
     "1DZCHVnlatlYFYfG": {
      "strain": 1
@@ -182,9 +183,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

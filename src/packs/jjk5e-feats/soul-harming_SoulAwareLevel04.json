@@ -97,7 +97,8 @@
      "technique": null,
      "soulBlow": {
       "cost": 5
-     }
+     },
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -117,7 +118,7 @@
    },
    "automation": "automated",
    "automationNotes": "Use it before the attack. When your next melee attack this turn hits, it spends 5 CE and one use and ignores resistances. A miss spends nothing. It counts as reaching the soul and does not lower maximum hit points.",
-   "rev": "ef575e34f5"
+   "rev": "2281855abd"
   }
  },
  "folder": "SoulAwarenessFld",

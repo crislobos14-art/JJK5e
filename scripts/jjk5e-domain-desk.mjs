@@ -2,6 +2,7 @@
  * JJK5e — the domain window and what single domains do when they are used. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkDomainDesk at the end of its own file and hands over what these functions share with the rest.
  */
+import { secondsLeft } from "./jjk5e-turns.mjs";
 import { setTargets, isCopy, isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
 import { validateDomainProfile } from "./jjk5e-areas.mjs";
 import { ignitionDie, PACHINKO_GAIN } from "./jjk5e-technique-passives.mjs";
@@ -762,13 +763,13 @@ function domainHudDetails(actor, state) {
     return `<li>${esc(tk.name ?? tk.actor.name)} — ${esc(status)}</li>`;
   }).join("");
   const effect = actor.effects?.find((e) => e.uuid === state.openingId);
-  const remaining = effect?.duration?.remaining;
+  const remaining = secondsLeft(effect?.duration);
   const win = actor.getFlag(MODULE_ID,"domainReactionWindow");
   const counts = win?.offers?.reduce((a,o)=>(a[o.status]=(a[o.status]??0)+1,a),{}) ?? {};
   const progress = win ? `<p>${t("Domain.ProfileResponses")}: ${Object.entries(counts).map(([k,v])=>`${esc(t(`Domain.OfferStatus.${k}`))}: ${v}`).join(" · ")}</p>` : "";
   const buttons = actor.isOwner ? domainActivities(actor).map((a) => `<button type="button" data-action="activity" data-activity="${esc(a.id)}">${esc(a.name ?? a.id)}</button>`).join("") : "";
   return `<p><strong>${t("Domain.ProfileSureHit")}:</strong> ${t(!setting("domainSureHit") || !domainOpen(actor) || sureHitBlocked(actor) ? "Domain.ProfileBlocked" : "Domain.ProfileAvailable")}</p>
-    <p>${t("Domain.ProfileRemaining")}: ${state.barrierless ? "∞" : Number.isFinite(remaining) ? Math.max(0,remaining) : "—"}</p>${progress}
+    <p>${t("Domain.ProfileRemaining")}: ${state.barrierless ? "∞" : Number.isFinite(remaining) && remaining !== null ? esc(t("Chaos.Rounds", { n: Math.ceil(Math.max(0, remaining) / 6) })) : "—"}</p>${progress}
     ${rows ? `<p><strong>${t("Domain.ProfileParticipants")}</strong></p><ul>${rows}</ul>` : ""}
     ${buttons ? `<p><strong>${t("Domain.ProfileActivities")}</strong></p><div class="btns">${buttons}</div>` : ""}
     ${game.user.isGM && canResolveOutsideBlast(state) ? `<button type="button" data-action="outside" data-opening-id="${esc(state.openingId)}">${t("Domain.OutsideTitle")}</button>` : ""}

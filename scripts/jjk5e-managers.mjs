@@ -2,6 +2,7 @@
  * JJK5e — the managers of breakthroughs and of barriers. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkManagers at the end of its own file and hands over what these functions share with the rest.
  */
+import { secondsLeft, stillRuns } from "./jjk5e-turns.mjs";
 import { heightFeet, bodies, MODULE_ID, clamp, baseName, ceAbility, isCursedSpiritPC, ceMod, characterLevel, liveWard } from "./jjk5e-base.mjs";
 import { readLedger, ledgerTotal, blackFlashCount, blackFlashTarget, understandingStatus, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG } from "./jjk5e-breakthrough-engine.mjs";
 import { rctCapacity, supportSpecialistLevel } from "./jjk5e-rct-lookup.mjs";
@@ -74,7 +75,7 @@ export function breakthroughView(actor) {
     rct: hasCompleteRCT(actor) ? "awakened" : actor.getFlag(MODULE_ID, "cursedPhysiology") ? "physiology"
       : rctAwakeningPath({ heavenlyOnly: isHeavenlyOnly(actor), cursedSpirit: isCursedSpiritPC(actor) }) === "none" ? "unavailable" : "dormant",
     tiers: understandingStatus({ total, ceScore, owned }),
-    issues: diagnoseBreakthroughs({ flags, zoneStacks: stacks, zoneHasDuration: !zone || Number(zone.duration?.remaining ?? 1) > 0 }) };
+    issues: diagnoseBreakthroughs({ flags, zoneStacks: stacks, zoneHasDuration: !zone || stillRuns(zone.duration) }) };
 }
 function makeBreakthroughManagerClass() {
   return class JJKBreakthroughManager extends foundry.applications.api.ApplicationV2 {
@@ -98,7 +99,7 @@ function makeBreakthroughManagerClass() {
           const a = this.actor;
           await repairBreakthroughs(a);
           const zone = zoneEffect(a);
-          if (zone && !(Number(zone.duration?.remaining ?? 1) > 0)) await safeDelete(zone);
+          if (zone && !stillRuns(zone.duration)) await safeDelete(zone);
           ui.notifications.info(t("Breakthrough.Repaired", { name: a.name })); this.render();
         },
         offer: async function () { if (game.user.isGM) await offerAwakenedUnderstanding(this.actor, 0, ledgerTotal(readLedger(this.actor.flags?.[MODULE_ID]))); },
@@ -111,7 +112,7 @@ function makeBreakthroughManagerClass() {
       const a = this.actor;
       if (!a) return `<section class="jjk-panel"><p class="hint">${t("Notify.NoActor")}</p></section>`;
       const v = breakthroughView(a), gm = game.user.isGM;
-      const left = v.zone ? Math.max(0, Math.ceil(Number(v.zone.duration?.remaining) || 0)) : 0;
+      const left = v.zone ? Math.max(0, Math.ceil(Number(secondsLeft(v.zone.duration)) || 0)) : 0;
       const stat = (label, value, hint = "") => `<div class="jjk-bt-stat"><span>${label}</span><strong>${value}</strong>${hint ? `<small>${hint}</small>` : ""}</div>`;
       const tier = (x) => `<li class="jjk-bt-tier is-${x.status}"><strong>${esc(x.name)}</strong> <span class="jjk-chip">${t(`Breakthrough.Status.${x.status}`)}</span>
         ${x.missing.length ? `<small>${x.missing.map((m) => m.kind === "feat" ? esc(m.need) : t(`Breakthrough.Need.${m.kind}`, { need: m.need, have: m.have })).join(" · ")}</small>` : ""}</li>`;

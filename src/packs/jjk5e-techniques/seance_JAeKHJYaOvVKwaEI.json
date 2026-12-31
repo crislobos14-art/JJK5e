@@ -161,7 +161,7 @@
    },
    "automationNotes": "The window asks which dead creature on the scene you call, who receives it, and whether it brings its body, its soul or both: 2 CE each. The body gives its Strength, Dexterity and Constitution, proficiencies, features and temporary hit points. The soul gives one feature of its technique, and each turn a Charisma save against its DC. The module takes 1 CE per turn, blocks your own technique, and removes everything when the seance ends. For a dead creature that is not on the scene, use its DC.",
    "automation": "automated",
-   "rev": "ad6be9dd1e",
+   "rev": "e81df85fc5",
    "activityComponents": {
     "yn7JrUsDc5H8JdGr": {
      "properties": [
@@ -187,9 +187,7 @@
    "statuses": [],
    "description": "<p>Failed CHA: the dead takes control until your CE runs out.</p>",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Seance"

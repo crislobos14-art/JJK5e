@@ -96,7 +96,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8fbe907351",
+   "rev": "013bc7b603",
    "automation": "automated",
    "automationNotes": "The class die replaces the damage die of your melee weapons without two hands when it is better, never in an attack with Dexterity. With a target, the bonus action makes the unarmed strike or rolls the grapple.",
    "classDie": {
@@ -135,9 +135,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "condition": "grappled"

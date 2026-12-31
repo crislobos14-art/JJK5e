@@ -147,7 +147,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b866ad6e03",
+   "rev": "eb79c499e3",
    "antigravityShieldAlly": "t7LJ1kATAFwWTpMQ",
    "automationNotes": "Use the reaction when you are attacked. Until the start of your next turn, attacks against you have disadvantage and all damage except psychic goes down by your CE modifier + your level. While you take the Dodge action, the second reaction gives the same to a creature within 5 ft."
   }
@@ -250,7 +250,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Antigravity System",
-     "antigravityShield": true
+     "antigravityShield": true,
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

@@ -167,7 +167,7 @@
    },
    "automationNotes": "Mass 2+: a creature within 5 ft also saves or takes half; 3: speed halved; 4: speed 0. Can't reactivate until the duration ends.",
    "automation": "automated",
-   "rev": "509c9f399c",
+   "rev": "03057250f7",
    "blockedBy": {
     "names": [
      "Virtual Mass",
@@ -190,9 +190,7 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

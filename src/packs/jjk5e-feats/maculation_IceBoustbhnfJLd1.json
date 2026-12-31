@@ -122,7 +122,7 @@
     "M7SThcbJ6cXlHZdy": 1
    },
    "automation": "automated",
-   "rev": "41d4216c35",
+   "rev": "e925ab0ab1",
    "selfEffects": {
     "M7SThcbJ6cXlHZdy": [
      "MaculationActiv1"
@@ -156,7 +156,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

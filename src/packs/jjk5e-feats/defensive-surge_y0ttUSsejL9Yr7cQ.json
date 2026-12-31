@@ -87,7 +87,7 @@
    "forTechniques": [
     "Mythical Beast Amber"
    ],
-   "rev": "a7214ed647",
+   "rev": "630e65210d",
    "automation": "automated"
   }
  },
@@ -108,7 +108,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "bearerStart"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
     }
    },
    "_key": "!items.effects!y0ttUSsejL9Yr7cQ.eVx0KKoG0VVIxvRB"

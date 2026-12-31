@@ -137,7 +137,7 @@
    "forTechniques": [
     "Contractual Recreation"
    ],
-   "rev": "11cc1d5fc3",
+   "rev": "3a2a8301ed",
    "automationNotes": "Announce the purchase before the first receipt: each one costs that many CE less (minimum 1) this turn. The advantage applies to every attack and check while active: turn it off when you do not use those creations.",
    "automation": "partial",
    "chooseEffects": {
@@ -165,7 +165,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "bulkReceipts": 2
+     "bulkReceipts": 2,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -191,7 +192,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "bulkReceipts": 3
+     "bulkReceipts": 3,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -217,7 +219,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "bulkReceipts": 4
+     "bulkReceipts": 4,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -243,7 +246,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "bulkReceipts": 5
+     "bulkReceipts": 5,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -269,7 +273,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "bulkReceipts": 6
+     "bulkReceipts": 6,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

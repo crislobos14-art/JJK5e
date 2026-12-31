@@ -263,7 +263,7 @@
    "spellFrom": "feat",
    "automationNotes": "Hunger of the Accursed and Regurgitation already cost 1 less. Once per turn, choose one benefit before you use a stolen ability: 1 CE less, 2 CE more, 5 ft per CE, your proficiency bonus to AC against that attack, or one step faster.",
    "automation": "automated",
-   "rev": "ad072ee4a4",
+   "rev": "41efd8a46e",
    "ceSteps": {
     "DigestionSpeed01": 1
    },
@@ -291,7 +291,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "digest": "efficiency"
+     "digest": "efficiency",
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -317,7 +318,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "digest": "output"
+     "digest": "output",
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -343,7 +345,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "digest": "speed"
+     "digest": "speed",
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -402,7 +405,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "digest": "instinct"
+     "digest": "instinct",
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

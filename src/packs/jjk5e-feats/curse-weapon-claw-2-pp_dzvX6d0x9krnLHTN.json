@@ -207,7 +207,7 @@
      ]
     ]
    },
-   "rev": "e9add5402e",
+   "rev": "4699d8ff23",
    "automation": "automated"
   }
  },
@@ -234,7 +234,16 @@
     "rounds": 1
    },
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
    "_key": "!items.effects!dzvX6d0x9krnLHTN.0uqj4ka1XU5JPuwd"
   },
   {
@@ -256,7 +265,16 @@
     "rounds": 1
    },
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
    "_key": "!items.effects!dzvX6d0x9krnLHTN.bmnz2hQMt8qFZDit"
   }
  ]

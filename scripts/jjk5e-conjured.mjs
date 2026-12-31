@@ -10,6 +10,7 @@
  * The weapon carries flags.jjk5e.conjured = id of the feature. Its attacks keep the ids they have on the feature, so costs, animations and
  * follow-ups are the same from both places.
  */
+import { stillRuns } from "./jjk5e-turns.mjs";
 const ID = "jjk5e";
 const flags = (doc) => doc?.flags?.[ID] ?? {};
 /** Flags of the feature that speak of one activity: the weapon takes the rows of the ones it has. */
@@ -57,7 +58,7 @@ export function connectConjured({ t, esc, chat, onHook, reportError, isActiveGM,
 
   /** Why the weapon went, when its time was up: ten rounds, or a world clock that moved on its own. */
   function ended(effect) {
-    const spent = effect.duration?.expired === true || Number(effect.duration?.remaining) <= 0;
+    const spent = !stillRuns(effect.duration);
     if (!spent) return null;
     const seconds = Math.max(0, (Number(game.time?.worldTime) || 0) - (Number(effect.start?.time ?? effect.duration?.startTime) || 0)), start = effect.start ?? {};
     const same = game.combat?.started && (start.combat?.id ?? start.combat) === game.combat.id, rounds = same ? game.combat.round - (Number(start.round) || 0) : null;

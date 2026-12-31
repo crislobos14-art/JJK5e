@@ -101,7 +101,7 @@
      ]
     ]
    },
-   "rev": "5b4326d8d7",
+   "rev": "ae59373bb0",
    "dmgScale": {
     "aA7NdoeFhaEe1XXe": [
      [
@@ -138,7 +138,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "poisoned",
+     "until": "casterStart"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
     }
    },
    "_key": "!items.effects!fSlao0pLDQcpsTMT.BhAiHkzD67zvWKb0"

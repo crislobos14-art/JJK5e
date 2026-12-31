@@ -137,7 +137,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "b2c2af01d1",
+   "rev": "6ee2c9b375",
    "automation": "automated"
   }
  },
@@ -167,7 +167,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -199,7 +200,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

@@ -78,7 +78,7 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "980ebc68b6",
+   "rev": "348f6d11d4",
    "automation": "automated",
    "automationNotes": "Target yourself and another creature of Large size or smaller: both gain a flying speed of 15 ft with hover. Remove the effect from whoever leaves the platform."
   }
@@ -110,9 +110,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "seconds": 60
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": null

@@ -83,7 +83,7 @@
    "forTechniques": [
     "Straw Doll Technique"
    ],
-   "rev": "2e9bde4b81",
+   "rev": "d8c9189247",
    "automation": "automated",
    "automationNotes": "Target the creature and detonate Hair Pin: the module asks how many nails and charges 1 CE for each. Whoever fails the save is restrained. At the end of its turns it rolls Athletics or Acrobatics against your DC: a failure deals 1d8 piercing damage, a success frees it.",
    "offers": {
@@ -127,9 +127,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

@@ -183,7 +183,7 @@
    "domainActivity": "QkS287LpGr22Dfps",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ae7b6e73b9",
+   "rev": "bde518ea98",
    "domainSign": true,
    "domainPulse": {
     "zc83Z4xZ0oRGbiUa": {
@@ -208,9 +208,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Straw Doll Technique"

@@ -658,7 +658,7 @@
    },
    "automationNotes": "You know three techniques, five from level 6 and seven from level 11: it asks which ones, and the sheet keeps only those. Quick Convergence (level 6, with Convergence): spend extra CE in the use dialog, 1, 2 from level 11 and 3 from level 18, for +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone. Blood Bags or Blood Production pay the hit points when you give them priority in the table.",
    "automation": "automated",
-   "rev": "be9783ba22",
+   "rev": "934aceb6a0",
    "stepsRequire": {
     "LQwCsS5mLRIqnXs9": "Convergence",
     "PmibjlGyLJHcNUUJ": "Convergence",
@@ -798,9 +798,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Blood Manipulation",

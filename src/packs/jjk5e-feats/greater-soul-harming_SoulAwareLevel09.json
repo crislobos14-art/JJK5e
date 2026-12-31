@@ -99,7 +99,8 @@
       "cost": 5,
       "any": true,
       "all": true
-     }
+     },
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -118,7 +119,7 @@
    },
    "automation": "automated",
    "automationNotes": "Use it before the attack. When your next attack this turn hits, it spends 5 CE and one use: it ignores resistances, immunities, temporary hit points and what would reduce the damage. A miss spends nothing.",
-   "rev": "8978d63f39"
+   "rev": "b5bab2718a"
   }
  },
  "folder": "SoulAwarenessFld",

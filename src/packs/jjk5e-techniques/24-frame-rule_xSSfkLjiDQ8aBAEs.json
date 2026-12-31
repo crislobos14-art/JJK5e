@@ -115,7 +115,7 @@
    "spellFrom": "feat",
    "automationNotes": "Next hit on it is a critical that ignores resistance (immunity → resistance) and ends the stun.",
    "automation": "automated",
-   "rev": "bcbf180f1e"
+   "rev": "93d3431265"
   }
  },
  "effects": [
@@ -142,7 +142,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

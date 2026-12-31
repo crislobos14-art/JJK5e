@@ -134,7 +134,7 @@
     "Shadow Killer"
    ],
    "automation": "automated",
-   "rev": "ae3af98a61"
+   "rev": "d87a922cc0"
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",
@@ -158,7 +158,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [

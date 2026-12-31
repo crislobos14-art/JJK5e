@@ -251,7 +251,7 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "9db2323f12",
+   "rev": "e7a740cb67",
    "automation": "automated",
    "automationNotes": "Each option is its own activity: knocking prone, difficult terrain (you ignore it), the wave of earth, which pushes or pulls 20 ft, and the earthen walls. The walls give +5 to AC and Dexterity saves to whoever you target until the end of your next turn.",
    "forcedMove": {
@@ -273,9 +273,7 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {
@@ -337,7 +335,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "casterEnd"
     },
     "dae": {
      "specialDuration": [

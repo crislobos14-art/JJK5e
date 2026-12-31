@@ -191,7 +191,7 @@
    "spellFrom": "feat",
    "automationNotes": "Your own body parts cost no CE inside the domain.",
    "automation": "automated",
-   "rev": "0c4a207d41",
+   "rev": "d3883c2973",
    "freeInDomain": [
     "Self-Destruction",
     "Guerilla Tactics"
@@ -220,9 +220,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Explosive Flesh"

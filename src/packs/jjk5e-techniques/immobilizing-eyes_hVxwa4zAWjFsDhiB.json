@@ -210,7 +210,7 @@
    "spellFrom": "feat",
    "automationNotes": "The panel counts your eyes. A creature that beats your DC hurts them by itself: 1 for each point above it. Healing reaches them too. At 0 you are blinded.",
    "automation": "automated",
-   "rev": "6cf22503bf",
+   "rev": "cd1ab09b34",
    "onSuccess": {
     "hHZRC41mn5brBCkQ": {
      "strain": 1
@@ -290,7 +290,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Paralyzing Gaze"
+     "technique": "Paralyzing Gaze",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

@@ -2,6 +2,7 @@
  * JJK5e — tools for one character and for the table: archetypes, review, undo, group rest, the GM table, references. Taken out of jjk5e.js in 3.52 without changing what it does.
  * jjk5e.js calls linkTableTools at the end of its own file and hands over what these functions share with the rest.
  */
+import { stillRuns } from "./jjk5e-turns.mjs";
 import { MODULE_ID, characterLevel, techniqueLevel, ceSaveDCOf, liveWard } from "./jjk5e-base.mjs";
 import { ARCHETYPES, archetype, archetypeAbilityUpdate, levelsToAdd, ABILITY_ORDER, reviewCharacter, canUndo, sorcererExtras, multiattackResult, searchReference, referenceExcerpt } from "./jjk5e-character-tools.mjs";
 import { readLedger, ledgerTotal } from "./jjk5e-breakthrough-engine.mjs";
@@ -268,7 +269,7 @@ function characterReview250(actor) {
   const es=esFive();
   for(const e of actor.effects??[]) {
     if (!e.flags?.jjk5e && !e.origin) continue;
-    if (e.duration?.expired || e.duration?.remaining!=null && e.duration.remaining<=0)
+    if (!stillRuns(e.duration))
       notes.push((es?"Efecto vencido":"Expired effect")+" · "+e.name);
     if (!liveWard(e)) continue;
     const key=JSON.stringify([e.origin,e.name,e.flags?.jjk5e?.kind]);

@@ -2,6 +2,7 @@
  * Pure, side-effect-free mechanics used by JJK 5e.
  * No Foundry globals: these functions can be tested in Node and reused by the VTT.
  */
+import { stillRuns } from "./jjk5e-turns.mjs";
 /** Native properties for one activity. Keep table-specific vows, even on a component-free base spell. */
 export function techniqueComponents(item, activity) {
   const flags = item.flags?.jjk5e ?? {};
@@ -80,7 +81,7 @@ export function domainSureHitEligible({ selected, inside, lethal = true, clash =
 /** A mutual-vow penalty that prohibits use must be checked by the activity gate. */
 export function vowBlocksUsage(effects, { costsCE = false, innateTechnique = false } = {}) {
   return Array.from(effects ?? []).some((effect) => !effect.disabled && !effect.isSuppressed &&
-    effect.duration?.expired !== true && (effect.duration?.remaining == null || effect.duration.remaining > 0) &&
+    stillRuns(effect.duration) &&
     ((costsCE && effect.flags?.jjk5e?.noCE) ||
      (innateTechnique && effect.flags?.jjk5e?.noTechnique)));
 }

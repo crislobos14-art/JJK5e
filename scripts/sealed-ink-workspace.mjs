@@ -1,4 +1,5 @@
 /** Sealed Ink actor workspace: read state, delegate mechanics, keep the native sheet intact. */
+import { stillRuns } from "./jjk5e-turns.mjs";
 import { combatRows, useCombatActivity } from "./sealed-ink-combat.mjs";
 import { groupFor, isTechniqueSpell, matchesParts, searchKey, techniqueShortcuts } from "./jjk-spellbook.mjs";
 import { previewLines, reasonInfo, recentKeys, recordRecent, rowKey, sortRows } from "./sealed-ink-spellbook2.mjs";
@@ -28,7 +29,7 @@ export function workspaceModel(actor,engine){
  const at=actor?.system?.attributes??{}, hp=at.hp??{}, pool=engine?.findPool?.(actor);
  const value=pool?engine.poolValue(pool):null,max=pool?engine.poolMax(pool):null;
  const hpMax=finite(hp.max)?Math.max(0,hp.max+(finite(hp.tempmax)?hp.tempmax:0)):null;
- const effects=docs(actor?.effects).filter(e=>!e.disabled&&!e.isSuppressed&&e.duration?.expired!==true&&(e.duration?.remaining==null||e.duration.remaining>0));
+ const effects=docs(actor?.effects).filter(e=>!e.disabled&&!e.isSuppressed&&stillRuns(e.duration));
  return {npc:actor?.type==="npc",hp:hp.value??null,hpMax,temp:hp.temp??0,ce:finite(value)?value:null,ceMax:finite(max)?max:null,
    pending:pool?!!engine.cePending?.(pool):false,ac:at.ac?.value??null,prof:at.prof??null,
    speed:at.movement?.speeds?.walk??at.movement?.walk??null,initiative:at.init?.total??at.init?.mod??null,

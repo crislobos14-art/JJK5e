@@ -141,7 +141,7 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "60d39af276",
+   "rev": "2a7909f1f0",
    "automation": "automated",
    "automationNotes": "After a Missile Fist hits, use the bonus on that target: each use adds +1 to your attack rolls against it and it stacks. Then use the shockwave on the creatures within 5 ft, up to your proficiency bonus each turn."
   }
@@ -163,7 +163,13 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "originAttack": 1
+     "originAttack": 1,
+     "until": "casterTurn"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEndSource"
+     ]
     }
    },
    "_key": "!items.effects!nTIk1d8lhMAJ6Xv1.cc4BZg4dcWT8P4Yn"

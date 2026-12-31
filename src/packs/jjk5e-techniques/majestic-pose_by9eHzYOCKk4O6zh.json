@@ -143,7 +143,7 @@
     "8vWFnEg9QnfiwtPh": 3
    },
    "automation": "automated",
-   "rev": "62f92f95c3",
+   "rev": "3f294fe88d",
    "blockedBy": {
     "names": [
      "Golden Week"
@@ -178,7 +178,13 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Golden Hour"
+     "technique": "Golden Hour",
+     "until": "turn"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!by9eHzYOCKk4O6zh.3hQcCCUjdetfGq5e"
@@ -205,7 +211,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Golden Hour"
+     "technique": "Golden Hour",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

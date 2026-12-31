@@ -259,7 +259,7 @@
    "spellFrom": "feat",
    "automationNotes": "The +4 AC counts against the attack you answer: if it misses now, its damage goes back. A ranged attack offers the redirect, which rolls the damage of that attack. A melee weapon attack leaves that limb stuck until its next turn. While you dodge, the second activity protects an ally within 5 ft.",
    "automation": "automated",
-   "rev": "23a009e392",
+   "rev": "a9d9cf5fad",
    "redirects": {
     "jPkDtAI1rYiDEXZ1": "ranged"
    },
@@ -303,7 +303,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Sky Manipulation"
+     "technique": "Sky Manipulation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -328,7 +329,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Sky Manipulation"
+     "technique": "Sky Manipulation",
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [

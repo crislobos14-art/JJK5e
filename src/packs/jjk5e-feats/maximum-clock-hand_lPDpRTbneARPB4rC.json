@@ -257,7 +257,7 @@
    ],
    "automationNotes": "Minute Hand: once per round. CE save = the target's better of WIS/CHA.",
    "automation": "automated",
-   "rev": "0558c46209"
+   "rev": "990f4538cd"
   }
  },
  "folder": "d3tvju1gFLiRbf1c",
@@ -281,7 +281,13 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!lPDpRTbneARPB4rC.Np1UW5C81f2r0lwe"

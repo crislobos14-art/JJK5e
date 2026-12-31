@@ -1266,7 +1266,9 @@
       "rounds": 1
      },
      "flags": {
-      "jjk5e": {},
+      "jjk5e": {
+       "until": "bearerTurn"
+      },
       "dae": {
        "specialDuration": [
         "1Attack:rwak",
@@ -1662,7 +1664,9 @@
       "rounds": 1
      },
      "flags": {
-      "jjk5e": {},
+      "jjk5e": {
+       "until": "bearerStart"
+      },
       "dae": {
        "specialDuration": [
         "turnStart"
@@ -1692,7 +1696,9 @@
       "rounds": 1
      },
      "flags": {
-      "jjk5e": {},
+      "jjk5e": {
+       "until": "bearerStart"
+      },
       "dae": {
        "specialDuration": [
         "turnStart"

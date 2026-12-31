@@ -149,7 +149,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "e727d350bf"
+   "rev": "519bc167bd"
   }
  },
  "effects": [
@@ -170,9 +170,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 600
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

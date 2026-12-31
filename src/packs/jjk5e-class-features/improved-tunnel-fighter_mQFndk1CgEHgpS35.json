@@ -61,7 +61,7 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": true,
-   "rev": "93a794b53e",
+   "rev": "45ad4bbad1",
    "automation": "automated",
    "automationNotes": "The stance lasts until the start of your next turn. While it is on, your opportunity attacks do not use your reaction."
   }
@@ -92,6 +92,9 @@
      "specialDuration": [
       "turnStart"
      ]
+    },
+    "jjk5e": {
+     "until": "bearerStart"
     }
    },
    "_key": "!items.effects!mQFndk1CgEHgpS35.YFSkfy6VzlVSLzvL"

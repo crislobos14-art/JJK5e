@@ -72,7 +72,7 @@
    "prereq": {
     "level": 20
    },
-   "rev": "1d44480f41",
+   "rev": "8e6efa303c",
    "automation": "automated",
    "automationNotes": "It follows the trait you chose and keeps only its part: its numbers replace those of the Trait and its Mastery. With Elemental, the penalties of the Mastery rider last until the target finishes a long rest. The penalty also applies when the creature succeeds on the save: use the rider anyway.",
    "traitActs": {
@@ -215,7 +215,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [

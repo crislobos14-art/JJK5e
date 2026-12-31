@@ -81,7 +81,7 @@
    ],
    "automationNotes": "Use it before Regression: with more than 1 CE, the DC of its save goes up by 1 for each CE until the end of the turn. Nobody makes opportunity attacks against that movement, and from 11th level it also pushes Huge creatures: the table applies both.",
    "automation": "partial",
-   "rev": "e34bca1ed4",
+   "rev": "83a3b68173",
    "ceCosts": {
     "qleuHgOhgPd0Sus5": 1
    },
@@ -111,7 +111,8 @@
     "jjk5e": {
      "technique": "Retrograde",
      "steps": true,
-     "flashRegress": true
+     "flashRegress": true,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

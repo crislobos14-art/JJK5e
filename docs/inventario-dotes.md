@@ -111,7 +111,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Offensive Output (4 PP) |  | Fisiología maldita | V.6 | Cursed Spirit; 4 PP |  |  |  |  |  | Automática |
 | Perfect Form (Awakened) |  | Fisiología maldita, activación | Creeps and Curses | nivel 14 |  | acción |  |  |  | Parcial |
 | Perfect Form (Dormant) |  | Fisiología maldita, activación | Creeps and Curses | nivel 1 |  | acción |  |  |  | Automática |
-| Perfect Form (Stirring) |  | Fisiología maldita, activación | Creeps and Curses | nivel 6 |  | adicional, acción | 1 as. |  |  | Parcial |
+| Perfect Form (Stirring) |  | Fisiología maldita, activación | Creeps and Curses | nivel 6 |  | adicional, acción |  |  |  | Parcial |
 | Poisonous Weapon (2 PP) |  | Fisiología maldita, activación | V.6 | Cursed Spirit; 2 PP | 1 EM | libre o parte de otra | 1 as. | una vez por turno |  | Automática |
 | Powerful Build (2 PP) |  | Fisiología maldita, pasiva | V.6 | Cursed Spirit; 2 PP |  |  |  |  |  | Automática |
 | Shifting Form (4 PP) |  | Fisiología maldita | V.6 | Cursed Spirit; 4 PP |  |  |  |  |  | Automática |
@@ -223,11 +223,11 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Drill Claws | Dark Claw | Técnica, activación | V.6 | Claws Modifications | 1 EM | libre o parte de otra, adicional | 1 min | una vez por turno |  | Automática |
 | Judgeman Release | Deadly Sentencing | Técnica, activación, invocación | V.6 | Gavel Improvements | 5 EM | adicional, libre o parte de otra | 1 min |  |  | Automática |
 | Tool Versatility | Deadly Sentencing | Técnica, activación | V.6 | Judge’s Gavel |  | libre o parte de otra |  |  |  | Automática |
-| Weight of Judgment | Deadly Sentencing | Técnica, activación | V.6 | Domain Expansion: Deadly Sentencing | 2 EM | libre o parte de otra | 1 as. |  |  | Automática |
+| Weight of Judgment | Deadly Sentencing | Técnica, activación | V.6 | Domain Expansion: Deadly Sentencing | 2 EM | libre o parte de otra |  |  |  | Automática |
 | Hellscape | Disaster Flames | Técnica, activación | V.6 | Maximum: Meteor | 10 EM | acción, libre o parte de otra |  |  |  | Parcial |
 | Pyrokinesis | Disaster Flames | Técnica, activación | V.6 | Flames of Disaster |  | libre o parte de otra |  |  | sí | Asistida |
 | Shooting Star | Disaster Flames | Técnica, activación, movimiento | V.6 | Erupting Volcanoes | 1+ EM | adicional | 1 as. |  |  | Automática |
-| Aerokinesis | Disaster Storms | Técnica, activación | V.6 | Storms of Disaster | 2 EM | acción, libre o parte de otra | concentración, 1 min |  | sí | Automática |
+| Aerokinesis | Disaster Storms | Técnica, activación | V.6 | Storms of Disaster | 2 EM | acción, libre o parte de otra | concentración |  | sí | Automática |
 | Flying Nimbus | Disaster Storms | Técnica, activación, movimiento | V.6 | Storm Creation |  | libre o parte de otra |  |  |  | Automática |
 | Squall | Disaster Storms | Técnica, activación, movimiento, recursos | V.6 | Maximum: Divine Storm Sovereign |  | adicional, libre o parte de otra |  | 1 por descanso largo |  | Automática |
 | Hydrokinesis | Disaster Tides | Técnica, activación | V.6 | Tides of Disaster | 2 EM | libre o parte de otra, acción |  |  | sí | Automática |
@@ -239,10 +239,10 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Festering Life Sword | Disaster Vermin | Técnica, activación, herramientas malditas | V.6 | Parthenogenesis | 6 EM | adicional |  |  |  | Automática |
 | Reinforced Vermin | Disaster Vermin | Técnica, activación | V.6 | Vermin of Disaster | 2 EM | adicional |  |  |  | Automática |
 | Vermin Techniques | Disaster Vermin | Técnica, activación | V.6 | Almighty Swarm | 3 / 6 EM | libre o parte de otra, acción |  |  |  | Automática |
-| Black Belt | Divergent Fist | Técnica, activación | V.6 | Martial Prowess |  | adicional, libre o parte de otra | 1 as., 2 as. |  |  | Automática |
+| Black Belt | Divergent Fist | Técnica, activación | V.6 | Martial Prowess |  | adicional, libre o parte de otra | 2 as. |  |  | Automática |
 | Maximum: Soul Punch | Divergent Fist | Técnica, activación | V.6 | Chosen by the Sparks | 5 EM | libre o parte de otra | 1 as. |  |  | Automática |
 | Opportunistic Blow | Divergent Fist | Técnica, reacción, activación | V.6 | Extreme Divergent Flow |  | reacción | 1 as. |  |  | Automática |
-| Ground Control | Dragon Vein | Técnica, activación | V.6 | Earth Dragon Soul | 3 EM | acción | 1 as., 2 as. |  |  | Automática |
+| Ground Control | Dragon Vein | Técnica, activación | V.6 | Earth Dragon Soul | 3 EM | acción | 2 as. |  |  | Automática |
 | Ley Line Extension | Dragon Vein | Técnica, activación | V.6 | Ley Line Command |  | libre o parte de otra | 1 min |  |  | Automática |
 | Maximum: Dragon Pulse | Dragon Vein | Técnica, activación | V.6 | World Anchor | 8 EM | acción, libre o parte de otra | 2 as. |  |  | Automática |
 | Arms of the Giant | Earth Manipulation | Técnica, activación, movimiento | V.6 | Stone Arms | 1 EM | acción, libre o parte de otra | 1 min |  |  | Parcial |
@@ -366,7 +366,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Spiderweb | Shrine | Técnica, activación | V.6 | Cleave | 1 EM | acción |  |  |  | Automática |
 | Cloak of Invisibility | Sky Manipulation | Técnica, activación | V.6 | Sky Shape | 3 EM | acción | concentración |  |  | Automática |
 | Maximum: Hurricane | Sky Manipulation | Técnica, activación | V.6 | Thin Ice Breaker | 10 EM | acción, libre o parte de otra | 1 as. |  |  | Automática |
-| Spatial Shatter | Sky Manipulation | Técnica, activación | V.6 | Thin Ice Breaker | 6 EM | libre o parte de otra | 1 as. |  |  | Automática |
+| Spatial Shatter | Sky Manipulation | Técnica, activación | V.6 | Thin Ice Breaker | 6 EM | libre o parte de otra |  |  |  | Automática |
 | Blessing of Combat | Solo Forbidden Zone | Técnica | V.6 | Ritual Dance |  |  |  |  |  | Automática |
 | Blessing of Resilience | Solo Forbidden Zone | Técnica, activación | V.6 | Bless |  | libre o parte de otra |  |  |  | Automática |
 | Maximum: Shrine of The Gods | Solo Forbidden Zone | Técnica, activación | V.6 | Maximize Output | 3 EM | libre o parte de otra |  |  |  | Automática |
@@ -379,7 +379,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | Enduring Shikigami | Starlight Symphony | Técnica, invocación | V.6 | Kitsune Creation |  |  |  |  |  | Automática |
 | Fox Fire | Starlight Symphony | Técnica, activación | V.6 | Living Fog | 3 EM | acción, libre o parte de otra |  |  |  | Automática |
 | Maximum: Fog of Exorcism | Starlight Symphony | Técnica, activación | V.6 | Inari | 10 EM | acción |  |  |  | Automática |
-| 1000 Needles | Straw Doll Technique | Técnica, activación | V.6 | Hair Pin |  | libre o parte de otra | 1 min |  |  | Automática |
+| 1000 Needles | Straw Doll Technique | Técnica, activación | V.6 | Hair Pin |  | libre o parte de otra |  |  |  | Automática |
 | Maximum: Last Nail in the Coffin | Straw Doll Technique | Técnica, activación | V.6 | Improved Resonance | 8 EM | acción | 1 min |  |  | Automática |
 | Nail Volley | Straw Doll Technique | Técnica, activación | V.6 | Nail Projectile | 1+ EM | acción |  |  |  | Automática |
 | Archangel’s Present | Technique Extermination | Técnica | V.6 | Angel’s Blessing; 1 breakthrough |  |  |  |  |  | Manual |

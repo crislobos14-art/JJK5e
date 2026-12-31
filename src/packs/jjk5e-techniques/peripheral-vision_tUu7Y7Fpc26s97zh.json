@@ -161,7 +161,7 @@
    },
    "automationNotes": "Use Immobilizing Eyes' save for each target.",
    "automation": "automated",
-   "rev": "9a55068dea",
+   "rev": "3cec311f15",
    "onSuccess": {
     "By1iifz3o9klqhw7": {
      "strain": 1
@@ -221,7 +221,16 @@
     "rounds": 1
    },
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "until": "casterStart"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
+    }
+   },
    "_key": "!items.effects!tUu7Y7Fpc26s97zh.wEVUbdbs9VXQncK7"
   }
  ]

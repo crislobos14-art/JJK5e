@@ -372,7 +372,7 @@
    },
    "automationNotes": "From level 6, spend up to your CE modifier in extra CE: +1 die each, +2 from level 11, +3 from level 18. Rain of Light restrains on a failure and repeats the save at the end of each turn. Dark of Dawn blinds until the end of the target's turn, and ends any magical darkness that reaches within 30 ft of you: the spell and the reversal of this technique.",
    "automation": "automated",
-   "rev": "9c42e2e1ec",
+   "rev": "ff9fb09668",
    "dispelsDark": {
     "dVjIsbJKfQ0R0yOC": 30
    }
@@ -421,7 +421,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "blinded"
+     "condition": "blinded",
+     "until": "bearerTurn"
     },
     "dae": {
      "specialDuration": [

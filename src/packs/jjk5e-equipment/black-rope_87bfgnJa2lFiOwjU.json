@@ -129,7 +129,7 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "4aae68922a",
+   "rev": "755caa1a24",
    "automation": "partial",
    "automationNotes": "Charge the rope before you attack. Until your next turn, each hit turns off the cursed energy of the target until the end of your turn and takes 1 from the attack and damage of the rope. At −5 it burns away. The table decides which magical effects it also turns off.",
    "ropeCharge": "Black Rope charged"
@@ -153,7 +153,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Black Rope",
-     "noCE": true
+     "noCE": true,
+     "until": "casterEnd"
     },
     "dae": {
      "specialDuration": [

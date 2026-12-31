@@ -145,7 +145,7 @@
    "ceCosts": {
     "Upgg7wDfCaglC07r": 2
    },
-   "rev": "26583575d3",
+   "rev": "209f9256f7",
    "automation": "automated"
   }
  },
@@ -197,7 +197,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

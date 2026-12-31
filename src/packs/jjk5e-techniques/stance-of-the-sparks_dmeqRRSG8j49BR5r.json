@@ -97,7 +97,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "4f02286a30"
+   "rev": "7358a1ef45"
   }
  },
  "folder": "z0OBRtMvDoArKlLl",
@@ -125,10 +125,12 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Divergent Fist"
+     "technique": "Divergent Fist",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
+      "turnEnd",
       "1Attack"
      ]
     }

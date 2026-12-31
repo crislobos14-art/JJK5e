@@ -194,7 +194,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "4c255f74b7",
+   "rev": "029b3aa5a5",
    "automationNotes": "The cone rolls 2d8 for each attack of your Attack action, and 2d8 more for each additional CE. Use the bonus action first to add another 2d8."
   }
  },
@@ -237,7 +237,8 @@
      "boosts": {
       "activity": "hfrVz0zJOTUV1Y4k",
       "dice": "2d8"
-     }
+     },
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

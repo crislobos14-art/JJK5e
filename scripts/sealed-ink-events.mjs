@@ -1,6 +1,7 @@
 /** Sealed Ink: client-local notification center and encounter HUD.
  * Read confirmed document state. No new combat resolution, socket, or document writes.
  */
+import { stillRuns } from "./jjk5e-turns.mjs";
 import { liveSections, previewBox } from "./sealed-ink-live.mjs";
 import { invokeSealedActivity, isNativeActivityAvailable } from "./sealed-ink-combat.mjs";
 
@@ -30,7 +31,7 @@ function button(label, fn) {
 function snapshot(actor) {
   const pool = api()?.findPool?.(actor);
   const hp = actor.system?.attributes?.hp;
-  const effects = [...(actor.effects ?? [])].filter(e => !e.disabled && !e.isSuppressed && e.duration?.expired !== true && (e.duration?.remaining == null || e.duration.remaining > 0));
+  const effects = [...(actor.effects ?? [])].filter(e => !e.disabled && !e.isSuppressed && stillRuns(e.duration));
   const kind = k => effects.filter(e => e.flags?.jjk5e?.kind === k || e.flags?.jjk5e?.[k]);
   const rct = [...(actor.items??[])].find(i=>/Reverse Cursed Technique \(Healing Pool\)/i.test(i.flags?.jjk5e?.originalName??i.name));
   return {

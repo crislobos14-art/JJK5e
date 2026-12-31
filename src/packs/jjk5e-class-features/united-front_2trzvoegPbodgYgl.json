@@ -178,7 +178,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "2c265ac651",
+   "rev": "10c8268cfe",
    "automation": "automated",
    "automationNotes": "One option once per turn, after an attack, with the companion within 5 ft of you or the target. The movement is done on the map.",
    "forcedMove": {
@@ -200,9 +200,7 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {
@@ -239,7 +237,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [

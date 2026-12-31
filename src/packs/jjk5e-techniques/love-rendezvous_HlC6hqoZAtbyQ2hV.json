@@ -385,7 +385,7 @@
    "spellFrom": "feat",
    "automationNotes": "Each star can be on as many creatures as your CE modifier, twice from 11th level, and lasts 10 minutes. The module follows the order: when a marked creature moves towards the wrong star, a card offers you the attraction. It restrains that creature, throws everybody with the same star at the one with the most cursed energy, and rolls the crash by size and distance. Shikigami count with the star of their summoner. If there was no possible way, ignore the card. The GM places marked objects.",
    "automation": "partial",
-   "rev": "23fa2e9777",
+   "rev": "0987faef48",
    "sizeDie": [
     "xZwAlOU4sAysJNPt"
    ],
@@ -520,7 +520,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "until": "bearerStart"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
     }
    },
    "_key": "!items.effects!HlC6hqoZAtbyQ2hV.pdQCbyRTegxcy0kw"

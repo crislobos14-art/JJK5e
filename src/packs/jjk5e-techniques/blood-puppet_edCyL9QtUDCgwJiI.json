@@ -50,8 +50,8 @@
      "override": true
     },
     "duration": {
-     "value": "1",
-     "units": "minute",
+     "value": "",
+     "units": "spec",
      "concentration": true,
      "override": true
     },
@@ -136,7 +136,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "b8dd992952"
+   "rev": "b102d7846e"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -162,9 +162,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Blood Manipulation",

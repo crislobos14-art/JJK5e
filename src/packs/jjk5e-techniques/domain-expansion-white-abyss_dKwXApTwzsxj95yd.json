@@ -179,7 +179,7 @@
    "domainActivity": "H8FzRN86DGtRmyYU",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "51680f4462",
+   "rev": "65a1534880",
    "domainSign": true,
    "domainTurn": {
     "when": "end",
@@ -206,9 +206,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

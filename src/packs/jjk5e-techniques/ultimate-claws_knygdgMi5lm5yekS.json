@@ -211,7 +211,7 @@
    },
    "automationNotes": "Mark an option as upgraded in the window, during a short or long rest: one, or two from 11th level. Brutal adds a die and +2 to attack and damage (+3 at 11th). Elemental adds your proficiency bonus. Pure ignores resistance and immunity, and at 18th deals the maximum against a creature without them. Absorbing and Barbed have their own activities.",
    "automation": "automated",
-   "rev": "64ba0e124f",
+   "rev": "30a26ef1ae",
    "clawChoice": "lv4QfOu1qu8xFQ2K",
    "clawNeeds": {
     "ESTS1iLHgsGqA5o2": "absorbing+",
@@ -241,9 +241,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 600
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Dark Claw"

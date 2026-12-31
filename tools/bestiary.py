@@ -142,6 +142,9 @@ class Beast:
         return a
 
     def effect(self, it, name, statuses=(), changes=(), rounds=None, seconds=None, special=(), **flags):
+        # When it ends, for scripts/jjk5e-turns.mjs: «the end of its turn» is this one when the creature is acting.
+        ends = next((end for turn, end in (("turnEnd", "bearerTurn"), ("turnStart", "bearerStart"), ("turnStartSource", "casterStart")) if turn in special), None)
+        if ends: flags = {**flags, "until": ends}
         eid = sid(it["_id"], "fx", name)
         if any(e["_id"] == eid for e in it["effects"]): return eid
         it["effects"].append({"_id": eid, "name": name, "img": self.img, "type": "base", "transfer": False, "disabled": False,

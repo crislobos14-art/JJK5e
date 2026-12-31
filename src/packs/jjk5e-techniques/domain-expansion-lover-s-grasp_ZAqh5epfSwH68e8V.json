@@ -165,7 +165,7 @@
    "spellFrom": "feat",
    "automationNotes": "Love Hands auto-hit; creatures auto-fail grapple/shove contests and saves forced by the hands.",
    "automation": "automated",
-   "rev": "9f131d63fd",
+   "rev": "d39f0241e1",
    "domainSign": true,
    "domainPulse": {
     "AOT9zvgsSauWbLgR": {
@@ -191,7 +191,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
@@ -218,7 +219,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Heart Catch"
+     "technique": "Heart Catch",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

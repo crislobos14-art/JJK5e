@@ -67,7 +67,7 @@
    "prereq": {
     "level": 20
    },
-   "rev": "4309b1c51b",
+   "rev": "9fcf148ca4",
    "automation": "automated",
    "automationNotes": "Techniques that cost an action use your bonus action while you have it. Once per round, use the activity: your next technique costs nothing of the turn.",
    "swift": {
@@ -95,7 +95,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "swiftFree": true
+     "swiftFree": true,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

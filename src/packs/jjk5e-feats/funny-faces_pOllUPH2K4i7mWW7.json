@@ -146,7 +146,7 @@
     "Illusive Mirage"
    ],
    "automation": "automated",
-   "rev": "2276a2ee82"
+   "rev": "517f0ea14f"
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",
@@ -175,7 +175,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
@@ -207,7 +208,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
