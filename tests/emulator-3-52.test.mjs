@@ -62,7 +62,7 @@ const go = (body, midi = true, player = false) => run(HELP + SWORD + MORE + body
 const UNDO = `{ const { runInContext } = await import("node:vm"); runInContext("globalThis.__later = 0; { const now = Date.now; Date.now = () => now() + globalThis.__later; }", w.context); }
   /** Seconds go by: two uses in the same second are one that starts the other. */
   const later = (s = 5) => { w.context.__later += s * 1000; };
-  const api = w.game.modules.get("jjk5e").api, uses = () => [...w.game.messages.values()].filter(m => m.flags?.jjk5e?.use), last = () => uses().at(-1)?.id, sure = id => (api.rewind.lines(id) ?? []).filter(l => l.sure).map(l => l.key), back = async (id = last()) => { await api.rewind.apply(id, sure(id)); await calm(20); };\n`;
+  const api = w.game.modules.get("jjk5e").api, uses = () => [...w.game.messages.values()].filter(m => m.flags?.jjk5e?.use), last = () => uses().at(-1)?.id, sure = id => (api.rewind.lines(id) ?? []).filter(l => l.sure).map(l => l.key), back = async (id = last()) => { await (w.asGM ?? (f => f()))(() => api.rewind.apply(id, sure(id))); await calm(20); };\n`;
 const undo = (body, player = false, midi = true) => go(UNDO + body, midi, player);
 
 test("Hit points go back by what the use changed, inside their limits", () => {
@@ -160,7 +160,7 @@ const CLASH = `const mk = (tech, x, disp, ref) => { const p = addCharacter(w, { 
 test("A domain that comes back goes on with its clash, and whoever stayed gives back what winning gave", { skip }, () => {
   const out = undo(CLASH + `const a = mk("Eight Heads", 1000, 1, 300), b = mk("Shrine", 1300, -1, 300); ready(); const c = await w.startCombat(a, b); for (const x of [a, b]) { await turnOf(c, x); await use(opened(x)); await calm(20); later(30); }
     const was = [both(a), both(b)], before = won(b); await turnOf(c, a); w.foundryExtra.target(b); const any = [...a.items].filter(i => i.flags.jjk5e?.technique && !i.flags.jjk5e.domainActivity).flatMap(i => [...i.system.activities.values()]).filter(x => x.activation?.type === "action" && x.type !== "summon"); let used = false; for (const x of any) if (used = !!(await use(x))) break; await calm(20); const id = last(); await close(a); const after = won(b), r = [used, after[0] - before[0], after[1]];
-    await api.rewind.apply(id, shutOf(id)); await calm(20); return [...r, JSON.stringify([both(a), both(b)]) === JSON.stringify(was), was[0][1], JSON.stringify(won(b)) === JSON.stringify(before), won(b), before];`);
+    await (w.asGM ?? (f => f()))(() => api.rewind.apply(id, shutOf(id))); await calm(20); return [...r, JSON.stringify([both(a), both(b)]) === JSON.stringify(was), was[0][1], JSON.stringify(won(b)) === JSON.stringify(before), won(b), before];`);
   assert.deepEqual(out.slice(0, 6), [true, 100, 1, true, "equal", true], JSON.stringify(out));
 });
 
@@ -181,7 +181,7 @@ test("Temporary energy that a domain lent goes back, also when its domain closed
   assert.deepEqual(undo(LENT + `const r = [got.max > was.max, api.rewind.lines(id).filter(l => /temporary cursed energy/.test(l.label)).map(l => l.sure)]; await back(id); return [...r, ceOf(a).max === was.max, ceOf(a).value === was.value, lent()];`), [true, [true], true, true, []]);
   // Another use, and the domain closes at that moment: the GM ticks it.
   assert.deepEqual(undo(LENT + `const n = lent(); later(30); await use(act(a, "Forests of Disaster", "")); await calm(20); const use2 = last(), held = { ...ceOf(a) }; await close(a); const shutKey = api.rewind.lines(use2).find(l => l.key.startsWith("shut:")), r = [n.length, lent().length, shutKey?.sure, names(a).some(x => /Burnout/.test(x)), ceOf(a).max === was.max];
-    await api.rewind.apply(use2, [shutKey.key]); await calm(20); return [...r, JSON.stringify(lent()) === JSON.stringify(n), ceOf(a).value === held.value, ceOf(a).max === held.max, names(a).filter(x => /Burnout/.test(x)), Number(a.system.attributes.exhaustion) || 0, !!a.flags.jjk5e.domainState?.open];`), [1, 0, false, true, true, true, true, true, [], 0, true]);
+    await (w.asGM ?? (f => f()))(() => api.rewind.apply(use2, [shutKey.key])); await calm(20); return [...r, JSON.stringify(lent()) === JSON.stringify(n), ceOf(a).value === held.value, ceOf(a).max === held.max, names(a).filter(x => /Burnout/.test(x)), Number(a.system.attributes.exhaustion) || 0, !!a.flags.jjk5e.domainState?.open];`), [1, 0, false, true, true, true, true, true, [], 0, true]);
 });
 
 test("What is taken back of a counter: nothing twice, and nothing that came later", () => {

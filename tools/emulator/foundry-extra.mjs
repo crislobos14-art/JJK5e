@@ -287,6 +287,8 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
   /** Put `actor` on the emulator scene. Returns its Token placeable (token.document is the TokenDocument). */
   function placeToken(actor, options = {}) {
     const doc = new TokenDocument({ actor, ...options });
+    // actorLink: false: each token has a creature of its own, as the enemies of a table. `token.actor` is that creature.
+    if (options.actorLink === false) Object.defineProperty(doc, "_actor", { value: syntheticActor(actor, options.delta, doc), enumerable: false, configurable: true });
     scene.tokens.set(doc.id, doc);
     env.Hooks.callAll("createToken", doc, {}, game.user.id);
     return doc.object;
@@ -310,6 +312,8 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
   /** The synthetic actor of an unlinked token: the base actor's data with the token's delta on top. */
   function syntheticActor(base, delta = {}, token) {
     const data = base.toObject();
+    // The scores without what its effects add: the copy has those effects too, and they would count twice.
+    data.system = { ...data.system, abilities: structuredClone(base._source?.system?.abilities ?? data.system.abilities) };
     data.items = [...base.items].map((i) => i.toObject());
     data.effects = [];
     const changes = ctx.foundry.utils.expandObject(structuredClone(delta));
@@ -345,7 +349,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     const area = (uuid) => (/\.(Region|MeasuredTemplate)\.[^.]+$/.test(String(uuid)) ? [...(scene.regions ?? []), ...(scene.templates ?? [])].find((r) => r.uuid === uuid) : undefined);
     const synthetic = (uuid) => { const found = area(uuid); if (found) return found; for (const t of scene.tokens.values()) { const a = t.actor; if (!a?.isToken) continue;
       if (a.uuid === uuid) return a;
-      for (const d of [...a.items, ...a.effects]) if (d.uuid === uuid) return d; } };
+      for (const d of [...a.items, ...a.effects, ...[...a.items].flatMap((i) => [...i.effects])]) if (d.uuid === uuid) return d; } };
     ctx.fromUuid = async (uuid, o) => synthetic(uuid) ?? fromUuidBase(uuid, o);
     ctx.fromUuidSync = (uuid, o) => synthetic(uuid) ?? fromUuidSyncBase(uuid, o);
     game.actors.importFromCompendium = async (pack, id, updates = {}) => {

@@ -98,7 +98,7 @@ export function installMidi(env) {
   /** Midi reads these names (patching.ts, Hooks.ts); any other name is left alone, as Midi does. */
   function edgeOf(config) {
     const names = config.hookNames ?? [], actor = config.subject?.documentName === "Actor" ? config.subject : config.subject?.actor;
-    const own = flagsOf(actor), out = { advantage: false, disadvantage: false }, ability = config.ability;
+    const own = flagsOf(actor), out = { advantage: false, disadvantage: false }, ability = config.ability, workflow = config.workflow ?? env.workflows.find((w) => w.id === config.midiOptions?.workflowId);
     const attack = names.includes("attack") ? config.subject?.actionType ?? null : null;
     for (const mode of ["advantage", "disadvantage"]) {
       const read = [`${mode}.all`];
@@ -109,15 +109,15 @@ export function installMidi(env) {
       if (names.includes("skill")) read.push(`${mode}.skill.all`, `${mode}.skill.${config.skill}`);
       if (names.includes("concentration")) read.push(`${mode}.concentration`);
       out[mode] = read.some((k) => own.has(k));
-      if (names.includes("attack")) for (const doc of config.workflow?.targets?.documents ?? []) {
+      if (names.includes("attack")) for (const doc of workflow?.targets?.documents ?? []) {
         const theirs = flagsOf(doc.actor);
         if ([`grants.${mode}.attack.all`, `grants.${mode}.attack.${attack}`].some((k) => theirs.has(k))) out[mode] = true;
       }
     }
     // A magical save: a spell or an item with the Magical property (Workflow#checkSaves).
-    const item = config.workflow?.item;
+    const item = workflow?.item;
     if (names.includes("SavingThrow") && item && (item.type === "spell" || item.system?.properties?.has?.("mgc")) && [`magicResistance.all`, `magicResistance.${ability}`].some((k) => own.has(k))) out.advantage = true;
-    if (names.includes("SavingThrow") && config.workflow?.actor && flagsOf(config.workflow.actor).has("grants.disadvantage.save.all")) out.disadvantage = true;
+    if (names.includes("SavingThrow") && workflow?.actor && flagsOf(workflow.actor).has("grants.disadvantage.save.all")) out.disadvantage = true;
     if (own.has("noDisadvantage.all")) out.disadvantage = false;
     return out;
   }
@@ -130,7 +130,7 @@ export function installMidi(env) {
   const specialOf = (e) => (Array.isArray(e.flags?.dae?.specialDuration) ? e.flags.dae.specialDuration : []);
   async function endSpecial(actor, names) {
     const gone = [...(actor?.effects ?? [])].filter((e) => !e.disabled && specialOf(e).some((s) => names.includes(s))).map((e) => e.id);
-    if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+    if (gone.length) await asGM(() => actor.deleteEmbeddedDocuments("ActiveEffect", gone), actor);
   }
   /** expireRollEffect (utils.ts): after the roll, whoever rolled. */
   for (const [hook, name] of [["rollSavingThrow", "isSave"], ["rollAbilityCheck", "isCheck"], ["rollSkill", "isSkill"]])
@@ -149,6 +149,9 @@ export function installMidi(env) {
     "WaitForDamageRoll", "DamageRollComplete", "WaitForSaves", "SavesComplete", "AllRollsComplete", "ApplyDynamicEffects",
     "RollFinished", "Cleanup", "Completed", "Abort", "Cancel", "Suspend"];
   const byUuid = new Map();
+
+  /** On the GM's client when there is one; only for a creature of somebody else when `actor` is given. */
+  const asGM = (fn, actor = null) => (env.asGM && !(actor && env.permissions?.mine(actor)) ? env.asGM(fn) : fn());
 
   /** What Midi asks dnd5e to calculate, on the client of whoever attacks. */
   const calculate = (actor, damages, options) => actor.calculateDamage(damages.map((d) => ({ ...d, properties: d.properties instanceof Set ? d.properties : new Set(d.properties ?? []) })), options) || [];
@@ -340,8 +343,12 @@ export function installMidi(env) {
       for (const doc of this.hitTargets.documents) {
         const details = { advantage: false, disadvantage: false, isFriendly: false, isMagicSave: false, DC: dc, ability };
         await asyncHooksCallAll("midi-qol.preTargetSave", doc, this, details);
-        const [roll] = (await doc.actor.rollSavingThrow({ ability, target: dc, advantage: details.advantage, disadvantage: details.disadvantage,
-          workflow: this }, { configure: false }, { create: false })) ?? [];
+        // rollAbility (GMAction.ts) and doD20Roll (patching.ts): the roll knows its workflow through `midiOptions`, and only on the client that has
+        // it. What it always says is the card, in `system.origin`, with the sources of the activity.
+        const far = !!env.asGM && !env.permissions?.mine(doc.actor), message = { create: false, data: { system: { ...this.activity.messageSources, origin: this.itemCardId } } };
+        const midiOptions = { workflowId: this.id, itemCardUuid: this.itemCardUuid, saveActivityUuid: this.activity.uuid, target: dc, advantage: details.advantage, disadvantage: details.disadvantage, workflowOptions: this.workflowOptions,
+          recomputeAdvantage: true, ...(far ? {} : { workflow: this }) };
+        const [roll] = (await asGM(() => doc.actor.rollSavingThrow({ ability, target: dc, advantage: details.advantage, disadvantage: details.disadvantage, midiOptions }, { configure: false }, message), doc.actor)) ?? [];
         if (!roll) continue;
         if (roll.total >= dc) { this.saves.add(doc); this.failedSaves.delete(doc); }
         if (roll.d20?.results?.find((r) => r.active)?.result === 20) this.criticalSaves.add(doc);
@@ -381,7 +388,7 @@ export function installMidi(env) {
         this.damageList.push(entry);
         (this.targetDamage[doc.uuid] ??= []).push(entry);
         await asyncHooksCallAll("midi-qol.preTargetDamageApplication", doc.object ?? doc, { item: this.item, workflow: this, damageItem: entry, ditem: entry });
-        await applyDetail(actor, entry, this.itemCard);
+        await asGM(() => applyDetail(actor, entry, this.itemCard));
         // callDamageHooksAndMacros: only when the hit points or the temporary ones went down.
         if (hpDamage > 0 || tempDamage > 0) await endSpecial(actor, ["isDamaged"]);
         entry.newHP = actor.system.attributes.hp.value;
@@ -404,7 +411,7 @@ export function installMidi(env) {
         if (held) data.flags = { ...data.flags, dnd5e: { ...data.flags?.dnd5e, dependentOn: held } };
         // DAE keeps every copy unless the effect says how it stacks (lib/stackingPolicy.ts).
         if (data.flags?.dae?.stackable === "noneName") { const old = [...doc.actor.effects].filter((x) => x.origin === data.origin && x.name === data.name).map((x) => x.id); if (old.length) await doc.actor.deleteEmbeddedDocuments("ActiveEffect", old, { existing: "effect-stacking" }); }
-        await doc.actor.createEmbeddedDocuments("ActiveEffect", [data], { midi: { workflowId: this.id } });
+        await asGM(() => doc.actor.createEmbeddedDocuments("ActiveEffect", [data], { midi: { workflowId: this.id } }));
       }
       this.effectTargets = new TokenDocumentSet(to);
       return this.WorkflowState_RollFinished;
@@ -520,14 +527,14 @@ export function installMidi(env) {
       if (!actor) continue;
       const oldHP = actor.system.attributes.hp.value;
       const calc = { invertHealing: true, multiplier: 1, midi: { isHit: true, saved: false, itemType: item?.type, sourceActorUuid: item?.actor?.uuid, targetUuid: doc?.uuid ?? "" } };
-      await applyDetail(actor, { options: calc, calculatedDamages: calculate(actor, damageDetail, calc), updateOptions: options?.updateOptions ?? {} });
+      await asGM(() => applyDetail(actor, { options: calc, calculatedDamages: calculate(actor, damageDetail, calc), updateOptions: options?.updateOptions ?? {} }));
       list.push({ actorUuid: actor.uuid, tokenUuid: doc?.uuid, oldHP, newHP: actor.system.attributes.hp.value, totalDamage });
     }
     return list;
   }
   async function createEffects({ actorUuid, effects = [], options = {} } = {}) {
     const actor = await ctx.fromUuid(actorUuid);
-    return actor?.createEmbeddedDocuments("ActiveEffect", effects, options) ?? [];
+    return actor ? asGM(() => actor.createEmbeddedDocuments("ActiveEffect", effects, options)) : [];
   }
 
   ctx.MidiQOL = { Workflow, TokenDocumentSet, workflowClass: Workflow, configSettings: () => env.midiConfig,

@@ -177,7 +177,7 @@
      ],
      "custom": {
       "enabled": true,
-      "formula": "2 * (@flags.jjk5e.ceNow || 0)"
+      "formula": "2 * @jjk.ce"
      },
      "scaling": {}
     }
@@ -366,7 +366,7 @@
    "spellFrom": "feat",
    "automationNotes": "It asks for one core option, and for two more with Triple Threat; the sheet keeps only those. One core form at a time (1 minute). Unblockable Blows waits for your next melee hit: resistances do not count, or the target counts as vulnerable. Defensive Form reads your cursed energy pool.",
    "automation": "automated",
-   "rev": "ccb032a0fe",
+   "rev": "04c80509cf",
    "picks": {
     "activity": "PickbWsg0w91O42m",
     "count": [

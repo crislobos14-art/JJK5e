@@ -13597,6 +13597,15 @@ async function applyFall(actor, amount) {
   }
 }
 
+GM_EXTRA.fallOnto = async ({ targetUuid, amount }) => {
+  const found = await fromUuid(targetUuid ?? "").catch(() => null), target = found?.actor ?? found, n = Math.floor(Number(amount) || 0);
+  // Never more than half of a fall of 200 ft with the largest die.
+  if (!isActiveGM() || target?.documentName !== "Actor" || !(n > 0) || n > 120) return false;
+  await applyFall(target, n);
+  return true;
+};
+TECH_ACTIONS.add("fallOnto");
+
 /**
  * Falling (V.6 Rules of Thumb): one die per 10 ft by size, up to 200 ft; the creature lands prone if it takes damage.
  * Creature on Creature: when the faller lands on a single targeted creature, that creature makes the collision save;
@@ -13623,7 +13632,9 @@ async function fallDamage(actor, feet = null, { onto = undefined } = {}) {
     if (total !== null && total < dc) {
       const mine = Math.ceil(roll.total / 2);
       await applyFall(actor, mine);
-      await applyFall(onto, roll.total - mine);
+      // Whoever they land on is usually not theirs: a player's client cannot write on it, the GM's does.
+      if (onto.isOwner) await applyFall(onto, roll.total - mine);
+      else await viaTech("fallOnto", { actorUuid: actor.uuid, targetUuid: onto.uuid, amount: roll.total - mine });
       await chat(actor, `<p><strong>${t("Fall.Name")}</strong>: ${t("Fall.Split", { name: esc(actor.name), target: esc(onto.name), a: mine, b: roll.total - mine, dc })}</p>`);
       return roll.total;
     }

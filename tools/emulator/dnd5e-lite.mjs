@@ -134,11 +134,25 @@ export function installDnd5e(env) {
       flavor, speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll], roll, type: "check", system: {}, ...more });
   }
 
+  /** Twice as many dice in every die term: «2d6» is «4d6» and «(@prof + 1)d10» is «(2 * (@prof + 1))d10». */
+  function doubled(formula) {
+    let out = "", rest = formula;
+    for (let m; (m = /(\d*)d(\d+)/.exec(rest)); rest = rest.slice(m.index + m[0].length)) {
+      out += rest.slice(0, m.index);
+      if (m[1] || !out.endsWith(")")) { out += `${2 * (Number(m[1]) || 1)}d${m[2]}`; continue; }
+      let at = out.length - 1, depth = 0;
+      for (; at >= 0; at--) { if (out[at] === ")") depth++; else if (out[at] === "(" && !--depth) break; }
+      while (/[a-z]/i.test(out[at - 1] ?? "")) at--;
+      out = `${out.slice(0, at)}(2 * ${out.slice(at)})d${m[2]}`;
+    }
+    return out + rest;
+  }
+
   ctx.CONFIG.Dice ??= {};
   /** dnd5e DamageRoll, as the module builds it: new DamageRoll(formula, data, { type, isCritical }). Criticals double the dice. */
   ctx.CONFIG.Dice.DamageRoll ??= class DamageRoll extends Roll {
     constructor(formula, data = {}, options = {}) {
-      super(options.isCritical ? String(formula).replace(/(\d*)d(\d+)/g, (_, n, f) => `${2 * (Number(n) || 1)}d${f}`) : formula, data);
+      super(options.isCritical ? doubled(String(formula)) : formula, data);
       this.options = { ...options };
     }
     get isCritical() { return !!this.options.isCritical; }
@@ -350,7 +364,7 @@ export function installDnd5e(env) {
       const rolls = [];
       // dnd5e default critical: every die term rolls twice as many dice (bonuses are not doubled).
       const isCritical = cfg.isCritical ?? config.isCritical;
-      const crit = (f) => (isCritical ? f.replace(/(\d*)d(\d+)/g, (m, n, d) => `${2 * (Number(n) || 1)}d${d}`) : f);
+      const crit = (f) => (isCritical ? doubled(f) : f);
       for (const r of cfg.rolls) {
         const roll = new Roll(crit(r.parts.join(" + ")), r.data);
         await roll.evaluate();

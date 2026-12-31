@@ -14,6 +14,7 @@
  * Needs Node 22 with --experimental-vm-modules, and jsdom in node_modules (npm install --no-save jsdom@26.1.0).
  */
 import fs from "node:fs";
+import { installPermissions } from "./permissions.mjs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import vm from "node:vm";
 import path from "node:path";
@@ -74,6 +75,7 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
   const { context: ctx, game } = env;
 
   env.randomDice = randomDice;
+  env.strictRolls = true;
   if (dnd5e) {
     env.dnd5e = installDnd5e(env);
     Object.assign(env, { documents: installWorldDocuments(env) });
@@ -121,17 +123,22 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
   // second time as the GM, with the player's id as the author; whatever they await goes on as the GM (AsyncLocalStorage).
   env.documents?.hotbar(game.user);
   if (user === "player" && gmClient) {
-    const client = new AsyncLocalStorage(), player = game.user, gm = { ...game.users.activeGM, isGM: true, targets: player.targets };
+    const client = new AsyncLocalStorage(), player = game.user, gm = { ...game.users.activeGM, isGM: true, targets: new Set() };
     Object.defineProperty(gm, "isSelf", { get: () => client.getStore() === "gm" });
     gm.query = (key, payload) => client.run("gm", async () => ctx.CONFIG.queries[key]?.(payload, { user: player }));
     Object.defineProperty(game, "user", { configurable: true, get: () => (client.getStore() === "gm" ? gm : player), set() {} });
     game.users.activeGM = gm; game.users.set(gm.id, gm);
+    // What Midi-QOL and DAE send to the GM's client (their socket) runs there, hooks included; a save rolls on the client of its owner.
+    env.asGM = (fn) => client.run("gm", fn);
     const both = /^(create|update|delete)[A-Z]|^combat(Start|Turn|Round|TurnChange)/, on = env.Hooks.on;
     env.Hooks.on = env.Hooks.once = (name, fn) => on(name, !both.test(name) ? fn : (...args) => {
       const own = fn(...args), other = client.run(client.getStore() === "gm" ? "player" : "gm", () => fn(...args));
       return own?.then || other?.then ? Promise.all([own, other]) : own;
     });
   }
+
+  // Two clients: what a player does not own, only the GM can write.
+  if (dnd5e && user === "player" && gmClient && process.env.JJK_FREE !== "1") env.permissions = installPermissions(env);
 
   // DOM.
   const dom = new JSDOM("<!DOCTYPE html><html><head></head><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/game" });

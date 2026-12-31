@@ -1,4 +1,23 @@
 # Changelog
+## 3.68.2 - Triple Core, falls onto an enemy, and a test table with real owners
+
+**Fixed**
+- **First Core: Defensive Form** and **Core Reversal: Offensive Form** used an operator (`||`) that Foundry's dice do not have. The temporary hit points could not be rolled, and with Offensive Form on, neither could the damage of a melee weapon. Both now read your current CE.
+- **Falling onto an enemy** from a player's account: the player took their half, and then the button stopped with an error, because a player cannot write on somebody else's creature. The GM's client now gives the enemy its half and leaves it prone.
+
+**Emulator**
+- A player's client owns only its own creatures: a write of the module on somebody else's is refused, as in Foundry. What Midi-QOL sends to the GM runs on the GM's client, and the GM has their own targets.
+- An enemy can be an unlinked token, with a creature of its own.
+- A formula that Foundry's dice cannot read is an error. Before, only its dice were rolled, and that hid these two.
+
+**Checked, with nothing to fix**
+- The 1859 activities were used twice each and compared: GM and player, linked and unlinked enemy, linked and unlinked user, English and Spanish, and GM and player through two rounds of combat. Apart from what only the GM may do, the results were the same.
+
+**After updating**
+- The sheets update by themselves when the GM enters. If that setting is off, use «Update items on actors».
+- An Offensive Form that is already active keeps the old formula: end it and use it again.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-68-2.md`.
+
 ## 3.68.1 - Enhanced weapons and techniques with concentration
 
 The test emulator was compared with the code of dnd5e 6.1.2, Midi-QOL 14.7 and DAE 14.6. It was kinder than they are in three places, and it hid these faults.
