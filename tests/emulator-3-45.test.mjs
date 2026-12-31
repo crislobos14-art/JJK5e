@@ -139,7 +139,7 @@ test("Megaphone, Eye Drops, Destructive Release, Kirin, Centipede Festival and L
     const [k] = kit("Auspicious Beast Summon", undefined, { level: 8 }); await use(act(k, "Auspicious Beast #3: Kirin", "Bonus Action")); await calm(); res.kirin = changes(k, "Kirin: ignores exhaustion");
     const [c, pal] = kit("Centipede Shroud", ["Centipede Festival"], { level: 11 }); await api_spend(c); const ce = ceOf(c).value; w.foundryExtra.target(pal); await use(act(c, "Centipede Festival", "Devour")); await calm(); res.ce = ceOf(c).value - ce;
     const [l, foe] = kit("Antigravity System", ["Levitation System"], { level: 8 }); w.foundryExtra.target(foe); await use(act(l, "Levitation System", "Before")); await calm(); res.lev = names(foe); return res;`.replace("await api_spend(c)", 'await w.api.spendCE(c, 10, "x"); await calm()'));
-  assert.deepEqual(out, { cone: [true, 3], dust: true, cords: "whole", eyes: 0, saved: 1, spent: 1, lost: 0, blast: [3, 3, false], kirin: { "system.attributes.exhaustion": "0" }, ce: 1, lev: ["Levitation System: disadvantage on the next save"] });
+  assert.deepEqual(out, { cone: [true, 3], dust: true, cords: "whole", eyes: 0, saved: 1, spent: 1, lost: 0, blast: [3, 3, false], kirin: { "system.traits.ci.value": "exhaustion" }, ce: 1, lev: ["Levitation System: disadvantage on the next save"] });
 });
 
 test("Break the Strong compares the damage already rolled with the threshold", { skip }, () => {

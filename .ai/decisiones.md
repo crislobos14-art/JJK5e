@@ -1011,3 +1011,13 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `duration.remaining` viene en la unidad del efecto. Para segundos se usa `secondsLeft`; para saber si sigue activo, `stillRuns`. Un 0 no significa terminado.
 - Si el manual no pone fin, el efecto no lo tiene: no se inventan topes de 1 minuto o 1 hora.
 - El emulador imita la caducidad de Foundry 14, dnd5e 6 y DAE 14.6 (`turnEvent` en `tools/emulator/dnd5e-lite.mjs`). Sale de su código y de la documentación pública de Foundry; el núcleo de Foundry no se ha ejecutado.
+
+## 3.67.0 · Claves que leen de verdad dnd5e, DAE y Midi-QOL
+- Midi-QOL 14.7 lee `flags.midi-qol.(dis)advantage.(save|check).X`. Los nombres con `.ability.` no hacen nada y no avisan. `(dis)advantage.ability.all` y `fail.ability.save.X` sí valen. `tests/real-engines-3-67.test.mjs` tiene la lista de claves que Midi registra: una clave nueva que no esté ahí debe comprobarse antes en su código.
+- `flags.midi-qol.DR.all` se escribe en positivo: DAE lo lleva a `system.traits.dm.midi.all` con el signo cambiado.
+- Midi no termina `isDamaged` si no bajan los PG, ni `1Spell` si el objeto no es un hechizo. Lo hace `connectSpent` en `scripts/jjk5e-turns.mjs`.
+- Midi termina `1Hit` y `1Attack` después de tirar el daño y antes de `midi-qol.RollComplete`. Un efecto que el módulo lee en ese gancho no lleva esas duraciones: lo termina el módulo.
+- «Ignora el agotamiento» es inmunidad al estado (`system.traits.ci.value`). dnd5e 6 recalcula `system.attributes.exhaustion` después de los efectos.
+- Midi solo considera mágicos los hechizos y los objetos con la propiedad Mágico. La ventaja contra técnicas usa además `flags.jjk5e.saveEdges`.
+- «Once per turn» es `each-turn` en los bonos opcionales de Midi; `turn` solo vale en el turno propio.
+- El emulador aplica las claves y las duraciones especiales de Midi según su código fuente (14.7.3). No ejecuta Midi.

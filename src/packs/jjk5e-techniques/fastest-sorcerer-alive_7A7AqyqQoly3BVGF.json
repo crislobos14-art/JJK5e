@@ -27,7 +27,7 @@
    "level": 11,
    "automationNotes": "Automated: the passive effect turns on while Projection is active; each consecutive turn adds +20 ft more.",
    "automation": "automated",
-   "rev": "8d29a66142"
+   "rev": "a4315e4f29"
   }
  },
  "folder": "RqqBayaXFFZrEuE3",
@@ -38,7 +38,7 @@
    "img": "modules/jjk5e/icons/techniques/projection-sorcery.svg",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20

@@ -532,7 +532,7 @@
    "spellFrom": "feat",
    "automationNotes": "Restrictions are enforced: Sword Arms ✗ Spike Hands/Wings; Spike Hands ✗ Sword Arms/Wings; Arm Shields and Long Arms ✗ Wings. Size Change: enlarging ends reducing and vice versa.",
    "automation": "automated",
-   "rev": "23986413da",
+   "rev": "c20cdce929",
    "activityLevel": {
     "KX2SOjmPjmXhT8V9": 6,
     "a57xcFIjWLuq4Uoj": 6
@@ -720,13 +720,13 @@
    "description": "<p>One size category bigger/smaller for 1 minute (resize the token).</p>",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.check.str",
+     "key": "flags.midi-qol.advantage.check.str",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.str",
+     "key": "flags.midi-qol.advantage.save.str",
      "mode": 0,
      "value": "1",
      "priority": 20
@@ -759,13 +759,13 @@
    "description": "<p>One size category bigger/smaller for 1 minute (resize the token).</p>",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.check.dex",
+     "key": "flags.midi-qol.advantage.check.dex",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20

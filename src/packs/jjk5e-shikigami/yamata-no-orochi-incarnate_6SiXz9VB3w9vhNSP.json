@@ -252,7 +252,15 @@
     }
    ],
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "saveEdges": [
+      {
+       "mode": "advantage",
+       "technique": true,
+       "spells": true
+      }
+     ]
+    }
    },
    "_key": "!actors.items!6SiXz9VB3w9vhNSP.EzzovztmxisVAto6"
   },

@@ -95,7 +95,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "36f687d9d9",
+   "rev": "65f82b95df",
    "automation": "automated",
    "automationNotes": "Use the reaction that matches the spell or technique: advantage on your save, or disadvantage on the attack roll against you."
   }
@@ -109,7 +109,7 @@
    "img": "modules/jjk5e/icons/feature.svg",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.save.all",
+     "key": "flags.midi-qol.advantage.save.all",
      "mode": 5,
      "value": "1",
      "priority": null

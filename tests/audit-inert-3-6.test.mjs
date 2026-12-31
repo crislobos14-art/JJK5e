@@ -45,7 +45,7 @@ test("3.6 · los rasgos reparados tienen sus efectos y actividades", () => {
   for (const n of ["Interception", "Improved Interception"]) assert.ok(item(n).flags.jjk5e.interceptDie, n);
   for (const n of ["Tunnel Fighter", "Improved Tunnel Fighter"]) assert.ok(keys(n).includes("flags.jjk5e.tunnelStance"), n);
   assert.ok(keys("Defensive Duelist").includes("system.attributes.ac.bonus"));
-  assert.deepEqual(keys("All Things I can Handle").sort(), ["flags.midi-qol.advantage.ability.save.all", "flags.midi-qol.grants.disadvantage.attack.all"]);
+  assert.deepEqual(keys("All Things I can Handle").sort(), ["flags.midi-qol.advantage.save.all", "flags.midi-qol.grants.disadvantage.attack.all"]);
   const ico = item("Improved Cursed Energy Output");
   assert.ok(keys("Improved Cursed Energy Output").includes("flags.midi-qol.DR.all"));
   assert.equal(Object.values(ico.flags.jjk5e.ceCosts)[0], 1);

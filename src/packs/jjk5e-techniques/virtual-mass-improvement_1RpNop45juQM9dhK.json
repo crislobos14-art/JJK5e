@@ -27,7 +27,7 @@
    "level": 6,
    "automationNotes": "Up to 3 × CE mod mass; with 5+ mass: advantage on STR/CON checks and saves, +1 per further mass.",
    "automation": "automated",
-   "rev": "af2974e9ed"
+   "rev": "c60a311320"
   }
  },
  "folder": "21st6P4AJoi9hlmG",
@@ -44,25 +44,25 @@
    "description": "",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.save.str",
+     "key": "flags.midi-qol.advantage.save.str",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.con",
+     "key": "flags.midi-qol.advantage.save.con",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.check.str",
+     "key": "flags.midi-qol.advantage.check.str",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.check.con",
+     "key": "flags.midi-qol.advantage.check.con",
      "mode": 0,
      "value": "1",
      "priority": 20

@@ -15,5 +15,5 @@ test("Cursed Illusion: one target before 6th level, then up to the CE modifier (
 
 test("Materialization: disadvantage on INT, WIS and CHA checks and saves", () => {
   const keys = byId("h95j6GUOkYac5elZ").effects[0].changes.map((c) => c.key);
-  for (const k of ["check.int", "check.wis", "check.cha", "save.int", "save.wis", "save.cha"]) assert.ok(keys.includes(`flags.midi-qol.disadvantage.ability.${k}`), k);
+  for (const k of ["check.int", "check.wis", "check.cha", "save.int", "save.wis", "save.cha"]) assert.ok(keys.includes(`flags.midi-qol.disadvantage.${k}`), k);
 });

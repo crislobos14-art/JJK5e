@@ -382,6 +382,8 @@ export function installDnd5e(env) {
       cfg.rolls = [{ parts: [String(this.attackBonus)], data: this.getRollData(), options: { criticalSuccess: Number(this.attack?.critical?.threshold) || 20 } }];
       if (cfg.ammunition === undefined) cfg.ammunition = this.item.flags?.dnd5e?.last?.[this.id]?.ammunition;
       if (!preRoll("Attack", cfg, dialog, message)) return null;
+      cfg.hookNames = [...(config.hookNames ?? []), "attack", "d20Test"];
+      if (Hooks.call("dnd5e.preRollD20TestV2", cfg, dialog, message) === false) return null;
       const [first] = cfg.rolls, threshold = Number(first.options?.criticalSuccess) || 20;
       const roll = await d20(first.parts.join(" + "), { ...cfg, target: config.target, data: first.data, elvenAccuracy: first.options?.elvenAccuracy === true, minimum: first.options?.minimum, maximum: first.options?.maximum });
       Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result >= threshold); }, configurable: true });
@@ -886,6 +888,7 @@ export function installDnd5e(env) {
     return d;
   };
 
+  const D20_NAMES = { save: ["SavingThrow"], check: ["AbilityCheck"], skill: ["skill", "abilityCheck"], concentration: ["concentration", "SavingThrow"] };
   async function savingRoll(actor, kind, bonus, config, dialog, message, flavor) {
     const pre = { "save": "dnd5e.preRollSavingThrow", "check": "dnd5e.preRollAbilityCheck", "skill": "dnd5e.preRollSkill",
       "concentration": "dnd5e.preRollConcentration", "death": "dnd5e.preRollDeathSave" }[kind];
@@ -895,6 +898,13 @@ export function installDnd5e(env) {
     if (Hooks.call(pre, cfg, dialog, message) === false) return null;
     // dnd5e calls each name twice, plain and with V2.
     if (Hooks.call(`${pre}V2`, cfg, dialog, message) === false) return null;
+    // Then the names that every d20 roll shares (actor.mjs: hookNames), with the ability of a skill filled in.
+    if (D20_NAMES[kind]) {
+      cfg.hookNames = [...(config?.hookNames ?? []), ...D20_NAMES[kind], "d20Test"];
+      if (kind === "skill") cfg.ability ??= actor.system.skills?.[cfg.skill]?.ability;
+      if (kind === "concentration") cfg.ability ??= "con";
+      if (Hooks.call("dnd5e.preRollD20TestV2", cfg, dialog, message) === false) return null;
+    }
     const { parts, options = {} } = cfg.rolls[0];
     const roll = await d20(parts.join(" + "), { ...cfg, data: actor.getRollData(), flavor, minimum: options.minimum, maximum: options.maximum });
     await toChat(roll, actor, flavor, message?.create);

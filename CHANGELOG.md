@@ -1,4 +1,29 @@
 # Changelog
+## 3.67.0 - What Midi-QOL and dnd5e really read
+
+An audit of the module against the source code of dnd5e, DAE and Midi-QOL. The emulator accepted several things that the real modules ignore, so the tests passed and the table did not get the effect.
+
+**Fixed: advantages and disadvantages that did nothing with Midi-QOL**
+- Midi-QOL changed the names of advantage and disadvantage on saves and checks, and it ignores the old ones without a warning. 50 changes in 24 techniques, feats and features used them: Flowing Red Scale, Golden Week, Prayer, Crescendo, Cursed Illusion, Materialization, Size Change, Living Fog, Virtual Mass, Major Precognition, Corpse Tactics and more. They work now, and so do Body Improvements and the effects that the module writes itself.
+- Copies that are already on a sheet or in play are written with the new names when they are created or updated.
+
+**Fixed: effects that lasted longer or shorter than one use**
+- **Swift Dodge** ignored every attack until the round ended. Midi-QOL does not end «the next damage» when the damage is 0. It now ends with that attack, and so does any shield or reduction that stops all the damage.
+- **Cursed Soaked Kukri:** Midi-QOL removed the poison before the module could ask for the save, so the coated blade never poisoned anyone.
+- **Unblockable Blows:** taking damage before your next melee hit lost the CE you had paid.
+- **Hair Spray** and **Maximize Output** were not used up by a technique that is a feature of the sheet.
+- **The Fever** (+10 to a save or check), **Subtle Constructs** and the reflexes of Body Improvements also end with a check or a skill, not only with a save or an attack.
+- **Improved Cursed Energy Output, Savage Attacker and Unerring Blows:** «once per turn» also covers an attack on the turn of another creature. The extra damage of Improved Cursed Energy Output is offered only with attacks.
+
+**Fixed: rules that had no effect**
+- **Kirin** and the **Auspicious Beasts' Realm:** «you ignore exhaustion» changed a field that dnd5e 6 writes again. You keep your levels and they do nothing. Kirin's ends with its temporary hit points.
+- **Curse Resistance:** Midi-QOL counts only spells and magic items as magic. It now covers techniques that are features too. Rainbow Dragon and Yamata no Orochi have it on their sheets.
+- Four repeated saves used a retired option of Midi-QOL that wrote a warning every turn.
+
+**After updating**
+- The sheets update by themselves when the GM enters. If that setting is off, use «Update items on actors» in the module settings.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-67.md`.
+
 ## 3.66.0 - Turns, rounds and minutes as the manual says
 
 In D&D a round is 6 seconds and one minute is 10 rounds. The minutes were right. What ended with a turn was not: it lasted one or two rounds too many.

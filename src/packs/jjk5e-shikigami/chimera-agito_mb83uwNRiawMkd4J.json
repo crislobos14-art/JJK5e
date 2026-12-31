@@ -1589,14 +1589,7 @@
      "disabled": false,
      "statuses": [],
      "description": "",
-     "changes": [
-      {
-       "key": "flags.midi-qol.noReactions",
-       "mode": 0,
-       "value": "1",
-       "priority": 20
-      }
-     ],
+     "changes": [],
      "duration": {
       "rounds": 1
      },

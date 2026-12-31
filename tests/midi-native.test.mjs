@@ -72,7 +72,7 @@ test("only applied, active effects count", () => {
 
 test("every Midi flag key in the compendium is handled natively or listed as Midi-only", () => {
   // Since 2.33.1 every Midi flag in the compendium has a native counterpart.
-  const handled = /^(superSaver\.\w+|magicResistance\.all|max\.damage\.all|ignoreCover|grants\.disadvantage\.save\.all)$|^(advantage|disadvantage)\.(all|attack\.(all|mwak|rwak|msak|rsak)|ability\.(save|check)\.(all|str|dex|con|int|wis|cha)|skill\.\w+|deathSave)$|^grants\.(advantage|disadvantage)\.attack\.\w+$|^fail\.(attack\.\w+|ability\.save\.\w+|deathSave)$|^(grants\.)?critical\.all$|^DR\.all$|^noDisadvantage\.all$/; // noDisadvantage: Freedom, jjk5e-fate.mjs
+  const handled = /^(superSaver\.\w+|magicResistance\.all|max\.damage\.all|ignoreCover|grants\.disadvantage\.save\.all)$|^(advantage|disadvantage)\.(all|attack\.(all|mwak|rwak|msak|rsak)|(ability\.)?(save|check)\.(all|str|dex|con|int|wis|cha)|skill\.\w+|deathSave)$|^grants\.(advantage|disadvantage)\.attack\.\w+$|^fail\.(attack\.\w+|ability\.save\.\w+|deathSave)$|^(grants\.)?critical\.all$|^DR\.all$|^noDisadvantage\.all$/; // noDisadvantage: Freedom, jjk5e-fate.mjs
   const keys = new Set();
   for (const f of ["techniques", "feats", "features", "items", "classes"]) {
     let docs = [];
@@ -81,7 +81,7 @@ test("every Midi flag key in the compendium is handled natively or listed as Mid
       if (c.key.startsWith("flags.midi-qol.") && !c.key.includes("OverTime")) keys.add(c.key.slice(15));
   }
   // 3.6: tiradas opcionales de Midi-QOL (repetir o sumar una vez por turno). Solo existen con Midi-QOL, que es un módulo requerido.
-  const midiOnly = /^optional\.\w+\.(attack\.(fail\.)?all|damage\.(all|mwak)|count|label)$/;
+  const midiOnly = /^optional\.\w+\.(attack\.(fail\.)?all|damage\.(all|mwak|rwak|msak|rsak)|count|label)$/;
   // 3.30: Sharpshooter and Gunner lift penalties that only Midi-QOL applies (cover, long range, a hostile creature within 5 ft).
   const midiPenalty = /^(sharpShooter|ignoreNearbyFoes)$/;
   for (const k of keys) assert.ok(handled.test(k) || midiOnly.test(k) || midiPenalty.test(k), `unhandled ${k}`);

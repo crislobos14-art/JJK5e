@@ -83,7 +83,7 @@ test("3.5 · reflejos (Midi-QOL), Adamantine Skin, Major Precognition y sentidos
   const react = acts.find(a => a.activation.type === "reaction"), save = acts.find(a => a.activation.type === "special");
   const byId = Object.fromEntries(major.effects.map(e => [e._id, e]));
   assert.equal(byId[react.effects[0]._id].changes[0].key, "flags.midi-qol.grants.disadvantage.attack.all");
-  assert.equal(byId[save.effects[0]._id].changes[0].key, "flags.midi-qol.advantage.ability.save.all");
+  assert.equal(byId[save.effects[0]._id].changes[0].key, "flags.midi-qol.advantage.save.all");
   assert.equal(save.uses.max, "1");
   assert.equal(save.uses.recovery[0].period, "turnStart");
   assert.deepEqual(changes("Minor Enhanced Senses"), [["system.attributes.senses.ranges.blindsight", 2, "10"]]);

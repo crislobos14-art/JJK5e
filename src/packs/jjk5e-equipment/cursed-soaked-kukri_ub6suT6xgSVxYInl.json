@@ -182,7 +182,7 @@
    "ceCosts": {
     "As7lZm9lkMf5mjZy": 2
    },
-   "rev": "f0779e9892",
+   "rev": "0ffbfd0165",
    "automation": "automated",
    "automationNotes": "Coat the blade first. The next hit ends the coating and a card offers the save.",
    "coated": {
@@ -232,11 +232,6 @@
     "jjk5e": {
      "technique": null,
      "coats": true
-    },
-    "dae": {
-     "specialDuration": [
-      "1Hit"
-     ]
     }
    },
    "_key": "!items.effects!ub6suT6xgSVxYInl.MENYSDJEccpyRETD"

@@ -119,7 +119,7 @@
     }
    },
    "automation": "automated",
-   "rev": "36d0d2aea8"
+   "rev": "a73f404e9c"
   }
  },
  "folder": "WIi7n6E644owqihn",
@@ -135,13 +135,13 @@
    "description": "<p>Advantage on Dexterity saving throws and Strength checks for 1 minute (speed and AC come from the technique's own buff). Extra limited action each turn: GM.</p>",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.check.str",
+     "key": "flags.midi-qol.advantage.check.str",
      "mode": 0,
      "value": "1",
      "priority": 20

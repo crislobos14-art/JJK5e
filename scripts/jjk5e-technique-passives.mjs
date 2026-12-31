@@ -337,7 +337,8 @@ export function parseOverTime(value) {
     damageRoll: out.damageRoll && !/JJK/.test(out.damageRoll) ? out.damageRoll : null,
     damageType: out.damageType ?? null,
     saveDamage: ["halfdamage", "fulldamage"].includes(out.saveDamage) ? out.saveDamage : "nodamage",
-    saveRemove: out.saveRemove !== "false",
+    // «saveCount=0+»: a success does not end it. Copies made before 3.67 say saveRemove=false.
+    saveRemove: out.saveRemove !== "false" && !/^0\+/.test(out.saveCount ?? ""),
     removeAfter: out.removeCondition === "true"
   };
 }

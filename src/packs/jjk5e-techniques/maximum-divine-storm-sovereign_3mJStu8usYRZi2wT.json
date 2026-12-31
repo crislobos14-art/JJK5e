@@ -168,7 +168,7 @@
    "spellFrom": "feat",
    "automationNotes": "Use Lightning's attack after paying the 2 CE here.",
    "automation": "automated",
-   "rev": "d497650725",
+   "rev": "057398fa13",
    "blockedBy": {
     "names": [
      "Sunny Day"
@@ -222,7 +222,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveRemove=false, label=Storm (prone on fail)",
+     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveCount=0+, label=Storm (prone on fail)",
      "priority": 20
     },
     {

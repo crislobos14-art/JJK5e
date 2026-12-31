@@ -366,7 +366,7 @@
    "spellFrom": "feat",
    "automationNotes": "It asks for one core option, and for two more with Triple Threat; the sheet keeps only those. One core form at a time (1 minute). Unblockable Blows waits for your next melee hit: resistances do not count, or the target counts as vulnerable. Defensive Form reads your cursed energy pool.",
    "automation": "automated",
-   "rev": "cb85235f60",
+   "rev": "ccb032a0fe",
    "picks": {
     "activity": "PickbWsg0w91O42m",
     "count": [
@@ -427,11 +427,6 @@
     "jjk5e": {
      "technique": "Triple Core",
      "unblockable": 1
-    },
-    "dae": {
-     "specialDuration": [
-      "isDamaged"
-     ]
     }
    },
    "_key": "!items.effects!bWsg0w91O42mU8As.KZlakpUXwZ2WnbKK"

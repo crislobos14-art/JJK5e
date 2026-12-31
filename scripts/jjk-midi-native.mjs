@@ -80,8 +80,9 @@ export function d20Plan(kind, { ability = null, detail = null, actionType = null
   const both = (prefix) => {
     const keys = [`${prefix}.all`];
     if (kind === "attack") keys.push(`${prefix}.attack.all`, actionType && `${prefix}.attack.${actionType}`);
-    if (kind === "save") keys.push(`${prefix}.ability.save.all`, ability && `${prefix}.ability.save.${ability}`);
-    if (["check", "skill", "tool"].includes(kind)) keys.push(`${prefix}.ability.check.all`, ability && `${prefix}.ability.check.${ability}`);
+    // Midi-QOL calls them (dis)advantage.save.X and .check.X; the names with .ability. are the ones older copies still carry.
+    const rolled = kind === "save" ? "save" : ["check", "skill", "tool"].includes(kind) ? "check" : null;
+    if (rolled) keys.push(`${prefix}.ability.all`, ...[prefix, `${prefix}.ability`].flatMap((p) => [`${p}.${rolled}.all`, ability && `${p}.${rolled}.${ability}`]));
     if (kind === "skill") keys.push(`${prefix}.skill.all`, detail && `${prefix}.skill.${detail}`);
     if (kind === "tool") keys.push(`${prefix}.tool.all`, detail && `${prefix}.tool.${detail}`);
     if (kind === "death") keys.push(`${prefix}.deathSave`);

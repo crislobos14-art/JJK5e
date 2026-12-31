@@ -80,7 +80,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "2e2b6e7bbf"
+   "rev": "ca72d8535b"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -104,7 +104,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20

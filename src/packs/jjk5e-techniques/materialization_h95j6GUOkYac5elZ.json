@@ -102,7 +102,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "8035149584"
+   "rev": "21161e8924"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -120,37 +120,37 @@
    "description": "",
    "changes": [
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.int",
+     "key": "flags.midi-qol.disadvantage.check.int",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.wis",
+     "key": "flags.midi-qol.disadvantage.check.wis",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.cha",
+     "key": "flags.midi-qol.disadvantage.check.cha",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.int",
+     "key": "flags.midi-qol.disadvantage.save.int",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.wis",
+     "key": "flags.midi-qol.disadvantage.save.wis",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.cha",
+     "key": "flags.midi-qol.disadvantage.save.cha",
      "mode": 0,
      "value": "1",
      "priority": 20

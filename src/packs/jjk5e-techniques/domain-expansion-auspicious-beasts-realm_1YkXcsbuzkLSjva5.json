@@ -172,7 +172,7 @@
    "domainActivity": "eG4EszGJmKw5HLa2",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "00114c97ec",
+   "rev": "06ede9a5d1",
    "automationNotes": "While you are inside, your speed is doubled, you have +5 AC and you ignore exhaustion, as with Reiki and Kirin. The Kaichi horn needs no summon and always hits. At initiative 20 the card gives the temporary hit points of Kirin. Ryu has no stat block in the manual: the GM plays it.",
    "domainSign": true,
    "domainPulse": {
@@ -240,9 +240,9 @@
      "priority": 20
     },
     {
-     "key": "system.attributes.exhaustion",
-     "mode": 5,
-     "value": "0",
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "exhaustion",
      "priority": 20
     }
    ],

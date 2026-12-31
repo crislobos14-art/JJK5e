@@ -169,7 +169,7 @@
    "spellFrom": "feat",
    "automationNotes": "While the solo lasts, a creature that fails a save against your technique has disadvantage on its next attack or ability check. A hostile creature that ends its turn within 15 ft takes the thunder damage.",
    "automation": "automated",
-   "rev": "5988080d1f",
+   "rev": "f90601592a",
    "failAlso": {
     "technique": "Rockstar",
     "effect": "pRvS9M5vCEumLwDR",
@@ -248,7 +248,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.all",
+     "key": "flags.midi-qol.disadvantage.check.all",
      "mode": 0,
      "value": "1",
      "priority": 20

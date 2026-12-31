@@ -127,7 +127,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "5e76f84bdf",
+   "rev": "c9f8a0301b",
    "automationNotes": "For 2 minutes you are immune to charmed and frightened, resist psychic damage and have advantage on mental saves. The module then lists the creatures within 30 ft: choose those that see you. It cannot be active with Madness Inducement. \"Share\" adds somebody later.",
    "facelessActivities": {
     "wisdom": "3O1JYTxWlbNuFZgX",
@@ -168,19 +168,19 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.int",
+     "key": "flags.midi-qol.advantage.save.int",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.wis",
+     "key": "flags.midi-qol.advantage.save.wis",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.cha",
+     "key": "flags.midi-qol.advantage.save.cha",
      "mode": 0,
      "value": "1",
      "priority": 20

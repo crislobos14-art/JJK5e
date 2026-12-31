@@ -137,7 +137,7 @@
    "forTechniques": [
     "Contractual Recreation"
    ],
-   "rev": "3a2a8301ed",
+   "rev": "7a4d067d18",
    "automationNotes": "Announce the purchase before the first receipt: each one costs that many CE less (minimum 1) this turn. The advantage applies to every attack and check while active: turn it off when you do not use those creations.",
    "automation": "partial",
    "chooseEffects": {
@@ -301,7 +301,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.check.all",
+     "key": "flags.midi-qol.advantage.check.all",
      "mode": 0,
      "value": "1",
      "priority": 20

@@ -70,7 +70,7 @@
    "prereq": {
     "ceScore": 18
    },
-   "rev": "93bbc73fbb",
+   "rev": "31bd1bf8d3",
    "automation": "automated",
    "automationNotes": "Midi-QOL offers +CE modifier damage once per turn. The reaction (1 CE) is offered after a hit and reduces that damage by 3 × CE modifier. Every feature that accepts extra CE takes 1 more, 2 from level 6 and 3 from level 11.",
    "damageReaction": {
@@ -90,7 +90,25 @@
    "img": "modules/jjk5e/icons/feat.svg",
    "changes": [
     {
-     "key": "flags.midi-qol.optional.ico.damage.all",
+     "key": "flags.midi-qol.optional.ico.damage.mwak",
+     "mode": 5,
+     "value": "+@jjk.cemod",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.ico.damage.rwak",
+     "mode": 5,
+     "value": "+@jjk.cemod",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.ico.damage.msak",
+     "mode": 5,
+     "value": "+@jjk.cemod",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.ico.damage.rsak",
      "mode": 5,
      "value": "+@jjk.cemod",
      "priority": null
@@ -98,7 +116,7 @@
     {
      "key": "flags.midi-qol.optional.ico.count",
      "mode": 5,
-     "value": "turn",
+     "value": "each-turn",
      "priority": null
     },
     {

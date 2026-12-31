@@ -153,7 +153,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "c1b1549b87",
+   "rev": "24d8afe438",
    "blockedBy": {
     "names": [
      "Sunny Day"
@@ -186,7 +186,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveRemove=false, label=Storm (prone on fail)",
+     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveCount=0+, label=Storm (prone on fail)",
      "priority": 20
     },
     {
