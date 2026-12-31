@@ -820,6 +820,10 @@
         "Name": "Domain zone and barrier",
         "Hint": "Draw the domain on the map, track barrier HP/AC, clashes and sure hit only inside."
       },
+      "domainSpace": {
+        "Name": "A domain is a separate space",
+        "Hint": "While a domain with a barrier is open, the walls and doors of the map inside it neither block nor hide anything. They come back when it closes. Walls that cross the barrier stay."
+      },
       "tmfxAuras": {
         "Name": "Token Magic FX auras",
         "Hint": "With Token Magic FX: a red glow on tokens in the Zone (after a Black Flash) and a purple glow while their domain is open."
@@ -3559,7 +3563,14 @@
     },
     "Conjured": {
       "Rounds": "{name} fades: 1 minute has passed ({rounds} rounds).",
-      "Clock": "{name} fades: the world clock moved {seconds} seconds."
+      "Clock": "{name} fades: the world clock moved {seconds} seconds.",
+      "Ended": "{name} fades: its time is up.",
+      "Shape": "Weapon",
+      "Form": "Form it",
+      "Reshape": "Change it",
+      "PickOne": "Choose a weapon.",
+      "NotNow": "You need the {name} in your hands.",
+      "Shield": "+2 AC"
     },
     "Pick": {
       "Title": "Choose {n}",
@@ -5188,6 +5199,26 @@
       "Union": "Mutual Union (+{n} AC)",
       "LoveFalls": "{name} falls. You cannot summon it until you complete {n} long rest(s).",
       "FateCut": "Severed fate: no cursed technique revives them"
+    },
+    "Semi": {
+      "Title": "Semi-cursed tools",
+      "Weapon": "Weapon",
+      "Grade": "Semi Grade {n}",
+      "Next": "{ce} of {needCE} CE, or {days} of {needDays} days in combat, for {grade}.",
+      "Top": "It cannot go any higher.",
+      "Hungry": "{grade}, but it has gone too long without cursed energy: it works as {now}.",
+      "Nothing": "a common weapon",
+      "Reached": "{name} is now a {grade} Cursed Tool.",
+      "None": "{name} has no conventional weapon.",
+      "ImbueTitle": "Cursed Imbuement",
+      "pour": "CE to imbue",
+      "GMTitle": "GM: adjust the count (a negative number takes away)",
+      "addCE": "CE",
+      "addDays": "Days in combat",
+      "Save": "Save",
+      "Pays": "You pay {n} CE for {name}.",
+      "ImbueHint": "Each CE is one use of Cursed Imbuement on the weapon.",
+      "Hint": "Cursed Strike and Cursed Imbuement count the CE. Attacking in combat under Cursed Enhancement counts the day."
     }
   }
 }

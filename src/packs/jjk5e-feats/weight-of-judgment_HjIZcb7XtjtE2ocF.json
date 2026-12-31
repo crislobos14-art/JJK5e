@@ -108,9 +108,9 @@
    "forTechniques": [
     "Deadly Sentencing"
    ],
-   "automationNotes": "Extra damage = one more weapon damage die (d6 shown: use your gavel's).",
+   "automationNotes": "Extra damage = one more damage die of the gavel in your hand, enlarged or not.",
    "automation": "automated",
-   "rev": "e62aba8d02"
+   "rev": "97371e4921"
   }
  },
  "folder": "cq0B0G5hxGuaBi5H",

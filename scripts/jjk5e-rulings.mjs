@@ -12,6 +12,7 @@ import { extendedDuration, creativityState, transmutationOptions, CREATIVITY_OPT
 import { ownDomainSource } from "./jjk5e-domain-desk.mjs";
 import { originActor, facelessActivity } from "./jjk5e-corruption.mjs";
 import { getDomain } from "./jjk5e-domain-field.mjs";
+import { nextDie } from "./jjk5e-minions.mjs";
 import { hasManifestedSpirit } from "./jjk5e-spirits.mjs";
 
 let actionTurn, activityNameEs, actorToken, chat, clawCount237, clawLimit237, combatInteractionActivity, configureCreativity, creativityPlanFor, domainOpen, esc, extraOutputSteps, findPool, fxChanges, hasKind, inspiration, isActiveGM, isQuickRecovery, jjkRollData, kindEffect, managedCE, midiActive, midiCEGuard, optOn, originScaling, ownTurn, pachinkoAllowed, partialClaw237, placesEngine, poolMax, poolValue, reactionTurnKey, reportError, safeDelete, setKindEffect, spendCE, t, tokenWithinFeet, ui, updateOutputActivity, viaTech;
@@ -266,6 +267,13 @@ const PUNCH_V6=new Set(["uenzuFk571nNCSdD","dQsFfS6W23fbzcW6","ypqx5PwpYrPd3e2Z"
 const GAVEL_V6={opYdHRz0jtOq1m0z:"1d6",ucdauH38da5JjYYJ:"2d8",WIxxgdPXb65MOYzR:"1d12"};
 const SIX_PENDING=new WeakSet();
 const GAVEL_SWINGS_V6=new WeakMap();
+// 3.68: the gavel is a weapon of the inventory, and with Tool Versatility any melee weapon. Its dice go up one tier: d8<d10<d12<2d8.
+const isGavelV6=item=>item?.flags?.jjk5e?.conjuredAs==="Judge’s Gavel" && !!item.system?.damage?.base?.denomination;
+const heldGavelV6=actor=>[...(actor?.items??[])].find(isGavelV6);
+function gavelDiceV6(item,enlarged) {
+  const base=item.system.damage.base, own=[...(item.system.activities?.values?.()??[])].map(a=>GAVEL_V6[a.id]).find(Boolean), up=nextDie(base);
+  return enlarged ? own ?? `${up.number}d${up.denomination}` : `${base.number||1}d${base.denomination}`;
+}
 export function bloodLimitV6(actor) {
   const l=characterLevel(actor);
   return 3+2*Number(l>=6)+2*Number(l>=11);
@@ -405,7 +413,8 @@ export function prepareSixV6(act,usage) {
       return false;
     }
     const faster=f.technique==="Explosive Flesh" && ["lEBikCWWNICLhYT8","NU0xajTEMJzTa0in","c0cqZN6p0L2MLGKd"].includes(act.id) && hasFeatureNamed(actor,"Faster Throws");
-    const mode=faster?"throw":act.id==="YcdY6qSwX3tuOvYg"?"slam":bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
+    const hand=act.id==="YcdY6qSwX3tuOvYg" ? heldGavelV6(actor) : null;
+    const mode=faster?"throw":act.id==="YcdY6qSwX3tuOvYg"?(hand?null:"slam"):bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
       PUNCH_V6.has(act.id)?"punch":act.id==="QAL2FXDt3LBc2P1d"?"metal":
       act.id===PACHINKO_BET && actor.getFlag?.(MODULE_ID,"pachinkoOnARoll")?"luck":null;
     if (mode && !choice && original?.use && actor.isOwner) {
@@ -416,6 +425,11 @@ export function prepareSixV6(act,usage) {
     if (faster && choice) {
       if (!["action","bonus"].includes(choice.timing) || original===act || !act.updateSource) return false;
       Object.assign(changes,{"activation.override":true,"activation.type":choice.timing,"activation.condition":""});
+    }
+    if (hand) {
+      const dice=gavelDiceV6(hand,true), [count,faces]=dice.split("d").map(Number);
+      changes["damage.parts"]=(act.damage?.parts??[]).map(p=>({...(p.toObject?.()??p),number:2*count,denomination:faces}));
+      GAVEL_SWINGS_V6.set(act,dice);
     }
     if (mode==="slam" && choice) {
       if (!Object.hasOwn(GAVEL_V6,choice.gavel)) return false;
@@ -575,11 +589,14 @@ export function damageSixV6(config,actor) {
   const act=config?.subject,roll=config?.rolls?.[0];
   if (!actor || !act?.item || !roll?.parts?.length || roll.options?.jjkSix) return;
   const active=name=>activeEffectNamed(actor,name);
-  const gavel=GAVEL_V6[act.id];
+  const gavel=GAVEL_V6[act.id] ?? (act.type==="attack" && isGavelV6(act.item) ? gavelDiceV6(act.item,true) : null);
+  // Weight of Judgment: «deal double the weapon's damage die», one die more of the gavel in hand.
+  const weigh=act.id==="9hyTC5wKxPZS7EVt" && heldGavelV6(actor);
+  if (weigh) roll.parts[0]=String(roll.parts[0]).replace(/\b\d*d\d+\b/i,gavelDiceV6(weigh,active("Enlarged Gavel")));
   const slam=act.id==="YcdY6qSwX3tuOvYg";
   if ((gavel||slam) && active("Enlarged Gavel")) {
     const last=lastAttackV6.get(actor);
-    const dice=gavel||GAVEL_V6[GAVEL_SWINGS_V6.get(act)]||(!act.damage?.parts?.length && GAVEL_V6[last?.act?.id]);
+    const swing=GAVEL_SWINGS_V6.get(act), dice=gavel||GAVEL_V6[swing]||swing||(!act.damage?.parts?.length && GAVEL_V6[last?.act?.id]);
     if (dice) roll.parts[0]=String(roll.parts[0]).replace(/\b\d*d\d+\b/i,slam?dice.replace(/^\d+/,n=>String(Number(n)*2)):dice);
   }
   if (act.type!=="attack" || act.attack?.type?.value==="ranged") return;

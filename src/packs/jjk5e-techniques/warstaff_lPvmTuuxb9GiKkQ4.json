@@ -50,7 +50,12 @@
      },
      "override": true
     },
-    "effects": []
+    "effects": [
+     {
+      "_id": "GWarstaffInHand1",
+      "onSave": false
+     }
+    ]
    },
    "nn5GJvMMdLGh7KZu": {
     "_id": "nn5GJvMMdLGh7KZu",
@@ -524,9 +529,45 @@
    "technique": "G Warstaff",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 2 s / 3 s needs a targeted creature with that many seconds from you. 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
+   "automationNotes": "Summon it (2 CE) and it appears in your inventory as an equipped weapon: reach, two-handed, with the better of your CE modifier and Strength. Delete it to dismiss it. Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 2 s / 3 s needs a targeted creature with that many seconds from you. 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
    "automation": "automated",
-   "rev": "1ad6c5a3bb"
+   "rev": "41e61757b0",
+   "conjures": {
+    "effect": "GWarstaffInHand1",
+    "strike": "ZZWjjnXYDzLGYzpe",
+    "ability": [
+     "str"
+    ],
+    "magical": true,
+    "grade": "4th Grade",
+    "weapon": {
+     "name": "G Warstaff",
+     "system": {
+      "type": {
+       "value": "simpleM",
+       "baseItem": ""
+      },
+      "range": {
+       "value": 10,
+       "long": null,
+       "units": "ft",
+       "reach": 10
+      },
+      "properties": [
+       "rch",
+       "two"
+      ]
+     }
+    }
+   },
+   "needsEffect": {
+    "names": [
+     "G Warstaff"
+    ],
+    "activities": [
+     "ZZWjjnXYDzLGYzpe"
+    ]
+   }
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",
@@ -633,6 +674,24 @@
     }
    },
    "_key": "!items.effects!lPvmTuuxb9GiKkQ4.Hy27krSiE7Z2tNaW"
+  },
+  {
+   "_id": "GWarstaffInHand1",
+   "name": "G Warstaff",
+   "img": "modules/jjk5e/icons/techniques/g-warstaff.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "G Warstaff"
+    }
+   },
+   "_key": "!items.effects!lPvmTuuxb9GiKkQ4.GWarstaffInHand1"
   }
  ]
 }

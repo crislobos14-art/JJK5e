@@ -1096,7 +1096,7 @@ export async function resolveOpeningV6(actor) {
       const result = results.find((r) => r.id === a.uuid);
       state.clash = {
         id: clashId, with: result.opponents, role: result.role, rounds: result.rounds,
-        resolved: false, thirdChecked: false, multi: true
+        resolved: false, thirdChecked: false, multi: true, clock: Number(game.time?.worldTime) || 0
       };
       await setDomain(a, state);
     }
@@ -1124,7 +1124,7 @@ export async function resolveOpeningV6(actor) {
   const rounds = antiClash && diff !== 0 ? 0 : clashRounds(Math.abs(diff));
   const [win, lose] = diff >= 0 ? [actor, rival] : [rival, actor];
   const equal = diff === 0;
-  const tag = (role, w) => ({ with: w.uuid, role, rounds: equal ? null : rounds, resolved: false, thirdChecked: false });
+  const tag = (role, w) => ({ with: w.uuid, role, rounds: equal ? null : rounds, resolved: false, thirdChecked: false, clock: Number(game.time?.worldTime) || 0 });
   mine.clash = tag(equal ? "equal" : (win === actor ? "winner" : "loser"), rival);
   rs.clash = tag(equal ? "equal" : (win === rival ? "winner" : "loser"), actor);
   await setDomain(actor, mine);
@@ -1139,6 +1139,34 @@ export async function resolveOpeningV6(actor) {
   await syncClashZones(scene).catch((err) => reportError("clash zone", err));
   animateDomainClash(scene, [actor, rival]);
   if (!equal && rounds === 0) await closeDomainOf(lose, t("Domain.ClashLost", { name: esc(lose.name) }));
+}
+
+/** «The loser's domain area will shrink by 15 ft per round passed», and with its last round it breaks. `same`: nobody moved the clash in between. */
+async function loseGround(a, s, elapsed, same) {
+  s.clash.rounds = Math.max(0, (s.clash.rounds ?? 0) - elapsed);
+  s.clash.clock = Number(game.time?.worldTime) || 0;
+  s.radius = Math.max(15, s.radius - 15 * elapsed);
+  await setDomain(a, s);
+  if (s.zone) await GM_EXTRA.domainZoneResize({ sceneId: s.sceneId, zone: s.zone, x: s.x, y: s.y, radius: s.radius,
+    actorUuid: a.uuid, openingId: s.openingId }).catch((err) => reportError("domain zone resize", err));
+  const fresh=getDomain(a);
+  if (!isActiveGM() || !fresh?.open || fresh.openingId!==s.openingId || fresh.clash?.resolved || fresh.clash?.role!=="loser" || !same(fresh.clash)) return;
+  if (fresh.clash.rounds <= 0) await closeDomainOf(a, t("Domain.ClashLost", { name: esc(a.name) }));
+  else await chat(a, `<p><i class="fas fa-compress"></i> ${t("Domain.ClashShrink", { name: esc(a.name), r: s.radius, rounds: s.clash.rounds })}</p>`)
+    .catch((err) => reportError("domain shrink chat", err));
+}
+/** GM: outside a combat nobody turns the rounds, so the clock of the world does: 6 seconds are one. */
+export async function tickClashesByClock(scenes = game.scenes ?? []) {
+  if (!isActiveGM()) return;
+  const now = Number(game.time?.worldTime) || 0, fighting = (a) => [...(game.combats ?? [])].some((c) => c.started && [...(c.combatants ?? [])].some((x) => x.actor?.uuid === a.uuid));
+  for (const scene of scenes) for (const a of sceneCasters278(scene)) {
+    const s = getDomain(a);
+    if (!s?.open || s.sceneId !== scene.id || s.clash?.role !== "loser" || s.clash.resolved || fighting(a)) continue;
+    const clock = Number(s.clash.clock), elapsed = Number.isFinite(clock) ? Math.floor((now - clock) / 6) : 0;
+    // A clock that went back, or a clash of before 3.68, starts counting from here.
+    if (elapsed < 0 || !Number.isFinite(clock)) { s.clash.clock = now; await setDomain(a, s); }
+    else if (elapsed) await loseGround(a, s, elapsed, (x) => x.clock === now);
+  }
 }
 
 /** GM: each new round, losing domains shrink 15 ft and lose a round; at 0 they break.
@@ -1170,17 +1198,7 @@ export async function tickClashes(combat = game.combat) {
       if (sameCombat && round <= last.round) continue;
       s.clash.lastTick = { combatId: key, round };
       const elapsed = sameCombat && Number.isInteger(last.round) ? round - last.round : 1;
-      s.clash.rounds = Math.max(0, (s.clash.rounds ?? 0) - elapsed);
-      s.radius = Math.max(15, s.radius - 15 * elapsed);
-      await setDomain(a, s);
-      if (s.zone) await GM_EXTRA.domainZoneResize({ sceneId: s.sceneId, zone: s.zone, x: s.x, y: s.y, radius: s.radius,
-        actorUuid: a.uuid, openingId: s.openingId }).catch((err) => reportError("domain zone resize", err));
-      const fresh=getDomain(a);
-      if (!isActiveGM() || !fresh?.open || fresh.openingId!==s.openingId || fresh.clash?.resolved ||
-          fresh.clash?.role!=="loser" || fresh.clash.lastTick?.combatId!==key || fresh.clash.lastTick.round!==round) continue;
-      if (fresh.clash.rounds <= 0) await closeDomainOf(a, t("Domain.ClashLost", { name: esc(a.name) }));
-      else await chat(a, `<p><i class="fas fa-compress"></i> ${t("Domain.ClashShrink", { name: esc(a.name), r: s.radius, rounds: s.clash.rounds })}</p>`)
-        .catch((err) => reportError("domain shrink chat", err));
+      await loseGround(a, s, elapsed, (now) => now.lastTick?.combatId === key && now.lastTick.round === round);
     }
   });
   CLASH_TICK_QUEUES.set(key, next);

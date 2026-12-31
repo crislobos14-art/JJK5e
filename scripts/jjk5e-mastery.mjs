@@ -140,7 +140,7 @@ export function connectMastery(d) {
     return refuse("Mastery.Broken", { item: activity.item.name, name: actor?.name ?? "" });
   }, { priority: -98, label: "shattered weapon" });
   onHook("dnd5e.preUseActivity", (activity, usage) => {
-    const actor = actorOf(activity), weapons = activity?.id === IMBUE && actor?.isOwner && !usage?.jjkImbue ? [...actor.items].filter((i) => i.type === "weapon" && !flags(i).technique && !flags(i).shattered) : null;
+    const actor = actorOf(activity), weapons = activity?.id === IMBUE && actor?.isOwner && !usage?.jjkImbue ? [...actor.items].filter((i) => i.type === "weapon" && (!flags(i).technique || flags(i).conjured) && !flags(i).shattered) : null;
     if (!weapons) return;
     // Without a weapon it is another kind of object: the table keeps it.
     if (!weapons.length || AIMING.has(actor.uuid)) return weapons.length ? false : undefined;

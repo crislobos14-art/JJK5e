@@ -80,9 +80,17 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "1fb5033ce9",
+   "rev": "e923af062b",
    "automation": "automated",
-   "automationNotes": "For 1 minute the Warstaff strike has one more damage die, 15 ft of reach and 1 more critical range. After a critical hit, the next Ink of that turn marks 2 seconds."
+   "automationNotes": "For 1 minute the Warstaff strike has one more damage die, 15 ft of reach and 1 more critical range. After a critical hit, the next Ink of that turn marks 2 seconds.",
+   "needsEffect": {
+    "names": [
+     "G Warstaff"
+    ],
+    "activities": [
+     "yQVvUdaDotrdZIST"
+    ]
+   }
   }
  },
  "folder": "hKb2rJntQlJugE10",

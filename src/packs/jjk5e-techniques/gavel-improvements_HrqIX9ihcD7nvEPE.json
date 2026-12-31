@@ -170,8 +170,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "c0f79f0fca",
-   "automationNotes": "While the gavel is enlarged the pole hammer rolls 1d12. The swing asks which form you use and rolls twice its dice and twice your Strength modifier. The manual does not say how the light hammer and the maul go up the ladder: the module rolls 1d6 and 2d8, and the GM decides."
+   "rev": "6807eabb9e",
+   "automationNotes": "While the gavel is enlarged its dice go up one tier: the pole hammer rolls 1d12. The swing uses the gavel in your hand, or asks which form, and rolls twice its dice and twice your Strength modifier. The manual does not say how the light hammer and the maul go up the ladder: the module rolls 1d6 and 2d8, and the GM decides."
   }
  },
  "folder": "jvdEqnCHI6BBkSgt",

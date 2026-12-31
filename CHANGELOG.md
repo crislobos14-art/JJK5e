@@ -1,4 +1,41 @@
 # Changelog
+## 3.68.0 - Technique weapons you can hold, semi-cursed tools and domain clashes on the map
+
+Another Jujutsu Kaisen module for D&D 5e was read to see what was missing here. Three ideas were worth having. The code, the numbers and the art are this module's own, and every number was read again in V.6.
+
+**New: the weapon that a technique makes appears in your inventory**
+- It worked only for Dark and Light. Now **Claw, Judge's Gavel, Warstaff, Regalia, Blood Edge, Iceshape** and **Maximum: Clock Hand** also give you an equipped weapon with its own dice, reach, properties and bonus. It leaves when its time ends, and deleting it ends the technique.
+- **Regalia, Blood Edge and Iceshape** ask which weapon of V.6 you make. With **Tool Versatility**, so does the gavel.
+- **Change the form of the gavel** (new action) and **Regalia Versatility** change the weapon that you already hold. It keeps its enchantments.
+- As a shield, the Regalia adds its bonus to your AC. As a bow, it needs no ammunition.
+- **Enlarge, slam and Weight of Judgment** read the gavel in your hand and no longer ask for its form.
+
+**Fixed**
+- **Regalia** gave its bonus to every melee weapon that you used. Only the Regalia has it now. An effect that is already on a sheet is corrected when the GM enters.
+- **Iceshape** added its cold damage to any weapon. Now only to the weapon of ice.
+- **Blood Edge** grows one damage tier for every 2 CE, and one more for each charge of Convergence.
+- The strikes of the gavel, the staff and the clock hand could be used without summoning them.
+
+**New: semi-cursed tools**
+- A conventional weapon counts the CE that you spend on it with Cursed Strike and Cursed Imbuement, and the days that you attack with it in combat under Cursed Enhancement.
+- At 50, 100, 200 and 300 CE (or 50, 100, 150 and 300 days) it becomes a Semi Grade 4, 3, 2 and 1 cursed tool: magical, and then +1, +2 and +3. Tool Makers need half.
+- Without cursed energy for a week, plus one for each grade above 4th, it works as one grade less until you imbue it again.
+- **JJK panel > Tools > Semi-cursed tools** shows what each weapon needs, imbues it outside combat, and lets the GM adjust the count.
+- The variant rule «Technique Imbued Cursed Tools» is left to the GM: the manual says that its effect varies with each technique.
+
+**New: a domain clash is drawn on the map**
+- The backdrops of two clashing domains used to lie one over the other. Now each one shows on its side of the front, halfway between both casters.
+- The loser's ground closes in on its caster by 15 ft each round, as the manual says, and the other domain fills what it leaves. When the clash ends, the winner's backdrop is whole again.
+- It works with the pictures that you choose for your domain. With three or more domains nothing changes.
+- **Outside a combat** a clash did not move, because nobody turned the rounds. Now the clock of the world does it: one round every 6 seconds.
+- **A domain is a separate space** (new GM setting, off by default): while a domain with a barrier is open, the walls and doors inside it neither block nor hide anything. They come back as they were when it closes. Nothing is deleted.
+- Reactions to a domain, the rules of the clash, equal domains, the non-lethal ones, Domain Superiority and the domain of each technique were already here and follow V.6, so nothing was taken for them.
+
+**After updating**
+- The sheets update by themselves when the GM enters. If that setting is off, use «Update items on actors» in the module settings.
+- A weapon that was already out appears in the inventory when the GM enters.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-68.md`.
+
 ## 3.67.0 - What Midi-QOL and dnd5e really read
 
 An audit of the module against the source code of dnd5e, DAE and Midi-QOL. The emulator accepted several things that the real modules ignore, so the tests passed and the table did not get the effect.

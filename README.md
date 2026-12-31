@@ -523,6 +523,8 @@ Version 3.57.2 gives every treatment of Reverse Cursed Technique the same action
 
 Version 3.58 renews the effect of a feature that is used again instead of adding a second one with Midi-QOL, offers one more reaction, and adds live tests for the combat engine.
 
+Version 3.68 puts the weapons that techniques make (gavel, Regalia, claws, Blood Edge and more) in the inventory, keeps count of semi-cursed tools, and draws domain clashes on the map. See the [live test guide](docs/testing/prueba-en-vivo-3-68.md) (Spanish).
+
 Version 3.67 follows the names and rules that Midi-QOL 14.7 and dnd5e 6 really read: 50 advantages and disadvantages on saves and checks did nothing with Midi-QOL. See the [live test guide](docs/testing/prueba-en-vivo-3-67.md) (Spanish).
 
 Version 3.66 ends every effect on the turn that the manual says. Until now, many lasted one or two rounds too many in Foundry 14. See the [live test guide](docs/testing/prueba-en-vivo-3-66.md).

@@ -178,7 +178,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "e26cdcebdf",
+   "rev": "3d72373b47",
    "needsEffect": {
     "names": [
      "Regalia"
@@ -186,7 +186,40 @@
     "activities": [
      "6n7ztqbNWA03K4hw"
     ]
-   }
+   },
+   "conjures": {
+    "effect": "2O2Qhh8zfSL45TyJ",
+    "ability": "own",
+    "magical": true,
+    "bonus": [
+     [
+      1,
+      1
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      18,
+      4
+     ]
+    ],
+    "weapon": {
+     "name": "Regalia"
+    },
+    "pick": {
+     "kinds": [
+      "simpleM",
+      "martialM"
+     ]
+    }
+   },
+   "automationNotes": "Choose a simple or martial melee weapon when you manifest it: it appears in your inventory, equipped and with its own bonus, which no other weapon gets. It leaves when its hours end, when it breaks or when you delete it. The 30 ft limit is for the table."
   }
  },
  "folder": "jfP5e1LgOxgMmS1g",
@@ -201,20 +234,7 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>+1 to attack/damage with the Regalia (+2/+3/+4 at 6th/11th/18th). Applies to all melee weapon attacks: equip only the Regalia.</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.attack",
-     "mode": 2,
-     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": null
    },

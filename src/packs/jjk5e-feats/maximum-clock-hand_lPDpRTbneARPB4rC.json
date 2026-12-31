@@ -51,7 +51,13 @@
      "value": "10",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "ClockHandInHand1",
+      "onSave": false
+     }
+    ]
    },
    "pbWD3qEoZFFEsUe6": {
     "_id": "pbWD3qEoZFFEsUe6",
@@ -255,9 +261,45 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "automationNotes": "Minute Hand: once per round. CE save = the target's better of WIS/CHA.",
+   "automationNotes": "Summon it (5 CE) and it appears in your inventory as an equipped weapon for 10 minutes. Minute Hand: once per round. CE save = the target's better of WIS/CHA.",
    "automation": "automated",
-   "rev": "990f4538cd"
+   "rev": "8b42e9cac5",
+   "conjures": {
+    "effect": "ClockHandInHand1",
+    "strike": "pbWD3qEoZFFEsUe6",
+    "also": [
+     "OxaoINduK36W3MOw",
+     "LVL4VC62KVY6gFsb"
+    ],
+    "ability": "own",
+    "weapon": {
+     "name": "Clock Hand",
+     "system": {
+      "type": {
+       "value": "simpleM",
+       "baseItem": ""
+      },
+      "range": {
+       "value": 10,
+       "long": null,
+       "units": "ft",
+       "reach": 10
+      },
+      "properties": [
+       "fin",
+       "rch"
+      ]
+     }
+    }
+   },
+   "needsEffect": {
+    "names": [
+     "Clock Hand"
+    ],
+    "activities": [
+     "pbWD3qEoZFFEsUe6"
+    ]
+   }
   }
  },
  "folder": "d3tvju1gFLiRbf1c",
@@ -291,6 +333,27 @@
     }
    },
    "_key": "!items.effects!lPDpRTbneARPB4rC.Np1UW5C81f2r0lwe"
+  },
+  {
+   "_id": "ClockHandInHand1",
+   "name": "Clock Hand",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 100,
+    "seconds": 600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Golden Hour"
+    }
+   },
+   "_key": "!items.effects!lPDpRTbneARPB4rC.ClockHandInHand1"
   }
  ]
 }

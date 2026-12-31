@@ -268,7 +268,7 @@ export function connectAdvanced(d) {
   const GAVEL = new Set(["opYdHRz0jtOq1m0z", "ucdauH38da5JjYYJ", "WIxxgdPXb65MOYzR"]);
   const gavelBonus = (activity) => {
     const actor = actorOf(activity);
-    if (!GAVEL.has(activity?.id) || !hasFeatureNamed(actor, "Tool Versatility")) return 0;
+    if (!(GAVEL.has(activity?.id) || activity?.type === "attack" && flags(activity.item).conjuredAs === "Judge’s Gavel") || !hasFeatureNamed(actor, "Tool Versatility")) return 0;
     const level = characterLevel(actor);
     return level >= 11 ? 3 : level >= 6 ? 2 : 1;
   };
