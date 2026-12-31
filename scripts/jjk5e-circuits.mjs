@@ -132,7 +132,7 @@ export function connectCircuits(d) {
   onHook("createActiveEffect", async (effect, options) => {
     const target = effect?.parent;
     if (!isActiveGM() || target?.documentName !== "Actor" || options?.jjkRewind || !(flags(effect).circuit > 0)) return;
-    const item = await fromUuid(effect.origin).catch(() => null), caster = item?.actor;
+    const caster = originActor(effect);
     const old = caster ? mineOn(target, caster).filter((e) => flags(e).circuit > 0 && e.id !== effect.id).map((e) => e.id) : [];
     if (old.length) await target.deleteEmbeddedDocuments("ActiveEffect", old);
   });

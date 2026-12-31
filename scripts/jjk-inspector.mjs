@@ -6,6 +6,7 @@
  *
  * inspectWorld() is pure: it takes plain actor/item/effect data and the compendium index, so it runs in Node tests.
  */
+import { effectOriginUuid } from "./jjk5e-base.mjs";
 import { openActorInspector, inspectActor, repairs, applyRepair, undoRepair, modifierOrigins } from "./jjk-actor-inspector.mjs";
 
 const ID = "jjk5e";
@@ -73,7 +74,7 @@ export function inspectWorld(world, index = new Map()) {
       const downed = (effect.flags?.[ID]?.autoDowned || effect.flags?.dnd5e?.autoDowned) && [...(effect.statuses ?? [])].some((st) => st === "dead" || st === "unconscious");
       if (downed && hp > 0) add("warn", "stale-downed", actor, null, tr(`Tiene «${effect.name}» del módulo pero ${hp} PG.`, `It has the module's "${effect.name}" but ${hp} HP.`),
         tr("Entra en su escena (el módulo lo quita solo) o borra el estado a mano.", "Open its scene (the module clears it) or remove the status by hand."));
-      const m = /^Actor\.([A-Za-z0-9]{16})\.Item\.([A-Za-z0-9]{16})/.exec(effect.origin ?? "");
+      const m = /^Actor\.([A-Za-z0-9]{16})\.Item\.([A-Za-z0-9]{16})/.exec(effectOriginUuid(effect) ?? "");
       if (m && m[1] === actor.id && !ids.has(m[2]) && !effect.disabled)
         add("warn", "orphan-effect", actor, null, tr(`El efecto «${effect.name}» viene de un rasgo que ya no está en la ficha.`, `The effect "${effect.name}" comes from a feature that is no longer on the sheet.`),
           tr("Herramientas → Limpiar efectos de técnica, o bórralo a mano.", "Tools → Clean up technique effects, or delete it by hand."));

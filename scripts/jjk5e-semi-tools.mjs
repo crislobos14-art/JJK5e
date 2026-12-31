@@ -21,6 +21,16 @@ export function semiEffective(grade, fed, now) {
   const hungry = Number.isFinite(Number(fed)) && Number(now) - Number(fed) > WEEK * (1 + 4 - grade);
   return hungry ? (grade === 4 ? 0 : grade + 1) : grade;
 }
+/** 3.68.1: dnd5e 6 applies an enchantment only with `transfer`, and the ones that the module made before did nothing. How many it repairs. */
+export async function reviveEnchantments(actors) {
+  let n = 0;
+  for (const actor of actors) for (const item of actor.items ?? []) {
+    const dead = [...(item.effects ?? [])].filter((e) => e.type === "enchantment" && !e.transfer && ["enhancedWeapon", "imbuedTool", "semiTool"].some((key) => e.flags?.jjk5e?.[key]));
+    if (dead.length) await item.updateEmbeddedDocuments("ActiveEffect", dead.map((e) => ({ _id: e.id, transfer: true })));
+    n += dead.length;
+  }
+  return n;
+}
 /** Only a conventional weapon: not a cursed tool, not magical, not natural and not made by a technique. Pure on the data of the item. */
 export function conventional(item) {
   const own = item?.flags?.jjk5e ?? {}, type = item?.system?.type?.value;
@@ -46,7 +56,7 @@ export function connectSemiTools(d) {
     if (old.length) await weapon.deleteEmbeddedDocuments("ActiveEffect", old.map((e) => e.id));
     if (!grade) return;
     const { bonus } = SEMI_GRADES.find((row) => row.grade === grade);
-    await weapon.createEmbeddedDocuments("ActiveEffect", [fxData({ name: gradeName(grade), img: weapon.img, type: "enchantment", origin: weapon.uuid, transfer: false, flags: { [MODULE_ID]: { semiTool: grade } },
+    await weapon.createEmbeddedDocuments("ActiveEffect", [fxData({ name: gradeName(grade), img: weapon.img, type: "enchantment", origin: weapon.actor.uuid, transfer: true, flags: { [MODULE_ID]: { semiTool: grade } },
       changes: [{ key: "system.properties", mode: 2, value: "mgc", priority: 20 }, ...(bonus ? [{ key: "system.magicalBonus", mode: 4, value: String(bonus), priority: 20 }] : [])] })]);
   }
   /** Adds to the count, or writes it (the GM), and says when the weapon goes up a grade. */
@@ -83,7 +93,7 @@ export function connectSemiTools(d) {
   // Weeks without energy, and the first energy after them.
   const review = () => { if (isActiveGM()) for (const actor of engineActors()) for (const weapon of actor.items) if (own(weapon).semi?.grade) sync(weapon); };
   Hooks.on("updateWorldTime", (_time, delta) => { if (Math.abs(Number(delta) || 0) >= 3600) review(); });
-  Hooks.once("ready", () => setTimeout(review, 4500));
+  Hooks.once("ready", () => setTimeout(() => (isActiveGM() ? reviveEnchantments(engineActors()) : Promise.resolve()).catch((err) => reportError("enchantments", err)).then(review), 4500));
 
   /* ---- the window ---- */
   const progress = (weapon) => {

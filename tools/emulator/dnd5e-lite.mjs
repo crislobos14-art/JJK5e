@@ -129,9 +129,9 @@ export function installDnd5e(env) {
     });
     return roll;
   }
-  async function toChat(roll, actor, flavor, create = true) {
+  async function toChat(roll, actor, flavor, create = true, more = {}) {
     if (create !== false) await ChatMessage.create({ content: `<div class="dice-roll"><div class="dice-formula">${roll.formula}</div><h4 class="dice-total">${roll.total}</h4></div>`,
-      flavor, speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll], roll, flags: { dnd5e: { roll: { type: flavor } } } });
+      flavor, speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll], roll, type: "check", system: {}, ...more });
   }
 
   ctx.CONFIG.Dice ??= {};
@@ -172,7 +172,9 @@ export function installDnd5e(env) {
     get uuid() { return `${this.item?.uuid}.Activity.${this.id}`; }
     get relativeUUID() { return `.Item.${this.item?.id}.Activity.${this.id}`; }
     get isSpell() { return this.item?.type === "spell"; }
-    get messageFlags() { return { activity: { type: this.type, id: this.id, uuid: this.uuid }, item: { type: this.item?.type, id: this.item?.id, uuid: this.item?.uuid } }; }
+/** dnd5e 6 Activity#messageSources and TargetsField.getDescriptors: what a card says of its use is in its `system`, not in flags. */
+    get messageSources() { return { activity: { type: this.type, id: this.id, uuid: this.uuid, name: this.name, img: this.img }, item: { type: this.item?.type, id: this.item?.id, uuid: this.item?.uuid, name: this.item?.name, img: this.item?.img } }; }
+    get messageSystem() { return { ...this.messageSources, targets: [...(game.user?.targets ?? [])].map((t) => t.document ?? t).filter((t) => t.actor).map((t) => ({ actor: t.actor.uuid, token: t.uuid, name: t.name, ac: t.actor.system?.attributes?.ac?.value ?? null })) }; }
     get ability() {
       if (this.save?.dc?.calculation && DND5E.abilities[this.save.dc.calculation]) return this.save.dc.calculation;
       if (this.attack?.ability && DND5E.abilities[this.attack.ability]) return this.attack.ability;
@@ -205,7 +207,7 @@ export function installDnd5e(env) {
       usageConfig.event = event ?? null;
       if (workflow) usageConfig.workflow = workflow;
       const dialogConfig = { configure: false, ...dialog };
-      const messageConfig = ctx.foundry.utils.mergeObject({ create: true, data: { flags: { dnd5e: { ...this.messageFlags, messageType: "usage" } } },
+      const messageConfig = ctx.foundry.utils.mergeObject({ create: true, data: { type: "usage", system: { ...this.messageSystem, scaling: 0 } },
         hasConsumption: this.consumption.targets.length > 0 }, message, { inplace: false });
       if (workflow) messageConfig.workflow ??= undefined;
       if (Hooks.call("dnd5e.preUseActivity", this, usageConfig, dialogConfig, messageConfig) === false) return undefined;
@@ -216,7 +218,10 @@ export function installDnd5e(env) {
       const updates = await this.consume(usageConfig, messageConfig);
       if (updates === false) return undefined;
       const results = { effects: [], templates: [], updates, message: null };
-      if (usageConfig.concentration?.begin && this.actor) await this.actor.beginConcentrating(this);
+      if (usageConfig.concentration?.begin && this.actor) {
+        const held = await this.actor.beginConcentrating(this, { "flags.dnd5e.scaling": usageConfig.scaling });
+        if (held) { results.effects.push(held); ctx.foundry.utils.setProperty(messageConfig, "data.system.concentration", held.id); }
+      }
       if (Hooks.call("dnd5e.preCreateUsageMessage", this, messageConfig) !== false && messageConfig.create !== false) {
         results.message = await ChatMessage.create(ctx.foundry.utils.mergeObject({
           content: usageCard(this), speaker: ChatMessage.getSpeaker({ actor: this.actor }) }, messageConfig.data ?? {}, { inplace: false }));
@@ -354,7 +359,7 @@ export function installDnd5e(env) {
       }
       if (message.create !== false) await ChatMessage.create({ flavor: `${this.item.name} — ${this.type === "heal" ? "Healing" : "Damage"}`,
         content: rolls.map((r) => `<div class="dice-roll"><h4 class="dice-total">${r.total}</h4> ${r.options.type}</div>`).join(""),
-        speaker: ChatMessage.getSpeaker({ actor: this.actor }), rolls, roll: rolls[0], flags: { dnd5e: { ...this.messageFlags, roll: { type: "damage" } } } });
+        speaker: ChatMessage.getSpeaker({ actor: this.actor }), rolls, roll: rolls[0], type: "damage", system: { ...this.messageSystem, origin: ctx.foundry.utils.getProperty(message, "data.system.origin") ?? null }, flags: message.data?.flags ?? {} });
       Hooks.callAll(this.type === "heal" ? "dnd5e.rollHealing" : "dnd5e.rollDamage", rolls, { subject: this });
       Hooks.callAll("dnd5e.rollDamageV2", rolls, { subject: this });
       return rolls;
@@ -387,7 +392,7 @@ export function installDnd5e(env) {
       const [first] = cfg.rolls, threshold = Number(first.options?.criticalSuccess) || 20;
       const roll = await d20(first.parts.join(" + "), { ...cfg, target: config.target, data: first.data, elvenAccuracy: first.options?.elvenAccuracy === true, minimum: first.options?.minimum, maximum: first.options?.maximum });
       Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result >= threshold); }, configurable: true });
-      await toChat(roll, this.actor, `${this.item.name} — Attack`, message.create);
+      await toChat(roll, this.actor, `${this.item.name} — Attack`, message.create, { type: "attack", system: { ...this.messageSystem, origin: ctx.foundry.utils.getProperty(message, "data.system.origin") ?? null } });
       // As dnd5e 6.1: the piece that is fired leaves the quiver after the hooks, which can change that.
       const ammo = cfg.ammunition ? this.actor?.items.get(cfg.ammunition) : null;
       if (ammo) roll.options = { ...(roll.options ?? {}), ammunition: ammo.id };
@@ -529,7 +534,7 @@ export function installDnd5e(env) {
     disenchant(item);
     const log = [], data = item.actor?.getRollData?.() ?? {};
     for (const e of item.effects ?? []) {
-      if (e.type !== "enchantment" || e.disabled || e.duration?.expired) continue;
+      if (e.type !== "enchantment" || !e.transfer || e.disabled || e.duration?.expired) continue; // EnchantmentData#isApplied asks for transfer
       for (const c of e.changes?.length ? e.changes : e.system?.changes ?? []) {
         const inActivity = /^activities\[([^\]]+)\]\.(.+)$/.exec(c.key);
         const docs = inActivity ? [...item.system.activities ?? []].filter((a) => a.type === inActivity[1]) : [item], key = inActivity?.[2] ?? c.key;
@@ -1015,8 +1020,8 @@ export function installDnd5e(env) {
   Actor.prototype.testUserPermission ??= () => true;
   Actor.prototype.beginConcentrating = async function (activity, effectData = {}) {
     const data = { name: `Concentrating: ${activity?.item?.name ?? ""}`, statuses: ["concentrating"], origin: activity?.item?.uuid, system: { type: "concentrating" },
-      duration: { value: activity?.duration?.value, units: `${activity?.duration?.units}s` }, ...effectData,
-      flags: { dnd5e: { item: { type: activity?.item?.type, id: activity?.item?.id, uuid: activity?.item?.uuid }, activity: { uuid: activity?.uuid } } } };
+      duration: { value: activity?.duration?.value, units: `${activity?.duration?.units}s` },
+      flags: { dnd5e: { scaling: effectData["flags.dnd5e.scaling"], item: { type: activity?.item?.type, id: activity?.item?.id, uuid: activity?.item?.uuid }, activity: { type: activity?.type, id: activity?.id, uuid: activity?.uuid } } } };
     if (Hooks.call("dnd5e.preBeginConcentrating", this, activity?.item, data, activity) === false) return null;
     const limit = num(this.system.attributes.concentration?.limit, 1);
     const current = [...this.concentration.effects];
@@ -1025,6 +1030,14 @@ export function installDnd5e(env) {
     Hooks.callAll("dnd5e.beginConcentrating", this, activity?.item, effect, activity);
     return effect;
   };
+  // ActiveEffect5e#_onDeleteOperation: whatever depends on an effect goes with it.
+  Hooks.on("deleteActiveEffect", async (effect) => {
+    const uuid = effect.uuid, tokens = [...(ctx.canvas?.scene?.tokens ?? [])].map((t) => t.actor);
+    if (uuid) for (const actor of new Set([...(game.actors ?? []), ...tokens].filter((x) => x?.effects))) {
+      const ids = [...actor.effects].filter((e) => e.flags?.dnd5e?.dependentOn === uuid).map((e) => e.id);
+      if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+    }
+  });
   Actor.prototype.endConcentration = async function (target) {
     const all = [...this.concentration.effects];
     const pick = !target ? all : all.filter((e) => e === target || e.id === target?.id || e.flags?.dnd5e?.item?.uuid === target?.uuid);

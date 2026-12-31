@@ -12,7 +12,7 @@
  *   damageReaction.nullifies  true              damage brought down to 0 takes the effects of that attack away
  *   damageReaction.breaks     true              the melee weapon of that attack is destroyed unless it is Grade 1 or higher: the GM confirms
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { cameFrom, turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 
 /** A tool of Grade 1 or higher, by the grade of the module or by its rarity. Pure. */
@@ -65,7 +65,7 @@ export function connectArcana(d) {
   const holds = (actor, item, rule) => {
     if (rule.maxed && !atMaximum(item.system.activities.get(rule.maxed) ?? null)) return false;
     if (rule.while === "concentration") return concentrating(actor, item);
-    const has = (who) => [...(who?.effects ?? [])].some((e) => liveWard(e) && e.name === rule.while && (who === actor || String(e.origin ?? "").startsWith(item.uuid)));
+    const has = (who) => [...(who?.effects ?? [])].some((e) => liveWard(e) && e.name === rule.while && (who === actor || cameFrom(e, item.uuid)));
     return has(actor) || [...(canvas?.scene?.tokens ?? [])].some((tk) => tk.actor && tk.actor !== actor && has(tk.actor));
   };
   const ASKED = new Set();
@@ -78,7 +78,7 @@ export function connectArcana(d) {
       if (!activity || ASKED.has(key) || !holds(actor, item, rule)) continue;
       ASKED.add(key);
       if (ASKED.size > 300) ASKED.delete(ASKED.values().next().value);
-      const held = rule.while !== "concentration" && [...(canvas?.scene?.tokens ?? [])].find((tk) => tk.actor && tk.actor !== actor && [...tk.actor.effects].some((e) => liveWard(e) && e.name === rule.while && String(e.origin ?? "").startsWith(item.uuid)));
+      const held = rule.while !== "concentration" && [...(canvas?.scene?.tokens ?? [])].find((tk) => tk.actor && tk.actor !== actor && [...tk.actor.effects].some((e) => liveWard(e) && e.name === rule.while && cameFrom(e, item.uuid)));
       await offer(actor, activity, { against: held?.uuid ?? actor.uuid, text: t("Arcana.Keep", { name: esc(actor.name), item: esc(item.name) }) });
     }
   });
@@ -132,7 +132,7 @@ export function connectArcana(d) {
     const actor = get(actorUuid), item = actor?.items?.get(itemId), rule = flags(item).damageReaction, source = get(activityUuid);
     if (!rule || !source?.item) return false;
     if (rule.nullifies && back >= whole) {
-      const gone = [...actor.effects].filter((e) => String(e.origin ?? "").startsWith(source.item.uuid) && (e._stats?.createdTime ?? 0) >= since);
+      const gone = [...actor.effects].filter((e) => cameFrom(e, source.item.uuid) && (e._stats?.createdTime ?? 0) >= since);
       if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone.map((e) => e.id));
       await chat(actor, `<p>${t("Arcana.Nullified", { name: esc(source.item.name), effects: gone.length ? ` (${esc(gone.map((e) => e.name).join(", "))})` : "" })}</p>`);
     }

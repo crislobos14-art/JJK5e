@@ -2,6 +2,7 @@
  * JJK5e — connects pushes, pulls, rerolls and difficult terrain to Foundry (3.29). jjk5e.js calls connectTableRules once and
  * hands over its helpers; the rules themselves are pure functions in jjk5e-table-rules.mjs.
  */
+import { usageSteps, originCardId } from "./jjk5e-base.mjs";
 import { forcedFeet, forcedPath, forcedOrder, sameHeight, bodyPoints, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "./jjk5e-table-rules.mjs";
 
 export function connectTableRules(d) {
@@ -144,8 +145,8 @@ export function connectTableRules(d) {
     try {
       const activity = await fromUuid(uuid), actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker), token = docOf(actorToken(actor));
       if (!specOf(activity) || specOf(activity).onHit || specOf(activity).onTurn || !token) return;
-      const card = game.messages?.get?.(message.system?.origin), scaling = Number(card?.flags?.dnd5e?.scaling ?? card?.system?.scaling);
-      await request(activity, [{ uuid: token.uuid, failed: roll.total < dc }], `msg:${message.system?.origin ?? message.id}|${token.uuid}`, Number.isFinite(scaling) ? 1 + scaling : null);
+      const scaling = usageSteps(message);
+      await request(activity, [{ uuid: token.uuid, failed: roll.total < dc }], `msg:${originCardId(message) ?? message.id}|${token.uuid}`, scaling === null ? null : 1 + scaling);
     } catch (err) { reportError("push", err); }
   });
 

@@ -1,3 +1,4 @@
+import { cameFrom } from "./jjk5e-base.mjs";
 import { guideSpanish } from "./jjk-technique-guide.mjs";
 import { previewStats, areaLabel, guideName, guideAuto } from "./jjk-technique-preview.mjs";
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
@@ -634,7 +635,7 @@ function liveTechnique(actor) {
   const tech = mainTechnique(actor);
   const items = [...(actor.items ?? [])].filter(i => i.flags?.[ID]?.technique === tech);
   const effects = [...(actor.effects ?? [])].filter(e => activeEffect(e) &&
-    (e.flags?.[ID]?.technique === tech || items.some(i => i.uuid && (e.origin === i.uuid || e.origin?.startsWith(i.uuid+".")))));
+    (e.flags?.[ID]?.technique === tech || items.some(i => cameFrom(e, i.uuid))));
   const lines = effects.map(e => [e.name,e.duration?.label].filter(Boolean).join(" · "));
   for (const i of items) {
     const uses = i.system?.uses;

@@ -9,7 +9,7 @@ import { previewStats } from "./jjk-technique-preview.mjs";
 import { statusChips } from "./sealed-ink-status.mjs";
 import { extraReactionRule, extraReactionsOf } from "./jjk5e-limit-rules.mjs";
 import { explain } from "./jjk-technique-guide.mjs";
-import { bodies, isCopy } from "./jjk5e-base.mjs";
+import { effectOriginUuid, bodies, isCopy } from "./jjk5e-base.mjs";
 import { secondsLeft, stillRuns } from "./jjk5e-turns.mjs";
 
 const ID = "jjk5e";
@@ -31,7 +31,7 @@ const KEPT = new Set(["burnout", "domain", "zone", "reducedOutput", "vow", "exha
  * passive, it carries no condition and it is not a cost (Burnout, Reduced Output…) (pure, tested).
  */
 export function canEnd(actor, effect) {
-  const flags = flagsOf(effect), origin = String(effect?.origin ?? "");
+  const flags = flagsOf(effect), origin = String(effectOriginUuid(effect) ?? "");
   if (!actor?.isOwner || !effect || effect.transfer || effect.parent && effect.parent !== actor) return false;
   if (KEPT.has(flags.kind) || flags.domainOpen || flags.burnout || flags.penalty || flags.vowId) return false;
   if ([...(effect.statuses ?? [])].length) return false;

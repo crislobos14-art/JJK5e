@@ -81,7 +81,7 @@ const KEEP_JJK = ["lastScaling", "fractionalSpent", "copied", "originalName", "d
   "elementType", "reflexAbility", "fateExtra", "masteryOriginal", "openTechnique", "techniqueFeat", "autoRCTPool", "rctRegenRound", "ceLedger", "ceHistory", "ceUndo", "expansionReceipt", "personalFor", "anim", "animTheme",
   "learnedFrom", "castAt", "broken", "fromFeat", "chosen", "blocks", "condensed", "usesBase", "semi"];
 /** Effects that the module writes on an item from what its owner chose or from its scores: the compendium does not have them. */
-const ownEffect = (e) => !!(e?.flags?.jjk5e?.choice || e?.flags?.jjk5e?.semiTool || e?.flags?.jjk5e?.kind === "ceScore");
+const ownEffect = (e) => (e?.type === "enchantment" && e.transfer === true) || !!(e?.flags?.jjk5e?.choice || e?.flags?.jjk5e?.semiTool || e?.flags?.jjk5e?.kind === "ceScore");
 /** Items that a feature has turned into something else: an update would undo it, so they wait until they are themselves again. */
 const TRANSFORMED = ["weaponImbued", "armorImbued", "transformed", "transformedFrom", "constructed", "totalityMade"];
 const isTransformed = (item) => TRANSFORMED.some((key) => item?.flags?.jjk5e?.[key]);

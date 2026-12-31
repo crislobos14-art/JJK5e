@@ -18,7 +18,7 @@
  * On an effect: vibe { key, item }, vibeFrom uuid, extraTurn { at }, limbCount { arms, legs }.
  * On an actor: collide { at, bodies }, bombed { token, activity, at }.
  */
-import { isCopy, turnStep } from "./jjk5e-base.mjs";
+import { cameFrom, isCopy, turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
 const BODY_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 /** Sky Destruction: twice the CE modifier for each other creature, and once more for each size it has over Tiny. Pure. */
@@ -56,7 +56,7 @@ export function connectEncore(d) {
     const data = [...item.effects].find((e) => e.id === id)?.toObject?.();
     if (!data) return null;
     delete data._id; Object.assign(data, { origin: item.uuid, transfer: false, disabled: false }); data.flags = foundry.utils.mergeObject(data.flags ?? {}, { [ID]: extra }, { inplace: false });
-    const old = [...target.effects].filter((e) => e.name === data.name && e.origin === item.uuid).map((e) => e.id);
+    const old = [...target.effects].filter((e) => e.name === data.name && cameFrom(e, item.uuid)).map((e) => e.id);
     if (old.length) await target.deleteEmbeddedDocuments("ActiveEffect", old);
     return (await target.createEmbeddedDocuments("ActiveEffect", [data]))[0] ?? null;
   };

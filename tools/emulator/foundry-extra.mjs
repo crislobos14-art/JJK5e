@@ -131,6 +131,9 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       this._id = `emuMsg${String(++msgN).padStart(10, "0")}`;
       this.flags ??= {};
       this.author = game.user; this.timestamp = Date.now();
+      // RollMessageData: `system.origin` is a ForeignDocumentField, so what is an id in the data is the message itself once it exists.
+      const from = this.system?.origin;
+      if (typeof from === "string") Object.defineProperty(this.system, "origin", { get: () => game.messages.get(from) ?? null, enumerable: true, configurable: true });
     }
     get id() { return this._id; }
     get uuid() { return `ChatMessage.${this.id}`; }
@@ -149,11 +152,12 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       return this;
     }
     // dnd5e ChatMessage5e: the documents a card came from.
-    getAssociatedActivity() { const f = this.flags?.dnd5e?.activity; return f ? this.getAssociatedItem()?.system.activities?.get?.(f.id) ?? null : null; }
-    getAssociatedItem() { const uuid = this.flags?.dnd5e?.item?.uuid; return uuid ? ctx.fromUuidSync(uuid) : null; }
+    getAssociatedActivity() { const f = this.system?.activity ?? this.flags?.dnd5e?.activity; return f?.id ? this.getAssociatedItem()?.system.activities?.get?.(f.id) ?? null : null; }
+    getAssociatedItem() { const uuid = this.system?.item?.uuid ?? this.flags?.dnd5e?.item?.uuid; return uuid ? ctx.fromUuidSync(uuid) : null; }
+    getOriginatingMessage() { return this.system?.origin ?? game.messages.get(this.flags?.dnd5e?.originatingMessage) ?? this; }
     getAssociatedActor() { return this.getAssociatedItem()?.actor ?? null; }
     async delete() { game.messages.delete(this.id); env.Hooks.callAll("deleteChatMessage", this, {}, game.user.id); return this; }
-    toObject() { const o = { ...this }; delete o.author; return structuredCloneSafe(o); }
+    toObject() { const o = { ...this }; delete o.author; if (o.system) o.system = { ...o.system, ...(o.system.origin?.id ? { origin: o.system.origin.id } : {}) }; return structuredCloneSafe(o); }
   }
   function structuredCloneSafe(o) {
     const out = {};

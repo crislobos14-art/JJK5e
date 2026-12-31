@@ -14,6 +14,7 @@
  * On an effect: luckMax true (Innate Luck: the next die of the technique rolls its maximum).
  * On an actor: darkClaws { list: ["brutal", "pure+", …], element }; the plus is the upgraded option.
  */
+import { usageSteps } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup, inkTable } from "./jjk5e-ink-forms.mjs";
 export const CLAWS = ["brutal", "elemental", "absorbing", "pure", "barbed"], ELEMENTS = ["fire", "cold", "lightning", "thunder", "acid"];
 /** How many claw options, and how many of them upgraded, at this level. Pure. */
@@ -167,7 +168,7 @@ export function connectDamageRules(d) {
     if (flags(activity.item).sizeDie?.includes?.(activity.id) && hasFeatureNamed(user, "Gravity")) { const level = characterLevel(user); if (level < 11) ignore(options, "resistance", ["bludgeoning"]); else if (level >= 18) ignore(options, "resistance", ["force"]); }
     const own = isClaw(activity) ? claws(user) : null;
     if (own?.pure) { const types = damages.map((x) => x.type); ignore(options, "resistance", types); if (own.pure === 2) ignore(options, "immunity", types); }
-    const fail = ruleOf(activity, "failOnly"), steps = Number(options.originatingMessage?.flags?.dnd5e?.scaling ?? PAID.get(activity.uuid)) || 0;
+    const fail = ruleOf(activity, "failOnly"), steps = Number(usageSteps(options.originatingMessage) ?? PAID.get(activity.uuid)) || 0;
     // Midi-QOL knows who saved; without it, half damage from the card is what a success takes.
     const saved = fail && (options.midi ? SAVED.get(activity.uuid)?.has(actor.uuid) : Number(options.multiplier) === 0.5);
     if (saved && !(fail.free && steps > 0)) for (const x of damages) if (!fail.types || fail.types.includes(x.type)) x.value = 0;

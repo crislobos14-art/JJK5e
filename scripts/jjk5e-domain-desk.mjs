@@ -3,7 +3,7 @@
  * jjk5e.js calls linkDomainDesk at the end of its own file and hands over what these functions share with the rest.
  */
 import { secondsLeft } from "./jjk5e-turns.mjs";
-import { setTargets, isCopy, isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
+import { cameFrom, setTargets, isCopy, isProp, MODULE_ID, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, baseName, characterLevel, liveWard, findItemByName, ceMod, clamp } from "./jjk5e-base.mjs";
 import { validateDomainProfile } from "./jjk5e-areas.mjs";
 import { ignitionDie, PACHINKO_GAIN } from "./jjk5e-technique-passives.mjs";
 import { chaosEffect, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY, chaosActivity } from "./jjk5e-chaos.mjs";
@@ -417,7 +417,7 @@ async function applyZeroGravityToTarget(caster, item, token, opening) {
     delete data.flags.dae;
     data.duration = {};
   }
-  const prior = target.effects.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "stun" && effect.origin === item.uuid);
+  const prior = target.effects.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "stun" && cameFrom(effect, item.uuid));
   if (prior) await safeDelete(prior);
   await target.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
   return true;

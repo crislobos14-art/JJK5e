@@ -142,7 +142,7 @@ export function connectPayoffs(d) {
     const chant = live(actor, (f) => f.chantMark), focus = [...actor.effects].filter((e) => e.statuses?.has?.("concentrating") && chantFocus(e));
     if (focus.length || chant.length) await actor.deleteEmbeddedDocuments("ActiveEffect", [...new Set([...focus, ...chant].map((e) => e.id))].filter((id) => actor.effects.get(id)));
   }, { priority: 80, label: "chanting" });
-  const chantFocus = (effect) => { const from = effect.flags?.dnd5e?.item, item = from && (effect.parent?.items?.get?.(from.id ?? "") ?? get(from.uuid)) || get(effect.origin); return !!(flags(item?.item ?? item).chant || from?.data?.flags?.[ID]?.chant); };
+  const chantFocus = (effect) => { const from = effect.flags?.dnd5e?.item, item = from && (effect.parent?.items?.get?.(from.id ?? "") ?? get(from.uuid)) || originItem(effect); return !!(flags(item?.item ?? item).chant || from?.data?.flags?.[ID]?.chant); };
   const nowOf = (activity) => { const c = CHANTED.get(actorOf(activity)?.uuid); return c && c.item === activity?.item?.id && c.activity === activity?.id && Date.now() - c.at < 180000 ? c : null; };
   /** «If you lose concentration, the cursed energy spent on the technique is wasted». */
   onHook("deleteActiveEffect", async (effect, options) => {

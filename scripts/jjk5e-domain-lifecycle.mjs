@@ -1,4 +1,4 @@
-import { bodies } from "./jjk5e-base.mjs";
+import { cameFrom, bodies } from "./jjk5e-base.mjs";
 
 /**
  * 2.34: barrier statistics (V.6). HP = 10 × CE mod + 1 per refinement point (Durable Barrier at 800 doubles the
@@ -328,9 +328,7 @@ export function createDomainLifecycle({
   }
 
   function fromTechnique(effect, origins) {
-    const o = effect?.system?.origin ?? {};
-    const origin = String(effect?.origin || o.activity || o.item || "");
-    return !!origin && origins.some((uuid) => origin === uuid || origin.startsWith(`${uuid}.`));
+    return origins.some((uuid) => cameFrom(effect, uuid));
   }
 
   /** Technique Burnout ends innate technique effects and stuns its summons until burnout ends. */

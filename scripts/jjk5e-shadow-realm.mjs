@@ -7,7 +7,7 @@
 import { askInk, inkGroup, inkStepper, inkTable } from "./jjk5e-ink-forms.mjs";
 import { activeBarriers, barrierContains, readBarrierRegistry } from "./jjk5e-barrier-engine.mjs";
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
-import { heightFeet } from "./jjk5e-base.mjs";
+import { cameFrom, heightFeet } from "./jjk5e-base.mjs";
 
 export const SHIKIGAMI = ["Divine Dogs", "Gama", "Nue", "Great Serpent", "Rabbit Escape", "Mourn Tiger", "Max Elephant", "Round Deer", "Piercing Ox", "Divine General Mahoraga"];
 const plainName = (name) => String(name ?? "").trim().toLowerCase().replace("mourning tiger", "mourn tiger").replace(/^mahoraga/, "divine general mahoraga").replace(/^divine dog\b(?!s).*/, "divine dogs");
@@ -86,7 +86,7 @@ export function connectShadowRealm(d) {
     const actor = get(actorUuid), item = actor?.items?.get(itemId), rule = trapOf(item), effect = item?.effects?.get(rule?.dark), target = get(targetUuid);
     if (!effect || target?.documentName !== "Actor") return false;
     const { _id, ...data } = effect.toObject();
-    if (![...target.effects].some((e) => e.origin === item.uuid && e.name === effect.name)) await target.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]);
+    if (![...target.effects].some((e) => cameFrom(e, item.uuid) && e.name === effect.name)) await target.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]);
     return true;
   };
   TECH_ACTIONS.add("realmDark");

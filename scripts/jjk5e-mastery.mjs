@@ -33,7 +33,7 @@ export function inPath(target, others, range, limit) {
 }
 
 export function connectMastery(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC, liveWard, hasFeatureNamed, actorToken, feetBetween, tokenCenter, baseName, originActor, isRawCE, updateActivity, summonTokens, tokenSize } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC, liveWard, hasFeatureNamed, actorToken, feetBetween, tokenCenter, baseName, originActor, originItem, isRawCE, updateActivity, summonTokens, tokenSize } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
@@ -66,7 +66,7 @@ export function connectMastery(d) {
     if (!isActiveGM() || target?.documentName !== "Actor") return;
     if (flags(effect).noReaction && game.combat?.started) await midiReaction(target);
     if (!rule?.pushes) return;
-    const by = originActor(effect), item = await fromUuid(effect.origin).catch(() => null), activity = item?.system?.activities?.get?.(Object.keys(flags(item).forcedMove ?? {})[0]), token = docOf(actorToken(target));
+    const by = originActor(effect), item = originItem(effect), activity = item?.system?.activities?.get?.(Object.keys(flags(item).forcedMove ?? {})[0]), token = docOf(actorToken(target));
     if (by && activity && token) await GM_EXTRA.forcedMove({ actorUuid: by.uuid, activityUuid: activity.uuid, results: [{ uuid: token.uuid, failed: true }] });
     await target.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
   });
@@ -269,7 +269,7 @@ export function connectMastery(d) {
   onHook("deleteActiveEffect", async (effect, options) => {
     const actor = effect?.parent, id = flags(effect).afterTime;
     if (!id || options?.jjkRewind || !isActiveGM() || actor?.documentName !== "Actor") return;
-    const item = await fromUuid(effect.origin).catch(() => null), data = item?.actor?.uuid === actor.uuid ? effectOf(item, id) : null;
+    const item = originItem(effect), data = item?.actor?.uuid === actor.uuid ? effectOf(item, id) : null;
     if (data && !live(actor, (_f, e) => e.name === data.name).length) await actor.createEmbeddedDocuments("ActiveEffect", [data]);
   });
   onHook("dnd5e.preUseActivity", (activity) => {

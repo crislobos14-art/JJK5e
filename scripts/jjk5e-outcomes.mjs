@@ -12,7 +12,7 @@
  * On an effect: wary true: advantage on the next save against the item it comes from.
  * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }, immuneTo { [caster_item]: world time }.
  */
-import { isCopy, turnStep } from "./jjk5e-base.mjs";
+import { originCardId, isCopy, turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 /** Which outcome of Crippling Neurotoxin a save earns. Pure. */
 export const neuroTier = (total, dc) => (total >= dc ? "success" : dc - total >= 5 ? "badly" : "fail");
@@ -96,7 +96,7 @@ export function connectOutcomes(d) {
     if (!isActiveGM() || message?.type !== "save" || midiActive()) return;
     const activityUuid = message.system?.activity?.uuid, roll = message.rolls?.[0], dc = Number(roll?.options?.target), actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker);
     if (!activityUuid || !actor || !Number.isFinite(dc)) return;
-    outcome({ activityUuid, targetUuid: actor.uuid, total: Number(roll.total), dc, useKey: `msg:${message.system.origin ?? message.id}` }).catch((err) => reportError("save outcome", err));
+    outcome({ activityUuid, targetUuid: actor.uuid, total: Number(roll.total), dc, useKey: `msg:${originCardId(message) ?? message.id}` }).catch((err) => reportError("save outcome", err));
   });
 
   /* ---- «Once a creature passes this saving throw, it becomes immune to this effect for 24 hours» ---- */

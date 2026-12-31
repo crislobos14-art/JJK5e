@@ -4,6 +4,7 @@
  * Reading is pure (tested in Node). Repairs are one by one: the GM sees what changes, confirms it, and the module keeps a
  * copy in the actor to put it back. Nothing without a JJK5e mark is ever offered for repair.
  */
+import { effectOriginUuid } from "./jjk5e-base.mjs";
 import { moduleApiProbe } from "./jjk5e-compat.mjs";
 import { explain } from "./jjk-technique-guide.mjs";
 
@@ -31,7 +32,7 @@ export function modifierOrigins(actor) {
 /** Is this effect the module's own? Only those can be repaired. */
 const ours = (actor, effect) => {
   if (effect.flags?.[ID] || effect.flags?.dnd5e?.autoDowned) return true;
-  const itemId = /\.Item\.([A-Za-z0-9]{16})/.exec(effect.origin ?? "")?.[1], item = itemId && list(actor.items).find((entry) => idOf(entry) === itemId);
+  const itemId = /\.Item\.([A-Za-z0-9]{16})/.exec(effectOriginUuid(effect) ?? "")?.[1], item = itemId && list(actor.items).find((entry) => idOf(entry) === itemId);
   return !!item?.flags?.[ID];
 };
 /**
@@ -43,7 +44,7 @@ export function repairs(actor) {
   for (const effect of list(actor?.effects)) {
     const add = (kind, detail) => out.push({ id: `effect.${idOf(effect)}`, kind, name: effect.name, detail, change: { type: "effect", id: idOf(effect) } });
     if (!ours(actor, effect)) continue;
-    const origin = /^Actor\.([A-Za-z0-9]{16})\.Item\.([A-Za-z0-9]{16})/.exec(effect.origin ?? "");
+    const origin = /^Actor\.([A-Za-z0-9]{16})\.Item\.([A-Za-z0-9]{16})/.exec(effectOriginUuid(effect) ?? "");
     const same = JSON.stringify([effect.name, effect.origin ?? "", changesOf(effect).map((c) => [c.key, c.type ?? c.mode, String(c.value)]), flagsOf(effect).kind ?? ""]);
     if (origin && origin[1] === idOf(actor) && !items.has(origin[2])) add("orphan", tr("Viene de un rasgo que ya no está en la ficha.", "It comes from a feature that is no longer on the sheet."));
     else if ((flagsOf(effect).autoDowned || effect.flags?.dnd5e?.autoDowned) && hp > 0) add("downed", tr(`Sigue puesto con ${hp} PG.`, `Still on with ${hp} HP.`));

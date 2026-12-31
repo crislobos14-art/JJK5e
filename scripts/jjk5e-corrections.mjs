@@ -131,7 +131,7 @@ export function connectCorrections(d) {
   async function rollAgain({ jjk5eRedamage: uuid, crit, card, targets }) {
     const activity = await fromUuid(uuid).catch(() => null), actor = actorOf(activity);
     if (!actor?.isOwner) return false;
-    const rolls = [await activity.rollDamage({ isCritical: !!crit }, { configure: false }, { data: card ? { "flags.dnd5e.originatingMessage": card } : {} })].flat().filter(Boolean);
+    const rolls = [await activity.rollDamage({ isCritical: !!crit }, { configure: false }, { data: card ? { system: { origin: card } } : {} })].flat().filter(Boolean);
     // Midi-QOL applies what it rolls; without it the damage card of dnd5e does, by hand.
     if (rolls.length && midiActive()) await viaTech("hurtAgain", { actorUuid: actor.uuid, activityUuid: uuid, card, targets: String(targets ?? "").split(" ").filter(Boolean), damages: rolls.map((r) => ({ value: Number(r.total) || 0, type: r.options?.type ?? "none" })) });
     return rolls.length > 0;

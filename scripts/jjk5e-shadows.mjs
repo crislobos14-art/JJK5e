@@ -11,6 +11,8 @@
  *   damageReaction.swapClone                     the reaction needs one of those clones and gives it the damage
  * On an effect, flags.jjk5e.embodied: its items leave with it. On a token, flags.jjk5e.shadowClone = { origin, opening }.
  */
+import { cameFrom } from "./jjk5e-base.mjs";
+
 const half = (score) => Math.max(0, Math.floor((Number(score) - 10) / 2));
 /** How many shikigami can go into one Chimera besides its base: half the proficiency bonus, rounded up, + 1. Pure. */
 export const chimeraLimit = (prof) => Math.ceil(Math.max(0, Number(prof) || 0) / 2) + 1;
@@ -221,7 +223,7 @@ export function connectShadows(d) {
     DISPELLED.add(messageUuid);
     if (margin < 5) {
       const item = request.itemUuid && await fromUuid(request.itemUuid).catch(() => null), effect = [...(item?.effects ?? [])].find((e) => e.name === "Summon inverted");
-      if (!effect || [...token.actor.effects].some((e) => e.origin === item.uuid && e.name === effect.name)) return false;
+      if (!effect || [...token.actor.effects].some((e) => cameFrom(e, item.uuid) && e.name === effect.name)) return false;
       const { _id, ...data } = effect.toObject();
       await token.actor.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]);
       return true;

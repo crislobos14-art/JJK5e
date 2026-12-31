@@ -18,6 +18,7 @@
  *   cutsBarrier  { activity, feet: 5 }               opens a hole in a weak barrier
  * On an effect, flags.jjk5e: slashThird { item, n, to }; zipped "rarm"; longer { item, feet }; sealedIn { item }; returnsAs { hp }.
  */
+import { cameFrom } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 /** What the Poison Jar does with a cursed spirit of that CR: "auto" fails, "immune" succeeds, "save" rolls, "full" does not fit. Pure. */
 export const jarVerdict = (cr, held, { cr: room = 5, max = 2, auto = 1 } = {}) => (cr > max ? "immune" : held + cr > room ? "full" : cr < auto ? "auto" : "save");
@@ -53,7 +54,7 @@ export function connectGear(d) {
     const data = own(item, id);
     if (!data) return null;
     delete data._id; Object.assign(data, { origin: item.uuid, transfer: false, disabled: false }); data.flags = foundry.utils.mergeObject(data.flags ?? {}, { [ID]: extra }, { inplace: false });
-    const old = [...target.effects].filter((e) => e.name === data.name && e.origin === item.uuid).map((e) => e.id);
+    const old = [...target.effects].filter((e) => e.name === data.name && cameFrom(e, item.uuid)).map((e) => e.id);
     if (old.length) await target.deleteEmbeddedDocuments("ActiveEffect", old);
     return (await target.createEmbeddedDocuments("ActiveEffect", [data]))[0] ?? null;
   };
@@ -87,13 +88,13 @@ export function connectGear(d) {
     if (!target?.isOwner || !(Number(amount) > 0) || options?.midiUndo) return;
     const { actor, item } = damageSource(options), f = flags(item);
     if (!actor || !item || actor.uuid === target.uuid) return;
-    const charged = f.ropeCharge && live(actor, (_f, e) => e.origin === item.uuid && e.name === f.ropeCharge).length, crit = f.onHitCritical && critical(options);
+    const charged = f.ropeCharge && live(actor, (_f, e) => cameFrom(e, item.uuid) && e.name === f.ropeCharge).length, crit = f.onHitCritical && critical(options);
     if (charged || crit || (f.exorcise && isSpirit(target))) await viaTech("gearHit", { actorUuid: target.uuid, itemUuid: item.uuid, crit: !!crit });
   });
   GM_EXTRA.gearHit = async ({ actorUuid, itemUuid, crit }) => {
     const target = await fromUuid(actorUuid).catch(() => null), item = await fromUuid(itemUuid).catch(() => null), actor = item?.actor, f = flags(item);
     if (!isActiveGM() || !target || !actor) return false;
-    if (f.ropeCharge && live(actor, (_f, e) => e.origin === item.uuid && e.name === f.ropeCharge).length) {
+    if (f.ropeCharge && live(actor, (_f, e) => cameFrom(e, item.uuid) && e.name === f.ropeCharge).length) {
       const off = [...item.effects].find((e) => flags(e).noCE), spent = (Number(item.system.uses?.spent) || 0) + 1;
       if (off) await place(target, item, off.id);
       if (spent >= 5) { await chat(actor, `<p><strong>${esc(item.name)}</strong>: ${t("Gear.Burnt")}</p>`); await item.delete(); return true; }
@@ -201,7 +202,7 @@ export function connectGear(d) {
   GM_EXTRA.gearRelease = async ({ itemUuid, actorUuid }) => {
     const item = await fromUuid(itemUuid).catch(() => null), actor = await fromUuid(actorUuid).catch(() => null);
     if (!isActiveGM() || !item || item.actor?.uuid !== actor?.uuid) return false;
-    for (const tk of onScene(actor)) { const ids = [...(tk.actor?.effects ?? [])].filter((e) => e.origin === item.uuid || originItem(e)?.uuid === item.uuid).map((e) => e.id); if (ids.length && tk.actor.uuid !== actor.uuid) await tk.actor.deleteEmbeddedDocuments("ActiveEffect", ids); }
+    for (const tk of onScene(actor)) { const ids = [...(tk.actor?.effects ?? [])].filter((e) => cameFrom(e, item.uuid)).map((e) => e.id); if (ids.length && tk.actor.uuid !== actor.uuid) await tk.actor.deleteEmbeddedDocuments("ActiveEffect", ids); }
     return true;
   };
 
