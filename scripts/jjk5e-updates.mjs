@@ -79,9 +79,9 @@ const KEEP_SYSTEM = ["quantity", "equipped", "attuned", "attunement", "prepared"
 // The rest is what happened to that item at the table: sealed spirits, days of rest, choices, stolen abilities, its own animation.
 const KEEP_JJK = ["lastScaling", "fractionalSpent", "copied", "originalName", "devouredCopy", "embodied", "extracted", "borrowed", "custom", "sealed", "resting", "lastSlash", "shattered", "foretelling",
   "elementType", "reflexAbility", "fateExtra", "masteryOriginal", "openTechnique", "techniqueFeat", "autoRCTPool", "rctRegenRound", "ceLedger", "ceHistory", "ceUndo", "expansionReceipt", "personalFor", "anim", "animTheme",
-  "learnedFrom", "castAt", "broken", "fromFeat", "chosen", "blocks", "condensed", "usesBase"];
+  "learnedFrom", "castAt", "broken", "fromFeat", "chosen", "blocks", "condensed", "usesBase", "semi"];
 /** Effects that the module writes on an item from what its owner chose or from its scores: the compendium does not have them. */
-const ownEffect = (e) => !!(e?.flags?.jjk5e?.choice || e?.flags?.jjk5e?.kind === "ceScore");
+const ownEffect = (e) => !!(e?.flags?.jjk5e?.choice || e?.flags?.jjk5e?.semiTool || e?.flags?.jjk5e?.kind === "ceScore");
 /** Items that a feature has turned into something else: an update would undo it, so they wait until they are themselves again. */
 const TRANSFORMED = ["weaponImbued", "armorImbued", "transformed", "transformedFrom", "constructed", "totalityMade"];
 const isTransformed = (item) => TRANSFORMED.some((key) => item?.flags?.jjk5e?.[key]);

@@ -820,6 +820,10 @@
         "Name": "Zona y barrera de dominio",
         "Hint": "Dibuja el dominio en el mapa, lleva PG/CA de la barrera, choques e impacto garantizado solo dentro."
       },
+      "domainSpace": {
+        "Name": "El dominio es un espacio aparte",
+        "Hint": "Mientras un dominio con barrera está abierto, las paredes y puertas del mapa que quedan dentro no bloquean ni ocultan nada. Vuelven cuando se cierra. Las que cruzan la barrera se quedan."
+      },
       "tmfxAuras": {
         "Name": "Auras de Token Magic FX",
         "Hint": "Con Token Magic FX: brillo rojo en los tokens en la Zona (tras un Black Flash) y brillo morado mientras su dominio está abierto."
@@ -3559,7 +3563,14 @@
     },
     "Conjured": {
       "Rounds": "{name}: se disipa. Pasó 1 minuto ({rounds} asaltos).",
-      "Clock": "{name}: se disipa. El reloj del mundo avanzó {seconds} segundos."
+      "Clock": "{name}: se disipa. El reloj del mundo avanzó {seconds} segundos.",
+      "Ended": "{name}: se disipa. Se le acabó el tiempo.",
+      "Shape": "Arma",
+      "Form": "Formarla",
+      "Reshape": "Cambiarla",
+      "PickOne": "Elige un arma.",
+      "NotNow": "Necesitas tener {name} en las manos.",
+      "Shield": "+2 a la CA"
     },
     "Pick": {
       "Title": "Elige {n}",
@@ -5188,6 +5199,26 @@
       "Union": "Mutual Union (+{n} CA)",
       "LoveFalls": "{name} cae. No puedes invocarlo hasta completar {n} descanso(s) largo(s).",
       "FateCut": "Destino cortado: ninguna técnica maldita lo revive"
+    },
+    "Semi": {
+      "Title": "Herramientas semimalditas",
+      "Weapon": "Arma",
+      "Grade": "Semigrado {n}",
+      "Next": "{ce} de {needCE} EM, o {days} de {needDays} días en combate, para {grade}.",
+      "Top": "No puede subir más.",
+      "Hungry": "{grade}, pero lleva demasiado tiempo sin energía maldita: funciona como {now}.",
+      "Nothing": "un arma común",
+      "Reached": "{name} ya es una herramienta maldita de {grade}.",
+      "None": "{name} no tiene armas convencionales.",
+      "ImbueTitle": "Cursed Imbuement",
+      "pour": "EM para imbuir",
+      "GMTitle": "DJ: ajustar la cuenta (un número negativo resta)",
+      "addCE": "EM",
+      "addDays": "Días en combate",
+      "Save": "Guardar",
+      "Pays": "Pagas {n} EM por {name}.",
+      "ImbueHint": "Cada EM es un uso de Cursed Imbuement sobre el arma.",
+      "Hint": "Cursed Strike y Cursed Imbuement cuentan la EM. Atacar en combate con Cursed Enhancement cuenta el día."
     }
   }
 }

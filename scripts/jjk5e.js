@@ -69,6 +69,8 @@ import { connectFollowups } from "./jjk5e-followups.mjs";
 import { connectEnergyTrait } from "./jjk5e-energy-trait.mjs";
 import { connectPicks } from "./jjk5e-picks.mjs";
 import { connectConjured } from "./jjk5e-conjured.mjs";
+import { connectSemiTools } from "./jjk5e-semi-tools.mjs";
+import { connectDomainSpace } from "./jjk5e-domain-space.mjs";
 import { connectSoul, SOUL_ROWS, soulNames } from "./jjk5e-soul.mjs";
 import { connectShade } from "./jjk5e-shade.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
@@ -123,7 +125,7 @@ import { linkTableTools, levelToTarget, reviewActor, ceUndoRecord, recordCEUndo,
 import { linkUpdates, itemSource, localizeAutomationSource, outdatedItems, itemAutomationStatus, undoAutomation, updateAutomation, autoUpdateAutomation, updateAllAutomation, updateItemAutomation, shippedItem, qol, openGMStart } from "./jjk5e-updates.mjs";
 import { linkAnimations, ANIM, animOn, itemTheme, aaHandles, tokenOf, animateDomainOpening, animateHit, animateAttack, ownFXOnly, animateActivity, endDomainAnimation, animateBlackFlash } from "./jjk5e-animations.mjs";
 import { linkVowDesk, getVows, seedVowLedger, syncVowEffects, createVow, toggleVow, vowAction, breakVow, unlockVows, endCombatVows, gradeLabel, getCareer, addRecommendation, setSemi, promote, reputationGroups, setReputation, generateMission, resolveMission, CAREER_APPS, refreshCareerApps, vowGMQueue, approveVow, acceptVow, vowQueue, vowEvent, installVowMonitor, openVowManager, openVows, bindTabKeys, openCareer, isFreeformSheet, addSheetStrip } from "./jjk5e-vow-desk.mjs";
-import { linkDomainField, DOMAIN_QUERY, canDirectDomain, requestDomainAuthority, domainActor, handleDomainAuthority, getDomain, refinementOf, squareFeet, feetToUnits, ftToPx, sceneDistance, tokenCenter, insideDomain, simpleDomainAt, SIMPLE_QUERY, simpleDomainIntercept, handleSimpleQuery, absorbSimpleDomain, endMovedSimpleDomain, claimFallingBlossomOffense, tokenLevelId, domainWard, antiDomainAt, activateDomainProtection, moveForcedSaves256, excludeDomainWardedTargets, sureHitBlocked, zoneVisibility, restyleDomainZones, domainZoneShape, fittedTemplateDistance, zoneFor278, sceneCasters278, restoreScene278, recoverScene278, installDomainObservers278, syncClashZones, setDomain, damageBarrier, guardBarrierMarker, barrierMarkerMeta, createBarrierMarker, ensureBarrierMarker, attackSelectedBarrier, darkCubeReinforcementCap, promptWeakHole, promptOutsideBlast, setMasteryActivations, domainActivationFor, syncDomainActivation, findWeakSpot, clashRounds, resolveOpeningV6, tickClashes, barrierlessHit, canRecoverBurnout, burnoutRecovery, checkEqualClash } from "./jjk5e-domain-field.mjs";
+import { linkDomainField, DOMAIN_QUERY, canDirectDomain, requestDomainAuthority, domainActor, handleDomainAuthority, getDomain, refinementOf, squareFeet, feetToUnits, ftToPx, sceneDistance, tokenCenter, insideDomain, simpleDomainAt, SIMPLE_QUERY, simpleDomainIntercept, handleSimpleQuery, absorbSimpleDomain, endMovedSimpleDomain, claimFallingBlossomOffense, tokenLevelId, domainWard, antiDomainAt, activateDomainProtection, moveForcedSaves256, excludeDomainWardedTargets, sureHitBlocked, zoneVisibility, restyleDomainZones, domainZoneShape, fittedTemplateDistance, zoneFor278, sceneCasters278, restoreScene278, recoverScene278, installDomainObservers278, syncClashZones, setDomain, damageBarrier, guardBarrierMarker, barrierMarkerMeta, createBarrierMarker, ensureBarrierMarker, attackSelectedBarrier, darkCubeReinforcementCap, promptWeakHole, promptOutsideBlast, setMasteryActivations, domainActivationFor, syncDomainActivation, findWeakSpot, clashRounds, resolveOpeningV6, tickClashes, tickClashesByClock, barrierlessHit, canRecoverBurnout, burnoutRecovery, checkEqualClash } from "./jjk5e-domain-field.mjs";
 import { linkDomainDesk, domainProfileTargets, recordDomainPulse, ownDomainSource, trueMutualLovePulse, postTrueMutualLovePulse, mutualLoveCastPlan, mutualLoveCastAllowed, castMutualLove, isZeroHourPulse, fireHeartPulseAllowed, postFireHeartPulse, applyFireHeartCard, zeroHourUseAllowed, zeroGravityMode, zeroGravityDisoriented, zeroGravityAllowsConcentration, zeroGravityUseAllowed, postZeroGravity, applyZeroGravityCard, theiaRollPenalty, tickRecurringChaos, resolveChaosUse, domainActivities, initiativePulse240, canUseDomainActivity, amberDomainTick, shadowTrapDomainAllowed, liveActor, refreshDomainApps, openDomainHUD } from "./jjk5e-domain-desk.mjs";
 import { linkManagers, breakthroughTotal, refreshBreakthroughManager, recordManualBreakthroughs, breakthroughView, repairBreakthroughs, openBreakthroughs, offerAwakenedUnderstanding, rollRCTAwakening, recordRCTDecision, regenRCTPools, BARRIER_QUERY, BARRIER_APPS, barrierFacts, barrierRequest, handleBarrierQuery, syncBarrierVows, expireBarriers, barrierIssues, repairBarriers, pureBarrierCurtainBase, barrierMoveCheck, BARRIER_LAST_POS, rawPos, rememberTokens, enforceBarrierMove, consumeBarrierPasses, activateBarrierFeature, weakBarrierBy, openBarriers, endDomainEnclosures } from "./jjk5e-managers.mjs";
 import { linkTransfigured, SOUL_FUSION, TRANSFIG_OFFERED, transfigOrigin, captureTransfiguration, resolveTransfiguration, TRANSFIG_WINDOW, noteTransfigCard, transfigKillEvidence, transfigHpDrop, midiTransfiguration, transfigCasterIds, transfigReserveOf, takeTransfigured, transfigCapOf, isomerSheet, objectTransfigCost, objectTransfigure, applyObjectTransfig, undoObjectTransfig, techniqueUseNeedsGM, midiNeedsGMForArea, soulRepelTake, validFusionSelection269, soulFusionReady, ISOMER_ACTIVITY, spendSoulFusion, syncSoulsTracker, transfigureNow, ownsTransfigured, sweepIsomers, TRANSFIG_APP, openTransfigReserve } from "./jjk5e-transfigured.mjs";
@@ -1630,7 +1632,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, ENERGY_TRAIT=null, PICKS=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null, STARS = null, COMPANIONS = null;
+let REWIND = null, CORRECTIONS = null, CIRCUITS = null, QUICKEN = null, CRAFTS = null, EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, ENERGY_TRAIT=null, PICKS=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null, PAYOFFS = null, PROPS = null, RESCUES = null, STARS = null, COMPANIONS = null, SEMI_TOOLS = null, DOMAIN_SPACE = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -9937,6 +9939,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   Object.assign(game.modules.get(MODULE_ID).api ?? {}, {
+    openSemiTools: (actor) => SEMI_TOOLS.open(actor),
     createVow, openVows, toggleVow, breakVow, getVows, syncVowEffects,
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
     fillHotbar, ensureUnarmedStrike, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, transfigReserveOf, transfigCapOf, clearTechniqueEffects,
@@ -10597,6 +10600,8 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainPreview", { name: "JJK5E.Settings.domainPreview.Name", hint: "JJK5E.Settings.domainPreview.Hint",
     scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "domainSpace", { name: "JJK5E.Settings.domainSpace.Name", hint: "JJK5E.Settings.domainSpace.Hint",
+    scope: "world", config: true, type: Boolean, default: false, onChange: () => DOMAIN_SPACE?.all() });
   game.settings.register(MODULE_ID, "domainZones", { name: "JJK5E.Settings.domainZones.Name", hint: "JJK5E.Settings.domainZones.Hint",
     scope: "world", config: true, type: Boolean, default: true });
   // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
@@ -10673,6 +10678,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateCombat", (combat, changes) => {
     if (isActiveGM() && "round" in (changes ?? {})) return queueDomainWork(() => tickClashes(combat)).catch((err) => reportError("clash tick", err));
   });
+  Hooks.on("updateWorldTime", () => (isActiveGM() ? queueDomainWork(() => tickClashesByClock()).catch((err) => reportError("clash clock", err)) : undefined));
   // CE upkeep (flags.jjk5e.upkeep on an effect, e.g. Core Reversal's Offensive Form): the GM charges it at the
   // start of the bearer's turn; without enough CE the effect ends.
   Hooks.on("updateCombat", (combat, changes) => {
@@ -12916,6 +12922,7 @@ function optionalPanel(actor, tab) {
     b.push(pbtn("fall", "fas fa-person-falling", t("Fall.Name")));
     if (isHeavenlyOnly(actor)) b.push(pbtn("senseCurse", "fas fa-eye-low-vision", t("HR.Sense")));
     if (optOn("moneyRules")) b.push(pbtn("work", "fas fa-sack-dollar", `${t("Opt.Money.Work")} (${fmtMoney(money(actor))})`));
+    if (SEMI_TOOLS?.shows(actor)) b.push(pbtn("semiTools", "fas fa-khanda", t("Semi.Title")));
     if (optOn("findCurse")) b.push(pbtn("findCurse", "fas fa-magnifying-glass", t("Opt.findCurse.Name")));
     if (optOn("classUnderstanding") && !actor.items.some((i) => i.flags?.jjk5e?.classUnderstanding)
       && (Number(actor.getFlag(MODULE_ID, "breakthroughs")) || 0) >= 2) b.push(pbtn("classUnderstanding", "fas fa-lightbulb", t("Opt.classUnderstanding.Name")));
@@ -12962,6 +12969,7 @@ Object.assign(PANEL_ACTIONS, {
   objSoulDown: (actor) => setObjectSoul(actor, (Number(actor.getFlag(MODULE_ID, "objectSoul")) || 0) - 1),
   work: (actor) => workWeek(actor),
   findCurse: (actor) => findCursedSpirit(actor),
+  semiTools: (actor) => SEMI_TOOLS.open(actor),
   classUnderstanding: (actor) => classUnderstanding(actor),
   rctRoll: (actor) => rollRCTAwakening(actor),
   rctGrant: (actor) => unlockRCT(actor, t("RCT.ByGM")),
@@ -17084,7 +17092,15 @@ ENERGY_TRAIT = connectEnergyTrait({ MODULE_ID, t, onHook, reportError, isActiveG
 PICKS = connectPicks({ MODULE_ID, t, onHook, reportError, isActiveGM, baseName, characterLevel, shippedItem, updateItemAutomation, engineActors, before: () => ENERGY_TRAIT.waiting() });
 
 // 3.64: a bar of light or darkness is a weapon of the inventory while it lasts (scripts/jjk5e-conjured.mjs).
-connectConjured({ t, esc, chat, onHook, reportError, isActiveGM, liveWard, originItem, ceAbility, engineActors });
+connectConjured({ t, esc, chat, onHook, reportError, isActiveGM, liveWard, originItem, ceAbility, engineActors, baseName, characterLevel, hasFeatureNamed, originScaling, convergenceCharges,
+  equipment: async () => ((await jjkPack("jjk5e-equipment")?.getDocuments?.()) ?? []).map((doc) => doc.toObject()), refuse: (text) => { ui.notifications.warn(text); return false; } });
+// 3.68: the walls of the map inside a domain (scripts/jjk5e-domain-space.mjs).
+DOMAIN_SPACE = connectDomainSpace({ MODULE_ID, setting, isActiveGM, reportError, onHook, openDomains: (scene) => sceneCasters278(scene), stateOf: getDomain, pixels: ftToPx });
+// 3.68: conventional weapons that become semi-cursed tools (scripts/jjk5e-semi-tools.mjs).
+SEMI_TOOLS = connectSemiTools({ MODULE_ID, t, esc, chat, fxData, onHook, reportError, isActiveGM, liveWard, hasFeatureNamed, spendCE, engineActors,
+  poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, strike: (activity) => activity?.id === CURSED_STRIKE_ACTIVITY || activity?.type === "damage" && /^Cursed Strike\b/.test(activity.name ?? ""),
+  lastWeapon: (actor) => { const last = lastAttackV6.get(actor), item = last?.turn === reactionTurnKey() ? last?.act?.item : null; return item?.type === "weapon" ? actor.items.get(item.id) ?? null : null; },
+  spent: (activity, usage, message) => (setting("autoSpendCE") ? Number(ceTransactional(activity) ? cePostCost(activity, usage, message) : activityEnergyProfile(activity.actor, activity, usage)?.cost) || 0 : 1 + (Number(usage?.scaling) || 0)) });
 
 // 3.65: the abilities of Soul Awareness (scripts/jjk5e-soul.mjs).
 SOUL = connectSoul({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, baseName, hasFeatureNamed, midiActive, spendCE, usesLeft: damageReactionUses, grantByName, engineActors, cutThreads: (actor) => FATE.cutThreads(actor),

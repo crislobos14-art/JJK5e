@@ -52,7 +52,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Cursed Transmutation | 6 | 24 | 5 | 0 | 1 | 0 | 1 | 1 | 1 |
 | Dark and Light | 8 | 19 | 8 | 0 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Deadly Sentencing | 6 | 16 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
+| Deadly Sentencing | 6 | 17 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
 | Disaster Flames | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Storms | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Disaster Tides | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |

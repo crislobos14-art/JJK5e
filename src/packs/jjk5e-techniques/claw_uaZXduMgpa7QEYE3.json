@@ -194,7 +194,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "85619409e1",
+   "rev": "c7f8fe9b26",
    "needsEffect": {
     "names": [
      "Dark Claw"
@@ -202,7 +202,31 @@
     "activities": [
      "j3TBu97mUuGqUgA6"
     ]
-   }
+   },
+   "conjures": {
+    "effect": "gvNAhUjxkAGriis8",
+    "strike": "j3TBu97mUuGqUgA6",
+    "weapon": {
+     "name": "Claw",
+     "system": {
+      "type": {
+       "value": "natural",
+       "baseItem": ""
+      },
+      "range": {
+       "value": 5,
+       "long": null,
+       "units": "ft",
+       "reach": 5
+      },
+      "properties": [
+       "fin",
+       "lgt"
+      ]
+     }
+    }
+   },
+   "automationNotes": "Form your claws (1 CE, 1 hour) and they appear in your inventory as an equipped weapon, light and finesse, with the die of your level. They attack with the best of your CE modifier, Dexterity and Strength. They leave when the hour ends or when you delete them."
   }
  },
  "folder": "TJotg7cBr19cOkoJ",

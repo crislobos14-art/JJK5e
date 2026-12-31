@@ -97,6 +97,10 @@ test("4 · Deadly Sentencing: evidence odds with Better Evidence, free domain us
   assert.match(html, /Mazo · 2d8<\/button>/);
   assert.match(html, /Invocar mazo · 1 EM/);
   assert.doesNotMatch(html, /data-arg="YcdY6qSwX3tuOvYg"\s+disabled/, "slam is ready while enlarged");
+  // 3.68: with the gavel in the hand, only its form can strike, and it can change.
+  const change = item("Judge’s Gavel", "Deadly Sentencing", [["opYdHRz0jtOq1m0z"], ["ucdauH38da5JjYYJ"], ["WIxxgdPXb65MOYzR"], ["GavelChangeForm1"]]), held = item("Judge’s Gavel: Maul", "Deadly Sentencing", [["ucdauH38da5JjYYJ"]], { flags: { conjured: "x", conjuredAs: "Judge’s Gavel", conjuredKey: "maul|2|6|0" } });
+  const armed = panel(actor("Deadly Sentencing", [change, held], { level: 11 }));
+  assert.deepEqual([/data-arg="ucdauH38da5JjYYJ"/, /data-arg="opYdHRz0jtOq1m0z"/, /data-arg="WIxxgdPXb65MOYzR"/, /Cambiar su forma/].map((re) => re.test(armed)), [true, false, false, true]);
 });
 
 test("5 · lookup tables follow the character: Explosive Flesh costs, Faceless cap, Warstaff seconds, Fate levels", () => {

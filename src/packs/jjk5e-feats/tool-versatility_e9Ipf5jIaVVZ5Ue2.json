@@ -75,8 +75,8 @@
    "forTechniques": [
     "Deadly Sentencing"
    ],
-   "rev": "1a7255be5f",
-   "automationNotes": "The three forms of the Judge’s Gavel gain +1 to attack and damage rolls, +2 from 6th level and +3 from 11th. The Executioner’s Sword does not. For another melee weapon form, use the statistics of that weapon.",
+   "rev": "ccbd3e8653",
+   "automationNotes": "The Judge’s Gavel gains +1 to attack and damage rolls, +2 from 6th level and +3 from 11th. The Executioner’s Sword does not. The window that chooses the form of the gavel also shows every melee weapon.",
    "automation": "automated"
   }
  },

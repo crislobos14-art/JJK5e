@@ -19,7 +19,7 @@ export const FEATURE_GROUPS = [
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
     "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "transfigAtZero", "queueWithoutGM", "techniqueAreaCleanup", "rulingOpposites", "rulingField"]],
-  ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainCrossings", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
+  ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainCrossings", "domainPreview", "domainZones", "domainSpace", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "lightVisuals", "tmfxAuras",
     "diceColors"]],
   ["build", "fas fa-user-plus", ["dataLanguage", "checkPrereqs", "strictPrereqs", "asiFeatPicker", "levelUpButton", "pointBuyBudget",

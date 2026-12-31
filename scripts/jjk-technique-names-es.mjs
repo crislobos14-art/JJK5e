@@ -338,6 +338,7 @@ export const ACTIVITY_ES = Object.freeze({
   "Gain a Calamity Mark": "Ganar una Marca de Calamidad",
   "Gain a Jin charge (melee miss)": "Ganar una carga de Jin (fallo cuerpo a cuerpo)",
   "Gain a Jin charge (start of turn, 1 CE or forgo movement)": "Ganar una carga de Jin (inicio del turno, 1 EM o renunciar al movimiento)",
+  "Change the form of the gavel": "Cambiar la forma del mazo",
   "Gavel: Light hammer": "Mazo: martillo ligero",
   "Gavel: Maul": "Mazo: mazo pesado",
   "Gavel: Pole hammer (reach)": "Mazo: martillo de asta (alcance)",

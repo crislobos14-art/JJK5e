@@ -39,12 +39,21 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "JudgeGavelHeld01",
+      "onSave": false
+     }
+    ]
    },
    "7dh0pRNk1WUwM33y": {
     "_id": "7dh0pRNk1WUwM33y",
@@ -67,6 +76,22 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "effects": [
+     {
+      "_id": "JudgeGavelHeld01",
+      "onSave": false
+     }
+    ],
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
     }
    },
    "opYdHRz0jtOq1m0z": {
@@ -275,6 +300,40 @@
       }
      ]
     }
+   },
+   "GavelChangeForm1": {
+    "_id": "GavelChangeForm1",
+    "type": "utility",
+    "name": "Change the form of the gavel",
+    "sort": 600000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -323,11 +382,153 @@
    "technique": "Deadly Sentencing",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "First summon per long rest is free (limited-use activity); later summons cost 1 CE. Gavel Improvements makes it free.",
+   "automationNotes": "First summon per long rest is free (limited-use activity); later summons cost 1 CE. Gavel Improvements makes it a free action. Choose its form when you summon it: it appears in your inventory as an equipped weapon, and «Change the form of the gavel» turns it into another. It leaves when you delete it.",
    "automation": "automated",
-   "rev": "57eeb9ff8c"
+   "rev": "954ef98ef9",
+   "conjures": {
+    "effect": "JudgeGavelHeld01",
+    "ability": "own",
+    "magical": true,
+    "weapon": {
+     "name": "Judge’s Gavel"
+    },
+    "forms": [
+     {
+      "id": "hammer",
+      "name": "Light hammer",
+      "strike": "opYdHRz0jtOq1m0z",
+      "system": {
+       "type": {
+        "value": "simpleM",
+        "baseItem": "lighthammer"
+       },
+       "range": {
+        "value": 20,
+        "long": 60,
+        "units": "ft"
+       },
+       "properties": [
+        "lgt",
+        "thr"
+       ],
+       "damage": {
+        "base": {
+         "number": 1,
+         "denomination": 4,
+         "bonus": "",
+         "types": [
+          "bludgeoning"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "id": "maul",
+      "name": "Maul",
+      "strike": "ucdauH38da5JjYYJ",
+      "system": {
+       "type": {
+        "value": "martialM",
+        "baseItem": "maul"
+       },
+       "range": {
+        "value": 5,
+        "long": null,
+        "units": "ft",
+        "reach": 5
+       },
+       "properties": [
+        "hvy",
+        "two"
+       ],
+       "damage": {
+        "base": {
+         "number": 2,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "bludgeoning"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "id": "pole",
+      "name": "Pole hammer",
+      "strike": "WIxxgdPXb65MOYzR",
+      "system": {
+       "type": {
+        "value": "martialM",
+        "baseItem": ""
+       },
+       "range": {
+        "value": 10,
+        "long": null,
+        "units": "ft",
+        "reach": 10
+       },
+       "properties": [
+        "rch"
+       ],
+       "damage": {
+        "base": {
+         "number": 1,
+         "denomination": 10,
+         "bonus": "",
+         "types": [
+          "bludgeoning"
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "pick": {
+     "kinds": [
+      "simpleM",
+      "martialM"
+     ],
+     "needs": "Tool Versatility"
+    }
+   },
+   "reforms": {
+    "item": "Judge’s Gavel",
+    "activity": "GavelChangeForm1"
+   },
+   "needsEffect": {
+    "names": [
+     "Judge’s Gavel"
+    ],
+    "activities": [
+     "opYdHRz0jtOq1m0z",
+     "ucdauH38da5JjYYJ",
+     "WIxxgdPXb65MOYzR"
+    ]
+   }
   }
  },
  "folder": "jvdEqnCHI6BBkSgt",
- "_key": "!items!BP2dCOForc7QrwFI"
+ "_key": "!items!BP2dCOForc7QrwFI",
+ "effects": [
+  {
+   "_id": "JudgeGavelHeld01",
+   "name": "Judge’s Gavel",
+   "img": "modules/jjk5e/icons/techniques/deadly-sentencing.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "Deadly Sentencing"
+    }
+   },
+   "_key": "!items.effects!BP2dCOForc7QrwFI.JudgeGavelHeld01"
+  }
+ ]
 }

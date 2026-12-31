@@ -180,8 +180,8 @@ test("Combat IQ gives the reaction back once a round, Comet Reactions pays for a
     await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Overclocked", flags: { jjk5e: { technique: "x" } } }]); const c = await w.startCombat(e, a), iq = act(a, "Combat IQ", "One more"), mark = act(a, "Effective Marking", "Mark"); let ce0 = ce(a);
     res.have = !!await use(iq); await use(mark); res.marks = Object.values(a.getFlag("jjk5e", "extraReactions")?.used ?? {}); res.free = ce0 - ce(a); return res;`);
   assert.deepEqual(out, { have: false, marks: [1], free: 0 });
-  const ice = go(`const [a, e] = kit("Ice Formation", [], { level: 3 }), rolls = []; await add(a, "Iceshape"); const blow = await arm(a); w.Hooks.on("dnd5e.preRollDamageV2", (c) => { rolls.push(c.rolls.length); }); await use(blow); await use(act(a, "Iceshape", "Ice weapon")); const c = await w.startCombat(a, e); dice(...Array(12).fill(18)); await use(blow); await use(blow); await c.next(); await c.next(); await use(blow); return rolls;`);
-  assert.deepEqual(ice, [1, 2, 1, 2]);
+  const ice = go(`const [a, e] = kit("Ice Formation", [], { level: 3 }), rolls = []; await add(a, "Iceshape"); const blow = await arm(a); w.Hooks.on("dnd5e.preRollDamageV2", (c) => { rolls.push(c.rolls.length); }); await use(blow); await use(act(a, "Iceshape", "Ice weapon")); await calm(12); const cold = [...[...a.items].find(i => i.flags?.jjk5e?.conjured).system.activities.values()].find(x => x.type === "attack"), c = await w.startCombat(a, e); dice(...Array(12).fill(18)); await use(blow); await use(cold); await use(cold); await c.next(); await c.next(); await use(cold); return rolls;`);
+  assert.deepEqual(ice, [1, 1, 2, 1, 2], "3.68: «an attack made with that weapon», not with another one");
 });
 
 test("An old character keeps its choices and its points when the automations are updated", { skip }, () => {

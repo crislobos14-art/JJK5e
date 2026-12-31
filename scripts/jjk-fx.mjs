@@ -12,6 +12,7 @@ import { onHook } from "./jjk5e-hook-bus.mjs";
 import { choreoFor, hasMoment, stepsFor, soundSteps } from "./jjk-fx-choreo.mjs";
 import { aaCustomized, midiVisualTargets } from "./jjk5e-compat.mjs";
 import { FX_TABLE } from "./jjk-fx-table.mjs";
+import { boxOf, clashFront, clashGround, clashing, frontDrawing } from "./jjk-clash-front.mjs";
 
 const ID = "jjk5e";
 const ROOT = `modules/${ID}`;
@@ -641,13 +642,75 @@ async function writeBackdrop(scene, data, existing, type = "Drawing") {
   }
 }
 
-async function syncBackdrop(zone, deleted = false) {
-  if (!isActiveGM() || !zone?.flags?.[ID]?.domain || zone.flags[ID].clashZone) return;
+/* ---- 3.68: the two domains of a clash share the ground (jjk-clash-front.mjs) ---- */
+const domainStateOf = (uuid) => { try { return globalThis.fromUuidSync?.(uuid)?.getFlag?.(ID, "domainState") ?? null; } catch { return null; } };
+/** What both sides of the clash of an actor need to be drawn, whichever of them asks; null when it is in none, or one of them is hidden. */
+export function clashPicture(scene, uuid) {
+  const mine = domainStateOf(uuid), other = typeof mine?.clash?.with === "string" ? mine.clash.with : null, theirs = other && domainStateOf(other);
+  if (!other || mine.sceneId !== scene?.id || !clashing(mine, theirs, uuid, other) || !visibleCaster(scene, mine) || !visibleCaster(scene, theirs)) return null;
+  // `a` keeps the ground and `b` loses it; even domains split it down the middle, always the same way round.
+  const actorAt = (id) => globalThis.fromUuidSync?.(id), states = { [uuid]: mine, [other]: theirs }, [a, b] = [uuid, other].sort((x, y) => Number(states[x].clash.role === "loser") - Number(states[y].clash.role === "loser") || (x < y ? -1 : 1));
+  const grid = Number(scene.grid?.size) || 100, perFoot = grid / ((Number(scene.grid?.distance) || 5) * fxFeetPerUnit(scene)), square = [a, b].some((id) => ownPicture(actorAt(id)));
+  const ground = clashGround(states[a], states[b], clashFront(states[a], states[b], { square }), { rect: scene.dimensions?.sceneRect ?? null, perFoot, tooth: 1.5 * grid });
+  if (!ground) return null;
+  const color = states[a].clash.role === "winner" ? domainTechniqueOf(actorAt(a), states[a])?.color ?? "#a77fe0" : "#f4efe3", key = [uuid, other].sort().join("|");
+  return { key, other, cuts: { [a]: ground.outer, [b]: ground.inner }, losing: b, front: frontDrawing(key, ground.inner, { grid, color, levels: mine.levelId ? [mine.levelId] : null }) };
+}
+/** The backdrop of one side: the same drawing, cut at the front. A picture has no holes: the one that keeps the ground stays whole, under the other. Pure. */
+export function cutBackdrop(data, points, losing = false) {
+  if (!data || !points) return data;
+  const { x, y, width, height, points: own } = boxOf(points);
+  if (data.texture?.src) return losing ? { ...data, x, y, width, height, sort: data.sort + 1 } : data;
+  return { ...data, x, y, shape: { type: "p", width, height, points: own }, strokeWidth: 0, sort: data.sort + Number(losing) };
+}
+const lineOf = new Map();
+/** One write at a time for each zone or scene: a clash can begin while the first backdrop is still being drawn. */
+function inLine(key, fn) {
+  const next = (lineOf.get(key) ?? Promise.resolve()).then(fn, fn).catch((err) => console.warn(`${ID} | domain picture`, err)).finally(() => { if (lineOf.get(key) === next) lineOf.delete(key); });
+  lineOf.set(key, next);
+  return next;
+}
+const syncFronts = (scene) => inLine(`front:${scene.id}`, async () => {
+  const wanted = new Map();
+  if (setting("domainBackdrops", true)) for (const zone of [...(scene.regions ?? []), ...(scene.templates ?? [])]) { const uuid = zone.flags?.[ID]?.domain, look = uuid && clashPicture(scene, uuid); if (look?.front) wanted.set(look.key, look.front); }
+  const gone = [];
+  for (const d of [...(scene.drawings ?? [])].filter((x) => x.flags?.[ID]?.clashFront)) {
+    const key = d.flags[ID].clashFront, data = wanted.get(key);
+    if (!data) { gone.push(d.id); continue; }
+    wanted.delete(key);
+    await scene.updateEmbeddedDocuments("Drawing", [{ _id: d.id, ...data }]);
+  }
+  if (gone.length) await scene.deleteEmbeddedDocuments("Drawing", gone);
+  for (const data of wanted.values()) await writeBackdrop(scene, data, []);
+});
+/** What the picture of a domain depends on besides its own zone. */
+const clashSign = (s) => (s?.open && s.clash && !s.clash.resolved ? JSON.stringify([s.clash.with, s.clash.role, s.radius, s.x, s.y]) : "");
+const clashSigns = new Map();
+/** A clash began, moved or ended: both sides and the front are drawn again. */
+export function syncClashPicture(actor) {
+  const state = actor?.getFlag?.(ID, "domainState"), sign = clashSign(state), was = clashSigns.get(actor.uuid) ?? "";
+  if (sign === was) return null;
+  if (sign) clashSigns.set(actor.uuid, sign); else clashSigns.delete(actor.uuid);
+  const peers = [sign, was].filter(Boolean).flatMap((x) => [JSON.parse(x)[0]].flat()), sides = new Set([actor.uuid, ...peers]);
+  return Promise.all([...(game.scenes ?? [])].map((scene) => {
+    const zones = [...(scene.regions ?? []), ...(scene.templates ?? [])].filter((zone) => sides.has(zone.flags?.[ID]?.domain));
+    const fronts = [...(scene.drawings ?? [])].some((d) => String(d.flags?.[ID]?.clashFront ?? "").split("|").some((id) => sides.has(id)));
+    return zones.length || fronts ? Promise.all([...zones.map((zone) => syncBackdrop(zone, false, { floor: false })), syncFronts(scene)]) : null;
+  }));
+}
+
+function syncBackdrop(zone, deleted = false, { floor = true } = {}) {
+  if (!isActiveGM() || !zone?.flags?.[ID]?.domain || zone.flags[ID].clashZone) return Promise.resolve();
+  if (floor) syncDomainFloor(zone, deleted).catch((err) => console.warn(`${ID} | domain floor`, err));
+  return inLine(`zone:${zone.id}`, () => drawBackdrop(zone, deleted || !zoneExists(zone.parent, zone.id)));
+}
+async function drawBackdrop(zone, deleted) {
   const scene = zone.parent;
   const actor = zoneActor(zone), shown = !deleted && visibleCaster(scene, actor?.getFlag?.(ID, "domainState")) && setting("domainBackdrops", true);
   const picture = shown ? pictureTile(zone, ownPicture(actor)) : null, name = shown && !picture ? backdropFor(zone) : null;
   const wanted = { Tile: picture, Drawing: name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.25)) : null };
-  syncDomainFloor(zone, deleted).catch((err) => console.warn(`${ID} | domain floor`, err));
+  const clash = shown ? clashPicture(scene, actor.uuid) : null;
+  if (clash) for (const type of Object.keys(wanted)) wanted[type] = cutBackdrop(wanted[type], clash.cuts[actor.uuid], clash.losing === actor.uuid);
   try {
     for (const [type, data] of Object.entries(wanted)) {
       const existing = ownBackdrops(scene, zone.id, type);
@@ -931,6 +994,7 @@ export async function sweepBackdrops(scenes = game.scenes ?? []) {
   let n = 0;
   for (const scene of scenes) {
     await sweepFloors(scene);
+    if ([...(scene.drawings ?? [])].some((d) => d.flags?.[ID]?.clashFront)) await syncFronts(scene);
     for (const type of ["Drawing", "Tile"]) {
       const orphans = ownBackdrops(scene, null, type).filter((d) => !zoneExists(scene, d.flags[ID].domainBackdrop));
       if (!orphans.length) continue;
@@ -1025,6 +1089,7 @@ Hooks.once("ready", () => {
   for (const actor of game.actors ?? []) {
     const s = actor.getFlag?.(ID, "domainState");
     if (s) domainMemory.set(actor.uuid, domainSnapshot(s));
+    if (clashSign(s)) clashSigns.set(actor.uuid, clashSign(s));
   }
   Hooks.on("createChatMessage", (message) => { try { onChatMessage(message); } catch (err) { console.warn(`${ID} | fx`, err); } });
   onHook("updateActor", (actor, changes) => { try { onActorUpdate(actor, changes); onLedgerUpdate(actor, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
@@ -1048,6 +1113,7 @@ Hooks.once("ready", () => {
     if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`) || !["domainBackdrop", "-=domainBackdrop", "domainPicture"].some((key) => key in (changes.flags[ID] ?? {}))) return;
     for (const scene of game.scenes ?? []) for (const zone of [...(scene.regions ?? []), ...(scene.templates ?? [])]) if (zone.flags?.[ID]?.domain === actor.uuid) syncBackdrop(zone);
   });
+  onHook("updateActor", (actor, changes) => (isActiveGM() && ["domainState", "-=domainState"].some((key) => key in (changes?.flags?.[ID] ?? {})) ? syncClashPicture(actor) : undefined));
   Hooks.on("updateToken", (token, changes) => {
     if (!isActiveGM() || !Object.hasOwn(changes ?? {}, "hidden")) return;
     const state = token.actor?.getFlag?.(ID, "domainState");

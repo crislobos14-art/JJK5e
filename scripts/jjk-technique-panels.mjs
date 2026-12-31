@@ -397,8 +397,8 @@ export function evidenceOdds(keep = 1) {
     return { key: tier.key, chance };
   });
 }
-const GAVEL = [["opYdHRz0jtOq1m0z", ["Light hammer", "Martillo ligero"], "1d4", "1d6"], ["ucdauH38da5JjYYJ", ["Maul", "Mazo"], "2d6", "2d8"],
-  ["WIxxgdPXb65MOYzR", ["Pole hammer (reach)", "Martillo de asta (alcance)"], "1d10", "1d12"]];
+const GAVEL = [["opYdHRz0jtOq1m0z", ["Light hammer", "Martillo ligero"], "1d4", "1d6", "hammer"], ["ucdauH38da5JjYYJ", ["Maul", "Mazo"], "2d6", "2d8", "maul"],
+  ["WIxxgdPXb65MOYzR", ["Pole hammer (reach)", "Martillo de asta (alcance)"], "1d10", "1d12", "pole"]];
 const twice = (dice) => dice.replace(/^(\d+)/, (n) => String(2 * Number(n)));
 function trialPanel(actor) {
   const keep = evidenceKeep(actor);
@@ -408,8 +408,11 @@ function trialPanel(actor) {
   const improved = hasNamed(actor, /^Gavel Improvements$/i);
   const enlarged = !!liveEffect(actor, (e) => e.name === "Enlarged Gavel");
   const freeSummon = usesLeft(gavelItem);
+  // 3.68: the gavel in the hand has one form at a time (jjk5e-conjured.mjs), and the table and the buttons say which.
+  const held = actor?.items?.find?.((i) => i.flags?.[ID]?.conjuredAs === "Judge’s Gavel") ?? null, shape = String(held?.flags?.[ID]?.conjuredKey ?? "").split("|")[0];
   const lines = [strip([domain ? [L("free domain", "dominio gratis"), String(free ?? 0), free ? "gold" : ""] : null,
     domain ? [L("evidence dice", "dados de pruebas"), keep > 1 ? L(`best of ${keep}`, `mejor de ${keep}`) : "1d20"] : null,
+    held ? [L("in your hand", "en la mano"), held.name.replace(/^.*?: /, ""), "gold"] : null,
     enlarged ? [L("gavel", "mazo"), L("enlarged", "agrandado"), "gold"] : null])];
   const refs = [];
   const confiscation = L("Confiscation: magic items first, then the innate technique, then CE. Death Penalty: the Executioner's Sword kills the accused on a hit. Either one spares you Technique Burnout.",
@@ -431,7 +434,7 @@ function trialPanel(actor) {
     const head = [L("Form", "Forma"), L("Damage", "Daño")];
     if (improved) head.push(L("Enlarged", "Agrandado"), L("Slam (DEX, 10-ft square)", "Golpe (DES, cuadrado de 10 pies)"));
     refs.push(table(L(enlarged ? "Gavel forms · enlarged (1 minute)" : "Gavel forms", enlarged ? "Formas del mazo · agrandado (1 minuto)" : "Formas del mazo"), head,
-      GAVEL.map(([, name, base, big]) => ({ on: enlarged, cells: [esc(L(...name)), base, ...(improved ? [big, twice(big)] : [])] }))));
+      GAVEL.map(([, name, base, big, form]) => ({ on: held ? form === shape : enlarged, cells: [esc(L(...name)), base, ...(improved ? [big, twice(big)] : [])] }))));
   }
   lines.push(uses([
     domain ? useBtn(actor, PANEL, TRIAL.domain, "fa-landmark", free ? L(`Expand domain · free (${free})`, `Expandir dominio · gratis (${free})`) : L("Expand domain · 20 CE", "Expandir dominio · 20 EM")) : "",
@@ -439,7 +442,8 @@ function trialPanel(actor) {
     useBtn(actor, PANEL, TRIAL.evidence, "fa-magnifying-glass", L("Evidence only", "Solo pruebas")),
     useBtn(actor, PANEL, TRIAL.sword, "fa-skull", L("Executioner's Sword", "Espada del Verdugo")),
     freeSummon ? useBtn(actor, PANEL, TRIAL.free, "fa-hand-sparkles", L("Summon gavel · free", "Invocar mazo · gratis")) : useBtn(actor, PANEL, TRIAL.summon, "fa-hand-sparkles", L("Summon gavel · 1 CE", "Invocar mazo · 1 EM")),
-    ...GAVEL.map(([id, name, base, big]) => useBtn(actor, PANEL, id, "fa-hammer", `${L(...name)} · ${enlarged ? big : base}`)),
+    ...GAVEL.filter((row) => !held || row[4] === shape).map(([id, name, base, big]) => useBtn(actor, PANEL, id, "fa-hammer", `${L(...name)} · ${enlarged ? big : base}`)),
+    held ? useBtn(actor, PANEL, "GavelChangeForm1", "fa-shapes", L("Change its form", "Cambiar su forma")) : "",
     improved && !enlarged ? useBtn(actor, PANEL, TRIAL.enlarge, "fa-up-right-and-down-left-from-center", L("Enlarge gavel · 2 CE", "Agrandar mazo · 2 EM")) : "",
     improved ? useBtn(actor, PANEL, TRIAL.slam, "fa-arrows-down-to-line", L("Slam (action)", "Golpe en área (acción)"), { disabled: !enlarged }) : ""
   ]));

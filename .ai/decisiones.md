@@ -1021,3 +1021,20 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Midi solo considera mágicos los hechizos y los objetos con la propiedad Mágico. La ventaja contra técnicas usa además `flags.jjk5e.saveEdges`.
 - «Once per turn» es `each-turn` en los bonos opcionales de Midi; `turn` solo vale en el turno propio.
 - El emulador aplica las claves y las duraciones especiales de Midi según su código fuente (14.7.3). No ejecuta Midi.
+
+## 3.68.0 · Armas de técnica en el inventario, herramientas semimalditas y choque de dominios en el mapa
+
+- Se leyó otro módulo de Jujutsu Kaisen para D&D 5e (v1.17.0) para buscar ideas. No se copió código, datos ni arte. Cada número se volvió a leer en la V.6.
+- Se tomaron tres ideas: el arma que crea una técnica es un objeto del inventario, las herramientas semimalditas llevan su cuenta y el choque de dominios se ve en el mapa. Quedaron fuera los suplementos de terceros (Sugar y Photo Manipulation), la compatibilidad con módulos que la mesa no usa y las fichas de invocación enlazadas, porque aquí se calculan en cada invocación.
+- `flags.jjk5e.conjures` describe el arma en el rasgo que la crea: `forms` son las formas del texto, `pick` es la lista de armas de la V.6 leída del compendio, `bonus` es una tabla por nivel y `perTier` es la EM por nivel de daño. `reforms` marca la actividad que cambia el arma ya creada. No se crea otro motor: `scripts/jjk5e-conjured.mjs` ya hacía esto para Dark and Light.
+- Al cambiar de forma, el arma conserva su id y sus encantamientos.
+- Un arma de la lista lleva `conjuredTechnique`, pero no `technique`: atacar con ella no es usar una técnica.
+- El bono de la Regalia está en su arma y no en un efecto del actor, que lo daba a todas las armas cuerpo a cuerpo.
+- `flags.jjk5e.semi` guarda la cuenta de un arma convencional. El grado es un encantamiento con modo «mejorar», así que no se suma a Cursed Enhancement. Un grado alcanzado no se pierde salvo que el DJ baje la cuenta.
+- Fuera de combate, imbuir N puntos equivale a N usos de Cursed Imbuement, que cuesta 1 EM.
+- La variante «Technique Imbued Cursed Tools» queda en manos del DJ: el manual dice que su efecto cambia con cada técnica.
+- El motor de dominios no cambia. El otro módulo no trae ninguna regla de dominio o de choque que faltara aquí.
+- El dibujo del choque (`scripts/jjk-clash-front.mjs`) usa Drawings nativos con forma de polígono, no texturas propias de cada cliente. El suelo del perdedor es su círculo real, que ya pierde 15 pies por asalto, cortado a medio camino entre los dos lanzadores. Así el dibujo dice lo mismo que leen las reglas. Con tres dominios o más no se corta.
+- Una imagen propia es un Tile y no puede tener huecos: la del ganador queda entera debajo de la del perdedor, y el frente sigue la cuadrícula.
+- Fuera de combate, el choque avanza con el reloj del mundo: 6 segundos son un asalto. Si el perdedor está en un combate empezado, mandan los asaltos. No se usa un temporizador real, porque las reglas miden tiempo de juego.
+- `domainSpace` viene apagado porque cambia paredes de la escena. Cada pared guarda sus valores en `flags.jjk5e.domainSpace`. Las que cruzan la barrera no se tocan. El terreno difícil del mapa tampoco: el manual lo deja al DJ.

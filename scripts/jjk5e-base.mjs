@@ -123,7 +123,7 @@ export const convergenceCharges = (actor) => Math.min(2, Math.max(0, Number(acto
 /** Blood Manipulation techniques Convergence can enhance: those with a casting time of one action (V.6). */
 export function convergenceTarget(activity) {
   const f = activity?.item?.flags?.[MODULE_ID];
-  return f?.technique === "Blood Manipulation" && !f.reversal && activity?.activation?.type === "action" &&
+  return f?.technique === "Blood Manipulation" && !f.reversal && !f.conjured && activity?.activation?.type === "action" &&
     ["attack", "save", "damage"].includes(activity.type);
 }
 

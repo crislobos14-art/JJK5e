@@ -270,7 +270,7 @@ Una casilla vacía quiere decir que el manual no pide nada de eso, o que solo lo
 | GG True Warstaff | G Warstaff | Técnica, activación | V.6 | Precognition | 4 EM | adicional | 1 min |  |  | Automática |
 | Greater Foresight | G Warstaff | Técnica | V.6 | Predictable Strikes |  |  |  |  |  | Automática |
 | Maximum: Omniscient Reader’s Viewpoint | G Warstaff | Técnica, reacción, activación | V.6 | Domain Expansion: Storyboard Dominion |  | reacción, libre o parte de otra |  |  |  | Automática |
-| Maximum: Clock Hand | Golden Hour | Técnica, activación, invocación | V.6 | Samsara Rewind | 5 EM | adicional, acción, libre o parte de otra | 1 as. | una vez por asalto |  | Automática |
+| Maximum: Clock Hand | Golden Hour | Técnica, activación, invocación | V.6 | Samsara Rewind | 5 EM | adicional, acción, libre o parte de otra | 1 as., 10 min | una vez por asalto |  | Automática |
 | Prime Time | Golden Hour | Técnica, activación, movimiento | V.6 | Golden Week | 3 EM | libre o parte de otra | 2 as. |  |  | Automática |
 | Quick Pose | Golden Hour | Técnica, reacción, activación | V.6 | Majestic Pose | 5 / 1 EM | reacción, libre o parte de otra, adicional | 2 as., 1 as. |  |  | Automática |
 | Air Bomber | Hair Manipulation | Técnica, activación | V.6 | Aircraft Hair | 5 EM | acción |  |  |  | Automática |

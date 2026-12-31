@@ -90,14 +90,16 @@ export function connectExtras(d) {
   const veil = (actor) => (live(actor, (f) => f.veil).length ? Math.floor(corruptionOf(actor) / 10) : 0);
 
   /* ---- damage: the next roll, the weapon in hand and the refined domain ---- */
-  const weaponsOf = (actor, rule) => [...(actor?.items ?? [])].filter((i) => i.type === "weapon" && i.system?.equipped !== false && (() => {
+  // 3.68: a technique that uses the weapon it makes (the Regalia) reads that one, whatever else is in hand.
+  const weaponsOf = (actor, rule) => { const made = [...(actor?.items ?? [])].filter((i) => i.type === "weapon" && rule.technique && flags(i).conjuredTechnique === rule.technique); return made.length ? made : heldWeapons(actor, rule); };
+  const heldWeapons = (actor, rule) => [...(actor?.items ?? [])].filter((i) => i.type === "weapon" && i.system?.equipped !== false && (() => {
     const base = i.system?.damage?.base ?? {}, ranged = /R$/.test(String(i.system?.type?.value ?? "")), thrown = i.system?.properties?.has?.("thr") ?? [...(i.system?.properties ?? [])].includes("thr");
     if (!(base.denomination || base.custom?.enabled)) return false;
     return rule.kind === "slashing" ? [...(base.types ?? [])].includes("slashing") : rule.kind === "ranged" ? ranged || thrown : rule.kind === "melee" ? !ranged : true;
   })());
   const baseDice = (item) => { const b = item.system.damage.base; return b.custom?.enabled ? b.custom.formula : `${b.number || 1}d${b.denomination}${b.bonus ? ` + ${b.bonus}` : ""}`; };
   const WEAPON = new Map(), ASKING = new Set();
-  const ruleOf = (activity) => flags(activity?.item).weaponDamage?.[activity?.id];
+  const ruleOf = (activity) => { const own = flags(activity?.item), rule = own.weaponDamage?.[activity?.id]; return rule ? { ...rule, technique: own.technique } : undefined; };
   onHook("dnd5e.preUseActivity", (activity, usage) => {
     const rule = ruleOf(activity), actor = actorOf(activity);
     if (!rule || usage?.jjkHeld || !actor?.isOwner) return;

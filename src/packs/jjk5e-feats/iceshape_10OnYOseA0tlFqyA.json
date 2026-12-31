@@ -80,14 +80,30 @@
    "forTechniques": [
     "Ice Formation"
    ],
-   "rev": "fe9a54c63c",
+   "rev": "2b2637be33",
    "automation": "automated",
    "turnBonus": {
     "weapon": "Ice weapon",
     "formula": "max(@abilities.wis.mod, @abilities.cha.mod)",
-    "type": "cold"
+    "type": "cold",
+    "conjured": true
    },
-   "automationNotes": "For 1 minute, the first weapon damage of each of your turns adds your CE modifier as cold. Equip the weapon of ice that you make."
+   "automationNotes": "Choose the weapon that you make: it appears in your inventory, equipped, for 1 minute. Its first damage of each turn adds your CE modifier as cold.",
+   "conjures": {
+    "effect": "IceshapeWeapon01",
+    "ability": "own",
+    "weapon": {
+     "name": "Ice weapon"
+    },
+    "pick": {
+     "kinds": [
+      "simpleM",
+      "martialM",
+      "simpleR",
+      "martialR"
+     ]
+    }
+   }
   }
  },
  "folder": "49nTgJGO4NrAusFo",
