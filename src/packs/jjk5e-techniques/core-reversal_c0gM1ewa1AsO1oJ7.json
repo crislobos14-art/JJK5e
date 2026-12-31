@@ -246,7 +246,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "675be63634",
+   "rev": "4dcdc661d6",
    "automationNotes": "Offensive Form: +2 × your current CE to melee damage; it charges 2 CE at the start of each of your turns and ends when you cannot pay.",
    "damageReaction": {
     "activity": "VYmTtxWPdiN9XqyP",
@@ -326,7 +326,7 @@
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ (2 * (@flags.jjk5e.ceNow || 0))",
+     "value": "+ (2 * @jjk.ce)",
      "priority": 20
     }
    ],

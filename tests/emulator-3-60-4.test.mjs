@@ -83,9 +83,12 @@ test("Windows: every button of the panel and the desks answers", { skip }, () =>
 });
 
 test("Windows: every button of every technique table and guide answers", { skip }, () => {
+  // A player presses them too: what a button does to somebody else's creature goes through the GM.
+  for (const player of [false, true]) {
   const out = run(`${DRIVER} for (const technique of new Set(docs("techniques").map(d => d.flags?.jjk5e?.technique).filter(Boolean))) { const [a, e] = kit(technique, ["Reverse Cursed Technique"], { level: 17 }); for (const x of docs("shikigami")) if (!w.game.actors.get(x._id)) w.addActor(structuredClone(x));
       for (const id of ["panel", "guide", ...api.trackers.trackersFor(a).filter(d => d.panel).map(d => d.id)]) await go(technique + " " + id, () => api.trackers.openWindow(a, id));
-      for (const t of [...w.foundryExtra.scene.tokens]) await t.delete?.(); for (const x of [...w.game.actors]) if (!x.flags?.jjk5e?.worldCopy) w.game.actors.delete(x.id); await calm(2); } return { bad, windows, pressed };`);
-  assert.deepEqual(out.bad, {});
-  assert.ok(out.windows >= 160 && out.pressed >= 1500, JSON.stringify(out));
+      for (const t of [...w.foundryExtra.scene.tokens]) await t.delete?.(); for (const x of [...w.game.actors]) if (!x.flags?.jjk5e?.worldCopy) w.game.actors.delete(x.id); await calm(2); } return { bad, windows, pressed };`, true, player);
+  assert.deepEqual(out.bad, {}, player ? "player" : "GM");
+  assert.ok(out.windows >= 160 && out.pressed >= (player ? 1000 : 1500), `${player ? "player" : "GM"} ${JSON.stringify(out)}`);
+  }
 });

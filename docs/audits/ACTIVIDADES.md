@@ -85,7 +85,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
 | Ten Shadows | 6 | 28 | 0 | 1 | 0 | 0 | 0 | 27 | 14 | 0 | smoke | f46fed3b4695 |
 | Tool Manipulation | 6 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 1696438ebe11 |
-| Triple Core | 3 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | burst | 70c880617a37 |
+| Triple Core | 3 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | burst | af80b2a242ee |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | e2dc094e4eac |
 | Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 59a3ec4660ae |
 | Voracity | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | vortex | f4e4db6babc0 |

@@ -1046,3 +1046,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `message.system.origin` es un id en los datos de un mensaje que se va a crear y el propio mensaje cuando ya existe. Se lee con `originCardId(message)`. La EM extra está en la tarjeta de uso (`system.scaling`), no en la de daño: `usageSteps(message)`. Los objetivos de una tarjeta llevan `actor` y `token`, no `uuid`: `cardTarget(target)`.
 - Los efectos ya aplicados con números equivocados no se reescriben: duran poco y no se sabe si el DJ los cambió a mano.
 - El emulador copia ahora esas tres formas. Sigue sin sumar a la CA el escudo equipado, que en Foundry suma dnd5e.
+
+## 3.68.2 · Fórmulas que los dados leen y dueños reales en el emulador
+
+- Los dados de Foundry solo leen `+ - * / %`, paréntesis y funciones. `||`, `&&`, `?` y las comparaciones son un error de la tirada. Un dato que falta ya cuenta como 0, así que no hace falta `|| 0`. La EM actual en una fórmula es `@jjk.ce`.
+- `tools/emulator/permissions.mjs` da dueño a cada criatura en los mundos con cliente de jugador y del DJ. Solo juzga lo que escribe el módulo: lo que hace la prueba con una criatura ajena, y lo que Midi-QOL manda al DJ, corre en el cliente del DJ.
+- Deshacer un uso es cosa del DJ: las pruebas lo hacen en su cliente.
+- `placeToken(actor, { actorLink: false })` da al token su propia criatura (`token.actor`), como los enemigos de una mesa.

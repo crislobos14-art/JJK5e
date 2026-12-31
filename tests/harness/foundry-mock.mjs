@@ -266,7 +266,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
       const groups = [];
       // env.randomDice (tools/emulator): unscripted dice roll at random instead of taking the average.
       const take = (faces) => (dice.length ? dice.shift() : env.randomDice ? 1 + Math.floor(Math.random() * faces) : Math.ceil(faces / 2));
-      const expr = this.formula.replace(/\[[^\]]*\]/g, "").replace(/@([\w.]+)/g, (_, k) => String(Number(getProperty(this.data, k)) || 0));
+      const expr = this.formula.replace(/\[[^\]]*\]/g, "").replace(/@([\w.-]*\w)/g, (_, k) => String(Number(getProperty(this.data, k)) || 0));
       let parsed;
       try {
         let pos = 0;
@@ -315,6 +315,8 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
         if (peek() !== expr.length) throw Error("trailing");
         parsed = v;
       } catch { parsed = null; }
+      // Foundry's dice only know + - * / % and functions: «||», «?» or a word in a formula is an error of the roll (tools/emulator).
+      if (parsed === null && env.strictRolls && expr.trim()) throw new Error(`Unresolved formula "${this.formula}"`);
       if (parsed === null) {
         // Unreadable formula: dice only, as before.
         const m = /(\d*)d(\d+)/.exec(this.formula);

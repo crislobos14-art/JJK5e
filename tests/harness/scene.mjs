@@ -38,7 +38,7 @@ export function run(body, midi = true, player = false, { expect = null, metres =
     const M = w.game.modules.get("jjk5e"), api = M.api;
     /** The usage cards of an actor, and the changes of one that the undo ticks by itself. */
     const cards = (a) => [...w.game.messages.values()].filter(m => m.flags?.jjk5e?.use?.actor === a.uuid), sure = (c) => (api.rewind.lines(c.id) ?? []).filter(l => l.sure).map(l => l.key);
-    const undo = async (c, keys = sure(c)) => { const r = await api.rewind.apply(c.id, keys); await calm(); return r; };
+    const undo = async (c, keys = sure(c)) => { const r = await (w.asGM ?? (f => f()))(() => api.rewind.apply(c.id, keys)); await calm(); return r; };
     const up = (feet) => (w.foundryExtra.scene.grid.units === "m" ? Math.round(feet * 300) / 1000 : feet);
     const dice = (...n) => { w.dice.length = 0; w.dice.push(...n); };
     const out = await (async () => { ${body} })();
