@@ -1427,7 +1427,7 @@ function damageChargeTarget(message) {
   const fixed = origin?.flags?.[ID]?.amberChargeTarget;
   if (fixed) return fixed;
   const targets = data?.system?.targets ?? d5e?.targets;
-  if (targets?.length) return targets.length === 1 ? targets[0]?.uuid : null;
+  if (targets?.length) return targets.length === 1 ? targets[0]?.token ?? targets[0]?.uuid ?? null : null;
   const selected = aimedTokens();
   return selected.length === 1 ? chargeTarget(selected[0]) : null;
 }

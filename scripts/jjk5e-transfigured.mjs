@@ -3,7 +3,7 @@
  * jjk5e.js calls linkTransfigured at the end of its own file and hands over what these functions share with the rest.
  */
 import { transfigSource, transfigEligible, transfigDamageTypes, transfigReserve, transfigCap, TRANSFIG_FOLDER, transfigRoom, transfiguredActorData, transfigEven, transfigPointPlan, transfigRedistribute, transfigSplitPatch, transfigAbilities } from "./jjk5e-transfiguration.mjs";
-import { MODULE_ID, ceMod, characterLevel, baseName } from "./jjk5e-base.mjs";
+import { cardTarget, MODULE_ID, ceMod, characterLevel, baseName } from "./jjk5e-base.mjs";
 import { FOUR_IS_A_PARTY_SWAP } from "./jjk5e-clone-rules.mjs";
 import { sgnMod } from "./jjk5e-creator.mjs";
 
@@ -79,7 +79,7 @@ export function noteTransfigCard(message) {
   if (!types.size) for (const part of activity?.damage?.parts ?? []) for (const ty of part?.types ?? []) types.add(ty);
   if (!caster || !types.has("necrotic")) { TRANSFIG_HITS.delete(message.id); return; }
   const targets = new Set();
-  for (const tgt of message.flags?.dnd5e?.targets ?? message.system?.targets ?? []) if (tgt?.uuid) targets.add(tgt.uuid);
+  for (const tgt of message.system?.targets ?? message.flags?.dnd5e?.targets ?? []) for (const uuid of [cardTarget(tgt), tgt?.token]) if (uuid) targets.add(uuid);
   const midi = message.flags?.["midi-qol"] ?? {};
   for (const u of [...(midi.targetUuids ?? []), ...(midi.hitTargetUuids ?? []), ...(midi.failedSaveUuids ?? [])]) if (u) targets.add(u);
   const now = Date.now();

@@ -7,10 +7,17 @@ const src = mainSource();
 const pack = (name) => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${name}.json`, import.meta.url), "utf8")).documents;
 
 test("applied effects are traced through system.origin as well as origin (dnd5e 6 on Foundry 14)", () => {
-  assert.match(src, /function effectOriginUuid\(effect\)/);
+  // 3.68.1: one function for every module (tests/real-engines-3-68-1.test.mjs has its cases).
+  const base = fs.readFileSync(new URL("../scripts/jjk5e-base.mjs", import.meta.url), "utf8");
+  assert.match(base, /export function effectOriginUuid\(effect\)/);
+  assert.match(base, /o\.activity \|\| o\.item/);
+  assert.match(src, /import \{ effectOriginUuid, cameFrom,/);
   assert.doesNotMatch(src, /effect\?\.origin \? fromUuidSync\(effect\.origin\)/);
   const life = fs.readFileSync(new URL("../scripts/jjk5e-domain-lifecycle.mjs", import.meta.url), "utf8");
-  assert.match(life, /o\.activity \|\| o\.item/);
+  assert.match(life, /origins\.some\(\(uuid\) => cameFrom\(effect, uuid\)\)/);
+  // Nobody compares the origin by hand: it can be an activity, or the concentration of the caster.
+  for (const file of fs.readdirSync(new URL("../scripts/", import.meta.url)).filter((name) => /\.m?js$/.test(name)))
+    assert.doesNotMatch(fs.readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8"), /\b(?:e|x|effect)\.origin === (?:item|itemUuid|activity\.item)\b/, file);
 });
 
 test("effects created by the module go through fxData (Foundry 14 changes and durations)", () => {

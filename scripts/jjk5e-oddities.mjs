@@ -12,7 +12,7 @@
  * On an effect: endsWithEffect "name": it ends when that effect of its bearer does. quench { type }  the next cursed technique that deals that damage does nothing to its bearer.
  */
 import { askInk, inkCard, inkGroup, inkPick, inkStepper } from "./jjk5e-ink-forms.mjs";
-import { turnStep } from "./jjk5e-base.mjs";
+import { cameFrom, turnStep } from "./jjk5e-base.mjs";
 
 const SCORES = ["str", "dex", "con", "int", "wis", "cha"], MIND = ["int", "wis", "cha"];
 /** The scores of a summon with its points, never above `max` unless they already were. Pure. */
@@ -143,7 +143,7 @@ export function connectOddities(d) {
     const changes = [...SCORES.map((key) => ({ key: `system.abilities.${key}.value`, mode: 5, value: String(actor.system.abilities[key]?.value ?? 10), priority: 50 }))];
     await wear(body, actor, item, { name: t("Odd.PossessedBy", { name: actor.name }), changes, data: { kind: "possess", by: actor.uuid, item: item.id, paid: game.combat?.started ? `${game.combat.round}` : null } });
     const lie = item.effects.get(rule.lie);
-    if (lie && ![...actor.effects].some((e) => e.name === lie.name && e.origin === item.uuid)) { const { _id, ...data } = lie.toObject(); await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]); }
+    if (lie && ![...actor.effects].some((e) => e.name === lie.name && cameFrom(e, item.uuid))) { const { _id, ...data } = lie.toObject(); await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]); }
     await chat(actor, `<p>${t("Odd.Possessed", { name: esc(body.name), who: esc(actor.name) })}</p>`);
     return true;
   };
@@ -189,7 +189,7 @@ export function connectOddities(d) {
     const before = data.before ?? {}, base = Number(before.default) || 0;
     await actor.update({ ownership: Object.fromEntries(Object.keys(actor.ownership ?? {}).map((id) => [id, before[id] ?? base])) });
     if (data.kind === "swap") { const other = get(data.other), ids = [...(other?.effects ?? [])].filter((e) => flags(e).borrowed?.other === actor.uuid).map((e) => e.id); if (ids.length) await other.deleteEmbeddedDocuments("ActiveEffect", ids); return; }
-    const user = get(data.by), item = user?.items?.get(data.item), lie = item?.effects?.get(flags(item).possess?.lie), ids = [...(user?.effects ?? [])].filter((e) => e.origin === item?.uuid && e.name === lie?.name).map((e) => e.id);
+    const user = get(data.by), item = user?.items?.get(data.item), lie = item?.effects?.get(flags(item).possess?.lie), ids = [...(user?.effects ?? [])].filter((e) => cameFrom(e, item?.uuid) && e.name === lie?.name).map((e) => e.id);
     if (ids.length) await user.deleteEmbeddedDocuments("ActiveEffect", ids);
     if (user) await chat(user, `<p>${t("Odd.Returned", { name: esc(user.name) })}</p>`);
   });

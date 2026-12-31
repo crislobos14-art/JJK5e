@@ -9,7 +9,7 @@
  * - JJK panel on character sheets, Spanish / English UI, effect expiry (unless Times Up is active).
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
-import { setTargets, inFeet, heightFeet, bodies, copyFlags, isCopy, isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
+import { effectOriginUuid, cameFrom, usageSteps, cardTarget, setTargets, inFeet, heightFeet, bodies, copyFlags, isCopy, isProp, turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, amberStageOf, amberEffects, amberCurrent, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
 import { limbCause, limbRestriction, causeAfter, limbPrice, rctPlan, touchGap, withinTouch, soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, domainFits, validateDomainProfile, sceneBarriers } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
@@ -2227,7 +2227,7 @@ async function resolveClash(actor) {
   else if (excess) {
     const roll = await new CONFIG.Dice.DamageRoll(String(excess), {}, { type }).evaluate();
     await roll.toMessage({ speaker, flavor: `${t("ClashReaction.Title")} — ${t("ClashReaction.Excess", { name: esc(attacker.name), amount: excess })}`,
-      "flags.dnd5e.roll.type": "damage" });
+      type: "damage" });
   }
   await docClass("ChatMessage").create({ speaker, content: `<p><strong>${t("ClashReaction.Title")}</strong> — ${t(excess ? "ClashReaction.ResultExcess" : "ClashReaction.Result",
     { amount: rolled, reduced, excess, name: esc(attacker?.name ?? "") })}</p>` });
@@ -6935,7 +6935,7 @@ Hooks.on("dnd5e.preApplyDamage", (target, _amount, _updates, options) => { if (o
 Hooks.on("dnd5e.applyDamage", (target, amount, options) => {
   const card = options?.originatingMessage ?? options?.origin, activity = !options?.midiUndo && Number(amount) < 0 ? card?.getAssociatedActivity?.() : null, healer = activity?.actor ?? activity?.item?.actor;
   if (!healer || !poolHealActivity(activity) || !RCT_BEFORE.has(options)) return;
-  const scaling = Number(card?.flags?.dnd5e?.scaling ?? card?.system?.scaling ?? 0) || 0;
+  const scaling = usageSteps(card) ?? 0;
   rctReceipt(healer, target, (Number(target.system?.attributes?.hp?.value) || 0) - RCT_BEFORE.get(options), activity, { scaling }).catch((err) => reportError("RCT receipt", err));
 });
 function rctHealOptions(actor) {
@@ -9785,7 +9785,7 @@ Hooks.on("AutomatedAnimations-WorkflowStart", (data) => {
   try {
     let originItem = null;
     if (data?.activeEffect && data.item?.origin) {
-      try { const o = fromUuidSync(data.item.origin); originItem = o?.documentName === "Item" ? o : (o?.item ?? null); } catch { originItem = null; }
+      try { const o = fromUuidSync(effectOriginUuid(data.item)); originItem = o?.documentName === "Item" ? o : (o?.item ?? null); } catch { originItem = null; }
     }
     if (aaShouldDefer({ item: data?.item, activity: data?.activity, activeEffect: !!data?.activeEffect, originItem,
       enabled: setting("jjkAnimationsFirst") !== false })) data.stopWorkflow = true;
@@ -11464,15 +11464,6 @@ Hooks.once("ready", () => {
 const midiBlackFlashCards = new Set();
 
 /** Save DC of the creature that applied an effect (for OverTime repeat saves baked into the compendium data). */
-/**
- * Where an applied effect came from. Midi-QOL and older dnd5e fill `origin`; dnd5e 6 on Foundry 14 applies effects
- * from the chat card with `system.origin.{activity|item|actor}` and may leave `origin` empty.
- */
-function effectOriginUuid(effect) {
-  const o = effect?.system?.origin ?? {};
-  return effect?.origin || o.activity || o.item || o.actor || null;
-}
-
 function originSaveDC(effect) {
   let origin = null;
   try { origin = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; } catch { origin = null; }
@@ -14755,7 +14746,7 @@ function effectIssue276(actor,effect) {
   if (flags.domainOpen || flags.domain || flags.barrier || flags.kind==="domain" || effect.transfer) return null;
   if (effect.isExpired===true || effect.duration?.expired===true) return "expired";
   const prefix=actor.uuid+".Item.";
-  const origin=effect.origin;
+  const origin=effectOriginUuid(effect);
   if (typeof origin==="string" && origin.startsWith(prefix)) {
     const id=origin.slice(prefix.length).split(".")[0];
     if (id && actor.items?.has?.(id)===false) return "missing";
@@ -15154,7 +15145,7 @@ onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== GRANITA_LUSSO) return;
   const actor = activity.actor ?? activity.item?.actor;
   const source = activity.item?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.burnout);
-  if (!actor?.isOwner || !source || actor.effects.some((e) => e.flags?.[MODULE_ID]?.burnout && e.origin === activity.item.uuid)) return;
+  if (!actor?.isOwner || !source || actor.effects.some((e) => e.flags?.[MODULE_ID]?.burnout && cameFrom(e, activity.item.uuid))) return;
   const data = source.toObject?.() ?? structuredClone(source);
   delete data._id;
   actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }])
@@ -15802,7 +15793,7 @@ async function applyAutoSelfEffects(activity, message) {
       await tray._applyEffectToActor(effect, actor);
       continue;
     }
-    const existing = adds ? null : actor.effects.find((e) => e.origin === activity.item.uuid && e.name === effect.name);
+    const existing = adds ? null : actor.effects.find((e) => cameFrom(e, activity.item.uuid) && e.name === effect.name);
     if (existing) {
       await existing.update(renewSelf237(effect));
       continue;
@@ -15824,7 +15815,7 @@ onHook("dnd5e.postUseActivity", (activity) => {
   const sources = ids.map((id) => activity.item.effects?.get?.(id) ?? activity.item.effects?.find?.((e) => e.id === id)).filter(Boolean);
   if (!sources.length) return;
   const names = new Set(sources.map((e) => e.name));
-  const stale = actor.effects.filter((e) => e.origin === activity.item.uuid && names.has(e.name)).map((e) => e.id);
+  const stale = actor.effects.filter((e) => cameFrom(e, activity.item.uuid) && names.has(e.name)).map((e) => e.id);
   const data = sources.map((source) => {
     const d = source.toObject?.() ?? structuredClone(source);
     delete d._id;
@@ -15844,7 +15835,7 @@ Hooks.on("deleteActiveEffect", (effect, _options, userId) => {
   if (!item?.flags?.[MODULE_ID]?.selfEffects) return;
   setTimeout(() => {
     if (concentrating237(actor, item)) return;
-    const ids = [...actor.effects].filter((e) => e.origin === item.uuid && e.flags?.[MODULE_ID]?.selfEffect).map((e) => e.id);
+    const ids = [...actor.effects].filter((e) => cameFrom(e, item.uuid) && e.flags?.[MODULE_ID]?.selfEffect).map((e) => e.id);
     if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("self effects", err));
   }, 300);
 });
@@ -16555,7 +16546,7 @@ async function enhanceWeapon(actor, item, bonus) {
   const weapon = await pickWeapon(item.name, actor.items.filter((i) => i.type === "weapon" && !i.flags?.[MODULE_ID]?.basicStrike));
   if (!weapon) return null;
   const [effect] = await weapon.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${baseName(item)} +${bonus}`, img: item.img, type: "enchantment",
-    origin: item.uuid, transfer: false, duration: { seconds: 3600 }, flags: { [MODULE_ID]: { enhancedWeapon: bonus } },
+    origin: item.uuid, transfer: true, duration: { seconds: 3600 }, flags: { [MODULE_ID]: { enhancedWeapon: bonus } },
     changes: [{ key: "system.magicalBonus", mode: 4, value: String(bonus), priority: 20 }, { key: "system.properties", mode: 2, value: "mgc", priority: 20 }] })]);
   return effect ?? null;
 }
@@ -16939,7 +16930,7 @@ Hooks.once("ready", () => {
       const held = target => target?.statuses?.has?.("grappled") &&
         [...(target.appliedEffects ?? target.effects ?? [])].some(effect =>
           !effect.disabled && !effect.isSuppressed && effect.statuses?.has?.("grappled") &&
-          (effect.origin === actor.uuid || effect.origin?.startsWith(actor.uuid + ".Item.")));
+          (effect.origin === actor.uuid || String(effectOriginUuid(effect)).startsWith(actor.uuid + ".Item.")));
       if (actor.uuid && targets.length && targets.every(held)) workflow.advantage = true;
     } catch (err) { reportError("grappler", err); }
   });
@@ -17029,7 +17020,7 @@ VENGEFUL = connectVengeful({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   feetBetween: tokenFeet, isBarrier: (token) => !!barrierMarkerMeta(token) || isProp(token) });
 
 // 3.46: Limitless and Dark and Light (scripts/jjk5e-space-light.mjs).
-SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, actorToken, updateOutputActivity, concentrating: concentrating237,
+SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, actorToken, updateOutputActivity, originItem, concentrating: concentrating237,
   pxPerFoot: (scene) => ftToPx(scene, 1), infinityStops: (actor, name) => INFINITY?.stops(actor, name) ?? false, hasRCT: (actor) => hasFeatureNamed(actor, "Reverse Cursed Technique"),
   minuteSave: (effect) => timedEffect250(effect.uuid, "minute"), spellTargets: () => [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk),
   hasAura: (token) => (token?.flags?.tokenmagic?.filters ?? []).some((f) => String(f?.tmFilters?.tmFilterId ?? "").startsWith("jjk5e-")), syncAuras: syncTokenAuras });
@@ -17054,7 +17045,7 @@ connectOutcomes({ strain: (actor, n) => EXTRAS.strainEyes(actor, n), MODULE_ID, 
 // 3.48: grapples, shoves and the fake clap (scripts/jjk5e-contests.mjs); feats that sharpen another feature (scripts/jjk5e-mastery.mjs).
 const summonTokens = (actor) => [...((actorToken(actor)?.document ?? actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.flags?.[MODULE_ID]?.summon?.summonerUuid === actor?.uuid);
 CONTESTS = connectContests({ pulled: (...args) => COMPANIONS?.pulled(...args), gripsTwice: (actor) => !!QUICKEN?.gripsTwice(actor), limbsOf: (actor) => ENCORE?.limbsOf(actor), beaten: (actor, item) => DETAILS?.loseControl(actor, item), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
-MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC: ceSaveDCOf, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor, isRawCE,
+MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC: ceSaveDCOf, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor, originItem, isRawCE,
   updateActivity: updateOutputActivity, summonTokens, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1 });
 
 // 3.49: attacks through the shadow, and the bindings that Shadow Release breaks (scripts/jjk5e-shade.mjs).
@@ -17075,7 +17066,7 @@ function saveTargets(config, message) {
   const workflow = config?.workflow ?? config?.midiOptions?.workflow, card = originatingActivityCard(message);
   if (workflow?.targets) return [...(workflow.targets.documents ?? workflow.targets)].map((tk) => tk?.actor?.uuid).filter(Boolean);
   const list = card?.system?.targets ?? card?.flags?.dnd5e?.targets;
-  return list ? [...list].map((x) => { try { const doc = fromUuidSync(x.uuid ?? x); return (doc?.actor ?? doc)?.uuid; } catch { return null; } }).filter(Boolean) : null;
+  return list ? [...list].map((x) => { try { const doc = fromUuidSync(cardTarget(x)); return (doc?.actor ?? doc)?.uuid; } catch { return null; } }).filter(Boolean) : null;
 }
 const aimAt = async (ids) => setTargets(ids);
 // 3.49: creatures held in the air (jjk5e-gravity), reversals that ask one more thing (jjk5e-reversals), feats that add a step (jjk5e-followups).

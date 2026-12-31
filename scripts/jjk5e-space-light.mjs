@@ -13,7 +13,7 @@
  *   magicDarkness  [activityId]                         its area is magical darkness (as is that of the spell Darkness)
  * On an effect, flags.jjk5e.tokenLight = { bright, dim }: the tokens of its bearer shine while it lasts.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { cameFrom, turnStep } from "./jjk5e-base.mjs";
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
 
 export const MONTH = 30 * 24 * 3600, PRACTICE = 12;
@@ -38,7 +38,7 @@ export function lineOf(area, pxPerFoot) {
 export const stopsOf = (line, size) => Array.from({ length: Math.max(0, Math.floor(line.length / size)) }, (_, i) => line.length - size * (i + 0.5)).map((far) => ({ x: line.x + line.dx * far, y: line.y + line.dy * far }));
 
 export function connectSpaceLight(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, GM_EXTRA, fxData, jjkRollData, characterLevel, tokenCenter, pxPerFoot, concentrating, infinityStops, spellTargets } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, GM_EXTRA, fxData, jjkRollData, characterLevel, tokenCenter, pxPerFoot, concentrating, infinityStops, spellTargets, originItem } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
   const areasOf = (scene, uuid) => [...(scene?.regions ?? []), ...(scene?.templates ?? [])].filter((a) => a.flags?.dnd5e?.activity === uuid || a.flags?.dnd5e?.origin === uuid);
@@ -67,7 +67,7 @@ export function connectSpaceLight(d) {
       await chat(caster, `<p><strong>${esc(item.name)}</strong>: ${t(failed ? "Space.BluePulls" : "Space.BlueHeld", { name: esc(token.name), n: amount })}</p>`, { rolls: [roll] });
       await victim.applyDamage([{ value: amount, type: "force" }]);
       if (!failed) continue;
-      const wanted = [rule.grappled, ...(worst ? [rule.restrained] : [])].map((id) => item.effects.get(id)).filter((e) => e && ![...victim.effects].some((x) => x.origin === item.uuid && x.name === e.name));
+      const wanted = [rule.grappled, ...(worst ? [rule.restrained] : [])].map((id) => item.effects.get(id)).filter((e) => e && ![...victim.effects].some((x) => cameFrom(x, item.uuid) && x.name === e.name));
       if (wanted.length) await victim.createEmbeddedDocuments("ActiveEffect", wanted.map((e) => { const { _id, ...data } = e.toObject(); return fxData({ ...data, transfer: false, disabled: false, origin: item.uuid }); }));
       await GM_EXTRA.forcedMove?.({ actorUuid: caster.uuid, activityUuid: activity.uuid, results: [{ uuid: token.uuid, failed: true }], center: { x: at.x, y: at.y } });
     }
@@ -120,7 +120,7 @@ export function connectSpaceLight(d) {
     for (const actor of actors.values()) for (const effect of [...(actor.effects ?? [])]) {
       const rule = flags(effect).unlimitedVoidSave;
       if (!Number.isFinite(rule?.next) || rule.next > now()) continue;
-      const item = await fromUuid(effect.origin ?? "").catch(() => null), sleep = [...((item?.item ?? item)?.effects ?? [])].find((e) => [...(e.statuses ?? [])].includes("unconscious"));
+      const item = originItem(effect), sleep = [...(item?.effects ?? [])].find((e) => [...(e.statuses ?? [])].includes("unconscious"));
       const out = await d.minuteSave(effect), asleep = [...actor.effects].filter((e) => sleep && e.name === sleep.name);
       if (out === true && asleep.length) await actor.deleteEmbeddedDocuments("ActiveEffect", asleep.map((e) => e.id));
       // «Fall unconscious for 1 minute»: another failed save, another minute.

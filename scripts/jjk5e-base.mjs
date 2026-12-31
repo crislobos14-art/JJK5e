@@ -1,5 +1,5 @@
 /**
- * JJK5e — small helpers shared by the main script and its modules: names, levels, effects and escapes. No Foundry globals.
+ * JJK5e — small helpers shared by the main script and its modules: names, levels, effects and escapes.
  * Moved out of jjk5e.js in 3.28 without changes.
  */
 
@@ -36,6 +36,43 @@ export function feetPerUnit(scene) {
 export const inFeet = (distance, scene) => Math.round(Number(distance) * feetPerUnit(scene) * 1000) / 1000;
 /** How high a token is, in feet. */
 export const heightFeet = (token) => { const doc = token?.document ?? token; return inFeet(Number(doc?.elevation) || 0, doc?.parent); };
+
+/**
+ * Where an applied effect came from: the uuid of its activity, or of its item. dnd5e 6 also writes it in `system.origin`, and `origin` may be
+ * empty. What a technique with concentration gives has the concentration of its caster as origin (dnd5e 6, Midi-QOL and DAE), and a status that
+ * comes with an effect has that effect: then `system.origin` says the activity, and otherwise the origin of that other effect.
+ */
+export function effectOriginUuid(effect) {
+  const o = effect?.system?.origin ?? {}, own = effect?.origin;
+  if (typeof own === "string" && /\.ActiveEffect\.[^.]+$/.test(own)) {
+    if (o.activity || o.item) return o.activity || o.item;
+    let from = null;
+    try { from = fromUuidSync(own); } catch { from = null; }
+    if (from?.parent?.documentName === "Actor" && from !== effect && from.origin !== own) return effectOriginUuid(from) ?? own;
+  }
+  return own || o.activity || o.item || o.actor || null;
+}
+/** Did this item, or one of its activities, give this effect? */
+export function cameFrom(effect, itemUuid) {
+  const from = itemUuid ? effectOriginUuid(effect) : null;
+  return !!from && (from === itemUuid || String(from).startsWith(`${itemUuid}.`));
+}
+
+/**
+ * The id of the card that a roll answers. dnd5e 6 keeps it in `system.origin`: an id in the data of a message that is about to be made, and the
+ * message itself once it exists. Older cards have it in a flag.
+ */
+export const originCardId = (message) => { const o = message?.system?.origin; return (typeof o === "string" ? o : o?.id) || message?.flags?.dnd5e?.originatingMessage || null; };
+/** The extra steps of cursed energy of the use behind a card (its own, or the one that its roll answers), or null when it does not say. */
+export function usageSteps(message) {
+  for (const card of [message, message?.getOriginatingMessage?.() ?? globalThis.game?.messages?.get?.(originCardId(message))]) {
+    const steps = card?.system?.scaling ?? card?.flags?.dnd5e?.scaling;
+    if (Number.isFinite(Number(steps ?? NaN))) return Number(steps);
+  }
+  return null;
+}
+/** The creature of a target written on a card: dnd5e 6 says `actor` and `token`, older cards `uuid`. */
+export const cardTarget = (target) => (typeof target === "string" ? target : target?.actor ?? target?.uuid ?? null);
 
 /** Targets of this user. Foundry 14 has no User#updateTokenTargets: they belong to the token layer. */
 export const setTargets = (ids) => globalThis.canvas?.tokens?.setTargets?.([...ids]);

@@ -1,4 +1,28 @@
 # Changelog
+## 3.68.1 - Enhanced weapons and techniques with concentration
+
+The test emulator was compared with the code of dnd5e 6.1.2, Midi-QOL 14.7 and DAE 14.6. It was kinder than they are in three places, and it hid these faults.
+
+**Fixed**
+- **Cursed Enhancement, Tool Manipulation and semi-cursed tools gave no bonus.** dnd5e 6 ignores an enchantment that is not marked to transfer, and ours were not. The ones already on your weapons are repaired when the GM enters. Updating the items on actors no longer removes them.
+- **Techniques with concentration lost the numbers of their caster.** Midi-QOL says that such an effect comes from the concentration, and the module looked for a feature there. Escaping **Lapse Blue: Maximum Output** had DC 10 for everybody, and **Maximum: Paralyzing Gaze** lowered the AC by 1. Now both use the caster's numbers.
+- The same search now works everywhere that the module asks where an effect came from: Technique Burnout, Grappler, Black Rope, the inspectors, ending an effect from the panel, and more.
+- **Rock Burst** used by a player with extra CE did no damage to whoever made the save when the GM applied it. Now it does half, as the manual says.
+
+**Fixed, only without Midi-QOL**
+- «Fails the save by 5 or more», the outcomes of a save and forced movement counted once for each creature until the page was reloaded. Now they count in every use.
+- The extra CE of a use was read as 0 from its damage card, in the receipt of the Reverse Cursed Technique and in the damage for healing somebody who cannot be healed.
+- Lightning Discharge and Idle Transfiguration did not read the targets of a dnd5e 6 card.
+- The excess damage of a clash reaction has its button to apply it.
+
+**Emulator**
+- Applied effects, enchantments and chat cards have the shape that dnd5e 6, Midi-QOL and DAE give them, and whatever depends on a concentration ends with it.
+- `tests/real-engines-3-68-1.test.mjs` fails with 3.68.0 and passes with this version.
+
+**After updating**
+- An effect that is already on a creature keeps its old numbers until it is used again.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-68-1.md`.
+
 ## 3.68.0 - Technique weapons you can hold, semi-cursed tools and domain clashes on the map
 
 Another Jujutsu Kaisen module for D&D 5e was read to see what was missing here. Three ideas were worth having. The code, the numbers and the art are this module's own, and every number was read again in V.6.

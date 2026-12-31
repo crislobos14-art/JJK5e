@@ -397,7 +397,11 @@ export function installMidi(env) {
         : this.hasSave ? [] : this.activity.target?.affects?.type === "self" ? [this.token?.document].filter(Boolean) : this.targets.documents;
       for (const doc of to) for (const e of effects) {
         const data = e.toObject(); delete data._id;
-        data.origin = this.item.uuid; data.transfer = false;
+        // Midi's effectsApplicationData and DAE's recordOrigin: the source is the caster's concentration, else the activity (never the item).
+        const held = [...(this.actor?.concentration?.effects ?? [])].find((x) => x.flags?.dnd5e?.item?.id === this.item.id)?.uuid ?? null;
+        data.origin = held ?? this.activity.uuid; data.transfer = false;
+        data.system = { ...data.system, origin: { activity: this.activity.uuid, item: null, effect: held, behavior: null, actor: null, message: this.itemCardUuid ?? null } };
+        if (held) data.flags = { ...data.flags, dnd5e: { ...data.flags?.dnd5e, dependentOn: held } };
         // DAE keeps every copy unless the effect says how it stacks (lib/stackingPolicy.ts).
         if (data.flags?.dae?.stackable === "noneName") { const old = [...doc.actor.effects].filter((x) => x.origin === data.origin && x.name === data.name).map((x) => x.id); if (old.length) await doc.actor.deleteEmbeddedDocuments("ActiveEffect", old, { existing: "effect-stacking" }); }
         await doc.actor.createEmbeddedDocuments("ActiveEffect", [data], { midi: { workflowId: this.id } });

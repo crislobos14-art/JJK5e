@@ -15,6 +15,7 @@
  * On what another feat gave: fromFeat <id of that feat>. It leaves with it.
  */
 
+import { cameFrom } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 
 /** What is wrong with taking one more copy, or null. `rule` is null for a feat that can be taken once. Pure. */
@@ -102,7 +103,7 @@ export function connectFeatGain(d) {
     const actor = item?.parent;
     if (userId !== game.user?.id || actor?.documentName !== "Actor" || !actor.isOwner || options?.jjk5eKeepGiven) return;
     // What the feat had put on its owner ends with it, also its weariness: nothing of a feat that is gone stays on the sheet.
-    if (isFeat(item)) { const mine = [...actor.effects].filter((e) => !e.transfer && (e.origin === item.uuid || String(e.origin ?? "").startsWith(`${item.uuid}.`))); if (mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map((e) => e.id)); }
+    if (isFeat(item)) { const mine = [...actor.effects].filter((e) => !e.transfer && cameFrom(e, item.uuid)); if (mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map((e) => e.id)); }
     const given = givenBy(actor, item), out = [], kept = [];
     for (const one of given) (/^Reverse Cursed Technique/.test(baseName(one)) && d.keepsRCT(actor) ? kept : out).push(one);
     // The container of a Cursed Inventory leaves only when nothing is inside.

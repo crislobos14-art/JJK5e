@@ -51,7 +51,7 @@ for (const midi of [true, false]) for (const [cr, dice] of [[12, "2d20kh"], [8, 
       await use(act(a, "Malevolent Cursed Energy", "Release"));
       if (!${midi}) {
         // The save button of the card: dnd5e writes the card in the origin of the roll.
-        const card = [...w.game.messages].filter(m => m.flags?.dnd5e?.activity).at(-1);
+        const card = [...w.game.messages].filter(m => m.type === "usage" && m.system?.activity).at(-1);
         await e.rollSavingThrow({ ability: "wis", target: 15 }, { configure: false }, { data: { system: { origin: card.id } } });
       }
       return rows;`, midi);

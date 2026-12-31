@@ -28,7 +28,7 @@ export function connectSheetRules(d) {
     if (old.length) await tool.deleteEmbeddedDocuments("ActiveEffect", old);
     const changes = imbuedToolChanges(tool.toObject(), { level: characterLevel(actor), ce, combat: hasFeatureNamed(actor, "Combat Tool Improvement") });
     const [effect] = await tool.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t("Tech.ImbuedTool")} (${ce} CE)`, img: item.img, type: "enchantment", origin: item.uuid,
-      transfer: false, duration: { seconds: 3600 * ce }, flags: { [MODULE_ID]: { imbuedTool: ce, technique: "Tool Manipulation" } }, changes: changes.map((c) => ({ ...c, priority: 20 })) })]);
+      transfer: true, duration: { seconds: 3600 * ce }, flags: { [MODULE_ID]: { imbuedTool: ce, technique: "Tool Manipulation" } }, changes: changes.map((c) => ({ ...c, priority: 20 })) })]);
     return effect ?? null;
   }
 

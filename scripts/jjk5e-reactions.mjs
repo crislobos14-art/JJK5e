@@ -10,7 +10,7 @@
  * On the card: flags.jjk5e.moment = { root, actor, kind, cycle, options: { [activityId]: event }, ignored? }.
  * Hooks.callAll("jjk5e.moment", { kind, … }) says every moment to the macros of the table, with uuids and never with numbers of the sheet.
  */
-import { isProp } from "./jjk5e-base.mjs";
+import { cameFrom, isProp } from "./jjk5e-base.mjs";
 import { MOMENTS } from "./jjk5e-moments-data.mjs";
 import { askInk, inkPick } from "./jjk5e-ink-forms.mjs";
 import { traitFits } from "./jjk5e-energy-trait.mjs";
@@ -461,7 +461,7 @@ export function connectReactions(d) {
   /** GM: the effect that a reaction leaves for the next roll belongs to the one that is already on the table. */
   const AWAITED = new Map();
   GM_EXTRA.nextIsThis = async ({ actorUuid, itemUuid, id, ev }) => {
-    const item = get(itemUuid), roller = get(ev?.roll?.actor), has = () => [...(roller?.effects ?? [])].find((e) => (e.origin === itemUuid || e.origin?.startsWith(`${itemUuid}.`)) && flags(e).nextD20);
+    const item = get(itemUuid), roller = get(ev?.roll?.actor), has = () => [...(roller?.effects ?? [])].find((e) => cameFrom(e, itemUuid) && flags(e).nextD20);
     if (!isActiveGM() || item?.actor?.uuid !== actorUuid || !MOMENTS[id]?.then?.next || !roller) return false;
     const effect = has(), rule = effect && flags(effect).nextD20;
     // Midi-QOL applies it when its workflow ends: it is taken as soon as it is there.
@@ -475,7 +475,7 @@ export function connectReactions(d) {
   TECH_ACTIONS.add("nextIsThis");
   /* «On this attack»: it is already made, so an effect that waits for it has nothing left to do, whether it came before or comes now. */
   const FORGET = new Map(), ROLL_ONLY = /disadvantage\.attack|grants\.|\.fail\.|attributes\.ac\.bonus/;
-  const forThisRoll = (effect, itemUuid) => (effect.origin === itemUuid || effect.origin?.startsWith(`${itemUuid}.`)) && !effect.transfer && !flags(effect).condition && (!!flags(effect).nextD20 || [...(effect.system?.changes ?? []), ...(effect.changes ?? [])].some((c) => ROLL_ONLY.test(c.key)));
+  const forThisRoll = (effect, itemUuid) => cameFrom(effect, itemUuid) && !effect.transfer && !flags(effect).condition && (!!flags(effect).nextD20 || [...(effect.system?.changes ?? []), ...(effect.changes ?? [])].some((c) => ROLL_ONLY.test(c.key)));
   async function forget(item, actors) {
     FORGET.set(item.uuid, Date.now());
     for (const actor of new Set(actors.filter(Boolean))) { const ids = [...actor.effects].filter((e) => forThisRoll(e, item.uuid)).map((e) => e.id); if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids, { jjkRewind: true }); }
@@ -485,7 +485,7 @@ export function connectReactions(d) {
   const forgets = (activity, target) => (MOMENTS[activity?.id]?.once ? viaTech("forgetRoll", { actorUuid: actorOf(activity).uuid, itemUuid: activity.item.uuid, targetUuid: target?.uuid ?? null }) : null);
   onHook("createActiveEffect", async (effect) => {
     if (!isActiveGM() || effect.parent?.documentName !== "Actor") return;
-    for (const [uuid, payload] of AWAITED) if (effect.origin?.startsWith(uuid) && flags(effect).nextD20 && effect.parent.uuid === payload.ev.roll.actor) { AWAITED.delete(uuid); await GM_EXTRA.nextIsThis(payload); return; }
+    for (const [uuid, payload] of AWAITED) if (cameFrom(effect, uuid) && flags(effect).nextD20 && effect.parent.uuid === payload.ev.roll.actor) { AWAITED.delete(uuid); await GM_EXTRA.nextIsThis(payload); return; }
     for (const [uuid, at] of FORGET) if (Date.now() - at > 5000) FORGET.delete(uuid); else if (forThisRoll(effect, uuid)) { await effect.delete({ jjkRewind: true }); return; }
   });
   onHook("dnd5e.preUseActivity", (activity) => { FORGET.delete(activity?.item?.uuid); AWAITED.delete(activity?.item?.uuid); }, { priority: 95, label: "reaction effects" });

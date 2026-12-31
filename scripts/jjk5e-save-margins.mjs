@@ -2,7 +2,7 @@
  * JJK5e — extra effects of a save failed by 5 or more (2.30).
  * Moved out of jjk5e.js in 3.30; jjk5e.js calls connectSaveMargins once, in the same place, with its helpers. Behaviour is the same.
  */
-import { MODULE_ID, characterLevel } from "./jjk5e-base.mjs";
+import { originCardId, MODULE_ID, characterLevel } from "./jjk5e-base.mjs";
 import { marginOutcomes } from "./jjk5e-technique-passives.mjs";
 import { highest } from "./jjk5e-space-light.mjs";
 
@@ -80,7 +80,7 @@ export function connectSaveMargins(d) {
     const actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker);
     if (!actor) return;
     // The roll's own target is the DC the save was made against (the card's DC, Maximum Output and all).
-    const useKey = message.system?.origin ? `msg:${message.system.origin}` : null;
+    const from = originCardId(message), useKey = from ? `msg:${from}` : null;
     applyMarginOutcome({ activityUuid, targetUuid: actor.uuid, total: roll.total, dc: Number(roll.options.target), useKey })
       .catch((err) => reportError("fail by 5", err));
   });

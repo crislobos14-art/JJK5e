@@ -1038,3 +1038,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Una imagen propia es un Tile y no puede tener huecos: la del ganador queda entera debajo de la del perdedor, y el frente sigue la cuadrícula.
 - Fuera de combate, el choque avanza con el reloj del mundo: 6 segundos son un asalto. Si el perdedor está en un combate empezado, mandan los asaltos. No se usa un temporizador real, porque las reglas miden tiempo de juego.
 - `domainSpace` viene apagado porque cambia paredes de la escena. Cada pared guarda sus valores en `flags.jjk5e.domainSpace`. Las que cruzan la barrera no se tocan. El terreno difícil del mapa tampoco: el manual lo deja al DJ.
+
+## 3.68.1 · De dónde viene un efecto y qué guarda una tarjeta en dnd5e 6
+
+- Un encantamiento solo cuenta en dnd5e 6 con `transfer: true` (`EnchantmentData#isApplied`). Su `origin` es el actor y no el propio objeto, porque la migración de dnd5e apaga `transfer` si el origen es el objeto que lo lleva.
+- `origin` de un efecto aplicado puede ser el objeto, la actividad o, si la técnica pide concentración, el efecto de concentración del lanzador. No se compara `effect.origin` a mano: se usa `cameFrom(effect, itemUuid)` o `effectOriginUuid(effect)`, de `scripts/jjk5e-base.mjs`, u `originItem(effect)`.
+- `message.system.origin` es un id en los datos de un mensaje que se va a crear y el propio mensaje cuando ya existe. Se lee con `originCardId(message)`. La EM extra está en la tarjeta de uso (`system.scaling`), no en la de daño: `usageSteps(message)`. Los objetivos de una tarjeta llevan `actor` y `token`, no `uuid`: `cardTarget(target)`.
+- Los efectos ya aplicados con números equivocados no se reescriben: duran poco y no se sabe si el DJ los cambió a mano.
+- El emulador copia ahora esas tres formas. Sigue sin sumar a la CA el escudo equipado, que en Foundry suma dnd5e.
