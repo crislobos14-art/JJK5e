@@ -67,7 +67,7 @@
    "prereq": {
     "level": 14
    },
-   "rev": "a79af8445c",
+   "rev": "38303c4476",
    "automation": "partial",
    "automationNotes": "The hit points, the speed, the resistances and the Dash as a bonus action are automatic. Carved Technique takes 6 months as a vessel: when the GM says so, add that innate feature to the sheet."
   }
@@ -121,7 +121,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

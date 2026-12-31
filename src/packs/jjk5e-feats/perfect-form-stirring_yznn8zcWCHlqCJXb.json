@@ -129,7 +129,7 @@
    "prereq": {
     "level": 6
    },
-   "rev": "605460f75e",
+   "rev": "27f2edcbf5",
    "automation": "partial",
    "automationNotes": "Techniques cost one step less, also from bonus action to reaction. If the cheaper step is already spent, they keep their cost. The Attack action has one more attack and the bonus action rolls the grapple. The unarmed strike rises to 1d12 + STR; HP and abilities are automated. Which limitation of chanting you ignore is for the table.",
    "techniqueSteps": [
@@ -223,9 +223,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "condition": "grappled"

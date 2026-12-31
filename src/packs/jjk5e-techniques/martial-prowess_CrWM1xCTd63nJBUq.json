@@ -240,7 +240,7 @@
    "spellFrom": "feat",
    "automationNotes": "Once per round, one option. Manji Kick: failed save also doubles the kick's bludgeoning damage.",
    "automation": "automated",
-   "rev": "51110412fe"
+   "rev": "f1a00b93a3"
   }
  },
  "folder": "z0OBRtMvDoArKlLl",
@@ -262,7 +262,8 @@
    "description": "Stunned until the beginning of the target's next turn; double unarmed-strike damage must be applied manually.",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [
@@ -300,7 +301,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Divergent Fist"
+     "technique": "Divergent Fist",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

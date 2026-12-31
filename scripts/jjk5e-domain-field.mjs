@@ -1250,7 +1250,7 @@ export async function burnoutRecovery(actor) {
   if (typeof actor.applyDamage === "function") await actor.applyDamage([{ value: dmg.total, type: "psychic" }]);
   await setKindEffect(actor, "brainstrain", {
     name: t("Burnout.RecoveryFailEffect"), img: `${ICONS}/burnout.svg`, statuses: ["incapacitated"],
-    duration: { rounds: 1, turns: 1 }, description: `<p>${t("Burnout.RecoveryFail")}</p>`
+    duration: { rounds: 1 }, description: `<p>${t("Burnout.RecoveryFail")}</p>`, flags: { dae: { specialDuration: ["turnStart"] }, [MODULE_ID]: { until: "bearerStart" } }
   });
   return false;
 }

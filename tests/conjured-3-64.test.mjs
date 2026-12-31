@@ -48,6 +48,6 @@ test("Forming it again keeps one weapon, deleting it ends the technique, and und
 test("A calendar whose clock runs during the fight takes no rounds; without it, time moved by hand does", { skip }, () => {
   const out = run(`${HELP} let on = true; const get = w.game.settings.get.bind(w.game.settings), find = w.game.modules.get.bind(w.game.modules); w.game.settings.get = (n, k) => (n === "calendaria" ? k === "clockRunDuringCombat" && on : get(n, k)); w.game.modules.get = id => (id === "calendaria" ? { active: true } : find(id));
     const [a, e] = kit("Dark and Light", RCT, { level: 6 }), res = {}; c = await w.startCombat(a, e); await use(act(a, ...LIGHT)); await calm(12); const tick = async () => { await w.game.time.advance(60); await calm(12); return bars(a).length; };
-    res.talk = [await tick()]; await lap(3); res.talk.push(await tick()); await lap(6); res.last = [c.round, bars(a).length]; await lap(); res.over = [c.round, bars(a).length]; on = false; await use(act(a, ...LIGHT)); await calm(12); res.hand = await tick(); return res;`);
+    res.talk = [await tick()]; await lap(3); res.talk.push(await tick()); await lap(6); res.last = [c.round, bars(a).length]; await lap(); res.over = [c.round, bars(a).length]; on = false; await use(act(a, ...LIGHT)); await calm(12); await tick(); await lap(); res.hand = bars(a).length; return res;`);
   assert.deepEqual(out, { talk: [1, 1], last: [10, 1], over: [11, 0], hand: 0 });
 });

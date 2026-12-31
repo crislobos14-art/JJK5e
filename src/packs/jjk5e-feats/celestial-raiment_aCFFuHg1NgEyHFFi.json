@@ -108,7 +108,7 @@
     "Regalia"
    ],
    "automation": "automated",
-   "rev": "a997952254",
+   "rev": "562c331d51",
    "selfEffects": {
     "ugMYOnC1IkP2DdE4": [
      "CelestialScarf01"
@@ -142,7 +142,13 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "casterStart"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
     }
    },
    "_key": "!items.effects!aCFFuHg1NgEyHFFi.z6YX6JWpeECmMk8i"

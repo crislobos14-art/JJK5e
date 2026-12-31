@@ -191,7 +191,7 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "058dcc08b8",
+   "rev": "eea5d3dd29",
    "automation": "automated",
    "automationNotes": "Golden Hour has its free action here, and Golden Week its bonus action from 6th level. The reaction gives you one turn: end it with its button, or it ends with the turn that you interrupted. Then your speed is 0 and the module refuses your actions until the end of your next turn.",
    "endsTurn": {
@@ -257,7 +257,13 @@
     "jjk5e": {
      "technique": null,
      "afterTime": "io8AqiMHzdF6sRss",
-     "extraTurn": true
+     "extraTurn": true,
+     "until": "turn"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!77BiPkIICiOOUXS1.D7i3RPeErs9wcPHF"
@@ -284,7 +290,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Golden Hour"
+     "technique": "Golden Hour",
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

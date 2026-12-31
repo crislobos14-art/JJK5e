@@ -158,7 +158,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "c5e4f5465f",
+   "rev": "7e3aad9f63",
    "automation": "automated",
    "automationNotes": "Its uses are your doses: make a batch (1 hour, 50 gp of materials) to fill them up to your proficiency bonus, and each coating spends one. Your damage ignores resistance to poison, and the activity asks for the save.",
    "refillUses": "QcKquJfzcKkg56nm"
@@ -181,7 +181,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "poisoned",
+     "until": "casterEnd"
     },
     "dae": {
      "specialDuration": [

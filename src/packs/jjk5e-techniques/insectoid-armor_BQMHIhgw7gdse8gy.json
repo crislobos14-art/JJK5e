@@ -141,7 +141,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "33917dd3a7",
+   "rev": "dc9a54595a",
    "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk, two more dice on unarmed strikes and one more on their criticals. The free Dash has its activity: it doubles your speed until the end of your turn.",
    "needsEffect": {
     "names": [
@@ -252,7 +252,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

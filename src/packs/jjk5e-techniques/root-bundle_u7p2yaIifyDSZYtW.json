@@ -213,7 +213,7 @@
     "byhp12bF0dv8SYJL": 2
    },
    "automation": "automated",
-   "rev": "31cf7282e9",
+   "rev": "4a0e5f5a05",
    "trackerUse": {
     "byhp12bF0dv8SYJL": {
      "tracker": "woodBalls",
@@ -249,9 +249,7 @@
    "statuses": [],
    "description": "<p>Two floating balls (HP = CE mod, AC 10 + CE mod).</p>",
    "changes": [],
-   "duration": {
-    "rounds": 600
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Disaster Verdure"
@@ -276,9 +274,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Disaster Verdure"

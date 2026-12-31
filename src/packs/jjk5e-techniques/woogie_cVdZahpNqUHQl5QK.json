@@ -72,7 +72,7 @@
    "technique": "Boogie Woogie",
    "level": 3,
    "automation": "automated",
-   "rev": "1d8522faea",
+   "rev": "6359f53504",
    "automationNotes": "Automated: unwilling creatures can be swapped, target two creatures to swap them with each other, and swapped enemies get Disoriented (no reaction)."
   }
  },
@@ -94,7 +94,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Boogie Woogie"
+     "technique": "Boogie Woogie",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

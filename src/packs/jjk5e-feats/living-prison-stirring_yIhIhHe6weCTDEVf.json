@@ -98,7 +98,7 @@
    "prereq": {
     "level": 6
    },
-   "rev": "86bd8ef699",
+   "rev": "2d91ed5a43",
    "automation": "automated",
    "automationNotes": "The hit points, the speed, the resistances and the Dash as a bonus action are automatic. Ultimate Prison asks for the roll and its DC and adds your proficiency bonus + Constitution modifier; against the possession of another character of this module it counts by itself. What tries to take over your body adds the same to its DC: the roll shows it.",
    "prison": {
@@ -197,7 +197,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

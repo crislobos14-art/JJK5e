@@ -85,7 +85,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "4e33fb0f23",
+   "rev": "d7e7c623b0",
    "automation": "automated",
    "automationNotes": "Roll Insight against the Deception check. On a success, use the second activity: advantage on your attacks until the end of the turn."
   }
@@ -108,7 +108,7 @@
    "disabled": false,
    "transfer": false,
    "duration": {
-    "turns": 1
+    "rounds": 1
    },
    "description": "",
    "flags": {
@@ -116,6 +116,9 @@
      "specialDuration": [
       "turnEnd"
      ]
+    },
+    "jjk5e": {
+     "until": "turn"
     }
    },
    "_key": "!items.effects!BmgoyG7X5TfvjQCE.8Em0mLuZD7pIK8zZ"

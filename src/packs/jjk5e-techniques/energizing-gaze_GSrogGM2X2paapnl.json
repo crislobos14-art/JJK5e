@@ -121,7 +121,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "cd23954b94"
+   "rev": "ad44f2e88b"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -156,7 +156,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Paralyzing Gaze"
+     "technique": "Paralyzing Gaze",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

@@ -164,7 +164,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "324f5e958f",
+   "rev": "f25e9219a4",
    "mantleOfResolve": {
     "activate": "xROz3gAcBRYclR9H",
     "pulse": "8ixahN2Y5m7p7wWo"
@@ -266,7 +266,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blazing Courage"
+     "technique": "Blazing Courage",
+     "until": "bearerTurn"
     },
     "dae": {
      "specialDuration": [

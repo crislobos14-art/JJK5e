@@ -105,7 +105,8 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "soulTouch": true
+     "soulTouch": true,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
@@ -124,7 +125,7 @@
    },
    "automation": "automated",
    "automationNotes": "Use it before the attack: your next melee attack this turn reaches the soul. If it hits, it cuts the threads of Fate on the target. The other effects that ask for it are read by the table.",
-   "rev": "9e99e4c111"
+   "rev": "7608d65357"
   }
  },
  "folder": "SoulAwarenessFld",

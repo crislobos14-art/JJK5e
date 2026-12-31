@@ -95,7 +95,7 @@
    "spellFrom": "feat",
    "automationNotes": "Sweeping Gravity applies to the Antigravity field: Dexterity scores below your CE save DC fail automatically. Lasting Field scales the radius and duration of the cast, and Hard Fall uses d12s. Whoever fails Disorienting Gravity is also stunned until the end of its next turn.",
    "automation": "automated",
-   "rev": "6747b4a42f",
+   "rev": "738e59718e",
    "failAlso": {
     "item": "Gravity Field",
     "activity": "6MtgOQz1pBVIbLLw",
@@ -123,7 +123,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

@@ -326,7 +326,7 @@
    "spellFrom": "feat",
    "automationNotes": "Damage above your level + CE modifier rolls the DC 20 Wisdom save. On a failure the spirit appears next to you. From level 6 it obeys you for as many rounds as your CE modifier; after that, and always before level 6, it goes berserk: at the start of your turn the module names its target, and it leaves when no creature is within 200 feet. Calm it with Persuasion, DC 20, or 15 from level 6, once per round. From level 11 you can manifest it as a bonus action for 1 minute. If it is killed it returns after a long rest. Move and roll its attacks from its own sheet.",
    "automation": "automated",
-   "rev": "76c6c794f1",
+   "rev": "a1e2612af7",
    "summons": {
     "oCCxKr1vIWc7C6QN": {
      "name": "Vengeful Spirit",
@@ -368,9 +368,7 @@
    "statuses": [],
    "description": "<p>Failed WIS: your spirit manifests berserk.</p>",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Vengeful Spirit Manipulation"

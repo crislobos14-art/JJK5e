@@ -178,7 +178,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "2e21e8258d",
+   "rev": "741e0e0853",
    "automationNotes": "Bonus action (4 CE, 1 minute: 10 rounds): the bar appears in your inventory as an equipped weapon, 4d8 necrotic, finesse, light, thrown 20/60, and it returns to your hand. It attacks with the best of your CE modifier, Dexterity and Strength. On a hit the target's speed is halved until the end of its next turn (does not stack). Its attack needs the bar formed.",
    "conjures": {
     "effect": "DarkConstructFx1",
@@ -268,7 +268,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Dark and Light"
+     "technique": "Dark and Light",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

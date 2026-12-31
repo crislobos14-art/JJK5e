@@ -101,7 +101,7 @@
  "flags": {
   "jjk5e": {
    "automation": "automated",
-   "rev": "1d864dc956",
+   "rev": "53c9dbd261",
    "automationNotes": "Shield shove rolls your Athletics against its best of Athletics and Acrobatics: choose between knocking prone and pushing 5 ft. A Dexterity save that targets only you adds the AC of your shield. Use the reaction before a Dexterity save for half damage: a success takes none.",
    "contest": {
     "u3lSZYWizw8CTbQB": {
@@ -144,9 +144,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": null

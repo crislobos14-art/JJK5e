@@ -177,7 +177,7 @@
    },
    "automationNotes": "Ice lasts until you end it, it's broken, or you are poisoned/incapacitated/unconscious.",
    "automation": "automated",
-   "rev": "c04a68332d"
+   "rev": "48c88b7aa3"
   }
  },
  "effects": [
@@ -198,9 +198,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 600
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

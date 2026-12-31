@@ -105,7 +105,7 @@
    },
    "automationNotes": "Temporary HP equal to what your Reverse Cursed Technique would heal with the CE spent (10 HP per CE, or your Support Specialist rate). While they last, the module applies no limb damage. The table decides which effects would alter your form, for the advantage, and protects an object.",
    "automation": "assisted",
-   "rev": "04240c5cde"
+   "rev": "ca76485533"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -122,9 +122,7 @@
    "statuses": [],
    "description": "<p>While the temp HP last: immune to limb damage, advantage on saves against form-altering effects (the module grants all saves; remove when the temp HP are gone).</p>",
    "changes": [],
-   "duration": {
-    "rounds": 600
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Cursed Transmutation",

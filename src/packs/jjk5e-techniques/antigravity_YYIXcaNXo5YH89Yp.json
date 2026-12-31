@@ -330,7 +330,7 @@
    },
    "automationNotes": "Whoever fails goes up to the top of the cylinder: 30, 50, 100 or 200 ft by level. When the effect ends the module brings it down and applies the fall damage, which nothing reduces. Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below your CE save DC fail on their own. Partial because the map has no ceilings: under one, the GM lowers the token and rolls the fall for the height that is left.",
    "automation": "partial",
-   "rev": "9fbc6654e4",
+   "rev": "b99b4632f1",
    "ceSteps": {
     "MMpYKCffDsrJ2Qfk": 1
    },
@@ -399,7 +399,8 @@
        ]
       ],
       "base": "caster"
-     }
+     },
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -432,7 +433,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Antigravity System",
-     "antigravityFieldDuration": true
+     "antigravityFieldDuration": true,
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -459,7 +461,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

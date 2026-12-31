@@ -200,7 +200,7 @@
    "domainActivity": "hICHllqrRUv6KssL",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "eb115af62a",
+   "rev": "145dff4262",
    "automationNotes": "At initiative 20, select the creatures inside the domain: the card lifts them 200 ft without a save. Gravity Field also disorients them and Boosted System stuns them. Release the selected ones, or all without a selection: each falls and takes the damage of the height.",
    "zeroGravityActivities": {
     "G9mWyVQedGmr7fiN": "pulse",
@@ -304,7 +304,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Antigravity System",
-     "zeroGravityRole": "stun"
+     "zeroGravityRole": "stun",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

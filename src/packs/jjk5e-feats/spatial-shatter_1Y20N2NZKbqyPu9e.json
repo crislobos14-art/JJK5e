@@ -171,7 +171,7 @@
     "Sky Manipulation"
    ],
    "automation": "automated",
-   "rev": "97a1f1d611"
+   "rev": "9ed4a19b23"
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",
@@ -190,9 +190,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": null

@@ -603,7 +603,9 @@ export function installDnd5e(env) {
     for (const [path, value] of Object.entries(changes)) {
       const act = this.system?.activities?.get && /^system\.activities\.([^.]+)\.(.+)$/.exec(path);
       const target = act ? this.system.activities.get(act[1]) : this;
-      if (target) ctx.foundry.utils.setProperty(target, act ? act[2] : path, value);
+      // An object merges into the one that is there, with what it derives (duration.remaining).
+      if (path === "duration" && target?.documentName === "ActiveEffect" && target.duration && value) Object.assign(target.duration, value);
+      else if (target) ctx.foundry.utils.setProperty(target, act ? act[2] : path, value);
       // Foundry v14 keeps the changes of an effect only in system.changes: the list of the old shape does not survive beside it.
       if (path === "system.changes" && target?.documentName === "ActiveEffect" && Array.isArray(target.changes)) target.changes = [];
     }
@@ -620,6 +622,8 @@ export function installDnd5e(env) {
   game.time ??= { worldTime: 0, async advance(seconds) {
     this.worldTime += seconds;
     env.fire("updateWorldTime", this.worldTime, seconds, {}, game.user.id);
+    // Foundry 14, in combat: the time that passes only counts; the effect ends when its event arrives (turnEvent below).
+    if (v14() && game.combat?.started) { await turnEvent("updateWorldTime"); }
     // ActiveEffect5e#_onUpdate: out of combat an expired effect is deleted; in combat it stays, inactive.
     for (const actor of new Set([...game.actors, ...[...game.scenes].flatMap((sc) => [...sc.tokens.values()].map((t) => t.actor))].filter(Boolean))) {
       const over = [...actor.effects ?? []].filter((e) => e.duration?.expired && !e.flags?.dnd5e?.dependentOn);
@@ -635,14 +639,66 @@ export function installDnd5e(env) {
     return this.worldTime;
   } };
   const SECONDS = { seconds: 1, rounds: 6, minutes: 60, hours: 3600, days: 86400 };
-  const lasts = (d) => (SECONDS[d?.units] ? num(d.value) * SECONDS[d.units] : num(d?.seconds) || num(d?.rounds) * 6) || null;
+  const v14 = () => Number(game.release?.generation) >= 14;
+  const lasts = (d) => (d?.value === null ? 0 : SECONDS[d?.units] ? num(d.value) * SECONDS[d.units] : num(d?.seconds) || num(d?.rounds) * 6) || null;
+  /**
+   * When an effect ends in Foundry 14 (client/documents/active-effect, dnd5e 6 module/documents/active-effect.mjs and DAE 14.6
+   * src/module/patching.ts): its duration has passed AND its expiry event arrives. Rounds are counted by the round of the combat,
+   * «turnStart» and «turnEnd» wait for the turn of whoever was acting when it began, and dnd5e adds the turns of the bearer
+   * (targetStart, targetEnd) and of the source (sourceStart, sourceEnd), which never fire on the turn when it began.
+   */
+  const PSEUDO = new Set(["sourceStart", "sourceEnd", "targetStart", "targetEnd"]);
+  const OLD_SPECIAL = { turnStart: "targetStart", turnEnd: "targetEnd", turnStartSource: "sourceStart", turnEndSource: "sourceEnd" };
+  const fights = (actor) => !!game.combat?.started && (game.combat.combatants ?? []).some((c) => c.actor === actor);
+  const lengthOf = (d) => (d?.value === null ? null : d?.value !== undefined && d.units ? { value: num(d.value), units: d.units } : num(d?.rounds) ? { value: num(d.rounds), units: "rounds" } : num(d?.seconds) ? { value: num(d.seconds), units: "seconds" } : null);
+  function sourceActor(effect) {
+    const o = effect.system?.origin ?? {};
+    for (const uuid of [o.actor, o.item, o.activity, effect.origin]) {
+      let doc = null; try { doc = uuid ? ctx.fromUuidSync(uuid) : null; } catch { doc = null; }
+      if (doc) return doc.documentName === "Actor" ? doc : doc.actor ?? doc.item?.actor ?? null;
+    }
+    return null;
+  }
+  /** What is left at the round `round`, in the unit of the effect. */
+  function leftAt(effect, round) {
+    const length = lengthOf(effect.duration), start = effect.start ?? {};
+    if (!length) return Infinity;
+    const passed = (game.time.worldTime - num(start.time)) / 6;
+    if (length.units === "rounds" && start.combat && start.combat === game.combat?.id) return length.value - (round - start.round) - Math.max(0, Math.floor(passed) - (game.combat.round - start.round));
+    return length.value - (passed * 6) / (SECONDS[length.units] ?? 6);
+  }
+  function isExpiryEvent(effect, event, { round, turn, combatantId } = {}) {
+    const expiry = effect.duration?.expiry ?? null, start = effect.start ?? {}, combat = game.combat;
+    if (!expiry) return true;
+    if (!PSEUDO.has(expiry)) return event === expiry && (!start.combatant || start.combatant === combatantId);
+    if (event !== (expiry.endsWith("Start") ? "turnStart" : "turnEnd")) return false;
+    if (!start.combat) return true;
+    if (start.combat !== combat?.id) return false;
+    const whose = expiry.startsWith("target") ? effect.parent : sourceActor(effect), own = combat.combatants.find((c) => c.actor === whose);
+    if (!own) return start.round < round;
+    return own.id === combatantId && (start.round !== round || start.turn !== turn);
+  }
+  async function turnEvent(event, context = {}) {
+    for (const actor of new Set((game.combat?.combatants ?? []).map((c) => c.actor).filter(Boolean))) for (const e of [...actor.effects ?? []]) {
+      if (e.transfer || e.duration?.expired || (lengthOf(e.duration) ? leftAt(e, context.round ?? game.combat.round) > 0 : !e.duration?.expiry) || !isExpiryEvent(e, event, context)) continue;
+      e._over = true;
+      actor.prepare?.();
+      await env.fire("updateActiveEffect", e, { duration: { expired: true } }, { "expiry-reason": event }, game.user.id);
+    }
+  }
   /** Foundry 14: an effect knows when it started, how long remains, and that it has expired. */
   function trackDuration(effect) {
     const d = effect.duration ??= {};
-    effect.start ??= { time: game.time.worldTime, combat: game.combat?.id ?? null, round: game.combat?.round ?? null, turn: game.combat?.turn ?? null };
+    effect.start ??= { time: game.time.worldTime, combat: game.combat?.id ?? null, combatant: game.combat?.combatant?.id ?? null, round: game.combat?.round ?? null, turn: game.combat?.turn ?? null };
     d.startTime ??= game.time.worldTime;
     const left = () => { const total = lasts(d); return total ? total - (game.time.worldTime - (effect.start?.time ?? d.startTime)) : null; };
-    Object.defineProperties(d, { remaining: { get: () => left() ?? Infinity, configurable: true, enumerable: false }, expired: { get: () => (left() ?? 1) <= 0, set() {}, configurable: true, enumerable: false } });
+    const inFight = () => v14() && fights(effect.parent);
+    Object.defineProperties(d, {
+      remaining: { get: () => (inFight() ? leftAt(effect, game.combat.round) : left() ?? Infinity), configurable: true, enumerable: false },
+      secondsRemaining: { get: () => { const l = inFight() ? leftAt(effect, game.combat.round) : null; return l === null ? left() ?? Infinity : l * (SECONDS[lengthOf(d)?.units] ?? 1); }, configurable: true, enumerable: false },
+      // Out of combat any time that passes is the event of an effect that waits for a turn.
+      expired: { get: () => (inFight() ? !!effect._over : (left() ?? (v14() && d.expiry && game.time.worldTime > (effect.start?.time ?? 0) ? 0 : 1)) <= 0), set(v) { effect._over = !!v; }, configurable: true, enumerable: false }
+    });
   }
   /**
    * A started combat between actors with tokens, in turn order. next() ends the current turn: it moves the clock 6 s per
@@ -665,6 +721,10 @@ export function installDnd5e(env) {
       await fire("updateCombat", combat, change, { direction: 1 }, game.user.id);
       await fire("combatTurnChange", combat, combat.previous, combat.current);
       if (wraps) await game.time.advance(6);
+      if (v14()) {
+        await turnEvent("turnEnd", combat.previous);
+        await turnEvent("turnStart", combat.current);
+      }
       await env.settle();
     };
     /** The GM steps back one turn, and a new initiative that moves whoever acts to another place of the order. */
@@ -682,7 +742,10 @@ export function installDnd5e(env) {
       Object.assign(combat, change, { current: { round: combat.round, ...change, combatantId: combat.combatant.id } });
       await fire("updateCombat", combat, change, {}, game.user.id);
     };
-    combat.end = async () => { game.combats.delete(combat.id); game.combat = null; await fire("deleteCombat", combat, {}, game.user.id); };
+    combat.end = async () => {
+      // Combat5e#_onExit: what already ran out goes, and what waited for a turn of this combat.
+      if (v14()) for (const { actor } of combatants) { const ids = [...actor.effects ?? []].filter((e) => !e.transfer && (e.duration?.expired || PSEUDO.has(e.duration?.expiry) && (!e.start?.combat || e.start.combat === combat.id))).map((e) => e.id); if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids); }
+      game.combats.delete(combat.id); game.combat = null; await fire("deleteCombat", combat, {}, game.user.id); };
     await fire("combatStart", combat, { round: 1, turn: 0 });
     // Combat#startCombat updates the round and the turn: every client hears it.
     await fire("updateCombat", combat, { round: 1, turn: 0 }, {}, game.user.id);
@@ -697,7 +760,17 @@ export function installDnd5e(env) {
       const data = plain(source?.toObject?.() ?? source);
       if (!options.keepId) delete data._id;
       const doc = new Cls(ctx.foundry.utils.expandObject(data), this);
-      if (type === "ActiveEffect") { doc.statuses = asSet(doc.statuses); trackDuration(doc); }
+      if (type === "ActiveEffect") {
+        doc.statuses = asSet(doc.statuses); trackDuration(doc);
+        if (v14() && this.documentName === "Actor") {
+          // ActiveEffect5e#_preCreate, and then the hook of DAE that turns its old special durations into events and keeps the rounds.
+          const length = lengthOf(doc.duration), old = doc.flags?.dae?.specialDuration;
+          if (length) Object.assign(doc.duration, length);
+          if (length && game.combat?.started && !doc.duration.expiry && length.units !== "turns") doc.duration.expiry = "turnStart";
+          const first = game.modules.get("dae")?.active && Array.isArray(old) ? old.find((s) => OLD_SPECIAL[s]) : null;
+          if (first && (!doc.duration.expiry || length && doc.duration.expiry === "turnStart")) { doc.duration.expiry = OLD_SPECIAL[first]; doc.flags.dae.specialDuration = old.filter((s) => s !== first); }
+        }
+      }
       if (Hooks.call(`preCreate${type}`, doc, data, options, game.user.id) === false) continue;
       coll.set(doc.id, doc);
       out.push(doc);

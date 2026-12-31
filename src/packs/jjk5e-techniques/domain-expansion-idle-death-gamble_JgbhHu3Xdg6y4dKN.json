@@ -733,7 +733,7 @@
    "spellFrom": "feat",
    "automationNotes": "Expectation is tracked (Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 %, max 190 %) and shown with the odds of every event and multiplier in the Pachinko table (JJK panel or its pop-up). Expand Domain is free once per long rest (and once more after a jackpot), then 20 CE. Bet: the module picks the event (and its jackpot die) and rolls its length. Multiplier (when the event ends): ×3/×4/×5/×10 re-rolls of the jackpot dice are made automatically; Rainbow is an automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain back, and the domain ends without Technique Burnout.",
    "automation": "automated",
-   "rev": "0e7244fdc4",
+   "rev": "70a47a1eee",
    "domainSign": true,
    "freeDomainUses": true
   }
@@ -749,11 +749,14 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {},
+   "duration": {
+    "rounds": 1
+   },
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "until": "casterTurn"
     },
     "dae": {
      "specialDuration": [

@@ -50,6 +50,7 @@ import { connectStanding } from "./jjk5e-standing.mjs";
 import { connectRewind } from "./jjk5e-rewind.mjs";
 import { connectLeftovers } from "./jjk5e-leftovers.mjs";
 import { connectRenewals, ADDS_UP } from "./jjk5e-renew.mjs";
+import { connectTurns, secondsLeft, turnDuration } from "./jjk5e-turns.mjs";
 import { connectCards } from "./jjk5e-cards.mjs";
 import { connectCorrections } from "./jjk5e-corrections.mjs";
 import { connectCircuits } from "./jjk5e-circuits.mjs";
@@ -1226,6 +1227,19 @@ function fxChanges(changes) {
   return fxV14() ? { "system.changes": toTypedChanges(changes) } : { changes };
 }
 
+/** An effect that starts over: Foundry 14 keeps when it began apart from its duration, and whether it already ran out. */
+function fxRestart() {
+  const combat = game.combat?.started ? game.combat : null, time = Number(game.time?.worldTime) || 0;
+  if (!fxV14()) return { "duration.startTime": time, "duration.startRound": combat?.round ?? null, "duration.startTurn": combat?.turn ?? null };
+  const start = CONFIG.ActiveEffect?.documentClass?.getEffectStart?.() ?? { time, combat: combat?.id ?? null, combatant: combat?.combatant?.id ?? null, round: combat?.round ?? null, turn: combat?.turn ?? null };
+  return { "duration.expired": false, start };
+}
+/** The duration of an effect that is switched on by hand. In combat it ends with the start of a turn, as dnd5e does with a new one. */
+function fxLasting(rounds) {
+  if (!fxV14()) return rounds ? { rounds, seconds: 6 * rounds } : {};
+  return { value: rounds || null, units: "rounds", expiry: rounds && game.combat?.started ? "turnStart" : null, expired: false };
+}
+
 function setTechniqueDuration(effect, value, units) {
   const changes = fxV14() ? { "duration.value": value, "duration.units": units } :
     { "duration.rounds": units === "rounds" ? value : null, "duration.seconds": units === "seconds" ? value : value * 6, "duration.turns": null };
@@ -1254,7 +1268,8 @@ async function setKindEffect(actor, kind, data) {
     return null;
   }
   data = fxData(foundry.utils.mergeObject(data, { flags: { jjk5e: { kind } } }, { inplace: false }));
-  if (existing) return existing.update(data);
+  // Put again, it lasts what the new one says from now on, not from the first time.
+  if (existing) return existing.update(Object.keys(data.duration ?? {}).length ? { ...data, ...fxRestart() } : data);
   const created = await actor.createEmbeddedDocuments("ActiveEffect", [data]);
   return created?.[0] ?? null;
 }
@@ -3710,14 +3725,14 @@ function activeGroups(actor) {
 async function activateGroup(actor, group) {
   const endless = group === "focus" && actor.items.some((i) => baseName(i) === "Endless Focus");
   const rounds = outputRounds(actor, 10);
-  const duration = group === "reckless" ? { rounds: 1, turns: 0 } : (endless ? {} : { seconds: 6 * rounds, rounds });
-  const start = { startTime: game.time?.worldTime ?? 0, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null };
+  // Reckless Blows: «attack rolls against you have advantage until your next turn».
+  const duration = group === "reckless" ? (fxV14() ? { ...turnDuration("bearerStart", null, !!game.combat?.started), expired: false } : { rounds: 1, turns: 0 }) : fxLasting(endless ? 0 : rounds);
   // The Focus gives nothing in heavy armor: another effect of the group says so and keeps the focus itself (Lock In).
   const heavy = wearsHeavyArmor(actor);
   for (const e of groupEffects(actor, group)) {
     const armor = e.flags?.jjk5e?.heavyArmor;
     if (armor && (armor === "only") !== heavy) continue;
-    await e.update({ disabled: false, duration: { ...duration, ...(Object.keys(duration).length ? start : {}) } });
+    await e.update({ disabled: false, duration, ...(endless ? {} : fxRestart()) });
   }
 }
 
@@ -4286,7 +4301,7 @@ async function enterZone(actor, { kind, eventId }) {
     || Number(foundry.utils.getProperty(actor, `flags.dnd5e.${key}`)) || 20, 2, 20);
   const wBase = baseOf("weaponCriticalThreshold"), sBase = baseOf("spellCriticalThreshold");
   const th = zoneThresholds({ stacks: next, weaponBase: wBase, spellBase: sBase });
-  const remaining = Number(zone?.duration?.remaining);
+  const remaining = Number(secondsLeft(zone?.duration));
   const keep = zone && !setting("zoneRefresh") && remaining > 0;
   await setKindEffect(actor, "zone", {
     name: `${t("Zone.Name")}${next > 1 ? ` ×${next}` : ""}`, img: `${ICONS}/zone.svg`,
@@ -4884,7 +4899,7 @@ async function openDomain(actor, item, barrierlessChoice) {
       name: item?.name ?? t("Domain.Zone"), img: `${ICONS}/domain.svg`,
       duration: barrierless ? {} : quick ? { rounds: 1, turns: 0, seconds: 6 } : { rounds, seconds: 6 * rounds },
       description: `<p>${t(incomplete ? "Domain.IncompleteDescription" : barrierless ? "Domain.BarrierlessDescription" : quick ? "Domain.QuickDescription" : "Domain.Description")}</p>`,
-      flags: { ...(quick ? { dae: { specialDuration: ["turnEnd"] } } : {}), jjk5e: { domainOpen: true, incomplete, barrierless, quick,
+      flags: { ...(quick ? { dae: { specialDuration: ["turnEnd"] } } : {}), jjk5e: { ...(quick ? { until: "bearerTurn" } : {}), domainOpen: true, incomplete, barrierless, quick,
         domainItemUuid: item?.uuid ?? null, originTokenUuid: (origin?.document ?? origin)?.uuid ?? null } }
     });
   } finally {
@@ -11589,12 +11604,12 @@ function resolveOverTimeDC(effect, data) {
     } else upd["duration.rounds"] = rounds;
     if (rounds > 1) upd["flags.dae.specialDuration"] = [];
   }
-  if (effect.flags?.jjk5e?.durationCEModRounds || effect.flags?.jjk5e?.durationCEModMinutes) {
+  if (effect.flags?.jjk5e?.durationCEModRounds || effect.flags?.jjk5e?.durationCEModMinutes || effect.flags?.jjk5e?.durationCEModHours) {
     // Lasts rounds equal to the caster's CE modifier (Irradiated Light).
     const caster = originItem(effect)?.actor;
-    const rounds = Math.max(1, caster ? ceMod(caster) : 1) * (effect.flags.jjk5e.durationCEModMinutes ? 10 : 1);
+    const rounds = Math.max(1, caster ? ceMod(caster) : 1) * (effect.flags.jjk5e.durationCEModHours ? 600 : effect.flags.jjk5e.durationCEModMinutes ? 10 : 1);
     // Ultimate Cursed Energy Trait, Elemental: «the penalties a creature suffers now last until the target finishes a long rest».
-    if (effect.flags.jjk5e.traitPenalty && caster && traitChoice(caster, "ceUltimate") === "elemental") { upd["flags.jjk5e.untilLongRest"] = true; if (fxV14()) { upd["duration.value"] = null; upd["duration.units"] = "seconds"; } else upd["duration.rounds"] = null; }
+    if (effect.flags.jjk5e.traitPenalty && caster && traitChoice(caster, "ceUltimate") === "elemental") { upd["flags.jjk5e.untilLongRest"] = true; if (fxV14()) { upd["duration.value"] = null; upd["duration.units"] = "seconds"; upd["duration.expiry"] = null; } else upd["duration.rounds"] = null; }
     else if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
     else upd["duration.rounds"] = rounds;
   }
@@ -12796,7 +12811,7 @@ async function onOptionalAction(activity) {
   const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
   if (key === "charge") {
     const n = extraAttacks(actor);
-    await setKindEffect(actor, "charge", { name: t("Opt.Action.Charge", { n }), img: `${ICONS}/burnout.svg`, duration: { rounds: 1 },
+    await setKindEffect(actor, "charge", { name: t("Opt.Action.Charge", { n }), img: `${ICONS}/burnout.svg`, duration: { rounds: 1 }, flags: { dae: { specialDuration: ["turnEnd"] }, jjk5e: { until: "turn" } },
       changes: [{ key: "system.attributes.movement.walk", mode: 2, value: "10" },
         ...(n ? ["mwak", "msak"].map((k) => ({ key: `system.bonuses.${k}.attack`, mode: 2, value: String(n) })) : [])],
       description: `<p>${t("Opt.Action.ChargeHint")}</p>` });
@@ -12814,7 +12829,7 @@ async function onOptionalAction(activity) {
       const next = Math.min(3, stacks + 1);
       if (tg.isOwner && next > stacks) await setKindEffect(tg, "distracted", { name: t("Opt.Action.Distracted", { n: next }), img: `${ICONS}/burnout.svg`,
         duration: { rounds: 1 }, changes: [{ key: "system.attributes.concentration.bonuses.save", mode: 2, value: String(-next) }],
-        description: `<p>${t("Opt.Action.DistractedHint", { n: next })}</p>`, flags: { jjk5e: { stacks: next } } });
+        description: `<p>${t("Opt.Action.DistractedHint", { n: next })}</p>`, origin: activity.item.uuid, flags: { dae: { specialDuration: ["turnStartSource"] }, jjk5e: { stacks: next, until: "casterStart" } } });
     }
   } else if (key === "sunder") {
     await RESCUES?.sunder(activity);
@@ -15334,7 +15349,7 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     // «fails this saving throw by 5 or more»: disadvantage on Constitution saves, and no bonus action or reaction until the end of its next turn.
     if (!(dc - total >= 5) || actor.effects.some((e) => e.flags?.[MODULE_ID]?.shutdown)) return;
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Stillbirth.Shutdown"), img: effect.img, origin: effect.origin, duration: { rounds: 1 }, description: `<p>${t("Stillbirth.ShutdownHint")}</p>`,
-      changes: [{ key: "flags.midi-qol.disadvantage.ability.save.con", mode: 5, value: "1", priority: 20 }], flags: { [MODULE_ID]: { shutdown: true }, dae: { specialDuration: ["turnEnd"] } } })]);
+      changes: [{ key: "flags.midi-qol.disadvantage.ability.save.con", mode: 5, value: "1", priority: 20 }], flags: { [MODULE_ID]: { shutdown: true, until: "bearerEnd" }, dae: { specialDuration: ["turnEnd"] } } })]);
     await globalThis.MidiQOL?.setReactionUsed?.(actor);
     await globalThis.MidiQOL?.setBonusActionUsed?.(actor);
   })().catch((err) => reportError("stillbirth colony", err));
@@ -15748,14 +15763,9 @@ function autoSelfEffectIds(activity) {
   return ids.length && ids.length <= 2 ? ids : [];
 }
 function renewSelf237(effect) {
-  const update={disabled:false};
   const duration=effect.duration;
-  if (duration?.seconds>0 || duration?.rounds>0 || duration?.turns>0) {
-    update["duration.startTime"]=game.time?.worldTime??0;
-    update["duration.startRound"]=game.combat?.started?game.combat.round:null;
-    update["duration.startTurn"]=game.combat?.started?game.combat.turn:null;
-  }
-  return update;
+  const timed=duration?.seconds>0 || duration?.rounds>0 || duration?.turns>0 || duration?.value>0 || !!duration?.expiry;
+  return {disabled:false,...(timed?fxRestart():{})};
 }
 async function applyAutoSelfEffects(activity, message) {
   const actor = activity?.actor ?? activity?.item?.actor;
@@ -17104,6 +17114,7 @@ CIRCUITS = connectCircuits({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   stepLimit: (actor, activity) => outputScalingLimit(actor, activity, actorOutput(actor)) });
 
 // 3.53: attacks that a moment opens (scripts/jjk5e-openings.mjs) and rolls that change after they were made (scripts/jjk5e-corrections.mjs).
+connectTurns({ fxV14, originItem, originActor, reportError });
 connectRenewals({ MODULE_ID, reportError, originItem });
 LEFTOVERS = connectLeftovers({ MODULE_ID, t, reportError, isActiveGM, safeDelete, sweepDomainLeftovers, queueDomainWork, barrierIssues, repairBarriers, summons: SUMMONS, findPool,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });

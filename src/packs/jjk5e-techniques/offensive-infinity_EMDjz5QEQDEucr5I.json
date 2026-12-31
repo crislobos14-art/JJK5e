@@ -303,7 +303,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f9c4871593",
+   "rev": "5874bdb5f8",
    "ceModCaps": {
     "080Ss5xCYIYFDac7": 1,
     "hmDEOeOosWC6PZ1p": 1,
@@ -360,7 +360,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

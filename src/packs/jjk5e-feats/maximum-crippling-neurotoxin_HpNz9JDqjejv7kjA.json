@@ -75,7 +75,7 @@
     "3cba2pcNizaydYT7": 8
    },
    "automation": "automated",
-   "rev": "41140d2992",
+   "rev": "15a05a372c",
    "automationNotes": "Pay the 8 CE when you use Poisonous Cursed Energy, then roll the save of Noxious Poison that same turn. The module applies the outcome: poisoned for 1 minute on a success, stunned and 8 hours on a failure, paralyzed and 24 hours if it fails by 5 or more. It replaces the normal poison. While it lasts it counts as 3 levels of exhaustion. No technique can remove it.",
    "neurotoxin": {
     "ready": "3cba2pcNizaydYT7",
@@ -114,7 +114,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!HpNz9JDqjejv7kjA.xcoMh3YhkugwYaFK"
@@ -135,7 +141,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "paralyzed"
+     "condition": "paralyzed",
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!HpNz9JDqjejv7kjA.wUFfZ3W1a9LLMV3E"

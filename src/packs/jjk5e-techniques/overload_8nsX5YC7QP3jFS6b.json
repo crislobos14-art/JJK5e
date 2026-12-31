@@ -130,7 +130,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f4bf8ed4d2"
+   "rev": "6d04d4725d"
   }
  },
  "effects": [
@@ -150,7 +150,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

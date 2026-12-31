@@ -276,7 +276,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "2873d8ba72"
+   "rev": "efd8f2eafc"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",
@@ -310,7 +310,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Corpse Creation"
+     "technique": "Cursed Corpse Creation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -344,7 +345,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Corpse Creation"
+     "technique": "Cursed Corpse Creation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -376,7 +378,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Corpse Creation"
+     "technique": "Cursed Corpse Creation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -401,7 +404,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Corpse Creation"
+     "technique": "Cursed Corpse Creation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -426,7 +430,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Corpse Creation"
+     "technique": "Cursed Corpse Creation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

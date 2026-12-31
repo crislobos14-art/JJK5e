@@ -1002,3 +1002,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - «Contar como alcanzar el alma» solo tiene un efecto automático, cortar los hilos de Fate. Los demás los lee la mesa.
 - V.6 no dice cuándo se suma el +4 de Soul Anchoring más allá de su texto: el jugador lo marca antes de esa salvación.
 - Las habilidades de nivel 1 y 2 para objetos (Object Soul Awareness) siguen a mano.
+
+## 3.66.0 · Finales de turno
+- En Foundry 14 un efecto termina cuando pasa su duración **y** llega su evento (`duration.expiry`). DAE convierte `specialDuration` en ese evento y conserva los asaltos. Por eso «hasta el final de su próximo turno» nunca lleva asaltos en Foundry 14.
+- Cada efecto que termina con un turno declara `flags.jjk5e.until`: `turn`, `bearerTurn`, `casterTurn`, `bearerStart`, `bearerEnd`, `casterStart` o `casterEnd`. Lo aplica `scripts/jjk5e-turns.mjs` al crear el efecto. `flags.dae.specialDuration` se conserva para Foundry 13.
+- «Until the end of their turn» (sin «next») es el turno en curso si es el suyo, y el siguiente si no.
+- Sin combate, un turno son 6 segundos.
+- `duration.remaining` viene en la unidad del efecto. Para segundos se usa `secondsLeft`; para saber si sigue activo, `stillRuns`. Un 0 no significa terminado.
+- Si el manual no pone fin, el efecto no lo tiene: no se inventan topes de 1 minuto o 1 hora.
+- El emulador imita la caducidad de Foundry 14, dnd5e 6 y DAE 14.6 (`turnEvent` en `tools/emulator/dnd5e-lite.mjs`). Sale de su código y de la documentación pública de Foundry; el núcleo de Foundry no se ha ejecutado.

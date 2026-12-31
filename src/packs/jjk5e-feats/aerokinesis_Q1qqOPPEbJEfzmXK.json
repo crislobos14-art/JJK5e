@@ -51,8 +51,8 @@
      "override": true
     },
     "duration": {
-     "value": "1",
-     "units": "minute",
+     "value": "",
+     "units": "spec",
      "concentration": true,
      "override": true
     },
@@ -147,7 +147,7 @@
     "Disaster Storms"
    ],
    "automation": "automated",
-   "rev": "a2b73e80c9",
+   "rev": "cf76f4a67c",
    "repeat": {},
    "picks": {
     "activity": "PickQ1qqOPPEbJEf",
@@ -228,9 +228,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": null

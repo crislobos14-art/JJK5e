@@ -176,7 +176,7 @@
    },
    "automationNotes": "When an enemy crosses the edge of your Simple Domain by itself, a card offers the draw and makes the weapon attack: one per creature and round. On a hit, spend CE on more damage (the die of the weapon you attacked with) or on AC and saves.",
    "automation": "automated",
-   "rev": "14ab18aab6",
+   "rev": "cc730baca4",
    "needsEffect": {
     "names": [
      "Simple Domain"
@@ -225,7 +225,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "New Shadow Style"
+     "technique": "New Shadow Style",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

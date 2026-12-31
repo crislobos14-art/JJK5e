@@ -343,7 +343,7 @@
    },
    "automationNotes": "Piece size by damage taken: >10% minor, >25% medium, >50% major. The largest qualifying piece applies. At level 18, direct Resonance damage also lowers maximum HP.",
    "automation": "automated",
-   "rev": "cc48817b0d",
+   "rev": "d9e516abba",
    "activityComponents": {
     "1ulJ6X7ZfZYIMQss": {
      "properties": [
@@ -397,7 +397,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Straw Doll Technique"
+     "technique": "Straw Doll Technique",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
@@ -422,7 +423,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Straw Doll Technique"
+     "technique": "Straw Doll Technique",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

@@ -38,7 +38,7 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "9f617a8fd6",
+   "rev": "149c95558e",
    "automation": "automated",
    "automationNotes": "Target the creatures of the line and use Granita Lusso: the module asks which ones, up to your CE modifier, and charges 1 CE for each. They take your Cursed Energy score in necrotic damage, and whoever fails the save falls prone and is stunned until the end of its next turn.",
    "offers": {
@@ -76,7 +76,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "prone"
+     "condition": "prone",
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!Af1ZMKcggMOUNFMt.FUuVcaDmlUU6YuB1"

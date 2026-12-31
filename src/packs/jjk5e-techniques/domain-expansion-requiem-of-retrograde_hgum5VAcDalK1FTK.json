@@ -164,7 +164,7 @@
    "spellFrom": "feat",
    "automationNotes": "Your Reversion rerolls are guaranteed hits. The first thing that the chosen creature does on its turn is lost: a movement goes back to where it began, and an action or a bonus action has no effect and is spent.",
    "automation": "automated",
-   "rev": "d540df60bd",
+   "rev": "e6e93f5d35",
    "domainSign": true,
    "domainPulse": {
     "pfI8SVbvyNVoDQgU": {
@@ -193,7 +193,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Retrograde",
-     "reversesFirst": true
+     "reversesFirst": true,
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

@@ -147,7 +147,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "23375ad03d",
+   "rev": "48de6488ad",
    "automationNotes": "Automated in combat: at the start of your turn, if your token is on the ground (elevation 0), you gain prof + CE modifier temporary hit points (they do not stack). The resistance at half HP or less is the 3 CE activity."
   }
  },
@@ -176,7 +176,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Dragon Vein"
+     "technique": "Dragon Vein",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

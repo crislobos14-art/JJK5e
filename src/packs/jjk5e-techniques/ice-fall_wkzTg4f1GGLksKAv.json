@@ -265,7 +265,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "06a69dc186"
+   "rev": "8d6ae3cb16"
   }
  },
  "effects": [
@@ -285,7 +285,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "prone"
+     "condition": "prone",
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [
@@ -312,9 +313,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 600
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

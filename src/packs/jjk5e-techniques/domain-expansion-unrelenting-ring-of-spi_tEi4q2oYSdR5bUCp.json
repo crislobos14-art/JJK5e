@@ -245,7 +245,7 @@
    "domainActivity": "FJ70SfYI4r1JdAXd",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "369ccd0981",
+   "rev": "6b03077576",
    "domainSign": true,
    "domainPulse": {
     "X6fdmYkZ2CvQvSg4": {
@@ -269,9 +269,7 @@
    ],
    "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Missile Fist"

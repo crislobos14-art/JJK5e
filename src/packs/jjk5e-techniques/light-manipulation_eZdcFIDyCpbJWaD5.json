@@ -308,7 +308,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "2a0951e086",
+   "rev": "4d19a2af4a",
    "activityMinLevel": {
     "fgxXZQ4ZSv8P6Qef": 11
    },
@@ -339,11 +339,14 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {},
+   "duration": {
+    "rounds": 1
+   },
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "blinded"
+     "condition": "blinded",
+     "until": "casterTurn"
     },
     "dae": {
      "specialDuration": [

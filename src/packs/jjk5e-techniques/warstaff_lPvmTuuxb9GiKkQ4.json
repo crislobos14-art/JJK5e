@@ -526,7 +526,7 @@
    "spellFrom": "feat",
    "automationNotes": "Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 2 s / 3 s needs a targeted creature with that many seconds from you. 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
    "automation": "automated",
-   "rev": "fd8e5ed210"
+   "rev": "1ad6c5a3bb"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",
@@ -569,7 +569,8 @@
    "flags": {
     "jjk5e": {
      "technique": "G Warstaff",
-     "versusOrigin": "disadvantage"
+     "versusOrigin": "disadvantage",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -595,7 +596,8 @@
    "flags": {
     "jjk5e": {
      "technique": "G Warstaff",
-     "versusOrigin": "grantsAdvantage"
+     "versusOrigin": "grantsAdvantage",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -621,7 +623,8 @@
    "flags": {
     "jjk5e": {
      "technique": "G Warstaff",
-     "saveVersus": "bearer"
+     "saveVersus": "bearer",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

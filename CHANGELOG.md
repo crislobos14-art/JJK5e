@@ -1,4 +1,30 @@
 # Changelog
+## 3.66.0 - Turns, rounds and minutes as the manual says
+
+In D&D a round is 6 seconds and one minute is 10 rounds. The minutes were right. What ended with a turn was not: it lasted one or two rounds too many.
+
+**The cause**
+- Foundry 14 ends an effect when its time has passed **and** its event arrives. DAE turns «end of its turn» into that event and keeps the rounds, so the effect first waited one or two whole rounds and then the turn.
+- «Stunned until the end of its next turn» used in round 1 ended after its turn in round 3. Now it ends after its next turn.
+
+**Fixed**
+- 156 effects of techniques, feats, class features, tools, races, shikigami and curses now say which turn ends them: the rest of this turn, its next turn or yours, at the start or at the end.
+- More than 20 of them had no turn at all, such as Beguiling Tactics, Wu Gong, Defensive Surge, Crippling Neurotoxin and Peripheral Vision.
+- Effects with an invented limit no longer have it. The ice of Ice Formation, Binding Plants, 1000 Needles, the snare of Impasto Canvas and the bleeding of Barbed Claws last until the creature breaks free or is treated. Prone lasts until it stands up, and a grapple until it escapes.
+- Water Defensive Ring and Cursed Immutation last as long as their temporary hit points, not 1 hour.
+- White Abyss: the ice held for one round. It now holds until the creature breaks out.
+- Get Twisted and Die: their effects had a duration of 0 rounds, which Foundry 14 ends at once.
+- Distorting Disguise lasts as many hours as your CE modifier, not always 1.
+- The Zone: a new Black Flash that keeps the time left turned 7 rounds into 2.
+- Focus, Fury, Reckless Blows and other effects that are switched on again start over, also after they ran out.
+- An effect in its last round, or that ends with this turn, was read as finished by the panels and some rules.
+- Elemental Mastery with the Ultimate trait: penalties «until a long rest» no longer end with the next turn.
+
+**After updating**
+- The sheets update by themselves when the GM enters. If that setting is off, use «Update items on actors» in the module settings. A sheet that has not been updated also loses the extra rounds.
+- Prone, grappled and restrained with no time in the manual stay until somebody removes them.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-66.md`.
+
 ## 3.65.0 - Soul Awareness as features
 
 The ten abilities of Soul Awareness were only text in an effect. They had nothing to press and did nothing.

@@ -1,3 +1,4 @@
+import { stillRuns } from "./jjk5e-turns.mjs";
 export function createIntegrations({
   MODULE_ID,
   DOMAIN_WARD_KINDS,
@@ -167,15 +168,12 @@ export function createIntegrations({
       const ids = actor.effects.filter((e) => {
         const kind = e.flags?.jjk5e?.kind;
         if (!["zone", "burnout", "domain", "domainProfileCondition", "sunnyDaySource"].includes(kind) && !DOMAIN_WARD_KINDS.has(kind)) return false;
-        if (e.disabled || e.duration?.expired === true) return true;
-        const rem = e.duration?.remaining;
-        return rem !== null && rem !== undefined && rem <= 0;
+        return e.disabled || !stillRuns(e.duration);
       }).map((e) => e.id);
       for (const id of ids) await safeDelete(actor.effects.get(id));
       for (const item of actor.items) for (const e of (item.effects?.size || item.effects?.length) ? item.effects : []) {
         if (!e.flags?.jjk5e?.group || e.disabled) continue;
-        const rem = e.duration?.remaining;
-        if (e.duration?.expired === true || (rem !== null && rem !== undefined && rem <= 0)) await e.update({ disabled: true });
+        if (!stillRuns(e.duration)) await e.update({ disabled: true });
       }
     }
   }

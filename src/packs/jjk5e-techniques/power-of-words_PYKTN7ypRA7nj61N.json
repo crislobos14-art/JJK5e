@@ -714,7 +714,7 @@
    "spellFrom": "feat",
    "automationNotes": "Every word also damages your vocal cords (1 HP per CE). Extra CE: the module adds +1 DC (Return, Run Away, Get Twisted, Die), dice (Sleep, Blast Away, Plummet, Get Crushed, Explode) and the HP limits of Don't Move and Die. Get Twisted asks whether it breaks an arm or a leg; the HP loss and the broken limb are automatic. Get Crushed lowers maximum HP (back on a long rest) and repeats at the start of the target's turns.",
    "automation": "automated",
-   "rev": "d8d784d9fa",
+   "rev": "c22edd5cdb",
    "dcSteps": {
     "7oQehAPpiUeAQzXx": 1,
     "2k2T3rPBNDGM0Tcw": 1,
@@ -793,7 +793,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Speech"
+     "technique": "Cursed Speech",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
@@ -904,9 +905,7 @@
    ],
    "description": "<p>Dies instantly if it has at most 30 × your CE modifier HP (+10 and +1 DC per extra CE).</p>",
    "changes": [],
-   "duration": {
-    "rounds": 0
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Cursed Speech",
@@ -932,9 +931,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 0
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Cursed Speech",
@@ -960,9 +957,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 0
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Cursed Speech",

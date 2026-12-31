@@ -123,7 +123,7 @@
    },
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "ea27c00ed0",
+   "rev": "cfcedcf015",
    "automation": "automated"
   }
  },
@@ -145,8 +145,7 @@
    "disabled": false,
    "transfer": false,
    "duration": {
-    "rounds": 1,
-    "turns": 0
+    "rounds": 1
    },
    "description": "",
    "flags": {
@@ -156,7 +155,8 @@
      ]
     },
     "jjk5e": {
-     "bodyReaction": "majorPrecog"
+     "bodyReaction": "majorPrecog",
+     "until": "bearerStart"
     }
    },
    "_key": "!items.effects!1YbxYdixyaLzXZkZ.cUzRlsNqMeei2L4h"
@@ -176,19 +176,19 @@
    "disabled": false,
    "transfer": false,
    "duration": {
-    "rounds": 1,
-    "turns": 0
+    "rounds": 1
    },
    "description": "",
    "flags": {
     "dae": {
      "specialDuration": [
-      "isSave",
-      "turnStart"
+      "turnStart",
+      "isSave"
      ]
     },
     "jjk5e": {
-     "bodyReaction": "majorPrecogSave"
+     "bodyReaction": "majorPrecogSave",
+     "until": "bearerStart"
     }
    },
    "_key": "!items.effects!1YbxYdixyaLzXZkZ.b4OmLJfZCqOloJgO"

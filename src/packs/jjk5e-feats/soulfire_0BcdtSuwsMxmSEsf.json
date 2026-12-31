@@ -78,7 +78,7 @@
    "forTechniques": [
     "Blazing Courage"
    ],
-   "rev": "c5693316e2",
+   "rev": "d3464a0e82",
    "automation": "automated"
   }
  },
@@ -103,7 +103,8 @@
     "jjk5e": {
      "technique": null,
      "soulStrike": "fire",
-     "soulLasting": false
+     "soulLasting": false,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [

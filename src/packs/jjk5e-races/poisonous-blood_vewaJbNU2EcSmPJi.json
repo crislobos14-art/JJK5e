@@ -92,7 +92,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "62cb971eb0",
+   "rev": "6e6575bed1",
    "automation": "automated",
    "automationNotes": "Only a creature with an injury or below its maximum hit points can be poisoned: ignore the save otherwise."
   }
@@ -114,7 +114,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "poisoned",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

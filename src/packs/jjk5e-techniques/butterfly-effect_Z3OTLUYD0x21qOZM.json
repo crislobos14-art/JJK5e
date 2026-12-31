@@ -165,7 +165,7 @@
     "GQncrWbMc9ZWG4DP": 2
    },
    "automation": "automated",
-   "rev": "d9b6035a24"
+   "rev": "4f099a1e7f"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -194,7 +194,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Laplace’s Demon"
+     "technique": "Laplace’s Demon",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [
@@ -226,7 +227,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Laplace’s Demon"
+     "technique": "Laplace’s Demon",
+     "until": "bearerEnd"
     },
     "dae": {
      "specialDuration": [

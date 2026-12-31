@@ -399,7 +399,9 @@
       "rounds": 1
      },
      "flags": {
-      "jjk5e": {},
+      "jjk5e": {
+       "until": "bearerStart"
+      },
       "dae": {
        "specialDuration": [
         "turnStart"
@@ -677,7 +679,8 @@
      },
      "flags": {
       "jjk5e": {
-       "noReaction": true
+       "noReaction": true,
+       "until": "bearerStart"
       },
       "dae": {
        "specialDuration": [

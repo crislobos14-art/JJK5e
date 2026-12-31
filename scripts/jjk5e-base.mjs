@@ -3,6 +3,7 @@
  * Moved out of jjk5e.js in 3.28 without changes.
  */
 
+import { stillRuns } from "./jjk5e-turns.mjs";
 export const MODULE_ID = "jjk5e";
 
 export const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
@@ -81,8 +82,7 @@ export function laserLightDicePerCE(level) {
 export const FEAT_NAMES = new WeakMap();
 
 export function liveWard(effect) {
-  return !!effect && !effect.disabled && effect.isExpired!==true && effect.isSuppressed!==true && effect.duration?.expired !== true &&
-    (effect.duration?.remaining == null || effect.duration.remaining > 0);
+  return !!effect && !effect.disabled && effect.isExpired!==true && effect.isSuppressed!==true && stillRuns(effect.duration);
 }
 
 export const DOMAIN_PROFILE_TYPES = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];

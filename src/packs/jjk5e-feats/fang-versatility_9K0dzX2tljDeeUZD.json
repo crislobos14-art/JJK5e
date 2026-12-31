@@ -101,7 +101,7 @@
    ],
    "automationNotes": "The module gives summoned Fangs +2 AC and 2d4 more poison damage. The save is for the Fang you wield as a weapon.",
    "automation": "automated",
-   "rev": "33aca1dee7"
+   "rev": "84b26a5379"
   }
  },
  "effects": [
@@ -121,7 +121,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "poisoned",
+     "until": "bearerEnd"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!9K0dzX2tljDeeUZD.MyO6d36cVxKJczXE"

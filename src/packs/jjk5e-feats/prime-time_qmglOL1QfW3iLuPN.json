@@ -116,7 +116,7 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "f9857eac4a",
+   "rev": "c77f2fc49c",
    "automation": "automated",
    "automationNotes": "Use it with Majestic Pose: four times the speed and +5 to attack rolls. When time resumes, delete the effect or let it expire: your speed is 0 and the module refuses your actions until the end of your next turn."
   }
@@ -154,7 +154,13 @@
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "afterTime": "uP9xceGsL7GF65QW"
+     "afterTime": "uP9xceGsL7GF65QW",
+     "until": "turn"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!qmglOL1QfW3iLuPN.fjqzcx5oiYrYXmbX"

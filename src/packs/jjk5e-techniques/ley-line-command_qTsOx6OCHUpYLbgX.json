@@ -188,7 +188,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "7045896676",
+   "rev": "d26c4b6738",
    "damageReaction": {
     "activity": "e6DAqsMKaDe7MZSY",
     "formula": "half",
@@ -248,7 +248,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Dragon Vein"
+     "technique": "Dragon Vein",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

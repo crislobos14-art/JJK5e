@@ -10,6 +10,7 @@ import { statusChips } from "./sealed-ink-status.mjs";
 import { extraReactionRule, extraReactionsOf } from "./jjk5e-limit-rules.mjs";
 import { explain } from "./jjk-technique-guide.mjs";
 import { bodies, isCopy } from "./jjk5e-base.mjs";
+import { secondsLeft, stillRuns } from "./jjk5e-turns.mjs";
 
 const ID = "jjk5e";
 const L = (key, data) => { const i18n = globalThis.game?.i18n, full = `JJK5E.Live.${key}`; return data ? i18n?.format?.(full, data) ?? full : i18n?.localize?.(full) ?? full; };
@@ -17,7 +18,7 @@ const flagsOf = (doc) => doc?.flags?.[ID] ?? {};
 const number = (value) => (value !== "" && value != null && Number.isFinite(Number(value)) ? Number(value) : null);
 const list = (value) => Array.from(value?.contents ?? value?.values?.() ?? value ?? []);
 const activitiesOf = (item) => list(item?.system?.activities);
-const running = (effect) => !effect.disabled && !effect.isSuppressed && effect.duration?.expired !== true && (effect.duration?.remaining == null || effect.duration.remaining > 0);
+const running = (effect) => !effect.disabled && !effect.isSuppressed && stillRuns(effect.duration);
 function node(tag, cls, text) { const out = document.createElement(tag); if (cls) out.className = cls; if (text != null) out.textContent = String(text); return out; }
 function icon(name) { const out = node("i", name); out.setAttribute("aria-hidden", "true"); return out; }
 function button(label, run, cls = "") { const out = node("button", cls, label); out.type = "button"; out.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); run(event); }); return out; }
@@ -39,10 +40,10 @@ export function canEnd(actor, effect) {
 /** What the actor has running: [{ id, name, img, left, upkeep, concentration, end }], the ones that end sooner first (pure, tested). */
 export function liveEffects(actor) {
   const focus = new Set(list(actor?.concentration?.effects).map((effect) => effect.id));
-  return list(actor?.effects).filter((effect) => running(effect) && (number(effect.duration?.remaining) != null || Number(flagsOf(effect).upkeep) > 0 || focus.has(effect.id) || canEnd(actor, effect)))
-    .map((effect) => ({ id: effect.id, name: effect.name, img: effect.img, remaining: number(effect.duration?.remaining), left: number(effect.duration?.remaining) != null ? String(effect.duration.label || effect.duration.remaining) : "",
+  return list(actor?.effects).filter((effect) => running(effect) && (number(effect.duration?.remaining) != null || !!effect.duration?.expiry || Number(flagsOf(effect).upkeep) > 0 || focus.has(effect.id) || canEnd(actor, effect)))
+    .map((effect) => ({ id: effect.id, name: effect.name, img: effect.img, remaining: number(effect.duration?.remaining), seconds: secondsLeft(effect.duration), left: number(effect.duration?.remaining) != null || effect.duration?.expiry ? String(effect.duration.label || effect.duration.remaining || "") : "",
       upkeep: Number(flagsOf(effect).upkeep) || 0, concentration: focus.has(effect.id), end: canEnd(actor, effect) }))
-    .sort((a, b) => (a.remaining ?? Infinity) - (b.remaining ?? Infinity) || a.name.localeCompare(b.name));
+    .sort((a, b) => (a.seconds ?? Infinity) - (b.seconds ?? Infinity) || a.name.localeCompare(b.name));
 }
 
 /* ------------------------------------------------------------------ turn */

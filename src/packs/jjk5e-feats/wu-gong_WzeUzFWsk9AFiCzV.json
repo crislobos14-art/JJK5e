@@ -103,7 +103,7 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "9aacf09fed",
+   "rev": "69a025326b",
    "automation": "automated"
   }
  },
@@ -124,7 +124,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "until": "bearerStart"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
     }
    },
    "_key": "!items.effects!WzeUzFWsk9AFiCzV.U3QkE2gf0mUGoii5"

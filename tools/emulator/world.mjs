@@ -85,6 +85,8 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", g
   game.release = { generation: prof.generation, version: prof.foundry };
   game.version = prof.foundry;
   game.system.version = prof.dnd5e;
+  // dnd5e 6 has the turns of the bearer and of the source as ends of an effect (config.mjs).
+  if (dnd5e && prof.generation >= 14) env.context.CONFIG.DND5E.pseudoExpiryEvents = { sourceStart: "Source's turn start", sourceEnd: "Source's turn end", targetStart: "Target's turn start", targetEnd: "Target's turn end" };
   game.i18n.lang = lang;
   // Real translations from lang/<lang>.json (English fills gaps), so chat cards read as in Foundry.
   const dict = { ...flatLang("en"), ...(lang === "en" ? {} : flatLang(lang)) };

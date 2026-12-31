@@ -80,7 +80,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "b92754a68a"
+   "rev": "2e2b6e7bbf"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -115,7 +115,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Golden Hour"
+     "technique": "Golden Hour",
+     "until": "bearerStart"
     },
     "dae": {
      "specialDuration": [

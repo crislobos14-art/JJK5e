@@ -548,7 +548,7 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "07c6178c3f",
+   "rev": "a4158df955",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [
@@ -621,9 +621,7 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

@@ -282,7 +282,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "04ab0730c5"
+   "rev": "dd848294c1"
   }
  },
  "folder": "mZ3PzIRAkGl7SSou",
@@ -309,7 +309,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Transmutation"
+     "technique": "Cursed Transmutation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [
@@ -341,7 +342,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Transmutation"
+     "technique": "Cursed Transmutation",
+     "until": "casterStart"
     },
     "dae": {
      "specialDuration": [

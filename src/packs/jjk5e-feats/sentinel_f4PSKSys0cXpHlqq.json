@@ -136,7 +136,7 @@
  "flags": {
   "jjk5e": {
    "automation": "automated",
-   "rev": "7f734fd668",
+   "rev": "06549433a2",
    "automationNotes": "The reaction attacks with the melee weapon you have equipped: its damage, ability and magical bonus. With several it asks which one. After you hit with an opportunity attack, use the second activity to set the speed of the creature to 0 until the turn ends.",
    "weaponStrike": {
     "IFXp8uqTP12H8U9q": {}
@@ -193,7 +193,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "until": "turn"
     },
     "dae": {
      "specialDuration": [
