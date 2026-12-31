@@ -44,7 +44,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "133e382861",
+   "rev": "d79bc79a65",
    "automation": "automated",
    "automationNotes": "Midi-QOL offers the reroll on melee weapon damage, once per turn, keeping the higher total."
   }
@@ -67,7 +67,7 @@
     {
      "key": "flags.midi-qol.optional.savage.count",
      "mode": 5,
-     "value": "turn",
+     "value": "each-turn",
      "priority": null
     },
     {

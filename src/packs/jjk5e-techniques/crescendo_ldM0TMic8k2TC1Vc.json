@@ -137,7 +137,7 @@
    "level": 11,
    "automationNotes": "Replaces Prayer at 11th level. Apply Off-beat to the opponent from turn 2. The tracker advances to 10 and the attack ledger grants an extra attack from turn 7.",
    "automation": "automated",
-   "rev": "d1c6f27486",
+   "rev": "027405c9a9",
    "trackerUse": {
     "r5bvfH1yf3EgoQpc": {
      "tracker": "beat",
@@ -303,7 +303,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.all",
+     "key": "flags.midi-qol.advantage.save.all",
      "mode": 0,
      "value": "1",
      "priority": 20
@@ -372,7 +372,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.all",
+     "key": "flags.midi-qol.advantage.save.all",
      "mode": 0,
      "value": "1",
      "priority": 20
@@ -459,7 +459,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.all",
+     "key": "flags.midi-qol.advantage.save.all",
      "mode": 0,
      "value": "1",
      "priority": 20

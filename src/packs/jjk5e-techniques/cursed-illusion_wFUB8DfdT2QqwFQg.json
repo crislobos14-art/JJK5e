@@ -182,7 +182,7 @@
    },
    "automationNotes": "At 6th: up to CE mod targets (scale 2 CE each).",
    "automation": "automated",
-   "rev": "19e963633f"
+   "rev": "821fdea71a"
   }
  },
  "folder": "8b1T5CIAvTiipny3",
@@ -205,19 +205,19 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.int",
+     "key": "flags.midi-qol.disadvantage.save.int",
      "mode": 0,
      "value": "floor(min(JJKORIGINLEVEL, 6) / 6)",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.wis",
+     "key": "flags.midi-qol.disadvantage.save.wis",
      "mode": 0,
      "value": "floor(min(JJKORIGINLEVEL, 6) / 6)",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.cha",
+     "key": "flags.midi-qol.disadvantage.save.cha",
      "mode": 0,
      "value": "floor(min(JJKORIGINLEVEL, 6) / 6)",
      "priority": 20
@@ -251,19 +251,19 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.int",
+     "key": "flags.midi-qol.disadvantage.check.int",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.wis",
+     "key": "flags.midi-qol.disadvantage.check.wis",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.disadvantage.ability.check.cha",
+     "key": "flags.midi-qol.disadvantage.check.cha",
      "mode": 0,
      "value": "1",
      "priority": 20

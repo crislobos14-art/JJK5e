@@ -90,7 +90,7 @@ test("2.19.1 · compendium fixes: ids, flat DC, Lock In save, Raven's Eye, level
   assert.equal(core.effects.find((e) => e._id === "qd0owkpCgHYYquIM").flags.jjk5e.upkeep, 2);
   const cres = tech.find((d) => d.name === "Crescendo");
   const t5 = cres.effects.find((e) => e.name === "Crescendo (turn 5+)");
-  assert.ok(t5.changes.some((c) => c.value === "+ @prof") && t5.changes.some((c) => /advantage\.ability\.save/.test(c.key)));
+  assert.ok(t5.changes.some((c) => c.value === "+ @prof") && t5.changes.some((c) => /advantage\.save/.test(c.key)));
   const t9 = cres.effects.find((e) => e.name === "Crescendo (turn 9+)");
   assert.ok(t9.changes.some((c) => c.value === "+ @prof"), "9+ keeps the 4th/5th turn benefits");
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "data/manifest.json"), "utf8"));

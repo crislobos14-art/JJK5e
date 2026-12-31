@@ -158,9 +158,41 @@
      "recovery": []
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "6gRfWcILEg7Y4NDH",
+     "name": "Magic Resistance",
+     "img": "modules/jjk5e/icons/tokens/yamata-no-orochi-domain.svg",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.magicResistance.all",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!QEYp11srpdgjgKd5.oe1yqsKjCNwyBkQ7.6gRfWcILEg7Y4NDH"
+    }
+   ],
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "saveEdges": [
+      {
+       "mode": "advantage",
+       "technique": true,
+       "spells": true
+      }
+     ]
+    }
    },
    "sort": 100,
    "_key": "!actors.items!QEYp11srpdgjgKd5.oe1yqsKjCNwyBkQ7"

@@ -139,7 +139,7 @@
     }
    },
    "automation": "automated",
-   "rev": "57c2937918"
+   "rev": "0367c0c6f2"
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",
@@ -155,7 +155,7 @@
    "description": "<p>Speed doubled, +3 AC, advantage on DEX saves, extra limited action (haste-like); no time stop meanwhile.</p>",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20

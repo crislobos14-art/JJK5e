@@ -50,7 +50,7 @@ import { connectStanding } from "./jjk5e-standing.mjs";
 import { connectRewind } from "./jjk5e-rewind.mjs";
 import { connectLeftovers } from "./jjk5e-leftovers.mjs";
 import { connectRenewals, ADDS_UP } from "./jjk5e-renew.mjs";
-import { connectTurns, secondsLeft, turnDuration } from "./jjk5e-turns.mjs";
+import { connectSpent, connectTurns, secondsLeft, turnDuration } from "./jjk5e-turns.mjs";
 import { connectCards } from "./jjk5e-cards.mjs";
 import { connectCorrections } from "./jjk5e-corrections.mjs";
 import { connectCircuits } from "./jjk5e-circuits.mjs";
@@ -3493,7 +3493,7 @@ async function applySpellSelfBuff(actor, item, activity) {
   // V.6 Flowing Red Scale and Golden Week. These advantages also work for already-owned copies.
   const advantages = activity.id === "SBbp4UPlSVhFiioL" ? ["save.dex", "check.str"] :
     activity.id === "egehxj5u7W8TYE5K" ? ["save.dex"] : [];
-  for (const key of advantages) changes.push({ key: "flags.midi-qol.advantage.ability." + key, type: "custom", value: "1" });
+  for (const key of advantages) changes.push({ key: "flags.midi-qol.advantage." + key, type: "custom", value: "1" });
   const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
     name: item.name, img: item.img, transfer: false, disabled: false,
     duration: castDuration(activity,{ rounds: Number(spec.rounds) || 10 }),
@@ -13259,11 +13259,17 @@ for (const h of ["renderItemSheet5e", "renderItemSheetV2"]) {
 
 /* ---- v1.70: write effect keys in the current dnd5e format ---- */
 
+/** Midi-QOL renamed flags.midi-qol.(dis)advantage.ability.(save|check).X to (dis)advantage.(save|check).X and dropped the old
+ * names with neither a mapping nor a warning, so an effect that kept them did nothing. (dis)advantage.ability.all is current. */
+const midiSaveCheckKey = (key) => key.replace(/^flags\.midi-qol\.(advantage|disadvantage)\.ability\.(save|check)\./, "flags.midi-qol.$1.$2.");
+
 /** Rewrite deprecated effect keys with the system's own shim table (dnd5e 6.x). Older dnd5e: no table, no change. */
 function modernChange(change) {
   const AE = CONFIG.ActiveEffect?.documentClass;
   const table = AE?.SHIM_FIELDS;
   if (!table || !change?.key) return change;
+  const midi = midiSaveCheckKey(change.key);
+  if (midi !== change.key) return { ...change, key: midi };
   let shim = table[change.key];
   if (!shim) {
     const m = change.key.match(/^system\.(abilities|skills|tools)\.(\w+)\.bonuses\.(check|save)$/);
@@ -13281,7 +13287,8 @@ function modernChange(change) {
 /** JJK pack keys that dnd5e 6 no longer reads (audit v1.95):
  * - system.attributes.movement.all: dnd5e 6 keeps speeds in movement.speeds, so a MULTIPLY on "all" changed nothing
  *   and DAE's custom handler only reaches top-level numbers. dnd5e's own movement.multiplier scales every speed.
- * - system.traits.{dr,di,dv}.all: written as the native "ALL" damage type, independent of DAE's field mapping. */
+ * - system.traits.{dr,di,dv}.all: written as the native "ALL" damage type, independent of DAE's field mapping.
+ * - system.attributes.exhaustion set to 0: dnd5e 6 reads the level from its own effect after these, so it changed nothing (3.67). */
 const AE_MODE = { CUSTOM: 0, MULTIPLY: 1, ADD: 2, OVERRIDE: 5 };
 /** Foundry 14 changes may carry `type` ("multiply") instead of `mode` (1): read either, write back in the same form. */
 const changeMode = (c) => c?.mode !== undefined && c?.mode !== null ? Number(c.mode) : (TYPE_MODES[c?.type] ?? NaN);
@@ -13293,6 +13300,9 @@ function withMode(change, mode) {
 }
 function jjkModernChange(change) {
   const mode = changeMode(change);
+  // «You ignore exhaustion»: with the immunity dnd5e keeps the levels and applies none of their penalties.
+  if (change.key === "system.attributes.exhaustion" && mode === AE_MODE.OVERRIDE && String(change.value ?? "").trim() === "0")
+    return { ...withMode(change, AE_MODE.ADD), key: "system.traits.ci.value", value: "exhaustion" };
   if (change.key === "system.attributes.movement.all") {
     const n = Number(String(change.value ?? "").trim());
     if (mode === AE_MODE.MULTIPLY && Number.isFinite(n)) return { ...change, key: "system.attributes.movement.multiplier" };
@@ -15349,7 +15359,7 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     // «fails this saving throw by 5 or more»: disadvantage on Constitution saves, and no bonus action or reaction until the end of its next turn.
     if (!(dc - total >= 5) || actor.effects.some((e) => e.flags?.[MODULE_ID]?.shutdown)) return;
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Stillbirth.Shutdown"), img: effect.img, origin: effect.origin, duration: { rounds: 1 }, description: `<p>${t("Stillbirth.ShutdownHint")}</p>`,
-      changes: [{ key: "flags.midi-qol.disadvantage.ability.save.con", mode: 5, value: "1", priority: 20 }], flags: { [MODULE_ID]: { shutdown: true, until: "bearerEnd" }, dae: { specialDuration: ["turnEnd"] } } })]);
+      changes: [{ key: "flags.midi-qol.disadvantage.save.con", mode: 5, value: "1", priority: 20 }], flags: { [MODULE_ID]: { shutdown: true, until: "bearerEnd" }, dae: { specialDuration: ["turnEnd"] } } })]);
     await globalThis.MidiQOL?.setReactionUsed?.(actor);
     await globalThis.MidiQOL?.setBonusActionUsed?.(actor);
   })().catch((err) => reportError("stillbirth colony", err));
@@ -15686,7 +15696,7 @@ Hooks.on("preCreateActiveEffect",(effect)=>{
   if (n>=6) {
     changes.push({key:"flags.midi-qol.superSaver.dex",mode:0,value:"1",priority:20});
     for (const what of ["check","save"]) {
-      changes.push({key:"flags.midi-qol.advantage.ability."+what+".dex",mode:0,value:"1",priority:20});
+      changes.push({key:"flags.midi-qol.advantage."+what+".dex",mode:0,value:"1",priority:20});
       if (extra) changes.push({key:"system.abilities.dex.bonuses."+what,mode:2,value:String(2*extra),priority:20},
         {key:"system.abilities.str.bonuses."+what,mode:2,value:String(-extra),priority:20});
     }
@@ -16002,7 +16012,7 @@ Hooks.on("preCreateActiveEffect",(effect)=>{
     const changes=effChanges(effect).filter(c=>c.key!=="system.bonuses.mwak.damage");
     if (n>=5 && characterLevel(effect.parent)>=6) {
       for (const ab of ["str","con"]) for (const what of ["check","save"]) {
-        changes.push({key:"flags.midi-qol.advantage.ability."+what+"."+ab,mode:0,value:"1",priority:20});
+        changes.push({key:"flags.midi-qol.advantage."+what+"."+ab,mode:0,value:"1",priority:20});
         if (n>5) changes.push({key:"system.abilities."+ab+".bonuses."+what,mode:2,value:String(n-5),priority:20});
       }
     }
@@ -16776,8 +16786,8 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
     const label = CONFIG.DND5E?.abilities?.[ability]?.label ?? ability.toUpperCase();
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
       name: `${item.name} · ${label}`, img: item.img, origin: item.uuid, duration: { rounds: 1 },
-      changes: [{ key: `flags.midi-qol.advantage.ability.check.${ability}`, mode: 5, value: "1" }],
-      flags: { dae: { specialDuration: ["isCheck"] }, [MODULE_ID]: { kind: "bodyReflex" } }
+      changes: [{ key: `flags.midi-qol.advantage.check.${ability}`, mode: 5, value: "1" }],
+      flags: { dae: { specialDuration: ["isCheck", "isSkill"] }, [MODULE_ID]: { kind: "bodyReflex" } }
     })]);
     await chat(actor, `<p>${t("Body.ReflexReady", { name: esc(item.name), ability: esc(label) })}</p>`);
   })().catch(err => reportError("body reflexes", err));
@@ -17115,6 +17125,8 @@ CIRCUITS = connectCircuits({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
 
 // 3.53: attacks that a moment opens (scripts/jjk5e-openings.mjs) and rolls that change after they were made (scripts/jjk5e-corrections.mjs).
 connectTurns({ fxV14, originItem, originActor, reportError });
+// 3.67: what one roll uses up and Midi-QOL leaves on.
+connectSpent({ midiActive, changesOf: effChanges, ours: (effect) => !effect.transfer && (!!effect.flags?.[MODULE_ID] || !!originItem(effect)?.flags?.[MODULE_ID]), isTechnique: isTechniqueOrSpell, viaTech, GM_EXTRA, TECH_ACTIONS, reportError });
 connectRenewals({ MODULE_ID, reportError, originItem });
 LEFTOVERS = connectLeftovers({ MODULE_ID, t, reportError, isActiveGM, safeDelete, sweepDomainLeftovers, queueDomainWork, barrierIssues, repairBarriers, summons: SUMMONS, findPool,
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });

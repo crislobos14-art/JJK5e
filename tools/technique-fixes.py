@@ -483,7 +483,7 @@ def black_bird_manipulation(S):
                target={"affects": {"type": "creature", "count": "1"}, "override": True})
     cost(w, heal, 1, 1, f"2 * {CE}")
     ward = fx(w, "ward", "Dove ward", rounds=0,
-              changes=[("flags.midi-qol.advantage.ability.save.all", 0, "1")],
+              changes=[("flags.midi-qol.advantage.save.all", 0, "1")],
               desc="Within 30 ft of a dove: advantage on saves against charmed and frightened; dying allies are "
                    "stabilised; a dove can suppress a charm or fright effect (GM).")
     for e in w["effects"]:
@@ -660,8 +660,8 @@ def blood_manipulation(S):
     f = S.get("Flowing Red Scale")
     f["effects"] = [e for e in f.get("effects", []) if e["_id"] != "ZHLStW986TAesiju"]
     adv = fx(f, "adv", "Flowing Red Scale: advantages", rounds=10,
-             changes=[("flags.midi-qol.advantage.ability.save.dex", 0, "1"),
-                      ("flags.midi-qol.advantage.ability.check.str", 0, "1")],
+             changes=[("flags.midi-qol.advantage.save.dex", 0, "1"),
+                      ("flags.midi-qol.advantage.check.str", 0, "1")],
              desc="Advantage on Dexterity saving throws and Strength checks for 1 minute (speed and AC come from the "
                   "technique's own buff). Extra limited action each turn: GM.")
     fa = f["system"]["activities"]["SBbp4UPlSVhFiioL"]
@@ -1535,7 +1535,7 @@ def cursed_corpse_creation(S):
     t["system"]["activities"] = {}
     tgt = one_creature()
     for key, name, ch in [
-        ("coop", "Cooperative Tactics", [("flags.midi-qol.advantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.ability.save.all", 0, "1")]),
+        ("coop", "Cooperative Tactics", [("flags.midi-qol.advantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.save.all", 0, "1")]),
         ("off", "Offensive Tactics", [("system.bonuses.mwak.damage", 2, "+ 1d8")]),
         ("def", "Defensive Tactics", [("flags.midi-qol.grants.disadvantage.attack.all", 0, "1")]),
     ]:
@@ -1698,7 +1698,7 @@ def cursed_transmutation(S):
                       "custom": {"enabled": True, "formula": "(@scaling)d8 + @abilities.con.mod"}, "scaling": {}})
     cost(im, ia, 1, 1, "2 * max(@abilities.wis.mod, @abilities.cha.mod)")
     apply(ia, fx(im, "imm", "Immutable", rounds=600,
-                 changes=[("flags.midi-qol.advantage.ability.save.all", 0, "1")],
+                 changes=[("flags.midi-qol.advantage.save.all", 0, "1")],
                  desc="While the temp HP last: immune to limb damage, advantage on saves against form-altering effects (the module grants all saves; remove when the temp HP are gone)."))
     note(im, "Temp HP formula approximates RCT healing (1d8 per CE + CON); adjust if your RCT table differs.")
     mark(im)
@@ -2310,7 +2310,7 @@ def divergent_fist(S):
     wv = act(mp, "weave", "utility", "Weave (Dodge as a reaction)", "reaction", range=RANGE_SELF, target=SELF)
     wv["useConditionText"] = 'reaction === "isAttacked"'
     apply(wv, fx(mp, "weave", "Weave", special=["turnStartSource"],
-                 changes=[("flags.midi-qol.grants.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.ability.save.dex", 0, "1")],
+                 changes=[("flags.midi-qol.grants.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.save.dex", 0, "1")],
                  desc="Dodging until the start of your turn."))
     free(mp, wv)
     note(mp, "Once per round, one option. Manji Kick: failed save also doubles the kick's bludgeoning damage.")
@@ -2916,8 +2916,8 @@ def faceless_god(S):
     apply(w, fx(fw, "wise", "Face of Wisdom", rounds=20,
                 changes=[("system.traits.ci.value", 2, "charmed"), ("system.traits.ci.value", 2, "frightened"),
                          ("system.traits.dr.value", 2, "psychic"),
-                         ("flags.midi-qol.advantage.ability.save.int", 0, "1"), ("flags.midi-qol.advantage.ability.save.wis", 0, "1"),
-                         ("flags.midi-qol.advantage.ability.save.cha", 0, "1")]))
+                         ("flags.midi-qol.advantage.save.int", 0, "1"), ("flags.midi-qol.advantage.save.wis", 0, "1"),
+                         ("flags.midi-qol.advantage.save.cha", 0, "1")]))
     mark(fw)
 
 
@@ -3089,7 +3089,7 @@ def golden_hour(S):
     w = gw["system"]["activities"]["egehxj5u7W8TYE5K"]
     w["range"], w["target"] = RANGE_SELF, SELF
     apply(w, fx(gw, "week", "Golden Week", rounds=10,
-                changes=[("flags.midi-qol.advantage.ability.save.dex", 0, "1")],
+                changes=[("flags.midi-qol.advantage.save.dex", 0, "1")],
                 desc="Speed doubled, +3 AC, advantage on DEX saves, extra limited action (haste-like); no time stop meanwhile."))
     mark(gw)
 
@@ -3126,7 +3126,7 @@ def golden_hour(S):
     l = lt["system"]["activities"]["Ace4lJ3fTqUVE65i"]
     l["range"], l["target"] = RANGE_SELF, SELF
     apply(l, fx(lt, "slow", "Leisure Time", special=["turnStart"],
-                changes=[("flags.midi-qol.advantage.skill.prc", 0, "1"), ("flags.midi-qol.advantage.ability.save.dex", 0, "1")]))
+                changes=[("flags.midi-qol.advantage.skill.prc", 0, "1"), ("flags.midi-qol.advantage.save.dex", 0, "1")]))
     mark(lt)
 
 
@@ -3442,8 +3442,8 @@ def illusive_mirage(S):
     conf = act(ci, "confuse", "save", "First distorted face: INT or confused", "special", target=one_creature(),
                save=_sv("int"), damage={"onSave": "none", "parts": []})
     apply(conf, fx(ci, "conf", "Confused (distorted face)", rounds=2, special=["turnEnd"],
-                   changes=[("flags.midi-qol.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.disadvantage.ability.check.int", 0, "1"),
-                            ("flags.midi-qol.disadvantage.ability.check.wis", 0, "1"), ("flags.midi-qol.disadvantage.ability.check.cha", 0, "1")]))
+                   changes=[("flags.midi-qol.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.disadvantage.check.int", 0, "1"),
+                            ("flags.midi-qol.disadvantage.check.wis", 0, "1"), ("flags.midi-qol.disadvantage.check.cha", 0, "1")]))
     free(ci, conf)
     note(ci, "At 6th: up to CE mod targets (scale 2 CE each).")
     mark(ci)
@@ -3503,9 +3503,9 @@ def illusive_mirage(S):
         damage={"onSave": "none", "parts": []}, range=_r(60), target=one_creature())
     apply(m["system"]["activities"]["buy7xLUGiVd5thGC"],
           fx(m, "real", "Face distorted (real)", rounds=None,
-             changes=[("flags.midi-qol.disadvantage.ability.check.int", 0, "1"), ("flags.midi-qol.disadvantage.ability.check.wis", 0, "1"),
-                      ("flags.midi-qol.disadvantage.ability.check.cha", 0, "1"), ("flags.midi-qol.disadvantage.ability.save.int", 0, "1"),
-                      ("flags.midi-qol.disadvantage.ability.save.wis", 0, "1"), ("flags.midi-qol.disadvantage.ability.save.cha", 0, "1"),
+             changes=[("flags.midi-qol.disadvantage.check.int", 0, "1"), ("flags.midi-qol.disadvantage.check.wis", 0, "1"),
+                      ("flags.midi-qol.disadvantage.check.cha", 0, "1"), ("flags.midi-qol.disadvantage.save.int", 0, "1"),
+                      ("flags.midi-qol.disadvantage.save.wis", 0, "1"), ("flags.midi-qol.disadvantage.save.cha", 0, "1"),
                       ("flags.midi-qol.OverTime", 0, "turn=end, saveAbility=wis|cha, saveDC=JJKORIGINDC, label=Materialization")]))
     mark(m)
 
@@ -3564,7 +3564,7 @@ def laplaces_demon(S):
     a = di["system"]["activities"]["d6TJzaH1XAfXpiJ0"]
     a["range"], a["target"] = RANGE_SELF, SELF
     apply(a, fx(di, "oc", "Overclocked", rounds=10,
-                changes=[("flags.midi-qol.advantage.ability.check.int", 0, "1"), ("system.attributes.ac.bonus", 2, "+ @abilities.int.mod"),
+                changes=[("flags.midi-qol.advantage.check.int", 0, "1"), ("system.attributes.ac.bonus", 2, "+ @abilities.int.mod"),
                          ("system.abilities.dex.bonuses.save", 2, "+ @abilities.int.mod")],
                 desc="Advantage on INT checks, +INT to AC and DEX saves; 2 CE: take an action as a reaction."))
     re_ = act(di, "react", "utility", "Action as a reaction (2 CE)", "reaction", range=RANGE_SELF, target=SELF)
@@ -4429,7 +4429,7 @@ PRAYER = [
     (1, [("system.attributes.ac.bonus", 2, "+2"), ("system.abilities.dex.bonuses.save", 2, "+2")], "+2 AC and DEX saves"),
     (2, [], "Enemies' AC −2 (apply to them)"),
     (3, [("system.bonuses.mwak.attack", 2, "+ " + CEMOD), ("system.bonuses.rwak.attack", 2, "+ " + CEMOD)], "+CE mod to attack rolls"),
-    (4, [("flags.midi-qol.grants.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.ability.save.all", 0, "1")], "Opponent attacks at disadvantage; you save at advantage"),
+    (4, [("flags.midi-qol.grants.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.save.all", 0, "1")], "Opponent attacks at disadvantage; you save at advantage"),
     (5, [("system.bonuses.mwak.damage", 2, "+ @prof"), ("system.bonuses.rwak.damage", 2, "+ @prof")], "+prof damage"),
 ]
 CRESC = [
@@ -4501,7 +4501,7 @@ def prayer_song(S):
     ch, txt = _cumulative(CRESC, 10)
     x = act(d, "full", "utility", "Domain: all ten Prayer turns", "special", range=RANGE_SELF, target=SELF)
     apply(x, fx(d, "full", "Dance Dance Revolution", rounds=10,
-                changes=ch + [("flags.midi-qol.grants.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.ability.save.all", 0, "1"),
+                changes=ch + [("flags.midi-qol.grants.disadvantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.save.all", 0, "1"),
                               ("system.bonuses.mwak.damage", 2, "+ @prof")],
                 desc="Counts as ten turns of Prayer."))
     free(d, x)
@@ -4511,7 +4511,7 @@ def prayer_song(S):
     a = sd["system"]["activities"]["uWopKwYgMekMXnVs"]
     a["range"], a["target"] = RANGE_SELF, SELF
     apply(a, fx(sd, "sad", "Sad Song", rounds=10,
-                changes=[("flags.midi-qol.disadvantage.ability.save.all", 0, "1"), ("flags.midi-qol.disadvantage.attack.all", 0, "1"),
+                changes=[("flags.midi-qol.disadvantage.save.all", 0, "1"), ("flags.midi-qol.disadvantage.attack.all", 0, "1"),
                          ("flags.midi-qol.grants.advantage.attack.all", 0, "1")],
                 desc="Regain CE mod CE at turn start in life-threatening combat (add by hand)."))
     mark(sd)
@@ -4562,7 +4562,7 @@ def projection_sorcery(S):
     fs = S.get("Fastest Sorcerer Alive")
     for e in fs["effects"]:
         if e["_id"] == "lWoMx5IJmSeIUzmy":
-            e["changes"] = [{"key": "flags.midi-qol.advantage.ability.save.dex", "mode": 0, "value": "1", "priority": 20},
+            e["changes"] = [{"key": "flags.midi-qol.advantage.save.dex", "mode": 0, "value": "1", "priority": 20},
                             {"key": "system.attributes.movement.walk", "mode": 2, "value": "+30", "priority": 20},
                             {"key": "system.abilities.dex.value", "mode": 2, "value": "+2", "priority": 20}]
             e["name"] = "Fastest Sorcerer Alive (Projection active)"
@@ -4939,7 +4939,7 @@ def rot(S):
     rb = S.get("Rotten Blood")
     _drop_fx(rb, "NNBe8t6D2Oom0eRC")
     _passive(rb, "res", "Rotten Blood", [("system.traits.dr.value", 2, "poison"), ("system.traits.dr.value", 2, "acid"),
-                                         ("flags.midi-qol.advantage.ability.save.con", 0, "0")])
+                                         ("flags.midi-qol.advantage.save.con", 0, "0")])
     rb["effects"][-1]["changes"] = rb["effects"][-1]["changes"][:2]
     a = rb["system"]["activities"]["qxwr7MCLQF64tLOc"]
     a["name"] = "Rotten Blood (once per turn on hit while hurt)"
@@ -5029,7 +5029,7 @@ def rot(S):
     on["range"], on["target"] = RANGE_SELF, SELF
     apply(on, fx(wk, "wings", "Wing King", rounds=10,
                  changes=[("system.attributes.movement.walk", 1, "4"), ("system.attributes.movement.fly", 4, "floor(@attributes.movement.walk * 2)"),
-                          ("flags.midi-qol.advantage.ability.save.dex", 0, "1")],
+                          ("flags.midi-qol.advantage.save.dex", 0, "1")],
                  desc="Speed ×4, fly = half that, advantage on DEX saves; three free blood-line attacks per turn; no Decay."))
     ln = a["UFgrZvfA5S0POj5u"]
     ln["name"] = "Line of blood (3 free per turn)"
@@ -5532,7 +5532,7 @@ def star_rage(S):
     a = vm["system"]["activities"]["cuxPRyAQGDEgB5Up"]
     a["effects"] = []
     apply(a, fx(vm, "mass", "Virtual Mass", rounds=None,
-                changes=[("system.bonuses.mwak.damage", 2, "+ @scaling"), ("flags.midi-qol.advantage.ability.check.str", 0, "0")],
+                changes=[("system.bonuses.mwak.damage", 2, "+ @scaling"), ("flags.midi-qol.advantage.check.str", 0, "0")],
                 desc="+1 unarmed damage per mass (applied as melee damage); unarmed die +1 tier per 2 mass; +1 size per 2 mass for grapples. "
                      "Duration: CE mod rounds (×2/×3/×4 at 3rd/11th/18th). At 6th with 5+ mass: advantage on STR/CON checks and saves."))
     vm["effects"][-1]["changes"] = vm["effects"][-1]["changes"][:1]
@@ -5548,9 +5548,9 @@ def star_rage(S):
                     ("Virtual Mass Improvement", "Up to 3 × CE mod mass; with 5+ mass: advantage on STR/CON checks and saves, +1 per further mass.")]:
         it = S.get(nm); note(it, txt); mark(it)
     vi = S.get("Virtual Mass Improvement")
-    _passive(vi, "str", "Virtual Mass: Increased Strength (toggle)", [("flags.midi-qol.advantage.ability.save.str", 0, "1"),
-             ("flags.midi-qol.advantage.ability.save.con", 0, "1"), ("flags.midi-qol.advantage.ability.check.str", 0, "1"),
-             ("flags.midi-qol.advantage.ability.check.con", 0, "1")])
+    _passive(vi, "str", "Virtual Mass: Increased Strength (toggle)", [("flags.midi-qol.advantage.save.str", 0, "1"),
+             ("flags.midi-qol.advantage.save.con", 0, "1"), ("flags.midi-qol.advantage.check.str", 0, "1"),
+             ("flags.midi-qol.advantage.check.con", 0, "1")])
     vi["effects"][-1]["disabled"] = True
 
     mm = S.get("Virtual Mass Mastery")
@@ -5613,8 +5613,8 @@ def starlight_symphony(S):
     apply(on, fx(lf, "mist", "Living Fog", rounds=600,
                  changes=[("system.attributes.movement.fly", 5, "30"), ("system.attributes.movement.walk", 5, "0"),
                           ("system.traits.dr.value", 2, "bludgeoning"), ("system.traits.dr.value", 2, "piercing"), ("system.traits.dr.value", 2, "slashing"),
-                          ("flags.midi-qol.advantage.ability.save.str", 0, "1"), ("flags.midi-qol.advantage.ability.save.dex", 0, "1"),
-                          ("flags.midi-qol.advantage.ability.save.con", 0, "1")]))
+                          ("flags.midi-qol.advantage.save.str", 0, "1"), ("flags.midi-qol.advantage.save.dex", 0, "1"),
+                          ("flags.midi-qol.advantage.save.con", 0, "1")]))
     ch = a["9o7rSli7874Z2Hgj"]
     ch["name"] = "Choke a creature whose space you occupy (CON)"
     ch["activation"]["type"] = "special"
@@ -6783,8 +6783,8 @@ def feat_fixes(S):
         if e["_id"] == "tsOdgWTg8DKf5RTx": e["transfer"] = False
     stack = fx(it, "stack", "Flowing Red Scale: Stack", rounds=10,
                changes=[("system.attributes.ac.bonus", 2, "+4"), ("system.attributes.movement.all", 1, "3"),
-                        ("flags.midi-qol.advantage.ability.save.dex", 0, "1"), ("flags.midi-qol.advantage.ability.save.str", 0, "1"),
-                        ("flags.midi-qol.advantage.ability.check.str", 0, "1")],
+                        ("flags.midi-qol.advantage.save.dex", 0, "1"), ("flags.midi-qol.advantage.save.str", 0, "1"),
+                        ("flags.midi-qol.advantage.check.str", 0, "1")],
                desc="Speed ×3, +4 AC, advantage on DEX/STR saves and STR checks, one reroll per round, +1 action and reaction.")
     it["effects"] = [e for e in it["effects"] if e["_id"] != "tsOdgWTg8DKf5RTx"]
     a = it["system"]["activities"]["t5X8c1RKR66NtqAe"]
@@ -6979,9 +6979,9 @@ def review_fixes(S):
                      "custom": {"enabled": True, "formula": "4 * @prof"}, "scaling": {}}]})
     rx["useConditionText"] = 'reaction === "isAttacked"'
     free(al, rx)
-    for key, nm, ch in [("big", "Size Change: enlarge (2 CE, 6th)", [("flags.midi-qol.advantage.ability.check.str", 0, "1"), ("flags.midi-qol.advantage.ability.save.str", 0, "1"),
+    for key, nm, ch in [("big", "Size Change: enlarge (2 CE, 6th)", [("flags.midi-qol.advantage.check.str", 0, "1"), ("flags.midi-qol.advantage.save.str", 0, "1"),
                                                                    ("system.bonuses.mwak.damage", 2, "+ 1d4")]),
-                        ("small", "Size Change: reduce (2 CE, 6th)", [("flags.midi-qol.advantage.ability.check.dex", 0, "1"), ("flags.midi-qol.advantage.ability.save.dex", 0, "1"),
+                        ("small", "Size Change: reduce (2 CE, 6th)", [("flags.midi-qol.advantage.check.dex", 0, "1"), ("flags.midi-qol.advantage.save.dex", 0, "1"),
                                                                      ("system.attributes.ac.bonus", 2, "+1")])]:
         x = act(al, key, "utility", nm, "bonus", range=RANGE_SELF, target=SELF)
         apply(x, fx(al, key, nm.split(" (")[0], rounds=10, changes=ch, desc="One size category bigger/smaller for 1 minute (resize the token)."))
@@ -8061,7 +8061,7 @@ def review_fixes(S):
     act(it, "check", "check", "Subtle Constructs: Sleight of Hand vs passive Perception", "special", range=RANGE_SELF, target=SELF,
         check={"ability": "dex", "associated": ["slt"], "dc": {"calculation": "", "formula": ""}})
     a = act(it, "adv", "utility", "Subtle Constructs: advantage on the first use", "special", range=RANGE_SELF, target=SELF)
-    apply(a, fx(it, "adv", "Subtle Construct (advantage)", rounds=10, changes=[("flags.midi-qol.advantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.ability.check.all", 0, "1")], special=["1Attack"]))
+    apply(a, fx(it, "adv", "Subtle Construct (advantage)", rounds=10, changes=[("flags.midi-qol.advantage.attack.all", 0, "1"), ("flags.midi-qol.advantage.check.all", 0, "1")], special=["1Attack"]))
     mark(it)
     it = G("Cursed Tactician")
     a = act(it, "extra", "utility", "Cursed Tactician: +1 Corpse Tactics option per CE", "bonus", range=_r(60), target=one_creature())

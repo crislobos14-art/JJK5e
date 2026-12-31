@@ -13,8 +13,12 @@
  * from a copy of its options, with dnd5e's hooks and without calculating again (as Midi 14 does), damageList entries, and the action/reaction flags API.
  *
  * Settings (MidiQOL.configSettings()) default to a full-automation table; change them in world.midiConfig.
- * Not emulated: OnUse/DamageBonus macros, templates and AoE targeting, reactions prompting, concentration checks,
- * DAE special durations, Midi's chat card layout.
+ * Its effect flags follow the names that Midi 14.7 registers (midi-qol.ts, FLAGS.md): advantage and disadvantage of each roll, grants.*,
+ * critical.all, superSaver, magicResistance and the damage reduction that DAE writes to traits.dm.midi with the sign changed. A name that Midi
+ * does not read changes nothing here either. The special durations end where Midi ends them: 1Attack, 1Hit, 1Spell, isAttacked, isDamaged (only
+ * when hit points go down), isSave, isCheck and isSkill.
+ * Not emulated: OnUse/DamageBonus macros, templates and AoE targeting, reactions prompting, concentration checks, conditions in the value of a
+ * flag, fail.* and success.*, Midi's chat card layout.
  */
 export function installMidi(env) {
   const { context: ctx, game } = env;
@@ -76,6 +80,67 @@ export function installMidi(env) {
     *entries() { for (const t of this.values()) yield [t, t]; }
     [Symbol.iterator]() { return this.values(); }
     forEach(cb, thisArg) { for (const t of this.values()) cb.call(thisArg, t, t, this); }
+  }
+
+  /* -------------------------------------------- effect flags and special durations */
+
+  const appliedTo = (actor) => (actor ? [...actor.allApplicableEffects()].filter((e) => !e.disabled && !e.isSuppressed && !e.duration?.expired) : []);
+  const changesOf = (e) => (e.system?.changes?.length ? e.system.changes : e.changes ?? []);
+  const evaluated = (text, actor) => num(ctx.dnd5e.utils.simplifyBonus(String(text), actor?.getRollData?.() ?? {}));
+  /** «1», «true» or a formula that is not 0; a condition in words counts as on (its evaluation is not emulated). */
+  const isOn = (v, actor) => { const text = String(v ?? "").trim(); return !!text && !/^(0|false)$/i.test(text) && (/^(1|true)$/i.test(text) || !/^[\d\s+\-*/().,@\w]*$/.test(text) || evaluated(text, actor) !== 0); };
+  /** The flags on a creature, without «flags.midi-qol.». */
+  function flagsOf(actor) {
+    const out = new Set();
+    for (const e of appliedTo(actor)) for (const c of changesOf(e)) if (c.key?.startsWith("flags.midi-qol.") && isOn(c.value, actor)) out.add(c.key.slice(15));
+    return out;
+  }
+  /** Midi reads these names (patching.ts, Hooks.ts); any other name is left alone, as Midi does. */
+  function edgeOf(config) {
+    const names = config.hookNames ?? [], actor = config.subject?.documentName === "Actor" ? config.subject : config.subject?.actor;
+    const own = flagsOf(actor), out = { advantage: false, disadvantage: false }, ability = config.ability;
+    const attack = names.includes("attack") ? config.subject?.actionType ?? null : null;
+    for (const mode of ["advantage", "disadvantage"]) {
+      const read = [`${mode}.all`];
+      if (names.includes("attack")) read.push(`${mode}.attack.all`, `${mode}.attack.${attack}`, `${mode}.attack.${config.subject?.ability}`);
+      else read.push(`${mode}.ability.all`);
+      if (names.includes("SavingThrow")) read.push(`${mode}.save.all`, `${mode}.save.${ability}`);
+      if (names.includes("AbilityCheck") || names.includes("abilityCheck")) read.push(`${mode}.check.all`, `${mode}.check.${ability}`);
+      if (names.includes("skill")) read.push(`${mode}.skill.all`, `${mode}.skill.${config.skill}`);
+      if (names.includes("concentration")) read.push(`${mode}.concentration`);
+      out[mode] = read.some((k) => own.has(k));
+      if (names.includes("attack")) for (const doc of config.workflow?.targets?.documents ?? []) {
+        const theirs = flagsOf(doc.actor);
+        if ([`grants.${mode}.attack.all`, `grants.${mode}.attack.${attack}`].some((k) => theirs.has(k))) out[mode] = true;
+      }
+    }
+    // A magical save: a spell or an item with the Magical property (Workflow#checkSaves).
+    const item = config.workflow?.item;
+    if (names.includes("SavingThrow") && item && (item.type === "spell" || item.system?.properties?.has?.("mgc")) && [`magicResistance.all`, `magicResistance.${ability}`].some((k) => own.has(k))) out.advantage = true;
+    if (names.includes("SavingThrow") && config.workflow?.actor && flagsOf(config.workflow.actor).has("grants.disadvantage.save.all")) out.disadvantage = true;
+    if (own.has("noDisadvantage.all")) out.disadvantage = false;
+    return out;
+  }
+  ctx.Hooks.on("dnd5e.preRollD20TestV2", (config) => {
+    if (!midiOn()) return;
+    const edge = edgeOf(config);
+    if (edge.advantage) config.advantage = true;
+    if (edge.disadvantage) config.disadvantage = true;
+  });
+  const specialOf = (e) => (Array.isArray(e.flags?.dae?.specialDuration) ? e.flags.dae.specialDuration : []);
+  async function endSpecial(actor, names) {
+    const gone = [...(actor?.effects ?? [])].filter((e) => !e.disabled && specialOf(e).some((s) => names.includes(s))).map((e) => e.id);
+    if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+  }
+  /** expireRollEffect (utils.ts): after the roll, whoever rolled. */
+  for (const [hook, name] of [["rollSavingThrow", "isSave"], ["rollAbilityCheck", "isCheck"], ["rollSkill", "isSkill"]])
+    ctx.Hooks.on(`dnd5e.${hook}`, (rolls, data) => { if (midiOn() && rolls?.length) { const id = data?.ability ?? data?.skill; endSpecial(data?.subject, [name, `${name}.${id}`]).catch((err) => env.errors.push(err)); } });
+  /** flags.midi-qol.DR.all, that DAE maps to system.traits.dm.midi.all with a minus: taken off what is left after dnd5e's own calculation. */
+  function reduce(actor, list) {
+    let cut = 0;
+    for (const e of appliedTo(actor)) for (const c of changesOf(e)) if (c.key === "flags.midi-qol.DR.all") cut += evaluated(c.value, actor);
+    const left = list.reduce((n, d) => n + (["healing", "temphp", "maximum"].includes(d.type) ? 0 : num(d.value)), 0);
+    return cut > 0 && left > 0 ? [...list, { type: "none", value: -Math.min(cut, left), active: { DR: true } }] : list;
   }
 
   /* -------------------------------------------- workflow */
@@ -200,6 +265,12 @@ export function installMidi(env) {
       await env.settle(true);
     }
 
+    /** expireMyEffects (utils.ts): 1Attack and 1Hit only with an attack, 1Spell only when the item is a spell; each once per workflow. */
+    async expireMine(names) {
+      const due = names.filter((n) => !this.effectsAlreadyExpired.includes(n) && (n === "1Spell" ? this.item?.type === "spell" : this.activity?.type === "attack"));
+      this.effectsAlreadyExpired.push(...names);
+      if (due.length) await endSpecial(this.actor, due.flatMap((n) => [n, `${n}:${this.activity?.actionType}`]));
+    }
     async WorkflowState_Start() { return this.WorkflowState_AoETargetConfirmation; }
     async WorkflowState_AoETargetConfirmation() { return this.WorkflowState_ValidateRoll; }
     async WorkflowState_ValidateRoll() { return this.aborted ? this.WorkflowState_Abort : this.WorkflowState_PreambleComplete; }
@@ -226,9 +297,15 @@ export function installMidi(env) {
           const ac = num(d.actor?.system?.attributes?.ac?.value, 10);
           if (this.isCritical || (!this.isFumble && num(this.attackTotal) >= ac)) this.hitTargets.add(d);
         }
+        if (this.hitTargets.count && !this.isFumble) {
+          const own = flagsOf(this.actor), theirs = this.hitTargets.documents.map((d) => flagsOf(d.actor));
+          if (own.has("critical.all") || own.has(`critical.${this.activity.actionType}`) || theirs.length === 1 && theirs[0].has("grants.critical.all")) this.isCritical = true;
+          if (theirs.length === 1 && theirs[0].has("grants.noCritical.all")) this.isCritical = false;
+        }
         await this.callMidiHooks("midi-qol.hitsChecked");
         if (this.aborted) return this.WorkflowState_Abort;
       }
+      for (const d of this.targets.documents) await endSpecial(d.actor, ["isAttacked"]);
       await this.callMidiHooks("midi-qol.AttackRollComplete");
       if (this.aborted) return this.WorkflowState_Abort;
       if (this.targets.count && !this.hitTargets.count && env.midiConfig.autoRollDamage !== "always") return this.WorkflowState_ApplyDynamicEffects;
@@ -247,6 +324,7 @@ export function installMidi(env) {
     }
     async WorkflowState_DamageRollComplete() {
       await this.callMidiHooks("midi-qol.DamageRollComplete");
+      if (!this.aborted) await this.expireMine([...(this.hitTargets.count ? ["1Hit"] : []), "1Attack", "1Spell"]);
       return this.aborted ? this.WorkflowState_Abort : this.WorkflowState_WaitForSaves;
     }
     async WorkflowState_WaitForSaves() {
@@ -274,7 +352,7 @@ export function installMidi(env) {
       await this.callMidiHooks("midi-qol.postCheckSaves");
       return this.aborted ? this.WorkflowState_Abort : this.WorkflowState_SavesComplete;
     }
-    async WorkflowState_SavesComplete() { return this.WorkflowState_AllRollsComplete; }
+    async WorkflowState_SavesComplete() { await this.expireMine(["1Spell"]); return this.WorkflowState_AllRollsComplete; }
     async WorkflowState_AllRollsComplete() {
       if (!this.damageDetail.length || env.midiConfig.autoApplyDamage === "none") return this.WorkflowState_ApplyDynamicEffects;
       const healing = this.activity.type === "heal";
@@ -293,7 +371,7 @@ export function installMidi(env) {
         // processDamageRoll (utils.ts): the options of the calculation name the card and its user, and neither the item nor the activity.
         const options = { invertHealing: true, multiplier: 1, ignore: Object.fromEntries(["immunity", "resistance", "vulnerability", "modification", "absorption"].map((k) => [k, new Set()])),
           midi: { isCritical: this.isCritical, isFumble: this.isFumble, isHit: true, saved, save: saved, itemType: this.item?.type, sourceActorUuid: this.actor?.uuid, itemCardUuid: this.itemCardUuid ?? this.itemCard?.uuid, targetUuid: doc.uuid } };
-        const calculated = calculate(actor, damages, options);
+        const calculated = reduce(actor, calculate(actor, damages, options));
         const { amount: total, hpDamage, tempDamage, oldHP, oldTempHP } = hpFromDetail(calculated, actor.system.attributes.hp);
         const entry = { actorId: actor.id, actorUuid: actor.uuid, tokenId: doc.id, tokenUuid: doc.uuid, targetUuid: doc.uuid, isHit: true, wasHit: true,
           damages, calculatedDamages: calculated, options, updateOptions: {}, oldHP, newHP: oldHP - hpDamage,
@@ -304,12 +382,16 @@ export function installMidi(env) {
         (this.targetDamage[doc.uuid] ??= []).push(entry);
         await asyncHooksCallAll("midi-qol.preTargetDamageApplication", doc.object ?? doc, { item: this.item, workflow: this, damageItem: entry, ditem: entry });
         await applyDetail(actor, entry, this.itemCard);
+        // callDamageHooksAndMacros: only when the hit points or the temporary ones went down.
+        if (hpDamage > 0 || tempDamage > 0) await endSpecial(actor, ["isDamaged"]);
         entry.newHP = actor.system.attributes.hp.value;
         entry.newTempHP = actor.system.attributes.hp.temp;
       }
       return this.WorkflowState_ApplyDynamicEffects;
     }
     async WorkflowState_ApplyDynamicEffects() {
+      // Before this activity gives its own effects, so an effect is never used up by the use that brings it.
+      await this.expireMine(["1Spell", ...(this.attackRoll ? ["1Attack", ...(this.hitTargets.count ? ["1Hit"] : [])] : [])]);
       const effects = (this.activity.effects ?? []).map((e) => this.item.effects?.get?.(e._id)).filter(Boolean);
       const to = this.activity.type === "attack" ? this.hitTargets.documents : this.failedSaves.count ? this.failedSaves.documents
         : this.hasSave ? [] : this.activity.target?.affects?.type === "self" ? [this.token?.document].filter(Boolean) : this.targets.documents;

@@ -82,7 +82,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "31b02ff5db"
+   "rev": "59ed24381c"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -100,7 +100,7 @@
    "description": "<p>Regain CE mod CE at turn start in life-threatening combat (add by hand).</p>",
    "changes": [
     {
-     "key": "flags.midi-qol.disadvantage.ability.save.all",
+     "key": "flags.midi-qol.disadvantage.save.all",
      "mode": 0,
      "value": "1",
      "priority": 20

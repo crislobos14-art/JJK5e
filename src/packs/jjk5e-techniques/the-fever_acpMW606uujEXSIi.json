@@ -146,7 +146,7 @@
    "level": 11,
    "automationNotes": "Each option spends one of the fever points shown in the JJK panel. You gain one per round when you drop to 1 HP during the Jackpot, and lose them when combat ends.",
    "automation": "automated",
-   "rev": "eeae71c4fa",
+   "rev": "9d3e29b646",
    "trackerUse": {
     "kGzQOLngrWodA6pr": {
      "tracker": "fever",
@@ -236,7 +236,9 @@
     },
     "dae": {
      "specialDuration": [
-      "isSave"
+      "isSave",
+      "isCheck",
+      "isSkill"
      ]
     }
    },

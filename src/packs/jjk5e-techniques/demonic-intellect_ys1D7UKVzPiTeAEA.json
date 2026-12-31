@@ -138,7 +138,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "51ab77df8a",
+   "rev": "992e7a9fbb",
    "needsEffect": {
     "names": [
      "Overclocked"
@@ -162,7 +162,7 @@
    "description": "<p>Advantage on INT checks, +INT to AC and DEX saves; 2 CE: take an action as a reaction.</p>",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.check.int",
+     "key": "flags.midi-qol.advantage.check.int",
      "mode": 0,
      "value": "1",
      "priority": 20

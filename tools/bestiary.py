@@ -84,6 +84,14 @@ class Beast:
         self.doc["items"].append(it)
         return it
 
+    def resists_magic(self, it):
+        """Advantage on saves against techniques and other magic: Midi's flag for spells and magic items, and the module's rule for
+        the techniques that are features, which Midi does not count as magic."""
+        self.effect(it, it["name"], changes=[("flags.midi-qol.magicResistance.all", 0, "1")])
+        it["effects"][0]["transfer"] = True
+        it["flags"]["jjk5e"]["saveEdges"] = [{"mode": "advantage", "technique": True, "spells": True}]
+        return it
+
     def activity(self, it, kind, name, when, *, target=None, reach=None, ce=0, step=0, most=0, legendary=1):
         """`ce` is the price; `step` the price of each further cursed energy, up to `most` in all."""
         aid = sid(it["_id"], "act", name)
@@ -430,7 +438,7 @@ def curses():
     b = beast("Rainbow Dragon", cr=17, size="grg", ac=24, hp=328, formula="16d20 + 160", abilities=(27, 16, 30, 8, 12, 18), speed={"walk": 80, "fly": 120, "hover": True},
               senses={"blindsight": 60, "darkvision": 120}, saves=["str", "dex", "con", "wis"], skills={"ath": 1, "prc": 1, "ste": 1}, nonmagical=True, ce=80, legendary=3,
               grade="1", kind="imaginary", bio="Imaginary Cursed Spirit, Grade 1. Risk: extreme.")
-    b.trait("Curse Resistance", "It has advantage on saving throws against cursed techniques and other magical effects.")
+    b.resists_magic(b.trait("Curse Resistance", "It has advantage on saving throws against cursed techniques and other magical effects."))
     it = b.trait("Impenetrable Hide", "It reduces all damage by 20 and is immune to damage from a Cursed Tool of Grade 2 or lower. The module takes the 20 off, with or without Midi-QOL; "
                  "the grade of the tool is for the GM.")
     b.effect(it, "Impenetrable Hide: 20 less damage", changes=[("flags.midi-qol.DR.all", 2, "20")]); it["effects"][0]["transfer"] = True
@@ -558,7 +566,7 @@ def summons():
               senses={"blindsight": 10, "darkvision": 120}, saves=["str", "con", "wis"], skills={"ath": 1, "prc": 1}, dr=["acid", "cold", "fire", "lightning"], di=["poison"],
               ci=["frightened", "paralyzed", "poisoned"], art="yamata-no-orochi-domain",
               bio="Eight Heads, Domain Expansion: Ama ga Fuchi. A false incarnation that exists only inside the domain. It takes no actions and has no turn in initiative.")
-    b.trait("Magic Resistance", "It has advantage on saving throws against spells and other magical effects.")
+    b.resists_magic(b.trait("Magic Resistance", "It has advantage on saving throws against spells and other magical effects."))
     b.trait("Multiple Heads", "It has advantage on Wisdom (Perception) checks and makes an ability check 8 times, taking the best result.")
     a = b.activity(b.trait("Eight Lives", "When it drops to 0 hit points or is killed outright, you can spend one of your lives to bring it back with half its hit points, without injuries or "
                    "harmful conditions. It loses a head, which takes one attack off the domain’s sure hit, and becomes immune to one damage type or condition that was used to kill it "

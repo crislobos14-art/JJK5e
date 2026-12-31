@@ -12,6 +12,9 @@
  *   casterStart, casterEnd    the start or the end of the next turn of whoever used it
  *
  * Foundry 13 has no such events: there DAE reads flags.dae.specialDuration, as before.
+ *
+ * connectSpent ends what one roll uses up in the two cases where Midi-QOL leaves it on (3.67): a reduction that took all of the damage, and an
+ * effect «on the next technique» when that technique is a feature and not a spell.
  */
 const TURN_EVENTS = { bearerStart: "targetStart", bearerEnd: "targetEnd", casterStart: "sourceStart", casterEnd: "sourceEnd" };
 const TURN_SPECIAL = { turnStart: "bearerStart", turnEnd: "bearerEnd", turnStartSource: "casterStart", turnEndSource: "casterEnd" };
@@ -92,5 +95,43 @@ export function connectTurns({ fxV14, originItem, originActor, reportError }) {
       const duration = TURN_ENDS.includes(next.flags.jjk5e?.until) || !changes.duration ? ending(next) : null;
       if (duration) foundry.utils.setProperty(changes, "duration", { ...duration, expired: false });
     } catch (err) { reportError("turn duration", err); }
+  });
+}
+
+/** An effect that lowers or ignores the damage taken: Midi's reduction, or a resistance or immunity. */
+const REDUCES = /^(flags\.midi-qol\.DR\.|system\.traits\.(dr|di|dm)\.)/;
+/**
+ * Whether a Midi damage entry says that the creature was hit and lost nothing. Midi only ends «the next damage taken» (isDamaged) when hit points
+ * or temporary ones go down, so a reduction that leaves 0, like Swift Dodge, stayed on for every other attack of the round (pure, tested).
+ */
+export function tookNothing(entry) {
+  const dealt = (entry?.damages ?? entry?.calculatedDamages ?? []).some((d) => Number(d?.value) > 0 && !["healing", "temphp", "maximum"].includes(d.type));
+  return dealt && !Number(entry.hpDamage) && !Number(entry.tempDamage);
+}
+/** The effects of a creature that a hit without damage uses up (pure, tested). `changesOf` reads the changes of an effect. */
+export const spentShields = (effects, changesOf) => [...(effects ?? [])].filter((e) => !e.disabled && (e.flags?.dae?.specialDuration ?? []).includes("isDamaged") && changesOf(e).some((c) => REDUCES.test(c?.key ?? "")));
+
+export function connectSpent({ midiActive, changesOf, ours, isTechnique, viaTech, GM_EXTRA, TECH_ACTIONS, reportError }) {
+  const USED_UP = ["isDamaged", "1Spell"];
+  GM_EXTRA.endSpent = async ({ actorUuid, ids = [] }) => {
+    const doc = await fromUuid(actorUuid).catch(() => null), actor = doc?.actor ?? doc;
+    const gone = [...(actor?.effects ?? [])].filter((e) => ids.includes(e.id) && ours(e) && (e.flags?.dae?.specialDuration ?? []).some((s) => USED_UP.includes(s))).map((e) => e.id);
+    if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+    return gone.length > 0;
+  };
+  TECH_ACTIONS.add("endSpent");
+  const end = (actor, effects) => { const ids = effects.filter(ours).map((e) => e.id); return ids.length ? viaTech("endSpent", { actorUuid: actor.uuid, ids }) : null; };
+  Hooks.on("midi-qol.RollComplete", (workflow) => {
+    (async () => {
+      if (!midiActive() || !workflow || workflow.aborted) return;
+      for (const entry of workflow.damageList ?? []) {
+        if (!tookNothing(entry)) continue;
+        const doc = await fromUuid(entry.targetUuid ?? entry.tokenUuid ?? entry.actorUuid ?? "").catch(() => null), actor = doc?.actor ?? doc;
+        if (actor?.documentName === "Actor") await end(actor, spentShields(actor.effects, changesOf));
+      }
+      const { item, activity, actor } = workflow;
+      if (!isTechnique(item) || item.type === "spell" || !["attack", "save", "damage"].includes(activity?.type)) return;
+      await end(actor, [...(actor?.effects ?? [])].filter((e) => !e.disabled && !e.flags?.jjk5e?.convergence && (e.flags?.dae?.specialDuration ?? []).includes("1Spell")));
+    })().catch((err) => reportError("spent effects", err));
   });
 }

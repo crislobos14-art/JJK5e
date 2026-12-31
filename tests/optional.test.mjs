@@ -275,6 +275,20 @@ test("Effect keys are rewritten with dnd5e's own shim table when it exists", asy
   assert.ok(actor);
 });
 
+test("Effects copied before 3.67 are written with the names that Midi-QOL 14.7 and dnd5e 6 read", async () => {
+  const { env, J } = await setup();
+  env.context.CONFIG.ActiveEffect.documentClass.SHIM_FIELDS = {};
+  const written = (change) => { const { key, mode, type, value } = J.modernChange(change); return [key, mode ?? type, value]; };
+  assert.deepEqual([
+    { key: "flags.midi-qol.advantage.ability.save.dex", mode: 0, value: "1" }, { key: "flags.midi-qol.disadvantage.ability.check.all", mode: 5, value: "1" },
+    { key: "flags.midi-qol.advantage.ability.all", mode: 0, value: "1" }, { key: "flags.midi-qol.fail.ability.save.str", mode: 0, value: "1" },
+    { key: "system.attributes.exhaustion", mode: 5, value: "0" }, { key: "system.attributes.exhaustion", type: "override", value: "0" }, { key: "system.attributes.exhaustion", mode: 2, value: "1" }
+  ].map(written), [
+    ["flags.midi-qol.advantage.save.dex", 0, "1"], ["flags.midi-qol.disadvantage.check.all", 5, "1"], ["flags.midi-qol.advantage.ability.all", 0, "1"], ["flags.midi-qol.fail.ability.save.str", 0, "1"],
+    ["system.traits.ci.value", 2, "exhaustion"], ["system.traits.ci.value", "add", "exhaustion"], ["system.attributes.exhaustion", 2, "1"]
+  ]);
+});
+
 test("Midi automation preset: only existing keys of the same type are changed", async () => {
   const { J } = await setup();
   const plan = J.midiAutoPlan({ autoRollAttack: false, autoCheckHit: "none", autoRollDamage: "none", autoCheckSaves: "none",

@@ -115,7 +115,7 @@ test("Compendium: the remaining corrections of the manual audit", () => {
   assert.match(fx("Domain Expansion: Hallowed Zone", "Hallowed Zone").changes.find(c => /techniqueBonus$/.test(c.key)).value, /5 \*/);
   assert.match(fx("Fine Line", "Frightened (Fine Line)").changes[0].value, /saveAbility=dex/);
   for (const [n, e] of [["Maximum: Sacrifice", "Sacrifice barrier"], ["Storm Creation", "Storm (caught)"], ["Comedic Foil", "Comedic Foil"]])
-    assert.match(fx(n, e).changes.find(c => c.key.endsWith("OverTime")).value, /saveRemove=false/, n);
+    assert.match(fx(n, e).changes.find(c => c.key.endsWith("OverTime")).value, /saveCount=0\+/, n);
   // 3.44: the zone rolls at the start of its owner's turn, as CT Reversals says, and no longer with an OverTime.
   assert.equal(fx("Depletion Zone", "Depletion Zone").flags.jjk5e.depletion, true);
   assert.ok(keys("Maximum: Divine Storm Sovereign", "Divine Storm (caught)").includes("flags.midi-qol.grants.disadvantage.attack.rwak"));

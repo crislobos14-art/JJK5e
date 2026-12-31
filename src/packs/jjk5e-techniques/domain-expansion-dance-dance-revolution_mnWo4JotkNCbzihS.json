@@ -120,7 +120,7 @@
    "domainActivity": "pGdU7dVajLHX9T0I",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "45af299b21",
+   "rev": "8fd314d439",
    "domainSign": true,
    "domainRules": {
     "self": [
@@ -192,7 +192,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.all",
+     "key": "flags.midi-qol.advantage.save.all",
      "mode": 0,
      "value": "1",
      "priority": 20

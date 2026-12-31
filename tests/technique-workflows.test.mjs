@@ -123,7 +123,7 @@ for (const generation of [13, 14]) {
       assert.equal(generation === 14 ? c.type : c.mode, generation === 14 ? "multiply" : 1);
     }
     const midiEffect = act.item.effects.contents[0];
-    assert.deepEqual(midiEffect.changes.map(c => c.key), ["flags.midi-qol.advantage.ability.save.dex"]);
+    assert.deepEqual(midiEffect.changes.map(c => c.key), ["flags.midi-qol.advantage.save.dex"]);
     assert.equal(env.jjk.actionGate(actor, stop),false);
     actor.createEmbeddedDocuments = async () => { throw Error("write failed"); };
     await assert.rejects(cast,/write failed/);

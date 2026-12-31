@@ -123,7 +123,7 @@
    },
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "cfcedcf015",
+   "rev": "8ea50567ac",
    "automation": "automated"
   }
  },
@@ -167,7 +167,7 @@
    "img": "modules/jjk5e/icons/feature.svg",
    "changes": [
     {
-     "key": "flags.midi-qol.advantage.ability.save.all",
+     "key": "flags.midi-qol.advantage.save.all",
      "mode": 5,
      "value": "1",
      "priority": null

@@ -122,7 +122,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "3eba76ae43",
+   "rev": "135dc7536b",
    "automationNotes": "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn, and you ignore exhaustion while you still have temporary hit points."
   }
  },
@@ -137,7 +137,7 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Movement 0 until the start of your next turn. While you keep Kirin's temporary hit points you ignore exhaustion (GM).</p>",
+   "description": "<p>Movement 0 until the start of your next turn. While you keep Kirin's temporary hit points you ignore exhaustion.</p>",
    "changes": [
     {
      "key": "system.attributes.movement.walk",
@@ -192,9 +192,9 @@
    "description": "",
    "changes": [
     {
-     "key": "system.attributes.exhaustion",
-     "mode": 5,
-     "value": "0",
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "exhaustion",
      "priority": 20
     }
    ],
@@ -202,7 +202,7 @@
    "flags": {
     "jjk5e": {
      "technique": null,
-     "endsTempHP": true
+     "endsWithTempHP": true
     }
    },
    "_key": "!items.effects!1rOPHbR5sjBm2zKZ.pZ9CjhFUJBFYXn7r"

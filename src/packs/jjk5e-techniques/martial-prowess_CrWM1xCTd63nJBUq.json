@@ -240,7 +240,7 @@
    "spellFrom": "feat",
    "automationNotes": "Once per round, one option. Manji Kick: failed save also doubles the kick's bludgeoning damage.",
    "automation": "automated",
-   "rev": "f1a00b93a3"
+   "rev": "86690265da"
   }
  },
  "folder": "z0OBRtMvDoArKlLl",
@@ -290,7 +290,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20

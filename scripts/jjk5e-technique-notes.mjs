@@ -126,7 +126,7 @@ export const NOTES_ES = Object.freeze({
   "72548006": "En la iniciativa 20, selecciona criaturas dentro del dominio activo. La tarjeta del DJ aplica Antigravity sin salvaciones. Gravity Field añade desorientación y Boosted System añade náuseas. Libera a las criaturas seleccionadas cuando quieras, o a todas sin seleccionar. El movimiento y el daño por caída se resuelven en la mesa.",
   "c06db821": "Invoca a Kaichi por 1 EM y usa el ataque cuerpo a cuerpo extra de EM mientras el cuerno esté activo. El límite de una vez por turno se resuelve en la mesa.",
   "2315c32c": "Gasta 1 EM como acción adicional para duplicar tu movimiento hasta el final de tu siguiente turno, o 2 EM como reacción para +5 a la CA hasta el inicio de tu siguiente turno.",
-  "7d50fda9": "Ganas 5 PG temporales por EM. Tu velocidad es 0 hasta el inicio de tu siguiente turno. El DJ ignora el agotamiento mientras conserves PG temporales de este uso de Kirin.",
+  "7d50fda9": "Ganas 5 PG temporales por EM. Tu velocidad es 0 hasta el inicio de tu siguiente turno. Ignoras el agotamiento mientras conserves PG temporales de este uso de Kirin.",
   "30e44a92": "La acción cuesta 10 EM y tira 8d10 perforante si falla la salvación de Fuerza. La acción adicional aparte da una orden sin volver a invocar a Ryu. El DJ coloca a Ryu e inicia su contador. El DJ resuelve Esquivar, la inconsciencia y el bloqueo de diez minutos tras su destrucción.",
   "264c96ba": "En la iniciativa 20 usa la recarga gratis de Kirin con la característica de EM elegida. El DJ resuelve las bestias siempre activas y sus ataques.",
   "a1681779": "El jugador lleva la cuenta de cuervos (empiezas con 3).",

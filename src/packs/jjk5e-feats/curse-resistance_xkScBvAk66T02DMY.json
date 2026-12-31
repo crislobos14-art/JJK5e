@@ -30,8 +30,15 @@
    "prereq": {
     "level": 20
    },
-   "rev": "affb9b458c",
-   "automation": "automated"
+   "rev": "28aa6e35fa",
+   "automation": "automated",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "technique": true,
+     "spells": true
+    }
+   ]
   }
  },
  "folder": "BuykVM3mAwDd71E2",

@@ -196,9 +196,41 @@
      "recovery": []
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "1gCnELwPNxs5WYrq",
+     "name": "Curse Resistance",
+     "img": "modules/jjk5e/icons/tokens/rainbow-dragon.svg",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.magicResistance.all",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "_key": "!actors.items.effects!tCp8tRgsTqpzETnm.ckl3XwakAdFyXRa2.1gCnELwPNxs5WYrq"
+    }
+   ],
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "saveEdges": [
+      {
+       "mode": "advantage",
+       "technique": true,
+       "spells": true
+      }
+     ]
+    }
    },
    "sort": 200,
    "_key": "!actors.items!tCp8tRgsTqpzETnm.ckl3XwakAdFyXRa2"

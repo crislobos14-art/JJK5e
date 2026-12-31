@@ -37,7 +37,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "b0000c742a",
+   "rev": "fcb0a97fb5",
    "automation": "automated",
    "automationNotes": "Midi-QOL offers the reroll when the attack misses, once per turn."
   }
@@ -59,7 +59,7 @@
     {
      "key": "flags.midi-qol.optional.unerring.count",
      "mode": 5,
-     "value": "turn",
+     "value": "each-turn",
      "priority": null
     },
     {

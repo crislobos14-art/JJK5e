@@ -168,7 +168,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "e8f284408d"
+   "rev": "c7cc019bc1"
   }
  },
  "folder": "TOdSvSBhuENKcEJX",
@@ -196,7 +196,7 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20

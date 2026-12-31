@@ -123,7 +123,7 @@
     "Blood Manipulation"
    ],
    "automation": "automated",
-   "rev": "190ce96856"
+   "rev": "52075ad216"
   }
  },
  "effects": [
@@ -150,19 +150,19 @@
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.dex",
+     "key": "flags.midi-qol.advantage.save.dex",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.save.str",
+     "key": "flags.midi-qol.advantage.save.str",
      "mode": 0,
      "value": "1",
      "priority": 20
     },
     {
-     "key": "flags.midi-qol.advantage.ability.check.str",
+     "key": "flags.midi-qol.advantage.check.str",
      "mode": 0,
      "value": "1",
      "priority": 20
