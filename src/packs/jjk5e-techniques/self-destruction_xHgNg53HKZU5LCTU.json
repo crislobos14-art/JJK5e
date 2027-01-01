@@ -54,7 +54,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "5",
       "units": "ft",
       "count": "1",
@@ -133,7 +133,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "10",
       "units": "ft",
       "count": "1",
@@ -217,7 +217,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -301,7 +301,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "20",
       "units": "ft",
       "count": "1",
@@ -401,7 +401,7 @@
    },
    "automationNotes": "The body part is removed (regrow with RCT). Double damage to objects.",
    "automation": "automated",
-   "rev": "45673e2800"
+   "rev": "ee5a69e918"
   }
  },
  "effects": [

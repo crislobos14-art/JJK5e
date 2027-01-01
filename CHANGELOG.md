@@ -1,4 +1,27 @@
 # Changelog
+## 3.71.0 - Where every area goes
+
+A review of the areas of all the techniques, feats, class features and tools, after the cones of 3.70.0.
+
+**Fixed**
+- **Areas at a point of the map got tied to tokens.** Crimson Rain, Blood Geyser, Frost Calm, Lapse Blue, Flash Flood, Flower Field, Sky Destruction, Divine Flame, Jacob's Ladder, Darkness, Silence, Sleep, Divine Storm Sovereign, the thrown parts of Self-Destruction, Supernova and others were emanations for dnd5e 6. Placed over a token, they stayed tied to it and moved with it, and they were larger than the manual says. Now they are spheres at the point that you choose.
+- **Ground that changes now stays where it was made**: Areal Transmute, Collapse, Hellscape, Ground Control, Illusive Terrain, Curtain and Barrier Technique. It walked with its user.
+- **Glass Box, Dark Cube, Perfect Cube and the Lesser Warding Talisman rise where you place their area.** The module ignored it: the barrier went to the marked creature, or to its maker. The leftover area goes away.
+- Curtain, Basic Curtain and Barrier Technique no longer ask you to place a second area.
+- The difficult terrain of Impasto Canvas could only be placed around its user. The manual says anywhere in the painting.
+- Several orbs of Supernova, volcanoes or stone cubes are an area for each one. dnd5e joined the loose ones in a single area, so several orbs made a single explosion. Erupting Volcanoes, Excavation and Mass Disintegration also place as many as you pay for.
+- Wall of Roots pointed out of its user like a ray since 3.70.0. It is a wall again.
+- Malevolent Cursed Energy is centred on its user.
+
+**New**
+- **Hold Alt to turn an area that does not start at you** (Love Train, Wall of Stone, the walls of Tsunami, the boulder…): it stays where it is and turns towards the mouse. The wheel still works.
+- **Erupting Volcanoes**: the line starts at the volcano nearest to the mouse, and that volcano disappears.
+- **Cursed Fog and Dark Fog** ask if the fog follows you, as the manual says.
+- The JB2A animation of a cone or a line goes where you aimed it, not towards the first target.
+
+**Left for the table**
+- The manual does not say if the areas of Gravity System, Storm Creation, Forbidden Zone, Ritual Dance, Smooth Jazz and Cosmic Genesis move with their user. They still move, as dnd5e does.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-71.md`.
 ## 3.70.0 - Aim cones and lines with the mouse
 
 **New**

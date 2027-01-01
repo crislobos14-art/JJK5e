@@ -148,7 +148,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "20",
       "units": "ft",
       "count": "1",
@@ -284,7 +284,7 @@
    "domainActivity": "h1Vhm9H4eVHkMM5R",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "33cc84f6c8",
+   "rev": "31f9a99bcd",
    "domainSign": true,
    "domainPulse": {
     "Nwpqjb5OiM9CQVuc": {

@@ -106,7 +106,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "10",
       "units": "ft",
       "count": "1",
@@ -203,7 +203,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "75c12bb5c5",
+   "rev": "09b19d6bbd",
    "forcedMove": {
     "MobgRH7arUrSxRwt": {
      "feet": 80,

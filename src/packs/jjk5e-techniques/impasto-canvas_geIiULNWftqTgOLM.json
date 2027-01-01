@@ -217,7 +217,7 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "units": "any",
      "override": true
     },
     "target": {
@@ -225,7 +225,7 @@
       "type": "space"
      },
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -548,7 +548,7 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "a4158df955",
+   "rev": "1457fb48e6",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [

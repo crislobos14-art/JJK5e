@@ -4,6 +4,7 @@
  */
 import { bodies, baseName, MODULE_ID } from "./jjk5e-base.mjs";
 import { ANIM_THEMES, ANIM_RULES, damageKind, animPath, lightHex, domainVisualSize } from "./jjk5e-anim-data.mjs";
+import { farEnd } from "./jjk5e-aim.mjs";
 import { aaCustomized, aaShouldDefer } from "./jjk5e-compat.mjs";
 import { tokenLevelId, tokenCenter, getDomain } from "./jjk5e-domain-field.mjs";
 
@@ -228,7 +229,8 @@ export function animateActivity(activity, targets = null) {
     const dist = canvas?.scene?.grid?.distance || 5;
     if (tmpl.type === "cone" || tmpl.type === "line") {
       const slot = tmpl.type === "cone" ? "cone" : "line";
-      const tgt = targets[0];
+      // Towards where the area was aimed; without one on the map, towards the first target.
+      const placed = [...((source.document ?? source).parent?.regions ?? [])].filter((a) => a.flags?.dnd5e?.activity === activity.uuid).at(-1), tgt = farEnd(placed) ?? targets[0];
       if (tgt) playBetween(themeFile(theme, slot, item) ?? themeFile(theme, "proj", item), source, tgt, false, tint);
     } else if (tmpl.type) {
       const at = activity.range?.units === "self" || !targets.length ? source : targets[0];

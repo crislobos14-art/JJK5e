@@ -41,7 +41,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -105,7 +105,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "c3d515d67c",
+   "rev": "f02b35288f",
    "magicDarkness": [
     "8LJXdv7in6ukvTx8"
    ]

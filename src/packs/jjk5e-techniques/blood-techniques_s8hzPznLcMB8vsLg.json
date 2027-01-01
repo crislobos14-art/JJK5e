@@ -115,7 +115,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -470,7 +470,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "5",
       "units": "ft",
       "count": "1",
@@ -658,7 +658,7 @@
    },
    "automationNotes": "You know three techniques, five from level 6 and seven from level 11: it asks which ones, and the sheet keeps only those. Quick Convergence (level 6, with Convergence): spend extra CE in the use dialog, 1, 2 from level 11 and 3 from level 18, for +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone. Blood Bags or Blood Production pay the hit points when you give them priority in the table. Blood Edge asks which melee weapon it is and puts it in your inventory, magical, for 1 minute, with one damage tier more for every 2 CE and for each charge of Convergence.",
    "automation": "automated",
-   "rev": "f532aca28c",
+   "rev": "7feef8f636",
    "stepsRequire": {
     "LQwCsS5mLRIqnXs9": "Convergence",
     "PmibjlGyLJHcNUUJ": "Convergence",

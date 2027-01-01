@@ -5242,7 +5242,11 @@
     },
     "Aim": {
       "Pointer": "Mueve el ratón para apuntar. Clic coloca el área, clic derecho la cancela y Mayús la gira libremente.",
-      "Wheel": "Mueve el área con el ratón y gírala con la rueda. Clic la coloca y clic derecho la cancela."
+      "Wheel": "Mueve el área con el ratón. Mantén Alt para dejarla ahí y girarla hacia el ratón, o usa la rueda. Clic la coloca y clic derecho la cancela.",
+      "Nearest": "La línea sale del más cercano al ratón. Mantén Alt para quedarte con ese y apuntar más lejos. Clic la coloca, clic derecho la cancela y Mayús la gira libremente.",
+      "Ask": "¿La niebla de {item} te sigue o se queda donde está?",
+      "Follows": "Me sigue",
+      "Stays": "Se queda aquí"
     }
   }
 }

@@ -47,7 +47,8 @@
       "size": "5",
       "units": "ft",
       "count": "1",
-      "contiguous": false
+      "contiguous": false,
+      "stationary": true
      },
      "affects": {
       "type": "creature",
@@ -69,7 +70,7 @@
    "ceCosts": {
     "tIk2VrYDmbnX3k6P": 1
    },
-   "rev": "3f7f1c8be4",
+   "rev": "64155d2ce7",
    "automation": "partial",
    "automationNotes": "It goes on the map: 5 ft of radius and 5 more for each CE, 10 hit points for each (20 from 9th level), and from 15th level half damage from whoever attacks from outside. The module asks who may cross it. The manual gives it no AC: it takes your CE save DC, like the Curtain, and the GM can change it.",
    "classBarrier": true

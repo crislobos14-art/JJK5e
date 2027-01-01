@@ -94,10 +94,13 @@
     ]
    },
    "automation": "automated",
-   "rev": "91490dabda",
+   "rev": "5643fd11ce",
    "radiusPerStep": {
     "3XdxfxM4hf2eM4ct": 10
-   }
+   },
+   "followChoice": [
+    "3XdxfxM4hf2eM4ct"
+   ]
   }
  },
  "folder": "sHDJB680OC5pd1by",

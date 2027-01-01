@@ -43,7 +43,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -151,7 +151,7 @@
    },
    "automationNotes": "Creatures beyond 150 ft save at advantage.",
    "automation": "automated",
-   "rev": "ca8a259d9f"
+   "rev": "6f4f900d9c"
   }
  },
  "folder": "m9ZssDMA8savxH5G",

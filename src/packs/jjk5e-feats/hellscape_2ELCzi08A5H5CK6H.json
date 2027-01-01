@@ -46,7 +46,8 @@
       "size": "100",
       "units": "ft",
       "count": "1",
-      "contiguous": false
+      "contiguous": false,
+      "stationary": true
      },
      "affects": {
       "type": "creature",
@@ -242,7 +243,7 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "4917a63c4d",
+   "rev": "894bd3d536",
    "automation": "partial",
    "automationNotes": "Place the 100-ft lava. For 10 minutes, whoever goes into it or starts its turn touching it saves and takes the damage by itself. With an action you move it 10 ft in one direction, or make two cursed energy attacks against a creature within 60 ft of it. The GM decides what melts and if there is room to spread.",
    "zones": {

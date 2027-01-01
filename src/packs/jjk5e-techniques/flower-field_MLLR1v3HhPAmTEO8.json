@@ -41,7 +41,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -131,7 +131,7 @@
    "spellFrom": "feat",
    "automationNotes": "The charmed creature repeats the Wisdom save at the start of its turn and whenever it takes damage. Its other saves have disadvantage and attacks against it have advantage. The table decides which of its actions would help in the battle.",
    "automation": "assisted",
-   "rev": "a79191a2bb"
+   "rev": "ddecc64d20"
   }
  },
  "effects": [

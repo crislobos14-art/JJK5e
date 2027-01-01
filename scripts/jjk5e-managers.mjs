@@ -3,6 +3,7 @@
  * jjk5e.js calls linkManagers at the end of its own file and hands over what these functions share with the rest.
  */
 import { secondsLeft, stillRuns } from "./jjk5e-turns.mjs";
+import { areaCentre } from "./jjk5e-props.mjs";
 import { heightFeet, bodies, MODULE_ID, clamp, baseName, ceAbility, isCursedSpiritPC, ceMod, characterLevel, liveWard } from "./jjk5e-base.mjs";
 import { readLedger, ledgerTotal, blackFlashCount, blackFlashTarget, understandingStatus, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG } from "./jjk5e-breakthrough-engine.mjs";
 import { rctCapacity, supportSpecialistLevel } from "./jjk5e-rct-lookup.mjs";
@@ -392,6 +393,8 @@ const BARRIER_OPS = {
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
+    const drawn = [...(scene.regions ?? [])].filter((a) => (msg.areas ?? []).includes?.(a.id) && String(a.flags?.dnd5e?.activity ?? "").startsWith(`${item.uuid}.Activity.`)).map((a) => a.id);
+    if (drawn.length) await scene.deleteEmbeddedDocuments("Region", drawn);
     await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp", classBarrier: "Barrier.ClassBarrierUp", talisman: "Barrier.TalismanUp" }[msg.kind],
       { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: lasting ? "∞" : Math.round((vowed.expiresAt - now) / 60), size: vowed.size, radius: vowed.radius, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
@@ -750,6 +753,10 @@ export async function activateBarrierFeature(actor, item, activity, usage, messa
   if (name === "Defensive Constructs" && activity.id === "V7nPaQEVLbt2dL1a") return barrierRequest("panel", { sceneId, actorUuid: actor.uuid }).then((out) => { if (!out?.ok) ui.notifications.warn(t("Space.NoPanel")); return out; });
   if (request) {
     request.requestId = foundry.utils.randomID();
+    // The cube goes where its area was placed; only without one does it go to the marked creature. The barrier draws its own area.
+    const placed = [...(token.parent.regions ?? [])].filter((a) => a.flags?.dnd5e?.activity === activity.uuid), centre = placed.length && "point" in request ? areaCentre(placed.at(-1), ftToPx(token.parent, 1), Number(token.parent.grid?.size) || 100) : null;
+    if (centre && Number.isFinite(centre.x)) request.point = centre;
+    request.areas = placed.map((a) => a.id);
     request.messageId = typeof messageId === "string" ? messageId : null;
     // Glass Weakening is charged after the Glass Box's own payment commits, which happens after this hook returns:
     // do not hold the activity up waiting for it.
