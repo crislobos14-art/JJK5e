@@ -84,6 +84,7 @@ import { connectFeatSteps } from "./jjk5e-feat-steps.mjs";
 import { limitedBody, connectFeatChoices } from "./jjk5e-feat-choices.mjs";
 import { connectPlaces } from "./jjk5e-places.mjs";
 import { connectZones } from "./jjk5e-zones.mjs";
+import { connectFieldRules } from "./jjk5e-field-rules.mjs";
 import { connectProps } from "./jjk5e-props.mjs";
 import { connectRescues } from "./jjk5e-rescues.mjs";
 import { connectStars } from "./jjk5e-stars.mjs";
@@ -10658,6 +10659,8 @@ Hooks.once("init", () => {
     choices: { gm: "JJK5E.Settings.rulingOpposites.gm", after: "JJK5E.Settings.rulingOpposites.after", instead: "JJK5E.Settings.rulingOpposites.instead" } });
   game.settings.register(MODULE_ID, "rulingField", { name: "JJK5E.Settings.rulingField.Name", hint: "JJK5E.Settings.rulingField.Hint", scope: "world", config: true, type: String, default: "gm",
     choices: { gm: "JJK5E.Settings.rulingField.gm", caster: "JJK5E.Settings.rulingField.caster", own: "JJK5E.Settings.rulingField.own" } });
+  game.settings.register(MODULE_ID, "rulingGravity", { name: "JJK5E.Settings.rulingGravity.Name", hint: "JJK5E.Settings.rulingGravity.Hint", scope: "world", config: true, type: String, default: "gm",
+    choices: { gm: "JJK5E.Settings.rulingGravity.gm", dice: "JJK5E.Settings.rulingGravity.dice", die: "JJK5E.Settings.rulingGravity.die" } });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
     hint: "JJK5E.Settings.domainZoneVisibility.Hint", scope: "world", config: true, type: String, default: "layer",
     choices: { layer: "JJK5E.Settings.domainZoneVisibility.layer", gm: "JJK5E.Settings.domainZoneVisibility.gm",
@@ -16462,7 +16465,8 @@ Hooks.on("dnd5e.preRollDamageV2", (config) => {
       if (hasFeatureNamed(actor, "Piercer") && rollTypes(rolls[0]).includes("piercing"))
         (rolls[0].options ??= {}).critical = { ...(rolls[0].options.critical ?? {}), bonusDice: (Number(rolls[0].options.critical?.bonusDice) || 0) + 1 };
       const kinds = flags.weaponImbued?.critVersus, targets = [...(game.user?.targets ?? [])];
-      if (kinds && targets.length === 1 && kinds.includes(targets[0].actor?.system?.details?.type?.value)) {
+      // «A Construct or object»: a thing of the map (jjk5e-props.mjs) and a vehicle are objects.
+      if (kinds && targets.length === 1 && (kinds.includes(targets[0].actor?.system?.details?.type?.value) || isProp(targets[0]) || targets[0].actor?.type === "vehicle")) {
         config.isCritical = true;
         for (const roll of rolls) (roll.options ??= {}).isCritical = true;
       }
@@ -17112,7 +17116,7 @@ SOUL = connectSoul({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, v
   sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } } });
 
 // 3.49: Lock In, Focus, Coup de Grace, Sorcerer Hunter and the swarm worn as a cloak (scripts/jjk5e-grit.mjs).
-connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });
+const GRIT = connectGrit({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, deciders, damageSource: damageSourceOf, actorToken, feetBetween: tokenFeet, summonTokens, activeGroups, endGroup });
 
 // 3.50: what a technique does after its first roll (scripts/jjk5e-encore.mjs).
 /** The activity that asks for a save, with Midi-QOL or from the card. */
@@ -17161,13 +17165,15 @@ CORRECTIONS = connectCorrections({ forgets: (activity, target) => REACTIONS?.for
   sceneActors: () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean)) });
 
 // 3.57: who can answer what happens, and when (scripts/jjk5e-reactions.mjs, scripts/jjk5e-moments-data.mjs).
+/** Whether an innate technique hits for sure: its user's domain is open and the target is inside. */
+function sureInDomain(actor, activity, token) { const state = domainOpen(actor) ? getDomain(actor) : null; return !!state && !!activity?.item?.flags?.[MODULE_ID]?.technique && setting("domainSureHit") && !sureHitBlocked(actor) && insideDomain(state, token) && !domainWard(token); }
 REACTIONS = connectReactions({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, setting, deciders, actorToken, liveWard, baseName, originActor, midiActive, cards: CARDS, rewind: REWIND, bindDamage, damageRows, levelOf: technicalLevel, armorOf: (activity, actor) => CORRECTIONS.armorOf(activity, actor), atOf: rolledAtOf, fxData, settle: (item, roll, result) => CORRECTIONS.settleRoll(item, roll, result),
   tokenDocs: () => canvas?.scene?.tokens ?? [], feetBetween: tokenFeet, aim: aimAt, swing: OPENINGS.swing, reactionSpent: (actor) => reactionSpent(actor), extraLeft: (actor, activity) => LIMITS?.extraLeft(actor, activity) ?? 0, incapacitated: techniqueIncapacitated, reactionStamp: reactionStamp252,
   settleRoll: (payload) => GM_EXTRA.settleRoll(payload), rollData: jjkRollData, damageSource: damageSourceOf, sourceActivity: (options) => { const shown = options?.originatingMessage?.getAssociatedActivity?.() ?? null; if (shown) return shown; try { const doc = fromUuidSync(options?.midi?.activityUuid ?? ""); return doc?.item ? doc : null; } catch { return null; } },
   isSpirit: isCursedSpiritBeing, dodging: OPENINGS.dodging, openings: OPENINGS, domainOpen, saveActivity: savingActivity, activityLabel, explain: (q) => game.modules.get(MODULE_ID)?.api?.trackers?.explain?.(q, null) ?? "", preflight: (actor, activity) => combatInteractionActivity(actor, activity),
   trackerWhy: (actor, activity) => game.modules.get(MODULE_ID)?.api?.trackers?.blockReason?.(actor, activity, []) || null, rememberWindow: (key, place) => game.modules.get(MODULE_ID)?.api?.trackers?.rememberWindow?.(key, place), windowPlace: (key) => game.modules.get(MODULE_ID)?.api?.trackers?.viewPrefs?.()?.windows?.[key] ?? null,
   leftText: (actor) => { const pool = findPool(actor), used = game.combat?.started && reactionSpent(actor); return [pool ? t("Moment.Energy", { value: poolValue(pool), max: poolMax(pool) }) : null, game.combat?.started ? t(used ? "Moment.ReactionUsed" : "Moment.ReactionLeft") : null].filter(Boolean).join(" · "); },
-  sureAgainst: (actor, activity, token) => { const state = domainOpen(actor) ? getDomain(actor) : null; return !!state && !!activity?.item?.flags?.[MODULE_ID]?.technique && setting("domainSureHit") && !sureHitBlocked(actor) && insideDomain(state, token) && !domainWard(token); }, stars: () => STARS });
+  sureAgainst: sureInDomain, stopped: (activity, token, roll) => !!AREA_RULES.stops(activity, token, roll), stars: () => STARS });
 
 Hooks.once("ready", () => { const api = game.modules.get(MODULE_ID)?.api; if (api) api.reactions = REACTIONS; });
 
@@ -17183,8 +17189,11 @@ FEAT_STEPS = connectFeatSteps({ MODULE_ID, t, esc, chat, onHook, reportError, vi
 // 3.55: places chosen on the map (scripts/jjk5e-places.mjs) and areas that stay (scripts/jjk5e-zones.mjs).
 PLACES = connectPlaces({ ceMod, MODULE_ID, t, esc, chat, vows: (actor) => getVows(actor).filter((v) => v.active && !v.broken).length, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, liveWard, tokenCenter, squareFeet, ftToPx, actorToken, jjkRollData, getDomain, insideDomain, levelOf: technicalLevel,
   energy: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
-ZONES = connectZones({ fxData, offer: OPENINGS.offer, areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
+ZONES = connectZones({ fields: () => AREA_RULES, fxData, offer: OPENINGS.offer, areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
   rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), maximumOutput: (activity) => !!FEATS?.atMaximum(activity) });
+// 3.69: what Gravity System does to the attacks and saves made inside it (scripts/jjk5e-field-rules.mjs).
+const AREA_RULES = connectFieldRules({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, setting, midiActive, zones: () => ZONES, actorToken, tokenCenter, ftToPx, ceDC: ceSaveDCOf, levelOf: technicalLevel,
+  surelyHits: (actor, activity, token) => !antiDomainAt(token) && (ADVANCED?.cannotMiss(actor, activity) || EXTRAS?.cannotMiss(actor, activity) || STANDING?.sure(actor, activity, token) || sureInDomain(actor, activity, token)) });
 
 // 3.59: things on the map with armor class and hit points (scripts/jjk5e-props.mjs).
 PROPS = connectProps({ MODULE_ID, ICONS, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, ceMod, ceDC: ceSaveDCOf, actorToken, tokenCenter, squareFeet, ftToPx, feetBetween: tokenFeet, docClass, updateActivity: updateOutputActivity, places: placesEngine, zones: () => ZONES,
@@ -17223,7 +17232,7 @@ connectLastCalls({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, via
   poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
 
 // 3.61: uses that still ended at the table (scripts/jjk5e-handiwork.mjs).
-connectHandiwork({ MODULE_ID, t, esc, chat, privateTo, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, characterLevel, actorToken, feetBetween: tokenFeet, isSpirit: isCursedSpiritBeing,
+connectHandiwork({ baseName, canStand: (actor) => GRIT.canStand(actor), MODULE_ID, t, esc, chat, privateTo, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, characterLevel, actorToken, feetBetween: tokenFeet, isSpirit: isCursedSpiritBeing,
   waste: (activity) => recordTurnActivity(activity, {}), updateActivity: updateOutputActivity, limits: (chosen, actor) => limitedBody(chosen, Number(actor?.system?.abilities?.con?.mod) || 0).rows, fmtMoney, setting, place: gmSummon,
   purseOf: (actor) => (optOn("moneyRules") ? money(actor) : null),
   pay: (actor, n, why) => queueCE(actor, async () => { if (!optOn("moneyRules") || !(money(actor) >= n)) return false; await actor.update(moneyChanges(actor, -n, why)); return true; }) });

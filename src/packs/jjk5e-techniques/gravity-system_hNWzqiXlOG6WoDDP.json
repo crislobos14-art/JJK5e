@@ -220,9 +220,9 @@
      ]
     ]
    },
-   "automationNotes": "When you take damage, the card offers the reaction: it rolls the damage of Gravity System and gives you back that much, except for thunder and psychic damage; if nothing is left, the effects of that attack go away. Perfect Gravity (18th level) is automatic: disadvantage for creatures whose Strength score is no higher than your DC, one level of exhaustion on a failure by 5 or more, and automatic failure of Dexterity saves while restrained. The chat says the double damage, for objects and structures. Left for the table: whether an effect is affected by gravity, the ranged attacks that fail under twice your DC when they go into the field, and the reduced damage of Dexterity and Constitution saves of other creatures inside it.",
+   "automationNotes": "When you take damage, the card offers the reaction: it rolls the damage of Gravity System and gives you back that much, except for thunder and psychic damage; if nothing is left, the effects of that attack go away. Perfect Gravity (18th level) is automatic: disadvantage for creatures whose Strength score is no higher than your DC, one level of exhaustion on a failure by 5 or more, and automatic failure of Dexterity saves while restrained. Objects and structures of the map take double damage; for the others, the chat says it. Place its area on the map: it stays until your next turn starts, and whoever leaves it is free of its effects. A ranged attack made inside it, or whose projectile enters it, fails when its total is under twice your DC. The damage of Dexterity and Constitution saves is reduced for everyone inside, once the GM chooses in the world setting «Gravity System» how much «your damage die» is. Left for the table: whether an effect is affected by gravity.",
    "automation": "partial",
-   "rev": "519f520ae7",
+   "rev": "8ff86b57d1",
    "failBy": {
     "Was3HiWmu550Xw12": [
      {
@@ -264,6 +264,27 @@
    },
    "objects": {
     "Was3HiWmu550Xw12": "double"
+   },
+   "zones": {
+    "Was3HiWmu550Xw12": {
+     "when": [],
+     "until": "casterStart",
+     "holds": [
+      "Crushed (Gravity System)",
+      "Heavy Gravity"
+     ],
+     "ranged": 2,
+     "spares": {
+      "saves": [
+       "dex",
+       "con"
+      ],
+      "except": [
+       "thunder",
+       "psychic"
+      ]
+     }
+    }
    }
   }
  },

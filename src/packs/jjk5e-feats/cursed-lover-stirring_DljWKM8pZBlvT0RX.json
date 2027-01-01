@@ -62,10 +62,14 @@
    "prereq": {
     "level": 6
    },
-   "rev": "72ccfccadb",
+   "rev": "3e0cee4a01",
    "automation": "partial",
-   "automationNotes": "When you summon it, your Vengeful Spirit has your proficiency bonus in its AC. When it fails a save, the card offers you the reaction that adds the bonus. The critical range of Vengeful Love is applied at the table.",
-   "boundLoveAC": true
+   "automationNotes": "When you summon it, your Vengeful Spirit has your proficiency bonus in its AC. When it fails a save, the card offers you the reaction that adds the bonus. Vengeful Love is automatic: when the spirit uses Grudge, its critical range is 1 better for a minute against whoever brought it down, and it adds up; if it is killed, yours is 2 better for a minute against its killer. Left for the table: give the spirit Cursed Strike and Cursesight on its sheet.",
+   "boundLoveAC": true,
+   "vengefulLove": {
+    "grudge": 1,
+    "killed": 2
+   }
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

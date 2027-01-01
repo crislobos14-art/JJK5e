@@ -13,13 +13,16 @@
  */
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
-import { inFeet } from "./jjk5e-base.mjs";
+import { centredShape, inFeet } from "./jjk5e-base.mjs";
 
 const PLACE_COMPASS = { nw: [-1, -1], n: [0, -1], ne: [1, -1], w: [-1, 0], e: [1, 0], sw: [-1, 1], s: [0, 1], se: [1, 1] };
-/** Is a point inside an area of the scene (a Foundry 14 region or a measured template)? Holes count as outside. Pure. */
-export function insideArea(area, point, pxPerFoot = 1) {
+/** Is a point inside an area of the scene (a Foundry 14 region or a measured template)? Holes count as outside. `square`: pixels of one square. Pure. */
+export function insideArea(area, point, pxPerFoot = 1, square = Number(area?.parent?.grid?.size) || 5 * pxPerFoot) {
   const turn = (x, y, deg) => { const a = (-(Number(deg) || 0) * Math.PI) / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
-  const inside = (s) => {
+  const inside = (shape) => {
+    const s = centredShape(shape, square);
+    // As far as its radius from the edge of whoever it starts from.
+    if (s.type === "emanation") return s.radius > 0 && Math.hypot(Math.max(0, Math.abs(point.x - s.x) - s.spanX / 2), Math.max(0, Math.abs(point.y - s.y) - s.spanY / 2)) <= s.radius + 1e-6;
     const type = s.type ?? s.t, x = point.x - Number(s.x), y = point.y - Number(s.y), px = (feet) => (Number(feet) || 0) * pxPerFoot, template = !s.type;
     if (type === "circle" || type === "ellipse") {
       const rx = template ? px(s.distance) : Number(s.radiusX ?? s.radius), ry = template ? rx : Number(s.radiusY ?? s.radius), [a, b] = turn(x, y, s.rotation);
@@ -143,7 +146,7 @@ export function connectPlaces(d) {
     const uuids = new Set((rule.of ?? []).map((id) => [...(actor.items ?? [])].map((i) => i.system?.activities?.get?.(id)?.uuid).find(Boolean)).filter(Boolean)), list = areasOf(scene, uuids);
     // No area on the map: nothing to check, and nowhere to choose.
     if (!list.length) return null;
-    return (c) => list.some((a) => insideArea(a.toObject?.() ?? a, c, ftToPx(scene, 1)));
+    return (c) => list.some((a) => insideArea(a.toObject?.() ?? a, c, ftToPx(scene, 1), Number(scene.grid?.size) || 100));
   }
   const reach = (rule, actor, usage) => { if (rule.feet === undefined) return Infinity; try { return Math.floor(Number(new Roll(String(rule.feet), { ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor), scaling: 1 + (Number(usage?.scaling) || 0) }).evaluateSync({ strict: false }).total)); } catch { return 0; } };
   const whoGoes = (rule, actor) => docOf(rule.who === "target" ? [...(game.user?.targets ?? [])].find((tk) => tk.actor?.uuid !== actor.uuid) ?? actorToken(actor) : actorToken(actor));

@@ -48,7 +48,10 @@ export function connectGrit(d) {
   onHook("updateActor", async (actor, _changes, options) => {
     if (!options?.jjkDown || deciders(actor)[0] !== game.user?.id || dropped.has(actor.uuid)) return;
     const focused = options.jjkDown === "focus", ways = actor.statuses?.has?.("dead") ? [] : waysToStand(actor, focused);
-    if (!ways.length) return focused ? endGroup(actor, "focus") : undefined;
+    if (!ways.length) {
+      Hooks.callAll("jjk5e.stayedDown", actor);
+      return focused ? endGroup(actor, "focus") : undefined;
+    }
     dropped.add(actor.uuid);
     try {
       const says = (id) => { const way = ways.find((x) => x.id === id); return t(way?.save ? "Grit.DC" : "Grit.Sure", { dc: lockInDC(Number(way?.item.system.uses?.spent) || 0) }); }, chosen = (form) => [...form.querySelectorAll('input[name="way"]')].find((x) => x.checked)?.value ?? ways[0].id;
@@ -59,7 +62,7 @@ export function connectGrit(d) {
       if (way) await way.activity.use({}, { configure: false }, {});
     } finally {
       // The save is rolled after the use; whoever falls unconscious loses the focus.
-      setTimeout(() => { dropped.delete(actor.uuid); if (focused && !(Number(actor.system?.attributes?.hp?.value) > 0)) Promise.resolve(endGroup(actor, "focus")).catch((err) => reportError("focus", err)); }, 1500);
+      setTimeout(() => { dropped.delete(actor.uuid); if (!(Number(actor.system?.attributes?.hp?.value) > 0)) Hooks.callAll("jjk5e.stayedDown", actor); if (focused && !(Number(actor.system?.attributes?.hp?.value) > 0)) Promise.resolve(endGroup(actor, "focus")).catch((err) => reportError("focus", err)); }, 1500);
     }
   });
   onHook("createActiveEffect", async (effect) => {
@@ -190,4 +193,6 @@ export function connectGrit(d) {
       await tk.actor.update({ "system.attributes.hp.temp": 0 });
     }
   });
+  /** Whether something can still keep it on its feet at 0 hit points: then nobody has killed it yet. */
+  return { canStand: (actor) => !actor?.statuses?.has?.("dead") && waysToStand(actor, false).length > 0 };
 }

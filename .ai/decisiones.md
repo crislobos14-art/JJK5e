@@ -1053,3 +1053,15 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `tools/emulator/permissions.mjs` da dueño a cada criatura en los mundos con cliente de jugador y del DJ. Solo juzga lo que escribe el módulo: lo que hace la prueba con una criatura ajena, y lo que Midi-QOL manda al DJ, corre en el cliente del DJ.
 - Deshacer un uso es cosa del DJ: las pruebas lo hacen en su cliente.
 - `placeToken(actor, { actorLink: false })` da al token su propia criatura (`token.actor`), como los enemigos de una mesa.
+
+## 3.69.0 · Áreas que cambian lo que pasa dentro, objetos y emanaciones
+
+- dnd5e 6 coloca toda plantilla «radius» como una emanación: sin `x` ni `y`, con la posición en `base` y su ancho y alto en casillas. El radio se mide desde el borde del token. Ninguna función lee `shape.x` a mano: se usa `centredShape(shape, casilla)` para el centro y `movedShape(shape, by)` para mover, de `scripts/jjk5e-base.mjs`. Las pruebas de áreas alrededor del lanzador usan esa forma y no un círculo.
+- El campo de Gravity System es una regla de `flags.jjk5e.zones` con `until: "casterStart"`, `holds`, `ranged` y `spares`. La vida del área es de `jjk5e-zones.mjs`; lo que hace a ataques y salvaciones, de `jjk5e-field-rules.mjs`.
+- «Reduced by your Gravity System damage die»: el manual no dice si son todos los dados o uno. Lo decide el DJ con el ajuste `rulingGravity`, como en Extreme Opposites e Inverted Field. El valor inicial es «sin decidir», y entonces solo se avisa al DJ una vez por sesión.
+- La reducción se aplica al daño final de cada criatura, después de la mitad por superar la salvación y de las resistencias («its total damage»). Se tira una vez por uso y por área.
+- El ataque a distancia que no llega al doble de la CD falla aunque sea un 20 natural: el manual no hace excepción. Un impacto seguro de dominio sí impacta.
+- «Si la gravedad afecta a un efecto» sigue en la mesa: el manual lo pide solo para la reacción y no da una lista.
+- Un objeto para estas reglas es un vehículo o una cosa de `jjk5e-props.mjs`. Las barreras no cuentan: tienen sus propias reglas de daño.
+- Vengeful Love guarda el rango de crítico en un efecto (`critAgainst { uuid, n }`) del espíritu o de su dueño. Quién dio el golpe viaja en la actualización de PG (`options.jjkBy`), porque solo lo sabe el cliente que aplica el daño.
+- Un espíritu vinculado a 0 PG con Grudge disponible no está muerto hasta que se responde: `jjk5e.stayedDown` lo avisa.

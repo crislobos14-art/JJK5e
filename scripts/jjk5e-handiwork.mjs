@@ -10,6 +10,7 @@
  *   workshop     activityId                    cost, time and capacity of a cursed core and of its body
  *   thirdOf      true                          Expert Maker: a third of the cost or of the time
  *   boundLove    activityId                    brings the Vengeful Spirit that is bound to its owner
+ *   vengefulLove { grudge, killed }            critical range for a minute: of that spirit against whoever made it use Grudge, of its owner against its killer
  *   boundLoveAC  true                          that spirit adds the proficiency bonus of its owner to its AC
  *   nullifies    true                          cursed energy does not defend from this weapon (read by Infinity and by the reactions)
  * On an effect: reversesFirst, suppressed (the uuid of who quiets it).
@@ -28,7 +29,7 @@ export function corpseWork(size, { core = false, body = false, level = 1, third 
   return { cost: share((core ? row.core : 0) + (body ? row.body : 0), "cost"), minutes: body ? share(row.minutes, "time") : 0, rest: core, holds: core ? row.holds : 0, daily: row.daily };
 }
 export function connectHandiwork(d) {
-  const { MODULE_ID: ID, t, esc, chat, privateTo, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, characterLevel, actorToken, feetBetween, isSpirit, waste, updateActivity, limits, fmtMoney, purseOf, pay, setting, place } = d;
+  const { MODULE_ID: ID, t, esc, chat, privateTo, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, characterLevel, actorToken, feetBetween, isSpirit, waste, updateActivity, limits, fmtMoney, purseOf, pay, setting, place, baseName } = d;
   const flags = (doc) => doc?.flags?.[ID] ?? {}, actorOf = (activity) => activity?.actor ?? activity?.item?.actor, docOf = (token) => token?.document ?? token;
   const get = (uuid) => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
   const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return false; };
@@ -185,13 +186,50 @@ export function connectHandiwork(d) {
     return true;
   });
   // «If the Vengeful Spirit is killed, you are unable to summon them until you complete 1d4 long rests.»
-  onHook("updateActor", async (spirit, changes) => {
-    const hp = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value"), token = hp !== undefined && !(Number(hp) > 0) && isActiveGM() ? spirit.token ?? docOf(actorToken(spirit)) : null, actor = get(flags(token).boundTo), item = [...(actor?.items ?? [])].find((i) => flags(i).bound === token?.actorId);
-    if (!item || Number(flags(item).loveLost) > 0) return;
-    const roll = await new Roll("1d4").evaluate();
-    await item.setFlag(ID, "loveLost", roll.total);
-    await chat(actor, `<p>${t("Hand.LoveFalls", { name: esc(spirit.name), n: roll.total })}</p>`, { rolls: [roll] });
+  onHook("updateActor", async (spirit, changes, options) => {
+    const hp = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value"), token = hp !== undefined && !(Number(hp) > 0) && isActiveGM() ? tokenOf(spirit) : null;
+    if (!get(flags(token).boundTo)) return;
+    DOWNED.set(spirit.uuid, options?.jjkBy ?? null);
+    // With Grudge left it may stay at 1 hit point: it is not killed until that is answered.
+    if (!d.canStand(spirit)) await loveDies(spirit);
   });
+  Hooks.on("jjk5e.stayedDown", (spirit) => { const token = tokenOf(spirit); if (flags(token).boundTo) viaTech("loveDies", { actorUuid: flags(token).boundTo, tokenUuid: token.uuid }).catch((err) => reportError("vengeful love", err)); });
+  tech("loveDies", async ({ actorUuid, tokenUuid }) => {
+    const token = get(tokenUuid);
+    if (!token?.actor || flags(token).boundTo !== actorUuid || Number(token.actor.system?.attributes?.hp?.value) > 0) return false;
+    await loveDies(token.actor);
+    return true;
+  });
+  /* ---- Vengeful Love: «+1 to critical range for 1 minute against the creature that made it use that feature», and «+2» against its killer ---- */
+  const DOWNED = new Map(), tokenOf = (spirit) => docOf(spirit?.token ?? actorToken(spirit));
+  async function resent(bearer, owner, spirit, key) {
+    const item = [...(owner?.items ?? [])].find((i) => flags(i).vengefulLove), n = Number(flags(item).vengefulLove?.[key]) || 0, foe = get(DOWNED.get(spirit.uuid));
+    if (!item || !bearer || !(n > 0) || foe?.uuid === bearer.uuid) return;
+    if (!foe) return void await chat(owner, `<p>${t("Hand.LoveWho", { item: esc(item.name), name: esc(bearer.name), n })}</p>`);
+    await bearer.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Hand.LoveCrit", { n, name: foe.name }), img: item.img, origin: item.uuid, transfer: false, disabled: false, duration: { seconds: 60 }, changes: [], flags: { [ID]: { critAgainst: { uuid: foe.uuid, n } } } })]);
+    await chat(owner, `<p>${t("Hand.LoveHates", { bearer: esc(bearer.name), name: esc(foe.name), n })}</p>`);
+  }
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    const spirit = actorOf(activity), token = baseName(activity?.item) === "Grudge" && spirit?.isOwner ? tokenOf(spirit) : null;
+    if (flags(token).boundTo) await viaTech("loveGrudge", { actorUuid: flags(token).boundTo, tokenUuid: token.uuid });
+  });
+  tech("loveGrudge", async ({ actorUuid, tokenUuid }) => {
+    const token = get(tokenUuid);
+    if (!token?.actor || flags(token).boundTo !== actorUuid) return false;
+    await resent(token.actor, get(actorUuid), token.actor, "grudge");
+    return true;
+  });
+  /** Two clients can say it of the same fall. */
+  const DYING = new Set();
+  async function loveDies(spirit) {
+    const token = tokenOf(spirit), actor = get(flags(token).boundTo), item = [...(actor?.items ?? [])].find((i) => flags(i).bound === token?.actorId);
+    if (!item || Number(flags(item).loveLost) > 0 || DYING.has(item.uuid)) return;
+    DYING.add(item.uuid);
+    const roll = await new Roll("1d4").evaluate();
+    await item.setFlag(ID, "loveLost", roll.total).finally(() => DYING.delete(item.uuid));
+    await chat(actor, `<p>${t("Hand.LoveFalls", { name: esc(spirit.name), n: roll.total })}</p>`, { rolls: [roll] });
+    await resent(actor, actor, spirit, "killed");
+  }
   onHook("dnd5e.restCompleted", async (actor, result) => {
     const item = actor?.isOwner && (result?.longRest || result?.type === "long") ? [...actor.items].find((i) => Number(flags(i).loveLost) > 0) : null;
     if (item) await item.setFlag(ID, "loveLost", flags(item).loveLost - 1);

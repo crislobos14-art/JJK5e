@@ -6,9 +6,13 @@
  *              the area of that use keeps hurting: whoever goes into it, starts its turn in it, or (path) for each square walked, gets the
  *              damage and the save of `roll`. It lasts while its user has that effect, or so many minutes, and then the area goes. `offers`: the
  *              name of a runner of jjk5e-openings.mjs: nobody is hurt by going in, its user is offered to set it off, and it goes off when its time ends
+ *              `until`: "casterStart", the area goes at the start of its user's next turn; `holds`: [effect names] that end for whoever leaves it;
+ *              `ranged` and `spares`: what it does to the attacks and saves made inside (jjk5e-field-rules.mjs). `when` may be empty
  *   groundOnly [activityId]                          nobody in the air is reached by it
  *   objects    { [activityId]: "max" | "double" | "maxOutput" }   says what objects and structures take (the most, twice, or the most only at
- *              Maximum Output); a vehicle takes it by itself
+ *              Maximum Output); a vehicle or a thing of jjk5e-props.mjs takes it by itself
+ *   objectsBy  { strikes: "double", techniques: "max" }   the same for the unarmed strikes and melee weapon attacks of whoever has that item, and
+ *              for its techniques. Both rules can meet on one roll
  * On an effect:
  *   endsOnLanding true     it ends when the token of its bearer comes down to the ground
  *   endsIncapacitated true it ends when its bearer cannot act
@@ -27,6 +31,12 @@ export function filledSquares(token, size) {
 export function wayBetween(from, to, size) {
   const n = Math.max(1, Math.round(Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) / size));
   return Array.from({ length: n }, (_, i) => ({ x: from.x + ((to.x - from.x) * (i + 1)) / n, y: from.y + ((to.y - from.y) * (i + 1)) / n }));
+}
+
+/** Whether the next turn of somebody has started since `born` { round, turn }. `seat`: its place in the order of turns. Pure. */
+export function turnCameBack(born, combat, seat) {
+  const round = Number(born.turn) >= seat ? Number(born.round) + 1 : Number(born.round);
+  return Number(combat.round) > round || (Number(combat.round) === round && Number(combat.turn) >= seat);
 }
 
 export function connectZones(d) {
@@ -52,12 +62,17 @@ export function connectZones(d) {
     return out;
   }
   const bornAt = (area) => Number(flags(area).zoneAt);
-  const over = (caster, area, rule) => (rule.while && ![...caster.effects].some((e) => liveWard(e) && e.name === rule.while)) || (rule.minutes && Number.isFinite(bornAt(area)) && now() >= bornAt(area) + 60 * rule.minutes);
+  /** The start of its user's next turn; with no turns, the 6 seconds of a round. */
+  function past(caster, area) {
+    const born = flags(area).zoneTurn, combat = born && game.combats?.get?.(born.combat), seat = combat?.started ? [...(combat.turns ?? [])].findIndex((c) => c.actor?.uuid === caster.uuid) : -1;
+    return seat >= 0 ? turnCameBack(born, combat, seat) : Number.isFinite(bornAt(area)) && now() >= bornAt(area) + 6;
+  }
+  const over = (caster, area, rule) => (rule.until === "casterStart" && past(caster, area)) || (rule.while && ![...caster.effects].some((e) => liveWard(e) && e.name === rule.while)) || (rule.minutes && Number.isFinite(bornAt(area)) && now() >= bornAt(area) + 60 * rule.minutes);
   for (const kind of ["Region", "MeasuredTemplate"]) Hooks.on(`preCreate${kind}`, quiet("zone", (area) => {
     const uuid = area.flags?.dnd5e?.activity ?? area.flags?.dnd5e?.origin;
     let activity = null;
     try { activity = typeof uuid === "string" ? fromUuidSync(uuid) : null; } catch { return; }
-    if (flags(activity?.item).zones?.[activity?.id]) area.updateSource({ [`flags.${ID}.zoneAt`]: now() });
+    if (flags(activity?.item).zones?.[activity?.id]) area.updateSource({ [`flags.${ID}.zoneAt`]: now(), ...(game.combat?.started ? { [`flags.${ID}.zoneTurn`]: { combat: game.combat.id, round: game.combat.round, turn: game.combat.turn } } : {}) });
   }));
   /** The damage and the save of an activity on one creature. Its user makes no save against its own area. */
   async function strike({ caster, item, activity, rule }, token, times = 1) {
@@ -80,6 +95,7 @@ export function connectZones(d) {
     if (rule.offers && saved === false) for (const row of activity.effects ?? []) { const data = item.effects?.get?.(row._id)?.toObject?.(); if (data && ![...target.effects].some((e) => e.name === data.name)) { delete data._id; await target.createEmbeddedDocuments("ActiveEffect", [d.fxData({ ...data, transfer: false, disabled: false, origin: item.uuid })]); } }
     if (!share) return;
     const list = rolls.map(([roll, type]) => ({ value: Math.floor(roll.total * share), type, properties: new Set(["mgc"]) }));
+    if (saved !== null) await d.fields()?.spare(token, [...(activity.save?.ability ?? ["con"])][0], list);
     // «Ignores immunity and resistances»: the amount goes in as it is.
     if (rule.ignores) await target.applyDamage(list, { ignore: true, jjk5eZone: true }); else await target.applyDamage(list, { jjk5eZone: true });
   }
@@ -88,7 +104,7 @@ export function connectZones(d) {
     return !mine && !isProp(token) && !isCopy(token) && Number(token.actor?.system?.attributes?.hp?.value) > 0 && !(zone.rule.who === "foes" && Number(token.disposition) === side) && !(zone.rule.ground && Number(token.elevation) > 0)
       && !(zone.rule.high && (heightFeet(token) < zone.rule.high[0] || heightFeet(token) > zone.rule.high[1]));
   };
-  const within = (area, token, at = token) => { const scene = token.parent, size = Number(scene.grid?.size) || 100, raw = area.toObject?.() ?? area, px = ftToPx(scene, 1); return filledSquares({ x: at.x, y: at.y, width: token.width, height: token.height }, size).some((p) => insideArea(raw, p, px)); };
+  const within = (area, token, at = token) => { const scene = token.parent, size = Number(scene.grid?.size) || 100, raw = area.toObject?.() ?? area, px = ftToPx(scene, 1); return filledSquares({ x: at.x, y: at.y, width: token.width, height: token.height }, size).some((p) => insideArea(raw, p, px, size)); };
   const SPOT = new Map(), remember = (doc) => { if (doc?.uuid) SPOT.set(doc.uuid, { x: doc.x, y: doc.y }); };
   Hooks.on("canvasReady", () => { SPOT.clear(); for (const tk of here()) remember(tk); });
   Hooks.on("createToken", remember);
@@ -102,6 +118,9 @@ export function connectZones(d) {
     const waiting = new Map();
     const size = Number(doc.parent?.grid?.size) || 100, jump = !!options?.teleport || options?.animate === false;
     for (const zone of zonesOn(doc.parent)) {
+      // «Or until they leave the area»
+      const held = zone.rule.holds && within(zone.area, doc, before) && !within(zone.area, doc) ? [...doc.actor.effects].filter((e) => zone.rule.holds.includes(e.name) && originItem(e)?.uuid === zone.item.uuid).map((e) => e.id) : [];
+      if (held.length) await doc.actor.deleteEmbeddedDocuments("ActiveEffect", held);
       const when = [zone.rule.when].flat();
       if (!reached(zone, doc) || !(when.includes("enter") || when.includes("path"))) continue;
       const inside = within(zone.area, doc, before), way = (jump ? [{ x: doc.x, y: doc.y }] : wayBetween(before, doc, size)).filter((at) => within(zone.area, doc, at));
@@ -114,6 +133,7 @@ export function connectZones(d) {
   });
   onHook("updateCombat", async (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
+    await sweep();
     const token = docOf(combat.combatant?.token);
     if (token?.actor) for (const zone of zonesOn(token.parent)) if (!zone.rule.offers && [zone.rule.when].flat().includes("start") && reached(zone, token) && within(zone.area, token) && once(`zone:${zone.area.uuid}:${token.uuid}:${turnKey()}`)) await strike(zone, token);
   });
@@ -169,24 +189,41 @@ export function connectZones(d) {
   });
 
   /* ---- objects and structures ---- */
-  const objectRule = (activity) => { const rule = activity?.id && flags(activity.item).objects?.[activity.id]; return rule === "maxOutput" ? (maximumOutput(activity) ? "max" : null) : rule || null; };
-  const worth = (rolls, rule) => rolls.reduce((n, roll) => n + (rule === "double" ? 2 * (Number(roll.total) || 0) : highest(roll)), 0);
+  const objectRule = (activity) => { const rule = activity?.id && flags(activity.item).objects?.[activity.id]; return rule === "maxOutput" ? (maximumOutput(activity) ? "max" : null) : ["max", "double"].includes(rule) ? rule : null; };
+  /** «Your unarmed strikes or melee weapon attacks», with what a feature adds to them. A thrown weapon is a ranged attack. */
+  const isStrike = (activity, item, rolls) => ["attack", "damage"].includes(activity.type) && !rolls.some((roll) => /^thrown/.test(roll?.options?.attackMode ?? "")) &&
+    (activity.item?.id === item.id || activity.attack?.type?.classification === "unarmed" || (activity.item?.type === "weapon" && (activity.attack?.type?.value ? activity.attack.type.value === "melee" : !/R$/.test(String(activity.item.system?.type?.value ?? "")))));
+  /** What objects take from a use: its own rule, and the one of a feature of its user. */
+  function objectRules(activity, rolls = []) {
+    const own = objectRule(activity), out = new Set(own ? [own] : []);
+    for (const item of activity ? actorOf(activity)?.items ?? [] : []) {
+      const by = flags(item).objectsBy, rule = by && (isStrike(activity, item, rolls) ? by.strikes : flags(activity.item).technique || activity.item?.type === "spell" ? by.techniques : null);
+      if (rule) out.add(rule);
+    }
+    return { own, max: out.has("max"), double: out.has("double") };
+  }
+  const worth = (rolls, { max, double }) => rolls.reduce((n, roll) => n + (double ? 2 : 1) * (max ? highest(roll) : Number(roll.total) || 0), 0);
+  const isObject = (actor) => actor?.type === "vehicle" || isProp(docOf(actor?.token));
   Hooks.on("dnd5e.rollDamageV2", quiet("objects", (rolls, data) => {
-    const activity = data?.subject, rule = objectRule(activity), actor = actorOf(activity), list = [rolls].flat().filter(Boolean);
-    if (!rule || !list.length || !actor?.isOwner) return;
-    chat(actor, `<p><i class="fas fa-cube" inert></i> ${t(rule === "double" ? "Zone.ObjectsDouble" : "Zone.ObjectsMax", { name: esc(activity.item.name), n: worth(list, rule) })}</p>`).catch((err) => reportError("objects", err));
+    const activity = data?.subject, actor = actorOf(activity), list = [rolls].flat().filter(Boolean);
+    if (!activity || activity.type === "heal" || !list.length || !actor?.isOwner) return;
+    const rule = objectRules(activity, list);
+    // What a feature does to objects is only said when nothing is targeted: a thing of the map takes it by itself, and a creature does not.
+    if (!(rule.max || rule.double) || (!rule.own && game.user?.targets?.size)) return;
+    chat(actor, `<p><i class="fas fa-cube" inert></i> ${t(rule.max && rule.double ? "Zone.ObjectsBoth" : rule.double ? "Zone.ObjectsDouble" : "Zone.ObjectsMax", { name: esc(activity.item.name), n: worth(list, rule) })}</p>`).catch((err) => reportError("objects", err));
   }));
   Hooks.on("dnd5e.preCalculateDamage", quiet("objects", (actor, damages, options) => {
-    if (actor?.type !== "vehicle" || !Array.isArray(damages)) return;
-    const card = options?.originatingMessage, activity = card?.getAssociatedActivity?.(), rule = objectRule(activity);
-    if (!rule) return;
+    if (!isObject(actor) || !Array.isArray(damages)) return;
+    const card = options?.originatingMessage, rule = objectRules(card?.getAssociatedActivity?.(), [...(card?.rolls ?? [])]);
+    if (!rule.max && !rule.double) return;
     // Midi-QOL keeps every roll of the use on one card, the attack and the saves too: a part of the damage is the roll with its type and its total.
     const rolls = [...(card?.rolls ?? [])].filter((roll) => { const type = roll?.options?.type; return type === undefined ? !options.midi : type in (CONFIG.DND5E?.damageTypes ?? {}); });
     damages.forEach((x, i) => {
       if (!(Number(x.value) > 0)) return;
-      const same = (roll) => roll && (roll.options?.type ?? x.type) === x.type, at = same(rolls[i]) && !options.midi ? i : rolls.findIndex((roll) => same(roll) && Number(roll.total) === Number(x.value));
-      if (rule === "double") x.value = 2 * (at >= 0 ? Number(rolls[at].total) || 0 : Number(x.value));
-      else if (at >= 0) x.value = highest(rolls[at]);
+      const same = (roll) => roll && (roll.options?.type ?? x.type) === x.type, is = (share) => rolls.findIndex((roll) => same(roll) && Math.floor(Number(roll.total) * share) === Math.floor(Number(x.value)));
+      // Midi-QOL may have taken the half of a save already.
+      const whole = same(rolls[i]) && !options.midi ? i : is(1), at = whole >= 0 ? whole : is(0.5), share = whole >= 0 ? 1 : 0.5;
+      x.value = (rule.double ? 2 : 1) * (at < 0 ? Number(x.value) : share * (rule.max ? highest(rolls[at]) : Number(rolls[at].total) || 0));
       if (at >= 0) rolls[at] = null;
     });
   }));
@@ -209,5 +246,5 @@ export function connectZones(d) {
     }
   });
 
-  return { zonesOn, strike, sweep, worth, crossed, bodiesIn, firstTime };
+  return { zonesOn, strike, sweep, within, crossed, bodiesIn, firstTime };
 }
