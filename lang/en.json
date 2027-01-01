@@ -960,6 +960,10 @@
         "Name": "Technique feats in the Spells tab",
         "Hint": "Technique feats that are used like the technique (for example Irradiated Light) become Innate Technique spells on the sheet, tagged \"Technique feat\". They keep the same id, activities and CE cost."
       },
+      "aimAreas": {
+        "Name": "Aim the cones and lines with the mouse",
+        "Hint": "A cone or a line that comes from you starts at your token and turns towards the pointer. Click to place it. Hold Shift to turn it freely, without the 5-degree steps. Off: Foundry places it at the pointer and the mouse wheel turns it."
+      },
       "selfAreaTargets": {
         "Name": "Area techniques never hit the caster",
         "Hint": "A JJK technique centred on you (Rain of Light, Dark of Dawn…) targets the creatures inside its area when you place it, and never you. With Midi-QOL the caster is removed from the targets."
@@ -5235,6 +5239,10 @@
       "Falls": "<strong>{item}</strong>: the attack on {names} falls to the ground. It rolled {total} and needed {need}.",
       "Spares": "<strong>{item}</strong> reduces the damage of this save by {n} for whoever is inside.",
       "Undecided": "<strong>{item}</strong> reduces the damage of Dexterity and Constitution saves inside it by «your damage die». The manual does not say whether that is all the dice or one: choose it in the world setting «Gravity System». Until then, reduce it by hand."
+    },
+    "Aim": {
+      "Pointer": "Move the mouse to aim. Click places the area, right-click cancels it, and Shift turns it freely.",
+      "Wheel": "Move the area with the mouse and turn it with the wheel. Click places it and right-click cancels it."
     }
   }
 }

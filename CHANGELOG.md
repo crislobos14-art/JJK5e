@@ -1,4 +1,16 @@
 # Changelog
+## 3.70.0 - Aim cones and lines with the mouse
+
+**New**
+- **Cones and lines that come from you start at the edge of your token and turn towards the pointer**: Rain of Light, Reversal Red, Cursed Wave, Cursed Energy Slash, Piercing Blood, Maximum: Uzumaki and every other one. Move the mouse to aim, click to place the area, and right-click to cancel it. The angle goes in steps of 5 degrees; hold Shift to turn it freely. Before, the area always pointed to the right, and only the mouse wheel turned it.
+- It works with and without Midi-QOL, whatever its option «Constrain Template Placement» says. Its live targeting stays.
+- Six areas do not start at their user, and they still go where you point and turn with the wheel: the train of Maximum: Love Train, the volcanoes of Erupting Volcanoes, the tool of Wind Scythe, the trap of Impasto Canvas, the vehicle of Contractual Control, and Air Shatter.
+- Each player can turn it off in the setting «Aim the cones and lines with the mouse».
+
+**Limits**
+- It needs Foundry 14 with dnd5e 6. In older versions the area still turns with the wheel.
+- Once it is placed, the area does not turn. Cancel it or place it again from the card.
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-70.md`.
 ## 3.69.0 - Gravity System, objects of the map, and Vengeful Love
 
 **New**
