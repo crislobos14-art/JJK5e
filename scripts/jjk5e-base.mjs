@@ -8,6 +8,21 @@ export const MODULE_ID = "jjk5e";
 
 export const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
+/**
+ * A shape of the map with its centre in x and y. dnd5e 6 places every «radius» area as an emanation: it has no x and y of its own, they are on
+ * its `base`, the token that it starts from, whose width and height are in squares. `spanX` and `spanY`: that base in pixels, because the
+ * radius is measured from its edge. Any other shape comes back as it is. Pure.
+ */
+export function centredShape(shape, square = 100) {
+  const base = shape?.type === "emanation" ? shape.base : null;
+  if (!base) return shape;
+  const unit = base.type === "token" ? square : 1, spanX = (Number(base.width ?? (unit > 1 ? 1 : 0)) || 0) * unit, spanY = (Number(base.height ?? (unit > 1 ? 1 : 0)) || 0) * unit;
+  return { type: "emanation", hole: !!shape.hole, radius: Number(shape.radius) || 0, rotation: 0, x: Number(base.x) + spanX / 2, y: Number(base.y) + spanY / 2, spanX, spanY };
+}
+/** The same shape (plain data) moved by so many pixels. Pure. */
+export const movedShape = (shape, by) => ({ ...shape, ...(Number.isFinite(shape.x) ? { x: shape.x + by.x, y: shape.y + by.y } : {}), ...(shape.points ? { points: shape.points.map((v, i) => v + (i % 2 ? by.y : by.x)) } : {}),
+  ...(shape.type === "emanation" && shape.base ? { base: { ...shape.base, x: Number(shape.base.x) + by.x, y: Number(shape.base.y) + by.y } } : {}) });
+
 /** A thing on the map with its own hit points (scripts/jjk5e-props.mjs): a cube, a wall, a hovering weapon… It is not a creature. */
 export const isProp = (token) => !!(token?.document ?? token)?.flags?.[MODULE_ID]?.prop;
 

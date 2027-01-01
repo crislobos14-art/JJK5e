@@ -197,12 +197,16 @@
     "gXjQ5nPlPm82bOvl": 2,
     "nSIsTg5133ypiAhL": 2
    },
-   "rev": "79dfcad63e",
+   "rev": "6f85e1926d",
    "automation": "partial",
-   "automationNotes": "The unarmed strike of 1d8, the 10 extra damage after a hit and the two attacks of Swift Fury roll by themselves. The manual does not say at which level the extra damage becomes 15: the GM decides. Double damage to objects and maximum damage of techniques against them are applied at the table.",
+   "automationNotes": "The unarmed strike of 1d8, the 10 extra damage after a hit and the two attacks of Swift Fury roll by themselves. Objects of the map and vehicles take double damage from your unarmed strikes and melee weapon attacks, and the most from your techniques; with nothing targeted, the chat says how much an object takes. The manual does not say at which level the extra damage becomes 15: the GM decides.",
    "bonusStrike": "nSIsTg5133ypiAhL",
    "strikes": 2,
-   "anyStrike": true
+   "anyStrike": true,
+   "objectsBy": {
+    "strikes": "double",
+    "techniques": "max"
+   }
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

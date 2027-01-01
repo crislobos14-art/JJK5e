@@ -16,7 +16,7 @@
  * On an effect: imprinted (uuid of whoever left the energy in that soul).
  */
 import { askInk, inkCard, inkGroup, inkStepper, inkPick } from "./jjk5e-ink-forms.mjs";
-import { isProp } from "./jjk5e-base.mjs";
+import { centredShape, isProp, movedShape } from "./jjk5e-base.mjs";
 import { lineOf } from "./jjk5e-space-light.mjs";
 
 /** Armor class and hit points of each kind of thing. `x`: { mod, prof, dc, pool, cr, hp }. Pure. */
@@ -41,8 +41,8 @@ export function towards(from, to, most) {
   return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, arrived: far <= most };
 }
 /** The middle of an area on the map: a Region or a template. Pure. */
-export function areaCentre(area, pxPerFoot = 20) {
-  const s = area?.shapes ? [...area.shapes][0] : area;
+export function areaCentre(area, pxPerFoot = 20, square = 5 * pxPerFoot) {
+  const s = centredShape(area?.shapes ? [...area.shapes][0] : area, square);
   if (!s) return null;
   if (s.type === "polygon") { const p = s.points ?? [], n = p.length / 2; return n ? { x: p.filter((_v, i) => !(i % 2)).reduce((a, b) => a + b, 0) / n, y: p.filter((_v, i) => i % 2).reduce((a, b) => a + b, 0) / n } : null; }
   const a = ((Number(s.rotation ?? 0)) * Math.PI) / 180;
@@ -113,10 +113,9 @@ export function connectProps(d) {
     if (!token || ![x, y].every(Number.isFinite)) return false;
     const by = { x: x - token.x, y: y - token.y }, area = get(propOf(token).area);
     await token.update({ x, y });
-    if (area) await area.update(area.shapes ? { shapes: [...area.shapes].map((s) => shifted(s.toObject?.() ?? { ...s }, by)) } : { x: area.x + by.x, y: area.y + by.y });
+    if (area) await area.update(area.shapes ? { shapes: [...area.shapes].map((s) => movedShape(s.toObject?.() ?? { ...s }, by)) } : { x: area.x + by.x, y: area.y + by.y });
     return true;
   };
-  const shifted = (s, by) => ({ ...s, ...(Number.isFinite(s.x) ? { x: s.x + by.x, y: s.y + by.y } : {}), ...(s.points ? { points: s.points.map((v, i) => v + (i % 2 ? by.y : by.x)) } : {}) });
   GM_EXTRA.propDrop = async ({ actorUuid, tokenUuid }) => { const token = mine(actorUuid, tokenUuid); if (!token) return false; await drop([token]); return true; };
   for (const name of ["propPlace", "propMove", "propDrop", "aetherSplit", "aetherPushed", "aetherJump", "orbsGone", "humanWeapon"]) TECH_ACTIONS.add(name);
 
@@ -314,7 +313,7 @@ export function connectProps(d) {
     const token = mine(actorUuid, tokenUuid, ["aether"]), actor = get(actorUuid), item = actor?.items?.get(itemId), rule = flags(item).aether, area = get(propOf(token)?.area);
     if (!rule || !area || propOf(token).small || ![x, y].every(Number.isFinite)) return false;
     const by = { x: x - token.x, y: y - token.y }, { _id, ...data } = area.toObject(), kind = area.shapes ? "Region" : "MeasuredTemplate", hp = token.actor.system.attributes.hp, half = { zoneRoll: rule.small, aetherHalf: true };
-    const [other] = await area.parent.createEmbeddedDocuments(kind, [{ ...data, ...(data.shapes ? { shapes: data.shapes.map((s) => shifted(s, by)) } : { x: data.x + by.x, y: data.y + by.y }), flags: foundry.utils.mergeObject(data.flags ?? {}, { [ID]: half }, { inplace: false }) }]);
+    const [other] = await area.parent.createEmbeddedDocuments(kind, [{ ...data, ...(data.shapes ? { shapes: data.shapes.map((s) => movedShape(s, by)) } : { x: data.x + by.x, y: data.y + by.y }), flags: foundry.utils.mergeObject(data.flags ?? {}, { [ID]: half }, { inplace: false }) }]);
     if (!other) return false;
     await area.update({ [`flags.${ID}.zoneRoll`]: rule.small, [`flags.${ID}.aetherHalf`]: true });
     await token.update({ [`flags.${ID}.prop.small`]: true });

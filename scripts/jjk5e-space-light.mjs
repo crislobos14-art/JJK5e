@@ -13,7 +13,7 @@
  *   magicDarkness  [activityId]                         its area is magical darkness (as is that of the spell Darkness)
  * On an effect, flags.jjk5e.tokenLight = { bright, dim }: the tokens of its bearer shine while it lasts.
  */
-import { cameFrom, turnStep } from "./jjk5e-base.mjs";
+import { cameFrom, centredShape, movedShape, turnStep } from "./jjk5e-base.mjs";
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
 
 export const MONTH = 30 * 24 * 3600, PRACTICE = 12;
@@ -23,7 +23,7 @@ export const practiceWait = (last, now) => (Number.isFinite(last) ? Math.max(0, 
 export const highest = (roll) => (Number(roll?.total) || 0) + (roll?.dice ?? []).reduce((n, die) => n + (Number(die.number) || 0) * (Number(die.faces) || 0) - (Number(die.total) || 0), 0);
 /** Centre and reach, in feet, of an area of the scene: a Foundry 14 region or a measured template. Pure. */
 export function areaOf(area, pxPerFoot) {
-  const shape = area?.shapes?.[0] ?? area, x = Number(shape?.x), y = Number(shape?.y);
+  const shape = centredShape(area?.shapes?.[0] ?? area, Number(area?.parent?.grid?.size) || 100), x = Number(shape?.x), y = Number(shape?.y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   const px = Number(shape.radius ?? shape.radiusX);
   return { x, y, feet: Number.isFinite(px) && pxPerFoot > 0 ? Math.round(px / pxPerFoot) : Number(area.distance ?? shape.distance) || 0 };
@@ -86,7 +86,7 @@ export function connectSpaceLight(d) {
     try { activity = fromUuidSync(area.flags?.dnd5e?.activity ?? area.flags?.dnd5e?.origin ?? ""); } catch { return; }
     if (!(flags(activity?.item).needsBlue ?? []).includes?.(activity?.id)) return;
     const at = areaOf(blueOf(actorOf(activity), area.parent ?? canvas?.scene), 1);
-    if (at) area.updateSource(area.shapes?.length ? { shapes: area.toObject().shapes.map((s) => ({ ...s, x: at.x, y: at.y })) } : { x: at.x, y: at.y });
+    if (at) area.updateSource(area.shapes?.length ? { shapes: area.toObject().shapes.map((s) => { const own = centredShape(s, Number(area.parent?.grid?.size) || 100); return s.type === "emanation" ? movedShape(s, { x: at.x - own.x, y: at.y - own.y }) : { ...s, x: at.x, y: at.y }; }) } : { x: at.x, y: at.y });
   });
   for (const name of ["preCreateRegion", "preCreateMeasuredTemplate"]) Hooks.on(name, centreOnBlue);
 

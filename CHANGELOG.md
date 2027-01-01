@@ -1,4 +1,24 @@
 # Changelog
+## 3.69.0 - Gravity System, objects of the map, and Vengeful Love
+
+**New**
+- **Gravity System.** Its area stays on the map until your next turn starts, and then it goes by itself. While it is there:
+  - A ranged attack made inside it, or whose projectile enters it, fails when its total is under twice your DC. Thrown weapons count. An attack that hits for sure still hits.
+  - Whoever leaves the area is free of Crushed and Heavy Gravity.
+  - The damage of Dexterity and Constitution saves is lower for everyone inside, except thunder and psychic damage. The manual says «your damage die», and it does not say if that is all the dice or one. **The GM chooses it in the new world setting «Gravity System».** Until then, the module only reminds the GM.
+- **Objects of the map.** The Regalia, the walls, the cubes of Aether, the structures and the other things that the module puts on the map now take what the manual gives to objects, by themselves, like vehicles did:
+  - **Stone Cutting Style**: double damage from unarmed strikes and melee weapon attacks, and the maximum from techniques. With nothing targeted, the chat says how much an object would take.
+  - **Cursewrought Weapon**: every hit is critical. Weapons made before this version count too.
+  - Gravity System deals double, and the maximum techniques that say so deal their maximum.
+- **Cursed Lover (Stirring): Vengeful Love.** When the bound spirit uses Grudge, it gains +1 to critical range for a minute against whoever brought it down, and it adds up. If it is killed, you gain +2 against its killer for a minute.
+
+**Fixed**
+- **The areas around a token did not exist for the module.** dnd5e 6 places every «radius» area as an emanation, a shape that the module did not read. In those areas, Lapse Blue at Maximum Output did not hurt whoever started its turn inside, its sphere could not be moved, Delayed Purple was not centred on it, pulls did not go towards its centre, and the areas of Hellscape and Supernova reached nobody.
+- **Grudge did not save the Vengeful Spirit.** It stayed at 1 hit point, but the module had already counted it as dead and you could not summon it for 1d4 long rests. Now it counts as killed only when it does not get up.
+
+**After updating**
+- The sheets update by themselves when the GM enters. If that setting is off, use «Update items on actors».
+- The live test in Foundry is pending: `docs/testing/prueba-en-vivo-3-69.md`.
 ## 3.68.2 - Triple Core, falls onto an enemy, and a test table with real owners
 
 **Fixed**
@@ -26,7 +46,7 @@ The test emulator was compared with the code of dnd5e 6.1.2, Midi-QOL 14.7 and D
 - **Cursed Enhancement, Tool Manipulation and semi-cursed tools gave no bonus.** dnd5e 6 ignores an enchantment that is not marked to transfer, and ours were not. The ones already on your weapons are repaired when the GM enters. Updating the items on actors no longer removes them.
 - **Techniques with concentration lost the numbers of their caster.** Midi-QOL says that such an effect comes from the concentration, and the module looked for a feature there. Escaping **Lapse Blue: Maximum Output** had DC 10 for everybody, and **Maximum: Paralyzing Gaze** lowered the AC by 1. Now both use the caster's numbers.
 - The same search now works everywhere that the module asks where an effect came from: Technique Burnout, Grappler, Black Rope, the inspectors, ending an effect from the panel, and more.
-- **Rock Burst** used by a player with extra CE did no damage to whoever made the save when the GM applied it. Now it does half, as the manual says.
+- **Rock Burst** with extra CE did no damage to whoever made the save when the damage was applied from the card: without Midi-QOL, or when the GM calculates it again. Now it does half, as the manual says. (Corrected in 3.69.0: this line said that it failed for every player. With Midi-QOL the first calculation was already right.)
 
 **Fixed, only without Midi-QOL**
 - «Fails the save by 5 or more», the outcomes of a save and forced movement counted once for each creature until the page was reloaded. Now they count in every use.

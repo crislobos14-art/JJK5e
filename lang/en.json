@@ -101,6 +101,7 @@
       "Description": "The Zone (1 minute): advantage on attack rolls, +1 critical range and +1 Black Flash range per stack, recover Technique Burnout and RCT pool, lower Reduced Output by 1.",
       "ObjectsMax": "{name}: objects and structures take the maximum, {n} damage.",
       "ObjectsDouble": "{name}: objects and structures take double, {n} damage.",
+      "ObjectsBoth": "{name}: objects and structures take double the maximum, {n} damage.",
       "Crossed": "On the map the line goes through {creatures} creatures and {walls} walls. Add other objects or structures."
     },
     "Domain": {
@@ -996,6 +997,13 @@
         "gm": "Not decided: by hand",
         "caster": "Those of the caster",
         "own": "Those of each creature"
+      },
+      "rulingGravity": {
+        "Name": "Gravity System (Antigravity System)",
+        "Hint": "Inside the area, the damage of Dexterity and Constitution saves is reduced by «your damage die». The manual does not say how much that is. Your choice makes it automatic.",
+        "gm": "Undecided: by hand",
+        "dice": "All the damage dice of the technique",
+        "die": "One of its dice (1d10)"
       },
       "damageReactions": {
         "Name": "Damage reactions",
@@ -5198,7 +5206,10 @@
       "HP": "{n} HP",
       "Union": "Mutual Union (+{n} AC)",
       "LoveFalls": "{name} falls. You cannot summon it until you complete {n} long rest(s).",
-      "FateCut": "Severed fate: no cursed technique revives them"
+      "FateCut": "Severed fate: no cursed technique revives them",
+      "LoveCrit": "Vengeful Love: +{n} critical range against {name}",
+      "LoveHates": "<strong>Vengeful Love</strong>: {bearer} gains +{n} to critical range against {name} for 1 minute.",
+      "LoveWho": "<strong>{item}</strong>: {name} gains +{n} to critical range for 1 minute against whoever did this. The module does not know who it was: apply it by hand."
     },
     "Semi": {
       "Title": "Semi-cursed tools",
@@ -5219,6 +5230,11 @@
       "Pays": "You pay {n} CE for {name}.",
       "ImbueHint": "Each CE is one use of Cursed Imbuement on the weapon.",
       "Hint": "Cursed Strike and Cursed Imbuement count the CE. Attacking in combat under Cursed Enhancement counts the day."
+    },
+    "Field": {
+      "Falls": "<strong>{item}</strong>: the attack on {names} falls to the ground. It rolled {total} and needed {need}.",
+      "Spares": "<strong>{item}</strong> reduces the damage of this save by {n} for whoever is inside.",
+      "Undecided": "<strong>{item}</strong> reduces the damage of Dexterity and Constitution saves inside it by «your damage die». The manual does not say whether that is all the dice or one: choose it in the world setting «Gravity System». Until then, reduce it by hand."
     }
   }
 }

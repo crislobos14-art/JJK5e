@@ -13,7 +13,7 @@
  *   quarry         { crit, die }                      its target is the user's quarry for a minute: critical range and weapon dice against it only
  *   healsHitDice   true                               the healing adds the target's hit dice, once per creature until it rests
  * On an item: turnBonus { to: [activity ids], formula, type? } adds damage to the first of those uses each turn; `weapon`: "effect" instead of `to` for any weapon while that effect is on; with `conjured`, only for the weapon that this item makes.
- * And on an effect: needsFeature "Convergence" (applied only when its user has that feature), whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy),
+ * And on an effect: critAgainst { uuid, n } (the critical range of its bearer's attacks is n better against that creature only; it adds up), needsFeature "Convergence" (applied only when its user has that feature), whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy),
  * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), punishTechnique "effect name" (the same for a technique without an attack roll), whileCentipede true.
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
@@ -233,6 +233,14 @@ export function connectFeats(d) {
   Hooks.on("dnd5e.preRollDamageV2", quiet("quarry", (config) => {
     const mark = config?.subject?.type === "attack" && aimed(config.subject), roll = config?.rolls?.[0], at = (roll?.parts ?? []).findIndex((part) => /\d*d\d+/.test(String(part)));
     if (mark && at >= 0) roll.parts = roll.parts.map((part, i) => (i === at ? `${part} + ${mark.die}d${/d(\d+)/.exec(String(part))[1]}` : part));
+  }));
+
+  /* ---- critAgainst: Vengeful Love ---- */
+  Hooks.on("dnd5e.preRollAttackV2", quiet("critical range", (config) => {
+    const actor = actorOf(config?.subject), roll = config?.rolls?.[0], aims = targets().map((tk) => tk.actor.uuid);
+    if (!actor || !roll || aims.length !== 1) return;
+    const n = [...(actor.effects ?? [])].filter((e) => liveWard(e) && e.flags?.[ID]?.critAgainst?.uuid === aims[0]).reduce((sum, e) => sum + (Number(e.flags[ID].critAgainst.n) || 0), 0);
+    if (n > 0) roll.options = { ...(roll.options ?? {}), criticalSuccess: Math.max(2, (Number(roll.options?.criticalSuccess) || 20) - n) };
   }));
 
   /* ---- turnBonus: Split Ends ---- */

@@ -2,7 +2,7 @@
  * JJK5e — connects the limits and choices of jjk5e-limit-rules.mjs to Foundry (3.30). jjk5e.js calls connectLimits once and
  * hands over its helpers; it keeps the returned object to ask, before a use, whether a limit is spent.
  */
-import { turnStep } from "./jjk5e-base.mjs";
+import { movedShape, turnStep } from "./jjk5e-base.mjs";
 import { limitSpent, limitAdd, limitKeys, extraReactionRule, extraReactionsOf, toolGuard, TOOL_SIZES, THROW_CHOICE, throwType, durableHitDie, piercerDie, fateSave, compassStep } from "./jjk5e-limit-rules.mjs";
 import { turnDelta, undoTurn, limitUndo, trackerUndo, operationAdd, operationOf } from "./jjk5e-operations.mjs";
 
@@ -387,7 +387,7 @@ export function connectLimits(d) {
     const region = [...(scene.regions ?? [])].filter(mine).at(-1), template = region ? null : [...(scene.templates ?? [])].filter(mine).at(-1);
     if (!region && !template) { ui.notifications.warn(t(rule.blue ? "Limit.NoSphere" : "Limit.NoArea", { name: item.name })); return false; }
     const size = Number(scene.grid?.size) || 100, step = compassStep(dir, Math.min(rule.feet, Number(feet) || 0), size / (Number(squareFeet(scene)) || 5));
-    if (region) await region.update({ shapes: region.toObject().shapes.map((s) => (Number.isFinite(s.x) && Number.isFinite(s.y) ? { ...s, x: s.x + step.x, y: s.y + step.y } : s)) });
+    if (region) await region.update({ shapes: region.toObject().shapes.map((s) => movedShape(s, step)) });
     else await template.update({ x: template.x + step.x, y: template.y + step.y });
     const own = docOf(actorToken(actor))?.id;
     const stuck = !rule.blue ? [] : [...scene.tokens].filter((tk) => tk.id !== own && [...(tk.actor?.effects ?? [])].some((e) => liveWard(e) && e.statuses?.has?.("grappled") && originItem(e)?.uuid === item.uuid));

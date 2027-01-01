@@ -2,7 +2,7 @@
  * JJK5e — connects pushes, pulls, rerolls and difficult terrain to Foundry (3.29). jjk5e.js calls connectTableRules once and
  * hands over its helpers; the rules themselves are pure functions in jjk5e-table-rules.mjs.
  */
-import { usageSteps, originCardId } from "./jjk5e-base.mjs";
+import { centredShape, usageSteps, originCardId } from "./jjk5e-base.mjs";
 import { forcedFeet, forcedPath, forcedOrder, sameHeight, bodyPoints, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "./jjk5e-table-rules.mjs";
 
 export function connectTableRules(d) {
@@ -18,7 +18,7 @@ export function connectTableRules(d) {
   const once = (key) => { if (MOVED.has(key)) return false; MOVED.add(key); if (MOVED.size > 500) MOVED.delete(MOVED.values().next().value); return true; };
   const areaCenter = (activity) => {
     const area = [...(canvas?.scene?.regions ?? []), ...(canvas?.scene?.templates ?? [])].filter((a) => a.flags?.dnd5e?.activity === activity.uuid || a.flags?.dnd5e?.origin === activity.uuid).at(-1);
-    const shape = area?.shapes?.[0] ?? area;
+    const shape = centredShape(area?.shapes?.[0] ?? area, Number(area?.parent?.grid?.size) || 100);
     return Number.isFinite(shape?.x) && Number.isFinite(shape?.y) ? { x: shape.x, y: shape.y } : null;
   };
   const impactContent = (rows) => rows.map((r) => `<p>${r.moved ? t(r.pull ? "Board.Pulled" : "Board.Pushed", { name: esc(r.name), n: r.moved }) : t("Board.NotMoved", { name: esc(r.name) })}${r.hit ? ` ${t("Board.Crash", { n: r.left })}` : ""}</p>${

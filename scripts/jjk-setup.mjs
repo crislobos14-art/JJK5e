@@ -18,7 +18,7 @@ export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
-    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "transfigAtZero", "queueWithoutGM", "techniqueAreaCleanup", "rulingOpposites", "rulingField"]],
+    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "transfigAtZero", "queueWithoutGM", "techniqueAreaCleanup", "rulingOpposites", "rulingField", "rulingGravity"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainCrossings", "domainPreview", "domainZones", "domainSpace", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "lightVisuals", "tmfxAuras",
     "diceColors"]],

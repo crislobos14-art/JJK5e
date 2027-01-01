@@ -224,7 +224,7 @@ export function connectReactions(d) {
     if (!actor?.isOwner || !roll || !targets.length || !(wants("hit") || wants("missed") || wants("aimed"))) return;
     const info = about(activity), kept = d.atOf(roll), natural = roll.dice?.find?.((x) => x.faces === 20)?.total ?? null, threshold = Number(roll.options?.criticalSuccess) || 20;
     const events = targets.filter((tk) => tk.actor.uuid !== actor.uuid).map((tk) => {
-      const ac = Number(tk.actor.system?.attributes?.ac?.value), hit = roll.isCritical || natural === 20 || (natural !== 1 && !(Number(roll.total) < ac));
+      const ac = Number(tk.actor.system?.attributes?.ac?.value), hit = !d.stopped(activity, tk, roll) && (roll.isCritical || natural === 20 || (natural !== 1 && !(Number(roll.total) < ac)));
       return { ...info, kind: hit ? "hit" : "missed", crit: !!roll.isCritical || natural >= threshold, subject: tk.actor.uuid, root: null, ammo: roll.options?.ammunition || null, sure: d.sureAgainst(actor, activity, tk), roll: { actor: actor.uuid, type: "attack", at: kept } };
     });
     if (events.some((ev) => ev.kind === "missed")) lastPiece(actor, data.ammoUpdate);
@@ -284,7 +284,7 @@ export function connectReactions(d) {
       if (Number(actor.system?.attributes?.hp?.value) > 0) { DOWN.delete(actor.uuid); return; }
       if (DOWN.has(actor.uuid)) return;
       DOWN.add(actor.uuid);
-      const by = LASTHIT.get(actor.uuid);
+      const by = options?.jjkBy ? { source: options.jjkBy, at: Date.now() } : LASTHIT.get(actor.uuid);
       if (wants("down")) await inOrder(() => tell({ kind: "down", source: by && Date.now() - by.at < 5000 ? by.source : null, subject: actor.uuid, root: `down|${actor.uuid}|${Date.now()}` }));
     }
   });
@@ -294,6 +294,11 @@ export function connectReactions(d) {
   Hooks.on("combatTurnChange", quiet("reactions", (combat, prior) => { announce("turnEnd", combat?.combatants?.get?.(prior?.combatantId)?.actor); }));
   const DOWN = new Set(), LASTHIT = new Map();
   Hooks.on("dnd5e.preApplyDamage", quiet("reactions", (actor, amount, _updates, options) => { if (Number(amount) > 0) LASTHIT.set(actor.uuid, { source: d.damageSource(options).actor?.uuid ?? null, at: Date.now() }); }));
+  // Who hit last is known where the damage is applied: it travels with the update to the client of the active GM.
+  Hooks.on("preUpdateActor", quiet("reactions", (actor, changes, options) => {
+    const next = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value"), by = next !== undefined && !(Number(next) > 0) ? LASTHIT.get(actor.uuid) : null;
+    if (options && by && Date.now() - by.at < 5000) options.jjkBy = by.source;
+  }));
   /** Whether a token was next to that place: the squares between the edges of both. */
   const beside = (me, doc, from) => { const size = Number(doc.parent?.grid?.size) || 100, gap = (a, long, b, wide) => Math.max(b - (a + long * size), a - (b + wide * size)); return Math.max(gap(from.x, doc.width ?? 1, me.x, me.width ?? 1), gap(from.y, doc.height ?? 1, me.y, me.height ?? 1)) < size / 2; };
   const PLACE = new Map(), spot = (doc) => { if (doc?.uuid) PLACE.set(doc.uuid, { x: doc.x, y: doc.y }); };

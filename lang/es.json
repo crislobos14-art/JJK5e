@@ -101,6 +101,7 @@
       "Description": "The Zone (1 minuto): ventaja en ataques, +1 al rango de crítico y de Black Flash por nivel, recuperas el Technique Burnout y la reserva de RCT, y bajas 1 nivel de Reduced Output.",
       "ObjectsMax": "{name}: los objetos y las estructuras sufren el máximo, {n} de daño.",
       "ObjectsDouble": "{name}: los objetos y las estructuras sufren el doble, {n} de daño.",
+      "ObjectsBoth": "{name}: los objetos y las estructuras sufren el doble del máximo, {n} de daño.",
       "Crossed": "En el mapa la línea atraviesa {creatures} criaturas y {walls} muros. Suma otros objetos o estructuras."
     },
     "Domain": {
@@ -996,6 +997,13 @@
         "gm": "Sin decidir: a mano",
         "caster": "Los del lanzador",
         "own": "Los de cada criatura"
+      },
+      "rulingGravity": {
+        "Name": "Gravity System (Antigravity System)",
+        "Hint": "Dentro del área, el daño de las salvaciones de Destreza y Constitución baja en «tu dado de daño». El manual no dice cuánto es. Tu elección lo hace automático.",
+        "gm": "Sin decidir: a mano",
+        "dice": "Todos los dados de daño de la técnica",
+        "die": "Uno de sus dados (1d10)"
       },
       "damageReactions": {
         "Name": "Reacciones contra el daño",
@@ -5198,7 +5206,10 @@
       "HP": "{n} PG",
       "Union": "Mutual Union (+{n} CA)",
       "LoveFalls": "{name} cae. No puedes invocarlo hasta completar {n} descanso(s) largo(s).",
-      "FateCut": "Destino cortado: ninguna técnica maldita lo revive"
+      "FateCut": "Destino cortado: ninguna técnica maldita lo revive",
+      "LoveCrit": "Vengeful Love: +{n} al rango de crítico contra {name}",
+      "LoveHates": "<strong>Vengeful Love</strong>: {bearer} gana +{n} al rango de crítico contra {name} durante 1 minuto.",
+      "LoveWho": "<strong>{item}</strong>: {name} gana +{n} al rango de crítico durante 1 minuto contra quien lo hizo. El módulo no sabe quién fue: aplícalo a mano."
     },
     "Semi": {
       "Title": "Herramientas semimalditas",
@@ -5219,6 +5230,11 @@
       "Pays": "Pagas {n} EM por {name}.",
       "ImbueHint": "Cada EM es un uso de Cursed Imbuement sobre el arma.",
       "Hint": "Cursed Strike y Cursed Imbuement cuentan la EM. Atacar en combate con Cursed Enhancement cuenta el día."
+    },
+    "Field": {
+      "Falls": "<strong>{item}</strong>: el ataque contra {names} cae al suelo. Sacó {total} y necesitaba {need}.",
+      "Spares": "<strong>{item}</strong> reduce en {n} el daño de esta salvación a quien está dentro.",
+      "Undecided": "<strong>{item}</strong> reduce el daño de las salvaciones de Destreza y Constitución dentro del área en «tu dado de daño». El manual no dice si son todos los dados o uno: elígelo en el ajuste de mundo «Gravity System». Mientras tanto, redúcelo a mano."
     }
   }
 }
