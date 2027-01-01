@@ -5242,7 +5242,11 @@
     },
     "Aim": {
       "Pointer": "Move the mouse to aim. Click places the area, right-click cancels it, and Shift turns it freely.",
-      "Wheel": "Move the area with the mouse and turn it with the wheel. Click places it and right-click cancels it."
+      "Wheel": "Move the area with the mouse. Hold Alt to keep it there and turn it towards the mouse, or use the wheel. Click places it and right-click cancels it.",
+      "Nearest": "The line starts at the nearest one to the mouse. Hold Alt to keep that one and aim further. Click places it, right-click cancels it, and Shift turns it freely.",
+      "Ask": "Does the fog of {item} follow you, or does it stay where it is?",
+      "Follows": "It follows me",
+      "Stays": "It stays here"
     }
   }
 }

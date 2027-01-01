@@ -523,7 +523,7 @@ Version 3.57.2 gives every treatment of Reverse Cursed Technique the same action
 
 Version 3.58 renews the effect of a feature that is used again instead of adding a second one with Midi-QOL, offers one more reaction, and adds live tests for the combat engine.
 
-Version 3.70.0 lets you aim cones and lines with the mouse: they start at your token and turn towards the pointer. See the [live test guide](docs/testing/prueba-en-vivo-3-70.md) (Spanish).
+Version 3.71.0 reviews where the area of every technique goes: points of the map, ground that stays, walls and volcanoes that you can aim, and barriers that rise where you place them. See the [live test guide](docs/testing/prueba-en-vivo-3-71.md) (Spanish).
 
 Version 3.68.1 fixes what dnd5e 6 and Midi-QOL write in another way: enhanced weapons had no bonus, and techniques with concentration lost the numbers of their caster. See the [live test guide](docs/testing/prueba-en-vivo-3-68-1.md) (Spanish).
 

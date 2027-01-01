@@ -118,7 +118,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -368,7 +368,7 @@
    "spellFrom": "feat",
    "automationNotes": "Punchline damage can't kill (stop at 1 HP).",
    "automation": "automated",
-   "rev": "85fbac7d11",
+   "rev": "dbc6920bf7",
    "needsEffect": {
     "names": [
      "Comedy (active)",

@@ -48,7 +48,7 @@
       "type": "cube",
       "size": "5",
       "units": "ft",
-      "count": "1",
+      "count": "max(1, @scaling)",
       "contiguous": true
      },
      "affects": {
@@ -155,7 +155,7 @@
     "5rKgXD7CCIyON09Q": 2
    },
    "automation": "automated",
-   "rev": "52f4d7e64d"
+   "rev": "59e71cc981"
   }
  },
  "folder": "sHDJB680OC5pd1by",

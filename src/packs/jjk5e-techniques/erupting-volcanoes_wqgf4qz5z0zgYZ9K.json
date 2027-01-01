@@ -45,7 +45,7 @@
       "type": "circle",
       "size": "2.5",
       "units": "ft",
-      "count": "1",
+      "count": "max(1, @scaling)",
       "contiguous": false
      },
      "affects": {
@@ -224,9 +224,17 @@
     "3Z7NwylVtsjnbOEp": 2
    },
    "automation": "automated",
-   "rev": "4070cc156a",
+   "rev": "c6c3e1faba",
    "needsVolcano": true,
-   "automationNotes": "Automated: creating volcanoes counts them (1 + extra steps, up to your CE modifier); each Erupt needs a volcano left and spends one. The areas of the volcanoes and of the magma are difficult terrain on the map; delete them when they no longer matter."
+   "automationNotes": "Automated: creating volcanoes places one area for each (1 + extra steps, up to your CE modifier) and counts them; each Erupt needs a volcano left and spends one. The line starts at the volcano nearest to the mouse, and that volcano disappears. The areas of the volcanoes and of the magma are difficult terrain on the map; delete the magma when it no longer matters.",
+   "apart": [
+    "3Z7NwylVtsjnbOEp"
+   ],
+   "aimFrom": {
+    "AuEcnTkTPSeA0KJa": {
+     "areas": "3Z7NwylVtsjnbOEp"
+    }
+   }
   }
  },
  "effects": [

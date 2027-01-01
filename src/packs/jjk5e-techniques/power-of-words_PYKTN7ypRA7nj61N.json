@@ -47,7 +47,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "20",
       "units": "ft",
       "count": "1",
@@ -714,7 +714,7 @@
    "spellFrom": "feat",
    "automationNotes": "Every word also damages your vocal cords (1 HP per CE). Extra CE: the module adds +1 DC (Return, Run Away, Get Twisted, Die), dice (Sleep, Blast Away, Plummet, Get Crushed, Explode) and the HP limits of Don't Move and Die. Get Twisted asks whether it breaks an arm or a leg; the HP loss and the broken limb are automatic. Get Crushed lowers maximum HP (back on a long rest) and repeats at the start of the target's turns.",
    "automation": "automated",
-   "rev": "c22edd5cdb",
+   "rev": "c02e26db55",
    "dcSteps": {
     "7oQehAPpiUeAQzXx": 1,
     "2k2T3rPBNDGM0Tcw": 1,

@@ -41,7 +41,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "30",
       "units": "ft",
       "count": "1",
@@ -149,7 +149,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "519bc167bd"
+   "rev": "fb98397436"
   }
  },
  "effects": [

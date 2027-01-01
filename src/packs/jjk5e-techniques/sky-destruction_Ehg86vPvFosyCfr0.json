@@ -44,7 +44,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "20",
       "units": "ft",
       "count": "1",
@@ -154,7 +154,7 @@
    },
    "automationNotes": "Creatures smaller than Medium or with a Strength score below your DC roll the save with disadvantage, and a failure by 5 or more stuns. The card rolls one collision. When you apply it, each creature takes 2 × your CE modifier for every other creature in the area, and once more for each size that one has over Tiny. A creature alone hits nobody.",
    "automation": "automated",
-   "rev": "ee991f9c42",
+   "rev": "de23c964a2",
    "failBy": {
     "VpOKyQ5a2t0ycPpz": [
      {

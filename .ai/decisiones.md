@@ -1072,3 +1072,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Midi-QOL envuelve el mismo método como MIXED y pasa su propio `onMove`. El módulo se registra como WRAPPER para quedar por fuera: manda su puntería y se conserva el marcado en vivo de Midi.
 - Un área sale de su usuario si su alcance es «self». `aimFrom { actividad: "self" | "elsewhere" }` marca las excepciones. Air Shatter queda suelta: el manual no dice que la línea salga de ti.
 - Solo afecta a objetos del módulo, y cada jugador lo puede apagar.
+
+## 3.71.0 · Dónde va cada área
+
+- En dnd5e 6, `radius` es una emanación: se ata al token que tiene debajo y se mide desde su borde. Solo lo llevan las áreas que rodean a una criatura. Un punto del mapa es `sphere`. `tests/areas-3-71.test.mjs` tiene la lista cerrada de las excepciones: al añadir un área, no la amplíes sin leer el manual.
+- El terreno que cambia lleva `target.template.stationary`. Si el manual no dice si un área se mueve con su usuario, se deja el comportamiento de dnd5e y se anota como duda de la mesa.
+- dnd5e junta en una sola región todas las áreas sueltas de un uso. `apart` las separa en el hook `dnd5e.createMeasuredTemplate`, cuando cada una cuenta por su lado (orbes, volcanes, cubos).
+- Una barrera usa el centro del área que colocó el jugador; sin área, la criatura marcada; y si no, su creador. El DJ borra el área sobrante al crearla, y solo si es de ese mismo objeto.
+- Alt fija el origen mientras se coloca. El `onMove` del módulo cede al de Midi-QOL cuando no tiene nada que decir, para conservar su límite de alcance.

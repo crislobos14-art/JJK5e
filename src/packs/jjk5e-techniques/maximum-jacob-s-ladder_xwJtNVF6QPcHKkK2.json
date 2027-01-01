@@ -41,7 +41,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "10",
       "units": "ft",
       "count": "1",
@@ -178,7 +178,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "30",
       "units": "ft",
       "count": "1",
@@ -251,7 +251,7 @@
    "spellFrom": "feat",
    "automationNotes": "Undead, cursed spirits and evil creatures save at disadvantage. On a hit the object/barrier is destroyed and neutralized.",
    "automation": "automated",
-   "rev": "08f2e2e7eb"
+   "rev": "d28a13b947"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",

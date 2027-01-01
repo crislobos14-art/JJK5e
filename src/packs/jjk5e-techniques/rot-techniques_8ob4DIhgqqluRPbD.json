@@ -568,7 +568,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "15",
       "units": "ft",
       "count": "1",
@@ -838,7 +838,7 @@
    },
    "automationNotes": "It asks for four techniques, and for two more at 6th and 11th level; the sheet keeps only those. HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
    "automation": "automated",
-   "rev": "297b80bd10",
+   "rev": "366ac37c19",
    "needsEffect": {
     "names": [
      "Blood Soak"

@@ -2772,6 +2772,8 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.DomainActive"));
       return false;
     }
+    // A curtain and a dome are centred on whoever makes them, and the barrier draws its own area.
+    if (usageConfig && (activity.item?.flags?.jjk5e?.classBarrier || baseName(activity.item) === "Basic Curtain") && Number(activity.item.flags?.jjk5e?.ceCosts?.[activity.id]) > 0) (usageConfig.create ??= {}).measuredTemplate = false;
     // 2.34: the domain is centred on the caster, so no template to place (cancelling a placement used to keep the
     // payment). The opening preview below shows the area and is the last chance to cancel before paying.
     if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && usageConfig) {
@@ -17194,7 +17196,7 @@ PLACES = connectPlaces({ ceMod, MODULE_ID, t, esc, chat, vows: (actor) => getVow
 ZONES = connectZones({ fields: () => AREA_RULES, fxData, offer: OPENINGS.offer, areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
   rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), maximumOutput: (activity) => !!FEATS?.atMaximum(activity) });
 // 3.70: cones and lines start at their user and turn towards the pointer (scripts/jjk5e-aim.mjs).
-connectAim({ MODULE_ID, t, reportError, setting, actorToken });
+connectAim({ MODULE_ID, t, esc, reportError, setting, actorToken, onHook, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS });
 
 // 3.69: what Gravity System does to the attacks and saves made inside it (scripts/jjk5e-field-rules.mjs).
 const AREA_RULES = connectFieldRules({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, setting, midiActive, zones: () => ZONES, actorToken, tokenCenter, ftToPx, ceDC: ceSaveDCOf, levelOf: technicalLevel,

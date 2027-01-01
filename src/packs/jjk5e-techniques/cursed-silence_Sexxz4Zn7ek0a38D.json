@@ -44,7 +44,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "20",
       "units": "ft",
       "count": "1",
@@ -149,7 +149,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "e726be1894",
+   "rev": "13bb21a1d7",
    "activityComponents": {
     "M78rbnTh6yG7lnkv": {
      "properties": [

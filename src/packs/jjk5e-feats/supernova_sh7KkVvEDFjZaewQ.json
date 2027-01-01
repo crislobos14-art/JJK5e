@@ -54,7 +54,7 @@
       "count": ""
      },
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "10",
       "units": "ft",
       "count": "1",
@@ -137,7 +137,7 @@
       "count": ""
      },
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "10",
       "units": "ft",
       "count": "1",
@@ -226,7 +226,7 @@
       "count": ""
      },
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "10",
       "units": "ft",
       "count": "max(1, @scaling)",
@@ -272,7 +272,7 @@
    ],
    "automationNotes": "Condense up to your proficiency bonus in orbs, 5 CE and 5 HP each: place the area of each one. A card explodes them at once. If you leave them, a creature of another side that comes within 10 ft gives you a card to explode them with your reaction, already paid; after 1 minute they explode by themselves. Each orb is its own save. For an ally that comes close, tell the table.",
    "automation": "automated",
-   "rev": "61a4a2e4ed",
+   "rev": "1d9959e4a9",
    "ceSteps": {
     "SupernovaCondens": 5
    },
@@ -289,7 +289,10 @@
      "minutes": 1,
      "offers": "orbs"
     }
-   }
+   },
+   "apart": [
+    "SupernovaCondens"
+   ]
   }
  },
  "effects": [

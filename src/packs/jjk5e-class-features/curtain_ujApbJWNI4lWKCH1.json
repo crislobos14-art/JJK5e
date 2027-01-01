@@ -47,7 +47,8 @@
       "size": "2165",
       "units": "ft",
       "count": "1",
-      "contiguous": false
+      "contiguous": false,
+      "stationary": true
      },
      "affects": {
       "type": "creature",
@@ -67,7 +68,7 @@
    "ceCosts": {
     "RLfZLyOlsXe8m7ty": 5
    },
-   "rev": "733040e924",
+   "rev": "ffb8151afa",
    "ceSteps": {
     "RLfZLyOlsXe8m7ty": 1
    },

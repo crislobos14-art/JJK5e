@@ -151,15 +151,18 @@
    "ceSteps": {
     "B59JyS0jgQ8whyQG": 1
    },
-   "automationNotes": "Automated: the fog radius is 10 ft per CE spent (template sized from the scaling value).",
+   "automationNotes": "Automated: the fog radius is 10 ft per CE spent (template sized from the scaling value). When it appears, you choose if it follows you.",
    "automation": "automated",
-   "rev": "91e392afe4",
+   "rev": "60b23442f8",
    "activityLevel": {
     "o85XZjwW0XVmbNRR": 6
    },
    "radiusPerStep": {
     "B59JyS0jgQ8whyQG": 10
-   }
+   },
+   "followChoice": [
+    "B59JyS0jgQ8whyQG"
+   ]
   }
  },
  "folder": "MxqACO3emHCjwL5R",

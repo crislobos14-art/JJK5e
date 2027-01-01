@@ -44,7 +44,8 @@
       "size": "30",
       "units": "ft",
       "count": "1",
-      "contiguous": false
+      "contiguous": false,
+      "stationary": true
      },
      "affects": {
       "type": "creature",
@@ -171,7 +172,7 @@
    "spellFrom": "feat",
    "automationNotes": "Uses the last attack or the equipped weapon for the critical component, plus 3d10. Check custom attack formulas. The area stays on the map as difficult terrain; delete it when it no longer matters.",
    "automation": "automated",
-   "rev": "ae9b041109"
+   "rev": "d6e35b9671"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",

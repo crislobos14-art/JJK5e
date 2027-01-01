@@ -41,7 +41,7 @@
     },
     "target": {
      "template": {
-      "type": "radius",
+      "type": "sphere",
       "size": "50",
       "units": "ft",
       "count": "1",
@@ -168,7 +168,7 @@
    "spellFrom": "feat",
    "automationNotes": "Use Lightning's attack after paying the 2 CE here.",
    "automation": "automated",
-   "rev": "057398fa13",
+   "rev": "853fb1a19b",
    "blockedBy": {
     "names": [
      "Sunny Day"

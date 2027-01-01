@@ -76,7 +76,11 @@
       "_id": "1lNeDQ8h5PhEdx26",
       "onSave": false
      }
-    ]
+    ],
+    "range": {
+     "units": "self",
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -89,7 +93,7 @@
    "prereq": {
     "ceScore": 20
    },
-   "rev": "89f8921085",
+   "rev": "221d0a1d5b",
    "chooseEffects": {
     "Qow7wShO8KXFuFPm": {}
    },

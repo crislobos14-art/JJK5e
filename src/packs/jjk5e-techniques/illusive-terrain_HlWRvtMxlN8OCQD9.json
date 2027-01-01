@@ -44,7 +44,8 @@
       "size": "150",
       "units": "ft",
       "count": "1",
-      "contiguous": false
+      "contiguous": false,
+      "stationary": true
      },
      "affects": {
       "type": "enemy",
@@ -119,7 +120,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5d3eb0f154"
+   "rev": "d59268fe1b"
   }
  },
  "folder": "8b1T5CIAvTiipny3",
