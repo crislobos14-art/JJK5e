@@ -277,7 +277,7 @@
    },
    "automationNotes": "Pushed 10 ft (20 ft and prone at 11th: apply the prone effect then).",
    "automation": "automated",
-   "rev": "47dafa4a4b",
+   "rev": "cc40272d75",
    "activityLevel": {
     "JipRCf1FWhws3exh": 11
    },
@@ -294,6 +294,9 @@
       "11": 20
      }
     }
+   },
+   "aimFrom": {
+    "WindScytheFloat1": "elsewhere"
    }
   }
  },

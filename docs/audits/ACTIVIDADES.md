@@ -26,7 +26,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Corpse Creation | 3 | 8 | 0 | 0 | 2 | 0 | 0 | 6 | 0 | 0 | sigil | c570390d35b4 |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 4ecc6b012c82 |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
-| Cursed Transmutation | 5 | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 | 7 | sigil | dcabacf5b34f |
+| Cursed Transmutation | 5 | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 | 7 | sigil | f09162a4cd0e |
 | Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | b3f509d9ae74 |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 472939e320fe |
 | Deadly Sentencing | 4 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | sigil | 6a98282ea068 |
@@ -46,7 +46,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Fate | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | sigil | 589b6835901e |
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 879403069d11 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | b76445b2cd8b |
-| Hair Manipulation | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | 293df178f931 |
+| Hair Manipulation | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | bfa7fbec3e49 |
 | Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 5779ee0d7b8c |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | f2cac1abd1d3 |
 | Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | 356d0d4faf52 |
@@ -84,7 +84,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | 7d168437dcb3 |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
 | Ten Shadows | 6 | 28 | 0 | 1 | 0 | 0 | 0 | 27 | 14 | 0 | smoke | f46fed3b4695 |
-| Tool Manipulation | 6 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 1696438ebe11 |
+| Tool Manipulation | 6 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 2df658472f02 |
 | Triple Core | 3 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | burst | af80b2a242ee |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | e2dc094e4eac |
 | Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 59a3ec4660ae |

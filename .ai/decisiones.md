@@ -1065,3 +1065,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un objeto para estas reglas es un vehículo o una cosa de `jjk5e-props.mjs`. Las barreras no cuentan: tienen sus propias reglas de daño.
 - Vengeful Love guarda el rango de crítico en un efecto (`critAgainst { uuid, n }`) del espíritu o de su dueño. Quién dio el golpe viaja en la actualización de PG (`options.jjkBy`), porque solo lo sabe el cliente que aplica el daño.
 - Un espíritu vinculado a 0 PG con Grudge disponible no está muerto hasta que se responde: `jjk5e.stayedDown` lo avisa.
+
+## 3.70.0 · Apuntar conos y líneas
+
+- `jjk5e-aim.mjs` no coloca áreas: da a la colocación de Foundry 14 (`canvas.regions.placeRegions`) un `onMove` que pone el origen en el borde del token y gira el área hacia el puntero. Solo actúa durante el `_place` de `TemplatePlacement` de dnd5e 6 y luego quita lo que puso.
+- Midi-QOL envuelve el mismo método como MIXED y pasa su propio `onMove`. El módulo se registra como WRAPPER para quedar por fuera: manda su puntería y se conserva el marcado en vivo de Midi.
+- Un área sale de su usuario si su alcance es «self». `aimFrom { actividad: "self" | "elsewhere" }` marca las excepciones. Air Shatter queda suelta: el manual no dice que la línea salga de ti.
+- Solo afecta a objetos del módulo, y cada jugador lo puede apagar.

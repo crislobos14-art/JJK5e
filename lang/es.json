@@ -960,6 +960,10 @@
         "Name": "Dotes de técnica en Conjuros",
         "Hint": "Las dotes de técnica que se usan como la técnica (por ejemplo Irradiated Light) pasan a ser conjuros de Técnica innata en la ficha, con la etiqueta «Dote de técnica». Conservan el id, las actividades y el coste de EM."
       },
+      "aimAreas": {
+        "Name": "Apuntar los conos y las líneas con el ratón",
+        "Hint": "Un cono o una línea que sale de ti empieza en tu token y gira hacia el puntero. Haz clic para colocarlo. Mantén Mayús para girarlo libremente, sin los pasos de 5 grados. Apagado: Foundry lo coloca en el puntero y lo giras con la rueda del ratón."
+      },
       "selfAreaTargets": {
         "Name": "Las técnicas de área no afectan al lanzador",
         "Hint": "Una técnica JJK centrada en ti (Rain of Light, Dark of Dawn…) apunta a las criaturas dentro del área al colocarla, y nunca a ti. Con Midi-QOL se quita al lanzador de los objetivos."
@@ -5235,6 +5239,10 @@
       "Falls": "<strong>{item}</strong>: el ataque contra {names} cae al suelo. Sacó {total} y necesitaba {need}.",
       "Spares": "<strong>{item}</strong> reduce en {n} el daño de esta salvación a quien está dentro.",
       "Undecided": "<strong>{item}</strong> reduce el daño de las salvaciones de Destreza y Constitución dentro del área en «tu dado de daño». El manual no dice si son todos los dados o uno: elígelo en el ajuste de mundo «Gravity System». Mientras tanto, redúcelo a mano."
+    },
+    "Aim": {
+      "Pointer": "Mueve el ratón para apuntar. Clic coloca el área, clic derecho la cancela y Mayús la gira libremente.",
+      "Wheel": "Mueve el área con el ratón y gírala con la rueda. Clic la coloca y clic derecho la cancela."
     }
   }
 }

@@ -110,7 +110,7 @@
    "forTechniques": [
     "Hair Manipulation"
    ],
-   "rev": "b25ac84785",
+   "rev": "bc19282672",
    "dmgScale": {
     "UE65tqQSh7vdAcpJ": [
      [
@@ -134,7 +134,10 @@
    },
    "ignoresCover": [
     "UE65tqQSh7vdAcpJ"
-   ]
+   ],
+   "aimFrom": {
+    "UE65tqQSh7vdAcpJ": "self"
+   }
   }
  },
  "folder": "vK6vTr2zkjipQvME",

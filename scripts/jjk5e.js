@@ -85,6 +85,7 @@ import { limitedBody, connectFeatChoices } from "./jjk5e-feat-choices.mjs";
 import { connectPlaces } from "./jjk5e-places.mjs";
 import { connectZones } from "./jjk5e-zones.mjs";
 import { connectFieldRules } from "./jjk5e-field-rules.mjs";
+import { connectAim } from "./jjk5e-aim.mjs";
 import { connectProps } from "./jjk5e-props.mjs";
 import { connectRescues } from "./jjk5e-rescues.mjs";
 import { connectStars } from "./jjk5e-stars.mjs";
@@ -10627,6 +10628,7 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.transfiguredCreatures.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "techniqueFeatsAsSpells", { name: "JJK5E.Settings.techniqueFeatsAsSpells.Name",
     hint: "JJK5E.Settings.techniqueFeatsAsSpells.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "aimAreas", { name: "JJK5E.Settings.aimAreas.Name", hint: "JJK5E.Settings.aimAreas.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "selfAreaTargets", { name: "JJK5E.Settings.selfAreaTargets.Name",
     hint: "JJK5E.Settings.selfAreaTargets.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "featureAttackAbilities", { name: "JJK5E.Settings.featureAttackAbilities.Name",
@@ -17191,6 +17193,9 @@ PLACES = connectPlaces({ ceMod, MODULE_ID, t, esc, chat, vows: (actor) => getVow
   energy: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
 ZONES = connectZones({ fields: () => AREA_RULES, fxData, offer: OPENINGS.offer, areasOf: PLACES.areasOf, feetBetween: tokenFeet, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, liveWard, actorToken, ftToPx, originItem, ceDC: ceSaveDCOf, docClass, damageSource: damageSourceOf,
   rollData: (actor) => ({ ...(actor.getRollData?.() ?? {}), jjk: jjkRollData(actor) }), maximumOutput: (activity) => !!FEATS?.atMaximum(activity) });
+// 3.70: cones and lines start at their user and turn towards the pointer (scripts/jjk5e-aim.mjs).
+connectAim({ MODULE_ID, t, reportError, setting, actorToken });
+
 // 3.69: what Gravity System does to the attacks and saves made inside it (scripts/jjk5e-field-rules.mjs).
 const AREA_RULES = connectFieldRules({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, setting, midiActive, zones: () => ZONES, actorToken, tokenCenter, ftToPx, ceDC: ceSaveDCOf, levelOf: technicalLevel,
   surelyHits: (actor, activity, token) => !antiDomainAt(token) && (ADVANCED?.cannotMiss(actor, activity) || EXTRAS?.cannotMiss(actor, activity) || STANDING?.sure(actor, activity, token) || sureInDomain(actor, activity, token)) });
